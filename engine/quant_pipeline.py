@@ -78,12 +78,12 @@ def market_for(markets,home,away):
         sports=m.get("sports") or {}
         market_type=str(sports.get("sportsMarketType") or sports.get("sports_market_type") or m.get("sportsMarketType") or "").lower()
         is_total=any(x in market_type for x in ("total","over_under","over-under"))
-        is_total=is_total or bool(re.search(r"\\b(total|over|under|points|o/u)\\b",txt))
+        is_total=is_total or bool(re.search(r"\b(total|over|under|points|o/u)\b",txt))
         if not is_total: continue
-        mt=re.search(r"(?<!\\d)(1\\d{2}(?:\\.5)?|2\\d{2}(?:\\.5)?|3\\d{2}(?:\\.5)?)(?!\\d)",q)
-        if not mt: mt=re.search(r"(?<!\\d)(1\\d{2}(?:\\.5)?|2\\d{2}(?:\\.5)?|3\\d{2}(?:\\.5)?)(?!\\d)",slug)
+        mt=re.search(r"(?<!\d)(1\d{2}(?:\.5)?|2\d{2}(?:\.5)?|3\d{2}(?:\.5)?)(?!\d)",q)
+        if not mt: mt=re.search(r"(?<!\d)(1\d{2}(?:\.5)?|2\d{2}(?:\.5)?|3\d{2}(?:\.5)?)(?!\d)",slug)
         if not mt: continue
-        if re.search(r"\\b(1st|2nd|3rd|4th|quarter|half|player|points by)\\b",txt): continue
+        if re.search(r"\b(1st|2nd|3rd|4th|quarter|half|player|points by)\b",txt): continue
         found.append((float(m.get("volume24hr") or m.get("volume") or 0),m,float(mt.group(1))))
     if not found:return None
     _,m,line=max(found,key=lambda x:x[0])
@@ -129,7 +129,7 @@ def _split_made_attempted(stats,combined_key,attempt_key):
     if stats.get(attempt_key) is not None:return
     raw=stats.get(combined_key)
     if raw is None:return
-    match=re.search(r"(\\d+)\\s*[-/]\\s*(\\d+)",str(raw))
+    match=re.search(r"(\d+)\s*[-/]\s*(\d+)",str(raw))
     if match:stats[attempt_key]=float(match.group(2))
 
 def normalize_team_stats(stats):
