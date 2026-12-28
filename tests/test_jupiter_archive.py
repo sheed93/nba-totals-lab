@@ -58,4 +58,22 @@ class JupiterArchiveTests(unittest.TestCase):
             with self.assertRaisesRegex(sqlite3.IntegrityError,"APPEND_ONLY"):
                 db.execute("DELETE FROM player_game_facts")
 
+    def test_archive_team_game_scorecards_and_quarantine(self):
+        m,raw,facts=setup_batch()
+        scores=[]
+        for team,home,final in (("t1",True,110),("t2",False,100)):
+            scores.append({"game_id":"g1","team_id":team,"is_home":home,"final_points":final,
+                "period_points":[{"period_number":1,"points":25},{"period_number":2,"points":27},
+                  {"period_number":3,"points":28},{"period_number":4,"points":30}],
+                "source_provider":"test","source_record_id":"score-"+team,
+                "ingested_at_utc":"2026-12-03T00:00:00Z","raw_payload_hash":m["raw_payload_sha256"]})
+        result=self.archive.ingest_batch(manifest=m,raw_payload=raw,facts=facts,
+            team_game_scores=scores,quarantine_rows=[{"row_index":2,"reason":"unmapped_player"}])
+        self.assertEqual(result["team_game_score_count"],2)
+        self.assertEqual(result["quarantined_row_count"],1)
+        card=self.archive.read_scorecards()["games"][0]
+        self.assertEqual(card["combined_final_points"],210)
+        self.assertEqual(card["home_minus_away_margin"],10)
+        self.assertEqual(self.archive.audit()["counts"]["quarantined_rows"],1)
+
 if __name__=="__main__": unittest.main()
