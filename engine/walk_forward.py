@@ -65,46 +65,52 @@ def evaluate_archive(archive):
     eligible = [item for item in archive.get("games", {}).values()
                 if is_regular_season_event(item.get("event", {}))]
     ordered = sorted(eligible, key=lambda x: x["event"].get("date") or "")
-    for item in ordered:
-        event, stats = item["event"], item["stats"]
-        home, away = event["homeCode"], event["awayCode"]
-        actual = float(event["homeScore"]) + float(event["awayScore"])
-        prior_h, prior_a = histories[home], histories[away]
-        for window in WINDOWS:
-            if len(prior_h) < window or len(prior_a) < window:
-                continue
-            h = {k: rolling_mean(prior_h, k, window, minimum=window)
-                 for k in ("pace", "ortg", "drtg")}
-            a = {k: rolling_mean(prior_a, k, window, minimum=window)
-                 for k in ("pace", "ortg", "drtg")}
-            if any(v is None for v in (*h.values(), *a.values())):
-                continue
-            league_values = [r["ortg"] for rows in histories.values()
-                             for r in rows if isinstance(r.get("ortg"), (int, float))]
-            league = sum(league_values) / len(league_values) if league_values else None
-            if not league:
-                continue
-            pace = (h["pace"] + a["pace"]) / 2
-            for method in METHODS:
-                home_eff = adjusted_efficiency(h["ortg"], a["drtg"], league, method)
-                away_eff = adjusted_efficiency(a["ortg"], h["drtg"], league, method)
-                if home_eff is None or away_eff is None:
+    # Conservative point-in-time rule: forecast every game on a UTC date
+    # before adding any result from that date to team histories.
+    batches = groupby(ordered, key=lambda x: str(x["event"].get("date") or "")[:10])
+    for _, batch_iter in batches:
+        batch = list(batch_iter)
+        for item in batch:
+            event, stats = item["event"], item["stats"]
+            home, away = event["homeCode"], event["awayCode"]
+            actual = float(event["homeScore"]) + float(event["awayScore"])
+            prior_h, prior_a = histories[home], histories[away]
+            for window in WINDOWS:
+                if len(prior_h) < window or len(prior_a) < window:
                     continue
-                prediction = {
-                    "game_id": str(event["id"]), "date": event["date"],
-                    "home": home, "away": away, "actual_total": actual,
-                    "projected_total": pace * (home_eff + away_eff) / 100
-                }
-                output[(window, method)].append(prediction)
-                # Fair model selection: score every window/method on the same
-                # targets, each of which has at least the maximum 15-game history.
-                if len(prior_h) >= max(WINDOWS) and len(prior_a) >= max(WINDOWS):
-                    common_output[(window, method)].append(prediction)
-        # Target game is added only after all its predictions are computed.
-        for code in (home, away):
-            row = _team_row(event, stats, code)
-            if row:
-                histories[code].insert(0, row)
+                h = {k: rolling_mean(prior_h, k, window, minimum=window)
+                     for k in ("pace", "ortg", "drtg")}
+                a = {k: rolling_mean(prior_a, k, window, minimum=window)
+                     for k in ("pace", "ortg", "drtg")}
+                if any(v is None for v in (*h.values(), *a.values())):
+                    continue
+                league_values = [r["ortg"] for rows in histories.values()
+                                 for r in rows if isinstance(r.get("ortg"), (int, float))]
+                league = sum(league_values) / len(league_values) if league_values else None
+                if not league:
+                    continue
+                pace = (h["pace"] + a["pace"]) / 2
+                for method in METHODS:
+                    home_eff = adjusted_efficiency(h["ortg"], a["drtg"], league, method)
+                    away_eff = adjusted_efficiency(a["ortg"], h["drtg"], league, method)
+                    if home_eff is None or away_eff is None:
+                        continue
+                    prediction = {
+                        "game_id": str(event["id"]), "date": event["date"],
+                        "home": home, "away": away, "actual_total": actual,
+                        "prior_games_home": len(prior_h), "prior_games_away": len(prior_a),
+                        "projected_total": pace * (home_eff + away_eff) / 100
+                    }
+                    output[(window, method)].append(prediction)
+                    if len(prior_h) >= max(WINDOWS) and len(prior_a) >= max(WINDOWS):
+                        common_output[(window, method)].append(prediction)
+        # Only now may results from this UTC date update the historical state.
+        for item in batch:
+            event, stats = item["event"], item["stats"]
+            for code in (event["homeCode"], event["awayCode"]):
+                row = _team_row(event, stats, code)
+                if row:
+                    histories[code].insert(0, row)
     comparisons = {}
     for (window, method), rows in output.items():
         metrics = forecast_metrics(rows)
