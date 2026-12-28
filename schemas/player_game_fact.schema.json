@@ -3,33 +3,226 @@
   "$id": "https://nba-totals-lab.local/schemas/player_game_fact.schema.json",
   "title": "JUPITER normalized player game fact",
   "type": "object",
-  "required": ["player_id", "game_id", "game_date_utc", "team_id", "minutes_seconds", "source_provider", "source_record_id", "ingested_at_utc", "raw_payload_hash", "schema_version"],
+  "required": [
+    "player_id",
+    "game_id",
+    "game_date_utc",
+    "team_id",
+    "minutes_seconds",
+    "source_provider",
+    "source_record_id",
+    "ingested_at_utc",
+    "raw_payload_hash",
+    "schema_version"
+  ],
   "properties": {
-    "player_id": {"type": "string", "minLength": 1},
-    "game_id": {"type": "string", "minLength": 1},
-    "game_date_utc": {"type": "string", "format": "date-time"},
-    "season_id": {"type": ["string", "null"]},
-    "team_id": {"type": "string", "minLength": 1},
-    "opponent_team_id": {"type": ["string", "null"]},
-    "is_home": {"type": ["boolean", "null"]},
-    "started": {"type": ["boolean", "null"]},
-    "minutes_seconds": {"type": "integer", "minimum": 0, "maximum": 3900},
-    "stats": {"type": "object", "properties": {
-      "points":{"type":["number","null"],"minimum":0},
-      "rebounds":{"type":["number","null"],"minimum":0},
-      "assists":{"type":["number","null"],"minimum":0},
-      "three_pointers_made":{"type":["number","null"],"minimum":0},
-      "steals":{"type":["number","null"],"minimum":0},
-      "blocks":{"type":["number","null"],"minimum":0},
-      "turnovers":{"type":["number","null"],"minimum":0}
-    }, "additionalProperties": true},
-    "source_provider": {"type":"string"},
-    "source_record_id": {"type":"string"},
-    "source_updated_at": {"type":["string","null"],"format":"date-time"},
-    "source_published_at": {"type":["string","null"],"format":"date-time"},
-    "ingested_at_utc": {"type":"string","format":"date-time"},
-    "raw_payload_hash": {"type":"string","minLength":16},
-    "schema_version": {"type":"string"}
+    "player_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "game_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "game_date_utc": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "season_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "team_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "opponent_team_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "is_home": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "started": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "minutes_seconds": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 3900
+    },
+    "stats": {
+      "type": "object",
+      "properties": {
+        "points": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "rebounds": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "assists": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "three_pointers_made": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "steals": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "blocks": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "turnovers": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "offensive_rebounds": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "defensive_rebounds": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "personal_fouls": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "three_pointers_attempted": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "field_goals_made": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "field_goals_attempted": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "free_throws_made": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "free_throws_attempted": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "plus_minus": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": true
+    },
+    "source_provider": {
+      "type": "string"
+    },
+    "source_record_id": {
+      "type": "string"
+    },
+    "source_updated_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "source_published_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "ingested_at_utc": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "raw_payload_hash": {
+      "type": "string",
+      "minLength": 16
+    },
+    "schema_version": {
+      "type": "string"
+    },
+    "participation_status": {
+      "type": "string",
+      "enum": [
+        "PLAYED",
+        "DNP",
+        "INACTIVE",
+        "NOT_WITH_TEAM",
+        "UNKNOWN"
+      ]
+    },
+    "row_payload_hash": {
+      "type": "string",
+      "pattern": "^[a-fA-F0-9]{64}$"
+    }
   },
   "additionalProperties": false
 }
