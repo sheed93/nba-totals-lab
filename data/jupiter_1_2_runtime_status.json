@@ -30,7 +30,7 @@
   ],
   "prediction_release_gate": "CLOSED_UNTIL_CHRONOLOGICAL_BACKTEST_AND_CALIBRATION",
   "network_requests_made_by_jupiter_1_2_planner": 0,
-  "notes": "Raw NBA Stats and ESPN assets were archived only in ephemeral CI SQLite. No persistent local archive or normalized facts exist. All 50 2024-25 M:60 rows match ESPN next-minute values and team-ID corroboration; one steals conflict remains open.",
+  "notes": "Raw NBA Stats and ESPN assets were archived only in ephemeral CI SQLite. No persistent local archive or normalized facts exist. All 50 2024-25 M:60 rows match ESPN next-minute values and team-ID corroboration; one steals conflict remains open. Team-level steals check: 49/50 affected game-team pairs reconcile; one team-level 12 vs 11 conflict is internally consistent within both sources and remains open.",
   "pilot_execution": {
     "workflow_run_id": 52344043935,
     "date_window_utc": {
@@ -91,6 +91,24 @@
     },
     "normalized_facts_written": 0,
     "normalization_applied": false,
-    "raw_assets_persisted_only_in_ephemeral_ci": true
+    "raw_assets_persisted_only_in_ephemeral_ci": true,
+    "team_steals_audit": {
+      "workflow_run_id": 52349486336,
+      "affected_game_team_pairs": 50,
+      "reconciled": 49,
+      "source_conflicts": 1,
+      "conflict": {
+        "nba_game_id": "0022400802",
+        "nba_team_id": "1610612759",
+        "espn_game_id": "401705368",
+        "espn_team_id": "24",
+        "nba_team_box_steals": 12,
+        "espn_team_box_steals": 11,
+        "nba_player_sum_steals": 12,
+        "espn_player_sum_steals": 11
+      },
+      "player_sum_internal_consistency": "BOTH_PROVIDERS_MATCH_THEIR_OWN_TEAM_BOX",
+      "status": "OPEN_PENDING_PBP_REVIEW"
+    }
   }
 }
