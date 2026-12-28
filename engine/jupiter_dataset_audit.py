@@ -132,10 +132,10 @@ def audit_sportsdataverse_player_boxscores(rows: Iterable[Mapping[str, Any]]) ->
         elif minutes is None:
             invalid_minutes.append(index)
 
-    def sample_rows(indices: list[int]) -> list[dict[str, Any]]:
+    def sample_rows(indices: list[int], limit: int = 100) -> list[dict[str, Any]]:
         fields = ("game_id", "person_id", "team_id", "minutes", "comment", "points")
         return [{"row_index": index, **{field: records[index].get(field) for field in fields}}
-                for index in indices[:15]]
+                for index in indices[:limit]]
 
     audit.update({
         "explicit_dnp_row_count": len(dnp),
@@ -151,7 +151,7 @@ def audit_sportsdataverse_player_boxscores(rows: Iterable[Mapping[str, Any]]) ->
         "invalid_minutes_count": len(invalid_minutes),
         "invalid_minutes_samples": sample_rows(invalid_minutes),
         "minutes_rounding_overflow_count": len(rounding_overflow),
-        "minutes_rounding_overflow_samples": sample_rows(rounding_overflow),
+        "minutes_rounding_overflow_samples": sample_rows(rounding_overflow, limit=1000),
         "minutes_format_counts": dict(sorted(minute_formats.items())),
         "most_common_comment_values": comment_counts.most_common(20),
         "normalization_performed": False,
