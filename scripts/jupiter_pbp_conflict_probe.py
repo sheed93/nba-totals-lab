@@ -218,6 +218,8 @@ def main() -> int:
             "player_id_fields": report["nba_stats"]["player_id_candidate_fields"],
             "text_fields": report["nba_stats"]["text_candidate_fields"],
             "target_player_event_samples": report["nba_stats"]["target_player_event_samples"],
+            "target_player_steal_event_samples": report["nba_stats"]["target_player_steal_event_samples"],
+            "target_clock_event_samples": report["nba_stats"]["target_clock_event_samples"],
             "steal_text_event_samples": report["nba_stats"]["steal_text_event_samples"],
         },
         "espn": {
@@ -232,6 +234,8 @@ def main() -> int:
             "player_id_fields": report["espn"]["player_id_candidate_fields"],
             "text_fields": report["espn"]["text_candidate_fields"],
             "target_player_event_samples": report["espn"]["target_player_event_samples"],
+            "target_player_steal_event_samples": report["espn"]["target_player_steal_event_samples"],
+            "target_clock_event_samples": report["espn"]["target_clock_event_samples"],
             "steal_text_event_samples": report["espn"]["steal_text_event_samples"],
         },
         "decision": report["decision"],
