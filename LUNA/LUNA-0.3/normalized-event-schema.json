@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nba-totals-lab.example/schemas/luna-normalized-event-0.3.json",
+  "title": "LUNA Normalized Source Event",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["event_id", "schema_version", "source", "timestamps", "content", "processing"],
+  "properties": {
+    "event_id": {"type": "string", "minLength": 1},
+    "schema_version": {"const": "0.3"},
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["platform", "publisher", "source_tier", "source_type", "canonical_id"],
+      "properties": {
+        "platform": {"enum": ["nba_official", "team_official", "news", "x", "bluesky", "youtube", "reddit", "manual", "other"]},
+        "publisher": {"type": "string"},
+        "author": {"type": ["string", "null"]},
+        "source_tier": {"enum": ["A", "B", "C", "D", "E", "unrated"]},
+        "source_type": {"enum": ["primary", "secondary", "community", "data_provider"]},
+        "canonical_id": {"type": "string"},
+        "url": {"type": ["string", "null"], "format": "uri"},
+        "terms_reviewed_at": {"type": ["string", "null"], "format": "date-time"}
+      }
+    },
+    "timestamps": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["collected_at"],
+      "properties": {
+        "published_at": {"type": ["string", "null"], "format": "date-time"},
+        "created_at": {"type": ["string", "null"], "format": "date-time"},
+        "collected_at": {"type": "string", "format": "date-time"},
+        "edited_at": {"type": ["string", "null"], "format": "date-time"}
+      }
+    },
+    "content": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["content_type", "summary"],
+      "properties": {
+        "content_type": {"enum": ["injury_report", "news_article", "social_post", "interview", "video", "statistics", "schedule", "press_release", "other"]},
+        "language": {"type": ["string", "null"]},
+        "summary": {"type": "string"},
+        "text_hash": {"type": ["string", "null"]},
+        "permitted_excerpt": {"type": ["string", "null"]},
+        "media_timestamp_seconds": {"type": ["integer", "null"], "minimum": 0}
+      }
+    },
+    "entities": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["entity_type", "canonical_name"],
+        "properties": {
+          "entity_type": {"enum": ["player", "team", "coach", "game", "league", "reporter", "other"]},
+          "canonical_name": {"type": "string"},
+          "canonical_id": {"type": ["string", "null"]},
+          "resolution_confidence": {"type": "integer", "minimum": 0, "maximum": 10}
+        }
+      }
+    },
+    "deduplication": {
+      "type": "object",
+      "properties": {
+        "cluster_id": {"type": ["string", "null"]},
+        "duplicate_of": {"type": ["string", "null"]},
+        "is_original": {"type": ["boolean", "null"]}
+      }
+    },
+    "processing": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status"],
+      "properties": {
+        "status": {"enum": ["raw", "normalized", "candidate", "review_required", "rejected", "qualified", "deleted"]},
+        "rejection_reason": {"type": ["string", "null"]},
+        "adapter_version": {"type": ["string", "null"]},
+        "review_required": {"type": "boolean"}
+      }
+    }
+  }
+}
