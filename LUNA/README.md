@@ -1,0 +1,74 @@
+# LUNA 0.1 — Living Intelligence Satellite
+
+**Status:** Foundation specification  
+**Scope:** LUNA 1.0 (architecture), 1.1 (signal collection), and 1.2 (signal qualification)  
+**Integration:** Deliberately standalone. No connection to JUPITER in this release.
+
+## Mission
+
+LUNA observes the real-world conditions surrounding NBA games and turns verified context into structured, auditable signals. Its purpose is to describe influences that may matter to a game, not to replace statistical modelling or manufacture certainty.
+
+The Moon/Earth metaphor is intentional: contextual forces can influence a system without becoming the system itself. In the NBA Totals Lab, LUNA is the contextual satellite. JUPITER remains a separate mathematical system until a later, explicitly versioned integration.
+
+## Principles
+
+1. **Evidence before interpretation.** Preserve what was observed and where it came from before assigning meaning.
+2. **No invented precision.** Do not assign a numerical impact on a projected total in LUNA 0.1.
+3. **Separate fact, observation, and hypothesis.** Confirmed information must never be blended with inference or rumor.
+4. **Time matters.** Every signal has an observation time, a source publication time when available, and a validity window.
+5. **Uncertainty is data.** Missing, conflicting, stale, or weak evidence lowers confidence; it is not silently filled in.
+6. **Avoid double counting.** Related reports about the same underlying event should be grouped and identified.
+7. **Traceability.** Every qualified signal must be auditable back to its source.
+8. **Independent first.** LUNA 0.1 does not read, modify, or depend on JUPITER outputs.
+
+## LUNA 0.1 — Three foundation pillars
+
+### LUNA 1.0 — Architecture
+Defines the domain model, six observation modules, lifecycle, evidence rules, quality controls, and boundaries.
+
+### LUNA 1.1 — Collection
+Defines what to collect, from which source classes, at what freshness, and how to record missing or conflicting information. Collection is a specification in this release; automated live ingestion is not yet enabled.
+
+### LUNA 1.2 — Qualification
+Defines how raw observations become qualified signals with direction, confidence, impact relevance, uncertainty, and an evidence trail. Qualification is descriptive and ordinal only; it does not calculate point adjustments or betting probabilities.
+
+## Six observation modules
+
+| Module | What it observes |
+|---|---|
+| Player Condition | Availability, injury status, minutes load, workload, return restrictions, observable form |
+| Team Dynamics | Rotation continuity, lineup changes, team-level recent trends, role changes |
+| Physical Rhythm | Rest days, back-to-backs, travel sequence, schedule density |
+| Human Intelligence | Attributed coach/player statements, documented disputes, verified contextual comments |
+| Game Environment | Home/away, venue context, competition situation, coaching and tactical changes |
+| Trend Detection | Recent changes in pace, efficiency, shot profile, minutes and other measurable team/player trends |
+
+Each signal belongs to one primary module and may carry secondary tags. Avoid duplicate signals for the same underlying fact.
+
+## Signal lifecycle
+
+`DISCOVERED → RECORDED → VERIFIED → QUALIFIED → EXPIRED / SUPERSEDED`
+
+A signal may be rejected at any stage. Rejected items remain auditable with a reason; they must not enter qualified outputs.
+
+## What LUNA 0.1 does not do
+
+- It does not connect to JUPITER.
+- It does not alter a projected score, total, pace, rating, probability, or market line.
+- It does not issue picks or recommend bets.
+- It does not infer private medical or psychological states.
+- It does not treat social-media chatter or anonymous claims as established facts.
+- It does not claim that a player is fatigued, injured, motivated, or in conflict without suitable evidence.
+
+## Completion criteria
+
+LUNA 0.1 is considered founded when:
+- The architecture and module boundaries are documented.
+- The signal data contract is defined and machine-readable.
+- The collection and source-quality protocol is documented.
+- The qualification rubric and lifecycle are documented.
+- The independence boundary from JUPITER is explicit.
+
+## Next version boundary
+
+LUNA 0.2 may implement collection tooling and validation. Any later JUPITER connection must be separately designed, tested, and versioned; it is not implied by this foundation.
