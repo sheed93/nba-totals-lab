@@ -73,35 +73,35 @@ def evaluate_archive(archive):
             actual = float(event["homeScore"]) + float(event["awayScore"])
             prior_h, prior_a = histories[home], histories[away]
             for window in WINDOWS:
-            if len(prior_h) < window or len(prior_a) < window:
-                continue
-            h = {k: rolling_mean(prior_h, k, window, minimum=window)
-                 for k in ("pace", "ortg", "drtg")}
-            a = {k: rolling_mean(prior_a, k, window, minimum=window)
-                 for k in ("pace", "ortg", "drtg")}
-            if any(v is None for v in (*h.values(), *a.values())):
-                continue
-            league_values = [r["ortg"] for rows in histories.values()
-                             for r in rows if isinstance(r.get("ortg"), (int, float))]
-            league = sum(league_values) / len(league_values) if league_values else None
-            if not league:
-                continue
-            pace = (h["pace"] + a["pace"]) / 2
-            for method in METHODS:
-                home_eff = adjusted_efficiency(h["ortg"], a["drtg"], league, method)
-                away_eff = adjusted_efficiency(a["ortg"], h["drtg"], league, method)
-                if home_eff is None or away_eff is None:
+                if len(prior_h) < window or len(prior_a) < window:
                     continue
-                prediction = {
-                    "game_id": str(event["id"]), "date": event["date"],
-                    "home": home, "away": away, "actual_total": actual,
-                    "projected_total": pace * (home_eff + away_eff) / 100
-                }
-                output[(window, method)].append(prediction)
-                # Fair model selection: score every window/method on the same
-                # targets, each of which has at least the maximum 15-game history.
-                if len(prior_h) >= max(WINDOWS) and len(prior_a) >= max(WINDOWS):
-                    common_output[(window, method)].append(prediction)
+                h = {k: rolling_mean(prior_h, k, window, minimum=window)
+                     for k in ("pace", "ortg", "drtg")}
+                a = {k: rolling_mean(prior_a, k, window, minimum=window)
+                     for k in ("pace", "ortg", "drtg")}
+                if any(v is None for v in (*h.values(), *a.values())):
+                    continue
+                league_values = [r["ortg"] for rows in histories.values()
+                                 for r in rows if isinstance(r.get("ortg"), (int, float))]
+                league = sum(league_values) / len(league_values) if league_values else None
+                if not league:
+                    continue
+                pace = (h["pace"] + a["pace"]) / 2
+                for method in METHODS:
+                    home_eff = adjusted_efficiency(h["ortg"], a["drtg"], league, method)
+                    away_eff = adjusted_efficiency(a["ortg"], h["drtg"], league, method)
+                    if home_eff is None or away_eff is None:
+                        continue
+                    prediction = {
+                        "game_id": str(event["id"]), "date": event["date"],
+                        "home": home, "away": away, "actual_total": actual,
+                        "projected_total": pace * (home_eff + away_eff) / 100
+                    }
+                    output[(window, method)].append(prediction)
+                    # Fair model selection: score every window/method on the same
+                    # targets, each of which has at least the maximum 15-game history.
+                    if len(prior_h) >= max(WINDOWS) and len(prior_a) >= max(WINDOWS):
+                        common_output[(window, method)].append(prediction)
         # Update histories only after every game in this timestamp batch
         # has been forecast, so no same-time result leaks into another forecast.
         for item in batch:
