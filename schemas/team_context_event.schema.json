@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nba-totals-lab.local/schemas/team_context_event.schema.json",
+  "title": "JUPITER Team Context Event",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "event_id",
+    "team_id",
+    "event_type",
+    "effective_at_utc",
+    "published_at_utc",
+    "ingested_at_utc",
+    "source_provider",
+    "source_record_id",
+    "confidence"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "event_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "team_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "affected_player_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "format": "uuid"
+      }
+    },
+    "event_type": {
+      "enum": [
+        "trade",
+        "signing",
+        "waiver",
+        "coach_change",
+        "rotation_change",
+        "injury",
+        "return",
+        "suspension",
+        "retirement",
+        "system_change",
+        "other"
+      ]
+    },
+    "effective_at_utc": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "published_at_utc": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "ingested_at_utc": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "description": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "confidence": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "source_provider": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_record_id": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}
