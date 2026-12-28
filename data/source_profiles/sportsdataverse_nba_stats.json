@@ -213,50 +213,58 @@
     "forecasts_released": false,
     "first_asset_downloaded_at_utc": "2026-12-28T17:08:28.735849+00:00",
     "schedule_master_snapshot_refresh": {
-      "status": "NEW_COMMIT_PIN_APPLIED_RERUN_PENDING",
+      "status": "COMMIT_PINNED_AND_USED_IN_LATEST_CI",
       "old_blob_sha1": "773e70166b30a8685eb7464662b4b454ee482d6e",
       "new_blob_sha1": "8a65d70bb02ff46643868515eff2659dbc97e1a1",
       "upstream_commit_sha": "344a1e8391a12f2acb446c8f56f4197f8f840226",
-      "upstream_documented_games": 42291,
-      "upstream_documented_seasons": 31,
-      "upstream_documented_duplicate_game_ids": 0
+      "documented_games": 42291,
+      "documented_seasons": 31,
+      "documented_duplicate_game_ids": 0
     }
   },
   "pbp_conflict_probe": {
-    "status": "PBP_PROBE_JSON_SERIALIZATION_FIXED_CI_RERUN_PENDING",
-    "target": {
-      "nba_game_id": "0022400802",
-      "nba_player_id": "1630572",
-      "espn_game_id": "401705368",
-      "espn_athlete_id": "4278580"
+    "status": "TARGETED_PBP_PROBE_COMPLETED_EVENT_DISAGREEMENT_OPEN",
+    "workflow_run_id": 52351424927,
+    "nba_stats": {
+      "row_count": 689823,
+      "target_game_rows": 501,
+      "target_player_events": 28,
+      "target_player_steal_events": 2,
+      "events": [
+        {
+          "period": 4,
+          "clock": "09:50",
+          "action_number": 701,
+          "action_id": 397,
+          "description": "Mamukelashvili STEAL (1 STL)"
+        },
+        {
+          "period": 4,
+          "clock": "03:29",
+          "action_number": 642,
+          "action_id": 464,
+          "description": "Mamukelashvili STEAL (2 STL)"
+        }
+      ]
     },
-    "assets": {
-      "nba_stats": {
-        "release_tag": "nba_stats_pbp",
-        "file_name": "nba_play_by_play_2025.parquet",
-        "commit_pin": "nba_stats_pbp release tag, season 2025"
-      },
-      "espn": {
-        "release_tag": "espn_nba_pbp",
-        "file_name": "play_by_play_2025.parquet"
-      }
+    "espn": {
+      "row_count": 624997,
+      "target_game_rows": 476,
+      "target_player_events": 37,
+      "target_player_steal_events": 1,
+      "events": [
+        {
+          "period": 4,
+          "clock": "03:29",
+          "game_play_number": 437,
+          "v3_action_number": 642,
+          "text": "Cade Cunningham bad pass (Sandro Mamukelashvili steals)",
+          "steal_player_id": "4278580"
+        }
+      ]
     },
-    "purpose": "Inspect actual source event schemas and target-game events before defining any steal-event attribution logic.",
-    "policy": "Raw-only probe; no normalization, no inferred player credit, no source winner.",
-    "initial_probe": {
-      "nba_stats": {
-        "total_rows": 689823,
-        "target_game_rows": 501,
-        "steal_text_rows": 20,
-        "player_id_field_detection": "person_id_not_in_initial_candidate_set"
-      },
-      "espn": {
-        "total_rows": 624997,
-        "target_game_rows": 476,
-        "target_athlete_event_rows": 37,
-        "steal_text_rows": 19
-      },
-      "note": "PBP event counts differ by provider; do not treat event row counts as a scoring or steals disagreement. Next probe prints player and steal event samples."
-    }
+    "conclusion": "NBA Stats PBP and ESPN PBP agree with their own boxscore. Shared Q4 03:29 steal; NBA Stats has one additional Q4 09:50 event credited to player. Cross-provider conflict remains open.",
+    "normalization_applied": false,
+    "persistence": "RAW_PBP_PAYLOADS_EPHEMERAL_CI_ONLY"
   }
 }
