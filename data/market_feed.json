@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "generated_at": "2026-12-28T14:37:28.496626+00:00",
+  "generated_at": "2026-12-28T14:40:26.954543+00:00",
   "timezone": "UTC",
   "sources": {
     "espn": {
@@ -17080,10 +17080,10 @@
       "completed": false,
       "inProgress": false,
       "marketLine": 227.5,
-      "overProbability": 58.5,
+      "overProbability": 58.0,
       "marketName": "Timberwolves vs. Nuggets: O/U 227.5",
       "marketUrl": "https://polymarket.com/event/nba-min-den-2026-12-28-total-227pt5",
-      "volume": 4949.097883,
+      "volume": 4972.907407,
       "market_id": "8080282",
       "marketMatched": true,
       "model": {
@@ -22456,7 +22456,7 @@
     }
   },
   "backtest": {
-    "generated_at": "2026-12-28T14:37:33.253457+00:00",
+    "generated_at": "2026-12-28T14:40:31.728689+00:00",
     "status": "calibration",
     "sample_size": 0,
     "edge_thresholds": {
