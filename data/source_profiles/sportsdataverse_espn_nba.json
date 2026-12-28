@@ -316,12 +316,12 @@
     "next_check_scope": "All 50 affected game-team pairs, comparing NBA Stats team steals, ESPN team steals, NBA player steals sums and ESPN player steals sums.",
     "team_steals_audit": {
       "workflow_run_id": 52351424927,
-      "workflow_run_url": "https://github.com/sheed93/nba-totals-lab/actions/runs/52351424927",
+      "affected_games": 48,
       "affected_game_team_pairs": 96,
       "reconciled": 92,
       "player_sum_incomplete": 3,
       "source_conflicts": 1,
-      "incomplete_reason": "ESPN player participation is UNKNOWN for one roster row in each of three team-game pairs; no missing steal values, player IDs or duplicate player-game keys were found. These sums remain incomplete rather than imputing participation.",
+      "incomplete_reason": "Three ESPN team-game sums are held because one player row has UNKNOWN participation status; no missing IDs/steals or duplicate keys.",
       "conflict": {
         "nba_game_id": "0022400802",
         "nba_team_id": "1610612759",
@@ -330,13 +330,33 @@
         "nba_team_box_steals": 12,
         "espn_team_box_steals": 11,
         "nba_player_sum_steals": 12,
-        "espn_player_sum_steals": 11
+        "espn_player_sum_steals": 11,
+        "player": {
+          "nba_player_id": "1630572",
+          "espn_athlete_id": "4278580",
+          "nba_steals": 2,
+          "espn_steals": 1
+        }
       },
-      "player_sum_internal_consistency": "BOTH_PROVIDERS_MATCH_THEIR_OWN_TEAM_BOX",
-      "status": "OPEN_PENDING_PBP_REVIEW"
+      "status": "OPEN_EVENT_LEVEL_DISAGREEMENT"
     },
     "normalization_policy": "No M:60 canonicalization or steals source selection until the single full-season field conflict is resolved or formally quarantined.",
-    "team_pairing_basis": "NBA Stats schedule home_team_id and away_team_id; require both teams for every affected game."
+    "team_pairing_basis": "NBA Stats schedule home_team_id and away_team_id; require both teams for every affected game.",
+    "play_by_play_review": {
+      "workflow_run_id": 52351424927,
+      "nba_stats_player_steal_events": 2,
+      "espn_player_steal_events": 1,
+      "nba_stats_events": [
+        "Q4 09:50",
+        "Q4 03:29"
+      ],
+      "espn_events": [
+        "Q4 03:29"
+      ],
+      "both_feeds_agree_with_own_boxscore": true,
+      "decision": "NO_SOURCE_WINNER_NO_NORMALIZATION"
+    },
+    "conflict_ledger": "data/jupiter_1_2_source_conflicts.json"
   },
   "pbp_conflict_probe": {
     "status": "SCHEMA_AND_EVENT_PROBE_COMPLETED",
