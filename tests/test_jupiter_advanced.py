@@ -27,6 +27,15 @@ class AdvancedMetricsTests(unittest.TestCase):
     def test_missing_team_denominators_withhold_usage(self):
         out=build_advanced_player_metrics(self.player,{"team_minutes_total":240})
         self.assertIsNone(out["usage_percentage"])
+    def test_partial_player_observation_blocks_usage(self):
+        player={"minutes":30,"games":2,"observations":{"field_goals_attempted":1,"free_throws_attempted":2,"turnovers":2},
+            "totals":{"field_goals_attempted":15,"free_throws_attempted":5,"turnovers":2}}
+        out=build_advanced_player_metrics(player,self.team,self.opponent)
+        self.assertIsNone(out["usage_percentage"])
+    def test_incomplete_team_context_blocks_usage(self):
+        team=dict(self.team,stat_coverage={"field_goals_attempted":{"known_player_rows":4,"played_player_rows":5}})
+        out=build_advanced_player_metrics(self.player,team,self.opponent)
+        self.assertIsNone(out["usage_percentage"])
     def test_overtime_game_duration_changes_pace_normalization(self):
         team=dict(self.team,game_minutes=53)
         out=build_advanced_player_metrics(self.player,team,self.opponent)
