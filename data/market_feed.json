@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "generated_at": "2026-12-28T13:19:27.373341+00:00",
+  "generated_at": "2026-12-28T13:24:54.726919+00:00",
   "timezone": "UTC",
   "sources": {
     "espn": {
@@ -16940,25 +16940,25 @@
       "marketMatched": true,
       "model": {
         "available": true,
-        "expected_pace": 100.38,
-        "home_adjusted_ortg": 110.2,
-        "away_adjusted_ortg": 110.74,
-        "projected_total": 221.78,
-        "predictive_mean": 221.78,
+        "expected_pace": 100.13,
+        "home_adjusted_ortg": 110.04,
+        "away_adjusted_ortg": 110.95,
+        "projected_total": 221.28,
+        "predictive_mean": 221.28,
         "predictive_std": 18.5,
-        "expected_margin": -0.54,
-        "p_ot": 0.11705,
+        "expected_margin": -0.91,
+        "p_ot": 0.115085,
         "ot_points_mean": 10.5,
         "ot_points_std": 5.5,
         "home_rest_days": 2,
         "away_rest_days": 3,
         "rest_adjustment_points": 0.0,
         "rest_note": "Repos mesuré; effet points non appliqué sans estimation historique validée.",
-        "over_probability_normal_pct": 42.487342,
-        "under_probability_pct": 57.512658,
+        "over_probability_normal_pct": 41.409977999999995,
+        "under_probability_pct": 58.590022,
         "probability_status": "OT_MIXTURE_PRIOR_NOT_EMPIRICALLY_CALIBRATED",
-        "under_probability_normal_pct": 57.51,
-        "edge_points": -4.72,
+        "under_probability_normal_pct": 58.59,
+        "edge_points": -5.22,
         "tier": "MODE CALIBRATION"
       },
       "homeBackToBack": false,
@@ -16988,25 +16988,25 @@
       "marketMatched": true,
       "model": {
         "available": true,
-        "expected_pace": 98.92,
-        "home_adjusted_ortg": 120.27,
-        "away_adjusted_ortg": 109.55,
-        "projected_total": 227.34,
-        "predictive_mean": 227.34,
+        "expected_pace": 99.08,
+        "home_adjusted_ortg": 118.8,
+        "away_adjusted_ortg": 109.07,
+        "projected_total": 225.78,
+        "predictive_mean": 225.78,
         "predictive_std": 18.5,
-        "expected_margin": 10.61,
-        "p_ot": 0.075461,
+        "expected_margin": 9.64,
+        "p_ot": 0.078546,
         "ot_points_mean": 10.5,
         "ot_points_std": 5.5,
         "home_rest_days": 4,
         "away_rest_days": 2,
         "rest_adjustment_points": 0.0,
         "rest_note": "Repos mesuré; effet points non appliqué sans estimation historique validée.",
-        "over_probability_normal_pct": 59.648191,
-        "under_probability_pct": 40.351809,
+        "over_probability_normal_pct": 56.45183,
+        "under_probability_pct": 43.548170000000006,
         "probability_status": "OT_MIXTURE_PRIOR_NOT_EMPIRICALLY_CALIBRATED",
-        "under_probability_normal_pct": 40.35,
-        "edge_points": 3.84,
+        "under_probability_normal_pct": 43.55,
+        "edge_points": 2.28,
         "tier": "MODE CALIBRATION"
       },
       "homeBackToBack": false,
@@ -17036,25 +17036,25 @@
       "marketMatched": true,
       "model": {
         "available": true,
-        "expected_pace": 99.01,
-        "home_adjusted_ortg": 113.57,
-        "away_adjusted_ortg": 118.47,
-        "projected_total": 229.73,
-        "predictive_mean": 229.73,
+        "expected_pace": 98.92,
+        "home_adjusted_ortg": 114.77,
+        "away_adjusted_ortg": 117.28,
+        "projected_total": 229.55,
+        "predictive_mean": 229.55,
         "predictive_std": 18.5,
-        "expected_margin": -4.85,
-        "p_ot": 0.09639,
+        "expected_margin": -2.48,
+        "p_ot": 0.107115,
         "ot_points_mean": 10.5,
         "ot_points_std": 5.5,
         "home_rest_days": 2,
         "away_rest_days": 1,
         "rest_adjustment_points": 0.0,
         "rest_note": "Repos mesuré; effet points non appliqué sans estimation historique validée.",
-        "over_probability_normal_pct": 72.419679,
-        "under_probability_pct": 27.580321,
+        "over_probability_normal_pct": 72.258471,
+        "under_probability_pct": 27.741529,
         "probability_status": "OT_MIXTURE_PRIOR_NOT_EMPIRICALLY_CALIBRATED",
-        "under_probability_normal_pct": 27.58,
-        "edge_points": 10.23,
+        "under_probability_normal_pct": 27.74,
+        "edge_points": 10.05,
         "tier": "MODE CALIBRATION"
       },
       "homeBackToBack": false,
@@ -17084,25 +17084,25 @@
       "marketMatched": true,
       "model": {
         "available": true,
-        "expected_pace": 100.91,
-        "home_adjusted_ortg": 111.24,
-        "away_adjusted_ortg": 110.85,
-        "projected_total": 224.13,
-        "predictive_mean": 224.13,
+        "expected_pace": 100.99,
+        "home_adjusted_ortg": 113.57,
+        "away_adjusted_ortg": 110.81,
+        "projected_total": 226.61,
+        "predictive_mean": 226.61,
         "predictive_std": 18.5,
-        "expected_margin": 0.4,
-        "p_ot": 0.117812,
+        "expected_margin": 2.79,
+        "p_ot": 0.105645,
         "ot_points_mean": 10.5,
         "ot_points_std": 5.5,
         "home_rest_days": 1,
         "away_rest_days": 1,
         "rest_adjustment_points": 0.0,
         "rest_note": "Repos mesuré; effet points non appliqué sans estimation historique validée.",
-        "over_probability_normal_pct": 45.321834,
-        "under_probability_pct": 54.678166,
+        "over_probability_normal_pct": 50.299150999999995,
+        "under_probability_pct": 49.700849000000005,
         "probability_status": "OT_MIXTURE_PRIOR_NOT_EMPIRICALLY_CALIBRATED",
-        "under_probability_normal_pct": 54.68,
-        "edge_points": -3.37,
+        "under_probability_normal_pct": 49.7,
+        "edge_points": -0.89,
         "tier": "MODE CALIBRATION"
       },
       "homeBackToBack": true,
@@ -17112,6 +17112,7 @@
   "team_ratings": {
     "LAC": {
       "games_sampled": 10,
+      "boxscore_games_sampled": 10,
       "sample_window": "last_10_completed",
       "points_for": 105.8,
       "points_against": 117.7,
@@ -17122,19 +17123,22 @@
         "ortg": 107.96819540156827,
         "drtg": 119.00675620161286,
         "pace": 101.53333333333335,
-        "games": 6
+        "games": 6,
+        "boxscore_games": 6
       },
       "away": {
         "ortg": 97.81622837467492,
         "drtg": 109.07399571897042,
         "pace": 102.6,
-        "games": 4
+        "games": 4,
+        "boxscore_games": 4
       },
       "last_game_date": "2026-12-28T02:00Z",
       "data_quality": "boxscore_derived"
     },
     "PHI": {
       "games_sampled": 10,
+      "boxscore_games_sampled": 10,
       "sample_window": "last_10_completed",
       "points_for": 106.0,
       "points_against": 113.1,
@@ -17145,19 +17149,22 @@
         "ortg": 107.5203138365061,
         "drtg": 114.29001418341429,
         "pace": 96.736,
-        "games": 5
+        "games": 5,
+        "boxscore_games": 5
       },
       "away": {
         "ortg": 111.83951132425405,
         "drtg": 117.29971149398247,
         "pace": 96.344,
-        "games": 5
+        "games": 5,
+        "boxscore_games": 5
       },
       "last_game_date": "2026-12-28T02:00Z",
       "data_quality": "boxscore_derived"
     },
     "LAL": {
       "games_sampled": 10,
+      "boxscore_games_sampled": 10,
       "sample_window": "last_10_completed",
       "points_for": 114.6,
       "points_against": 114.0,
@@ -17168,19 +17175,22 @@
         "ortg": 110.91022141075065,
         "drtg": 113.28293533958674,
         "pace": 99.76666666666667,
-        "games": 6
+        "games": 6,
+        "boxscore_games": 6
       },
       "away": {
         "ortg": 121.26859345300609,
         "drtg": 112.72755260689183,
         "pace": 99.68,
-        "games": 4
+        "games": 4,
+        "boxscore_games": 4
       },
       "last_game_date": "2026-12-28T02:00Z",
       "data_quality": "boxscore_derived"
     },
     "MEM": {
       "games_sampled": 10,
+      "boxscore_games_sampled": 10,
       "sample_window": "last_10_completed",
       "points_for": 113.8,
       "points_against": 108.7,
@@ -17191,19 +17201,22 @@
         "ortg": 117.1085291785025,
         "drtg": 114.8817642816591,
         "pace": 99.56000000000002,
-        "games": 7
+        "games": 7,
+        "boxscore_games": 7
       },
       "away": {
         "ortg": 105.93846803104644,
         "drtg": 101.40752073955984,
         "pace": 101.14666666666666,
-        "games": 3
+        "games": 3,
+        "boxscore_games": 3
       },
       "last_game_date": "2026-12-28T02:00Z",
       "data_quality": "boxscore_derived"
     },
     "GSW": {
       "games_sampled": 10,
+      "boxscore_games_sampled": 10,
       "sample_window": "last_10_completed",
       "points_for": 116.1,
       "points_against": 116.5,
@@ -17214,19 +17227,22 @@
         "ortg": 117.8082651767991,
         "drtg": 117.10417244874296,
         "pace": 100.25,
-        "games": 4
+        "games": 4,
+        "boxscore_games": 4
       },
       "away": {
         "ortg": 114.30636788900215,
         "drtg": 117.5326400105465,
         "pace": 100.39333333333333,
-        "games": 6
+        "games": 6,
+        "boxscore_games": 6
       },
       "last_game_date": "2026-12-28T01:30Z",
       "data_quality": "boxscore_derived"
     },
     "MIN": {
       "games_sampled": 10,
+      "boxscore_games_sampled": 10,
       "sample_window": "last_10_completed",
       "points_for": 112.3,
       "points_against": 113.3,
@@ -17237,19 +17253,22 @@
         "ortg": 112.36773330799156,
         "drtg": 117.0838973191562,
         "pace": 99.47999999999999,
-        "games": 5
+        "games": 5,
+        "boxscore_games": 5
       },
       "away": {
         "ortg": 112.42323810135895,
         "drtg": 108.2586508172893,
         "pace": 100.728,
-        "games": 5
+        "games": 5,
+        "boxscore_games": 5
       },
       "last_game_date": "2026-12-28T01:30Z",
       "data_quality": "boxscore_derived"
     },
     "DEN": {
       "games_sampled": 10,
+      "boxscore_games_sampled": 10,
       "sample_window": "last_10_completed",
       "points_for": 120.9,
       "points_against": 112.2,
@@ -17260,19 +17279,22 @@
         "ortg": 114.23133321572904,
         "drtg": 109.27737838932939,
         "pace": 101.1,
-        "games": 4
+        "games": 4,
+        "boxscore_games": 4
       },
       "away": {
         "ortg": 121.58889170639675,
         "drtg": 109.09207553942298,
         "pace": 102.48666666666668,
-        "games": 6
+        "games": 6,
+        "boxscore_games": 6
       },
       "last_game_date": "2026-12-28T01:00Z",
       "data_quality": "boxscore_derived"
     },
     "IND": {
       "games_sampled": 10,
+      "boxscore_games_sampled": 10,
       "sample_window": "last_10_completed",
       "points_for": 116.5,
       "points_against": 109.2,
@@ -17283,19 +17305,22 @@
         "ortg": 123.49747309773493,
         "drtg": 108.52416861792754,
         "pace": 98.84,
-        "games": 4
+        "games": 4,
+        "boxscore_games": 4
       },
       "away": {
         "ortg": 113.97555834215343,
         "drtg": 111.10287301503843,
         "pace": 98.89999999999999,
-        "games": 6
+        "games": 6,
+        "boxscore_games": 6
       },
       "last_game_date": "2026-12-28T01:00Z",
       "data_quality": "boxscore_derived"
     },
     "DET": {
       "games_sampled": 10,
+      "boxscore_games_sampled": 10,
       "sample_window": "last_10_completed",
       "points_for": 111.3,
       "points_against": 111.9,
@@ -17306,19 +17331,22 @@
         "ortg": 111.3936667272884,
         "drtg": 112.40766665993345,
         "pace": 97.84,
-        "games": 4
+        "games": 4,
+        "boxscore_games": 4
       },
       "away": {
         "ortg": 115.18358210133592,
         "drtg": 118.15093898616264,
         "pace": 98.23333333333333,
-        "games": 6
+        "games": 6,
+        "boxscore_games": 6
       },
       "last_game_date": "2026-12-28T00:00Z",
       "data_quality": "boxscore_derived"
     },
     "POR": {
       "games_sampled": 10,
+      "boxscore_games_sampled": 10,
       "sample_window": "last_10_completed",
       "points_for": 104.4,
       "points_against": 112.6,
@@ -17329,19 +17357,22 @@
         "ortg": 104.5103436895343,
         "drtg": 114.99304221483288,
         "pace": 99.61333333333334,
-        "games": 3
+        "games": 3,
+        "boxscore_games": 3
       },
       "away": {
         "ortg": 99.54160561126855,
         "drtg": 109.14796636760391,
         "pace": 105.23428571428572,
-        "games": 7
+        "games": 7,
+        "boxscore_games": 7
       },
       "last_game_date": "2026-12-28T00:00Z",
       "data_quality": "boxscore_derived"
     },
     "SAS": {
       "games_sampled": 10,
+      "boxscore_games_sampled": 10,
       "sample_window": "last_10_completed",
       "points_for": 107.1,
       "points_against": 99.3,
@@ -17352,19 +17383,22 @@
         "ortg": 115.25489850402593,
         "drtg": 103.06408503585453,
         "pace": 101.81,
-        "games": 4
+        "games": 4,
+        "boxscore_games": 4
       },
       "away": {
         "ortg": 103.59321792796574,
         "drtg": 99.97846431370964,
         "pace": 96.82666666666667,
-        "games": 6
+        "games": 6,
+        "boxscore_games": 6
       },
       "last_game_date": "2026-12-28T00:00Z",
       "data_quality": "boxscore_derived"
     },
     "ATL": {
       "games_sampled": 10,
+      "boxscore_games_sampled": 10,
       "sample_window": "last_10_completed",
       "points_for": 109.4,
       "points_against": 111.8,
@@ -17375,19 +17409,22 @@
         "ortg": 112.36522278986405,
         "drtg": 110.43252878538094,
         "pace": 96.41333333333334,
-        "games": 6
+        "games": 6,
+        "boxscore_games": 6
       },
       "away": {
         "ortg": 108.99358636692423,
         "drtg": 117.88049380586196,
         "pace": 101.86,
-        "games": 4
+        "games": 4,
+        "boxscore_games": 4
       },
       "last_game_date": "2026-12-28T00:00Z",
       "data_quality": "boxscore_derived"
     },
     "CLE": {
       "games_sampled": 10,
+      "boxscore_games_sampled": 10,
       "sample_window": "last_10_completed",
       "points_for": 112.6,
       "points_against": 115.1,
@@ -17398,19 +17435,22 @@
         "ortg": 113.31774808154539,
         "drtg": 112.90889287929973,
         "pace": 99.00666666666666,
-        "games": 6
+        "games": 6,
+        "boxscore_games": 6
       },
       "away": {
         "ortg": 117.03773542233344,
         "drtg": 120.61584509007528,
         "pace": 96.86,
-        "games": 4
+        "games": 4,
+        "boxscore_games": 4
       },
       "last_game_date": "2026-12-27T23:00Z",
       "data_quality": "boxscore_derived"
     },
     "WAS": {
       "games_sampled": 10,
+      "boxscore_games_sampled": 10,
       "sample_window": "last_10_completed",
       "points_for": 107.1,
       "points_against": 112.7,
@@ -17421,19 +17461,22 @@
         "ortg": 109.02351646899763,
         "drtg": 107.87889891437182,
         "pace": 98.88,
-        "games": 6
+        "games": 6,
+        "boxscore_games": 6
       },
       "away": {
         "ortg": 104.0779460439062,
         "drtg": 120.4984003494554,
         "pace": 101.71,
-        "games": 4
+        "games": 4,
+        "boxscore_games": 4
       },
       "last_game_date": "2026-12-27T23:00Z",
       "data_quality": "boxscore_derived"
     },
     "MIA": {
       "games_sampled": 10,
+      "boxscore_games_sampled": 10,
       "sample_window": "last_10_completed",
       "points_for": 115.6,
       "points_against": 115.8,
@@ -17444,19 +17487,22 @@
         "ortg": 117.55781284644465,
         "drtg": 111.33499121935621,
         "pace": 102.26285714285714,
-        "games": 7
+        "games": 7,
+        "boxscore_games": 7
       },
       "away": {
         "ortg": 103.4269768086361,
         "drtg": 120.10161688024425,
         "pace": 101.86666666666667,
-        "games": 3
+        "games": 3,
+        "boxscore_games": 3
       },
       "last_game_date": "2026-12-27T23:00Z",
       "data_quality": "boxscore_derived"
     },
     "CHA": {
       "games_sampled": 10,
+      "boxscore_games_sampled": 10,
       "sample_window": "last_10_completed",
       "points_for": 112.3,
       "points_against": 105.7,
@@ -17467,19 +17513,22 @@
         "ortg": 117.20333886669441,
         "drtg": 110.87263665893666,
         "pace": 93.86,
-        "games": 6
+        "games": 6,
+        "boxscore_games": 6
       },
       "away": {
         "ortg": 124.05819659798588,
         "drtg": 115.73406467689954,
         "pace": 93.73,
-        "games": 4
+        "games": 4,
+        "boxscore_games": 4
       },
       "last_game_date": "2026-12-27T23:00Z",
       "data_quality": "boxscore_derived"
     },
     "NYK": {
       "games_sampled": 10,
+      "boxscore_games_sampled": 10,
       "sample_window": "last_10_completed",
       "points_for": 107.6,
       "points_against": 108.3,
@@ -17490,19 +17539,22 @@
         "ortg": 112.08526004175323,
         "drtg": 111.05459767843118,
         "pace": 96.36,
-        "games": 4
+        "games": 4,
+        "boxscore_games": 4
       },
       "away": {
         "ortg": 111.06814549226776,
         "drtg": 111.37482893742794,
         "pace": 96.81333333333333,
-        "games": 6
+        "games": 6,
+        "boxscore_games": 6
       },
       "last_game_date": "2026-12-27T23:00Z",
       "data_quality": "boxscore_derived"
     },
     "BKN": {
       "games_sampled": 10,
+      "boxscore_games_sampled": 10,
       "sample_window": "last_10_completed",
       "points_for": 107.5,
       "points_against": 107.8,
@@ -17513,19 +17565,22 @@
         "ortg": 108.74430636924843,
         "drtg": 109.24431727878634,
         "pace": 98.955,
-        "games": 8
+        "games": 8,
+        "boxscore_games": 8
       },
       "away": {
         "ortg": 110.46421101299717,
         "drtg": 116.44004873084197,
         "pace": 96.94,
-        "games": 2
+        "games": 2,
+        "boxscore_games": 2
       },
       "last_game_date": "2026-12-27T23:00Z",
       "data_quality": "boxscore_derived"
     },
     "ORL": {
       "games_sampled": 10,
+      "boxscore_games_sampled": 10,
       "sample_window": "last_10_completed",
       "points_for": 111.3,
       "points_against": 104.1,
@@ -17536,19 +17591,22 @@
         "ortg": 117.97312383462413,
         "drtg": 110.30819197312836,
         "pace": 97.25714285714285,
-        "games": 7
+        "games": 7,
+        "boxscore_games": 7
       },
       "away": {
         "ortg": 106.98379717259519,
         "drtg": 101.26899660406661,
         "pace": 96.41333333333334,
-        "games": 3
+        "games": 3,
+        "boxscore_games": 3
       },
       "last_game_date": "2026-12-27T23:00Z",
       "data_quality": "boxscore_derived"
     },
     "MIL": {
       "games_sampled": 10,
+      "boxscore_games_sampled": 10,
       "sample_window": "last_10_completed",
       "points_for": 105.1,
       "points_against": 121.3,
@@ -17559,19 +17617,22 @@
         "ortg": 107.83819513547861,
         "drtg": 115.60736519024046,
         "pace": 99.49000000000001,
-        "games": 4
+        "games": 4,
+        "boxscore_games": 4
       },
       "away": {
         "ortg": 103.44944881096308,
         "drtg": 125.2301378473046,
         "pace": 100.17333333333333,
-        "games": 6
+        "games": 6,
+        "boxscore_games": 6
       },
       "last_game_date": "2026-12-27T23:00Z",
       "data_quality": "boxscore_derived"
     },
     "SAC": {
       "games_sampled": 10,
+      "boxscore_games_sampled": 10,
       "sample_window": "last_10_completed",
       "points_for": 108.5,
       "points_against": 117.8,
@@ -17582,19 +17643,22 @@
         "ortg": 110.50030326855402,
         "drtg": 114.48791674713115,
         "pace": 101.36,
-        "games": 4
+        "games": 4,
+        "boxscore_games": 4
       },
       "away": {
         "ortg": 105.74769458464243,
         "drtg": 117.38456020440447,
         "pace": 100.75999999999999,
-        "games": 6
+        "games": 6,
+        "boxscore_games": 6
       },
       "last_game_date": "2026-12-27T23:00Z",
       "data_quality": "boxscore_derived"
     },
     "UTA": {
       "games_sampled": 10,
+      "boxscore_games_sampled": 10,
       "sample_window": "last_10_completed",
       "points_for": 119.7,
       "points_against": 122.7,
@@ -17605,19 +17669,22 @@
         "ortg": 116.37433605460379,
         "drtg": 116.26872351608826,
         "pace": 105.09,
-        "games": 4
+        "games": 4,
+        "boxscore_games": 4
       },
       "away": {
         "ortg": 113.64495999243046,
         "drtg": 121.72229919651421,
         "pace": 104.2,
-        "games": 6
+        "games": 6,
+        "boxscore_games": 6
       },
       "last_game_date": "2026-12-27T23:00Z",
       "data_quality": "boxscore_derived"
     },
     "HOU": {
       "games_sampled": 10,
+      "boxscore_games_sampled": 10,
       "sample_window": "last_10_completed",
       "points_for": 116.6,
       "points_against": 110.4,
@@ -17628,19 +17695,22 @@
         "ortg": 114.02788896576207,
         "drtg": 111.39342341148878,
         "pace": 100.232,
-        "games": 5
+        "games": 5,
+        "boxscore_games": 5
       },
       "away": {
         "ortg": 118.39336427534889,
         "drtg": 107.32770262825298,
         "pace": 100.536,
-        "games": 5
+        "games": 5,
+        "boxscore_games": 5
       },
       "last_game_date": "2026-12-27T20:30Z",
       "data_quality": "boxscore_derived"
     },
     "OKC": {
       "games_sampled": 10,
+      "boxscore_games_sampled": 10,
       "sample_window": "last_10_completed",
       "points_for": 115.2,
       "points_against": 109.8,
@@ -17651,19 +17721,22 @@
         "ortg": 114.61291281533437,
         "drtg": 116.11616620792819,
         "pace": 100.3,
-        "games": 4
+        "games": 4,
+        "boxscore_games": 4
       },
       "away": {
         "ortg": 121.11303026692157,
         "drtg": 112.30601645235015,
         "pace": 95.44666666666667,
-        "games": 6
+        "games": 6,
+        "boxscore_games": 6
       },
       "last_game_date": "2026-12-27T20:30Z",
       "data_quality": "boxscore_derived"
     },
     "CHI": {
       "games_sampled": 10,
+      "boxscore_games_sampled": 10,
       "sample_window": "last_10_completed",
       "points_for": 115.2,
       "points_against": 113.5,
@@ -17674,19 +17747,22 @@
         "ortg": 113.78155226130063,
         "drtg": 111.8854759000139,
         "pace": 98.712,
-        "games": 5
+        "games": 5,
+        "boxscore_games": 5
       },
       "away": {
         "ortg": 116.95796635885344,
         "drtg": 112.07813170326635,
         "pace": 100.6,
-        "games": 5
+        "games": 5,
+        "boxscore_games": 5
       },
       "last_game_date": "2026-12-27T01:00Z",
       "data_quality": "boxscore_derived"
     },
     "DAL": {
       "games_sampled": 10,
+      "boxscore_games_sampled": 10,
       "sample_window": "last_10_completed",
       "points_for": 118.8,
       "points_against": 110.6,
@@ -17697,19 +17773,22 @@
         "ortg": 120.79968237281231,
         "drtg": 109.57110183505021,
         "pace": 98.04666666666667,
-        "games": 6
+        "games": 6,
+        "boxscore_games": 6
       },
       "away": {
         "ortg": 124.327101610435,
         "drtg": 117.7752351261616,
         "pace": 96.01,
-        "games": 4
+        "games": 4,
+        "boxscore_games": 4
       },
       "last_game_date": "2026-12-27T01:00Z",
       "data_quality": "boxscore_derived"
     },
     "PHX": {
       "games_sampled": 10,
+      "boxscore_games_sampled": 10,
       "sample_window": "last_10_completed",
       "points_for": 111.1,
       "points_against": 113.9,
@@ -17720,19 +17799,22 @@
         "ortg": 109.60760756090671,
         "drtg": 122.62664204890808,
         "pace": 97.62,
-        "games": 4
+        "games": 4,
+        "boxscore_games": 4
       },
       "away": {
         "ortg": 117.01619352553473,
         "drtg": 113.57283989967569,
         "pace": 97.20666666666666,
-        "games": 6
+        "games": 6,
+        "boxscore_games": 6
       },
       "last_game_date": "2026-12-27T01:00Z",
       "data_quality": "boxscore_derived"
     },
     "TOR": {
       "games_sampled": 10,
+      "boxscore_games_sampled": 10,
       "sample_window": "last_10_completed",
       "points_for": 106.2,
       "points_against": 112.4,
@@ -17743,19 +17825,22 @@
         "ortg": 109.31760923194794,
         "drtg": 110.70982240256993,
         "pace": 99.01,
-        "games": 4
+        "games": 4,
+        "boxscore_games": 4
       },
       "away": {
         "ortg": 105.78499531005217,
         "drtg": 118.19705092576886,
         "pace": 98.99333333333334,
-        "games": 6
+        "games": 6,
+        "boxscore_games": 6
       },
       "last_game_date": "2026-12-27T00:00Z",
       "data_quality": "boxscore_derived"
     },
     "NOP": {
       "games_sampled": 10,
+      "boxscore_games_sampled": 10,
       "sample_window": "last_10_completed",
       "points_for": 107.9,
       "points_against": 113.1,
@@ -17766,19 +17851,22 @@
         "ortg": 104.54300819614252,
         "drtg": 113.66760027141169,
         "pace": 100.27333333333333,
-        "games": 6
+        "games": 6,
+        "boxscore_games": 6
       },
       "away": {
         "ortg": 110.76985743370336,
         "drtg": 111.08800835916117,
         "pace": 101.75,
-        "games": 4
+        "games": 4,
+        "boxscore_games": 4
       },
       "last_game_date": "2026-12-26T23:00Z",
       "data_quality": "boxscore_derived"
     },
     "BOS": {
       "games_sampled": 10,
+      "boxscore_games_sampled": 10,
       "sample_window": "last_10_completed",
       "points_for": 119.0,
       "points_against": 103.9,
@@ -17789,20 +17877,22 @@
         "ortg": 119.93142413417584,
         "drtg": 102.056787110002,
         "pace": 100.98285714285714,
-        "games": 7
+        "games": 7,
+        "boxscore_games": 7
       },
       "away": {
         "ortg": 116.90569057016474,
         "drtg": 104.4089959186926,
         "pace": 97.82666666666667,
-        "games": 3
+        "games": 3,
+        "boxscore_games": 3
       },
       "last_game_date": "2026-12-25T19:30Z",
       "data_quality": "boxscore_derived"
     }
   },
   "backtest": {
-    "generated_at": "2026-12-28T13:19:32.688146+00:00",
+    "generated_at": "2026-12-28T13:25:04.864001+00:00",
     "status": "calibration",
     "sample_size": 0,
     "edge_thresholds": {
