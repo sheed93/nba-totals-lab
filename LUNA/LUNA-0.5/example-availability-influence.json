@@ -1,0 +1,48 @@
+{
+  "influence_id": "example-availability-001",
+  "schema_version": "0.5",
+  "scope": {
+    "scope_type": "game",
+    "game_id": "ILLUSTRATIVE_GAME",
+    "team_id": "ILLUSTRATIVE_TEAM",
+    "player_id": "ILLUSTRATIVE_PLAYER"
+  },
+  "evidence_signal_ids": ["example-official-status-001"],
+  "mechanism": {
+    "description": "A confirmed absence changes expected minutes and may redistribute creation and defensive responsibilities.",
+    "target_variable": "expected_player_minutes",
+    "confidence": 8,
+    "confounders": ["replacement lineup", "opponent matchup", "other player availability", "coach rotation choice"]
+  },
+  "estimate": {
+    "status": "not_estimable",
+    "unit": "minutes",
+    "point_estimate": null,
+    "lower_bound": null,
+    "upper_bound": null,
+    "standard_error": null,
+    "sample_size": null,
+    "baseline_definition": null,
+    "scenario_weights": null,
+    "notes": "Illustrative contract example only. No real player, game, or numerical effect is asserted. A valid estimate requires pre-game lineup and minutes data."
+  },
+  "evidence_quality": {
+    "confidence": 10,
+    "source_tiers": ["A"],
+    "freshness_seconds": 0,
+    "unresolved_conflicts": false
+  },
+  "validation": {
+    "maturity": "exploratory",
+    "evaluation_id": null,
+    "out_of_sample_metric_delta": null,
+    "calibration_status": "not_evaluated",
+    "leakage_check_passed": null
+  },
+  "lifecycle": {
+    "created_at": "2026-12-28T00:00:00Z",
+    "expires_at": null,
+    "model_version": "none",
+    "feature_version": "0.5-draft"
+  }
+}
