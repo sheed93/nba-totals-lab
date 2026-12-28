@@ -198,5 +198,26 @@
     "normalized_facts_written": 0,
     "forecasts_released": false,
     "first_asset_downloaded_at_utc": "2026-12-28T17:08:28.735849+00:00"
+  },
+  "pbp_conflict_probe": {
+    "status": "TARGETED_2024_25_PBP_SCHEMA_PROBE_CI_PENDING",
+    "target": {
+      "nba_game_id": "0022400802",
+      "nba_player_id": "1630572",
+      "espn_game_id": "401705368",
+      "espn_athlete_id": "4278580"
+    },
+    "assets": {
+      "nba_stats": {
+        "release_tag": "nba_stats_pbp",
+        "file_name": "nba_play_by_play_2025.parquet"
+      },
+      "espn": {
+        "release_tag": "espn_nba_pbp",
+        "file_name": "play_by_play_2025.parquet"
+      }
+    },
+    "purpose": "Inspect actual source event schemas and target-game events before defining any steal-event attribution logic.",
+    "policy": "Raw-only probe; no normalization, no inferred player credit, no source winner."
   }
 }
