@@ -302,14 +302,20 @@ def capture_ledger(games, now):
                  "home_back_to_back":g.get("homeBackToBack"),"away_back_to_back":g.get("awayBackToBack"),
                  "probability_status":model.get("probability_status"),"data_freshness_utc":model.get("data_freshness_utc")}
             append_once(LEDGER,row,["match_id","capture_slot","event_type"])
-    if window=="settlement":
-        ledger=read_jsonl(LEDGER); predictions={}
+    # Reconcile completed games on every run, not only the 05:00 UTC window.
+    # append_once keeps this safe and idempotent when the same final is seen again.
+    ledger=read_jsonl(LEDGER); predictions={}
         for r in ledger:
             if r.get("event_type")!="prediction": continue
             mid=r.get("match_id")
             if not mid: continue
             old=predictions.get(mid)
-            # Evaluate the latest pregame forecast available before tipoff, not a future or live update.
+            # Strictly exclude malformed, live, or post-tipoff forecasts from evaluation.
+            try:
+                tipoff=datetime.fromisoformat(str(r.get("game_date") or "").replace("Z","+00:00"))
+                captured=datetime.fromisoformat(str(r.get("captured_at") or "").replace("Z","+00:00"))
+                if captured>=tipoff: continue
+            except (TypeError,ValueError): continue
             if old is None or str(r.get("captured_at") or "")>str(old.get("captured_at") or ""):
                 predictions[mid]=r
         completed={g["id"]:g for g in games if g.get("completed")}
@@ -327,7 +333,10 @@ def capture_ledger(games, now):
             if line is not None:
                 result="PUSH" if actual==line else ("WIN" if (actual>line)==(projected>line) else "LOSS")
                 close=[x for x in snaps if x.get("match_id")==mid and x.get("market_line") is not None]
-                close=[x for x in close if str(x.get("captured_at") or "")>str(pred.get("captured_at") or "")]
+                # CLV close must be observed after entry but strictly before scheduled tipoff.
+                try: tipoff_iso=datetime.fromisoformat(str(pred["game_date"]).replace("Z","+00:00"))
+                except (KeyError,TypeError,ValueError): tipoff_iso=None
+                close=[x for x in close if str(x.get("captured_at") or "")>str(pred.get("captured_at") or "") and tipoff_iso is not None and datetime.fromisoformat(str(x.get("captured_at") or "").replace("Z","+00:00"))<tipoff_iso]
                 if close:
                     close.sort(key=lambda x:str(x.get("captured_at") or ""))
                     closing_line=close[-1].get("market_line")
