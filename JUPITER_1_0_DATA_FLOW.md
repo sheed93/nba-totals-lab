@@ -32,3 +32,6 @@ This is the ingestion and parsing framework, not a live provider connector. Prov
 
 ## Version
 This work remains inside JUPITER 1.0 candidate scope. It does not change VÉNUS or NEPTUNE.
+
+## Statistical semantics hardening
+The normalized fact schema now includes participation status and a broader boxscore stat vocabulary. Plus-minus is signed and may be negative; all count statistics remain non-negative. Missing values remain null. This distinction is tested in the historical store.
