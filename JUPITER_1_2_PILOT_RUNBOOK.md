@@ -161,3 +161,18 @@ The player crosswalk method for these records is `exact_name` with reported conf
 CI: https://github.com/sheed93/nba-totals-lab/actions/runs/52348919353
 
 **Decision:** the 2024-25 evidence strongly supports interpreting M:60 as a rounded-up minute display for this provider/season. JUPITER has not applied a global normalization rule, written normalized facts, or selected a winning source. The single steals conflict remains open for a targeted play-by-play/third-source review.
+
+
+## ESPN cross-check execution
+
+The next controlled CI pass downloads only four ESPN assets for the 2024-25 ending-year season:
+- ESPN player boxscores;
+- NBA↔ESPN schedule crosswalk;
+- NBA↔ESPN player crosswalk;
+- NBA↔ESPN team crosswalk.
+
+The comparison is exact-ID only. The NBA schedule/game and player/team crosswalks must agree on the ESPN team ID, and the ESPN player-box row must independently carry that same team ID. Ambiguous mappings, duplicate ESPN player-game rows, missing rows and statistic disagreements remain explicit review outcomes.
+
+The first target is every NBA Stats M:60 row in the 2024-25 regular season, with a separate count for the original 2024-10-22 to 2024-11-30 pilot window. The report also compares points, rebounds, assists, steals, blocks, 3PM and 3PA. A candidate minute rounding match is evidence for review only; it does not rewrite the NBA Stats value or select a winning source.
+
+The CI runner archives the four exact ESPN raw assets into the same SQLite archive as the NBA Stats pilot. In CI that archive is ephemeral. The JSON report and source manifest are published as workflow artifacts; a persistent local archive requires running the documented scripts locally.
