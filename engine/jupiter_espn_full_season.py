@@ -118,6 +118,13 @@ def audit_full_season_player_boxscores(
     counts = Counter()
     field_counts = {name: Counter() for name in [field for field, _ in STAT_FIELDS] + ["minutes"]}
     minute_formats = Counter()
+    nba_key_counts = Counter(
+        (_id(row.get("game_id")), _id(row.get("person_id")), _id(row.get("team_id")))
+        for row in nba
+    )
+    m60_total = sum(
+        1 for row in nba if str(row.get("minutes") or "").strip().endswith(":60")
+    )
     method_counts = {name: Counter() for name in ("schedule", "player", "team")}
     participation_counts = {"nba_comment": Counter(), "espn_did_not_play": Counter()}
     conflicts = []
