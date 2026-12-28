@@ -1,0 +1,33 @@
+{
+  "schema_version": "jupiter-runtime-status-1.2",
+  "project": "JUPITER",
+  "release": "1.2",
+  "branch": "jupiter-1.2-data-flow",
+  "operational_state": "INGESTION_FRAMEWORK_READY_PROVIDER_ACTIVATION_BLOCKED",
+  "historical_archive": {
+    "population": "NOT_VERIFIED",
+    "expected_game_denominator": null,
+    "league_completeness": "NOT_ESTABLISHED",
+    "raw_payloads_loaded": null,
+    "ingestion_batches_loaded": null,
+    "player_game_facts_loaded": null,
+    "team_game_scores_loaded": null
+  },
+  "provider_activation": {
+    "sportradar": "NOT_CONNECTED_LICENSE_AND_VERIFIED_ADAPTER_REQUIRED",
+    "sportsdataio": "NOT_CONNECTED_LICENSE_AND_VERIFIED_ADAPTER_REQUIRED",
+    "espn": "REFERENCE_ONLY_UNVERIFIED",
+    "nba_stats": "REFERENCE_ONLY_UNVERIFIED",
+    "polymarket": "SEPARATE_MARKET_DATA_NOT_OUTCOME_SOURCE"
+  },
+  "capabilities_added": [
+    "DETERMINISTIC_BACKFILL_PLAN",
+    "PAGINATION_RECEIPT_CONTRACT",
+    "SOURCE_ACTIVATION_AUDIT",
+    "DATA_READINESS_GATE",
+    "OBSERVED_COVERAGE_ONLY"
+  ],
+  "prediction_release_gate": "CLOSED_UNTIL_CHRONOLOGICAL_BACKTEST_AND_CALIBRATION",
+  "network_requests_made_by_jupiter_1_2_planner": 0,
+  "notes": "This status file records configuration state only. It is not a claim that historical data has been loaded or that provider access is active."
+}
