@@ -4,6 +4,12 @@ on:
   schedule:
     - cron: "*/15 * * * *"
   workflow_dispatch:
+  push:
+    paths:
+      - "engine/settlement_monitor.py"
+      - "engine/calibration_engine.py"
+      - "tests/**"
+      - ".github/workflows/settlement_monitor.yml"
 
 permissions:
   contents: write
