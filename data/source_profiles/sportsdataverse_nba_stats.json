@@ -223,7 +223,7 @@
     }
   },
   "pbp_conflict_probe": {
-    "status": "TARGETED_2024_25_PBP_SCHEMA_PROBE_PENDING_AFTER_SCHEDULE_PIN_REFRESH",
+    "status": "PBP_SCHEMA_PROBE_PENDING_AFTER_REBUILT_SCHEDULE_PIN",
     "target": {
       "nba_game_id": "0022400802",
       "nba_player_id": "1630572",
@@ -233,7 +233,8 @@
     "assets": {
       "nba_stats": {
         "release_tag": "nba_stats_pbp",
-        "file_name": "nba_play_by_play_2025.parquet"
+        "file_name": "nba_play_by_play_2025.parquet",
+        "commit_pin": "nba_stats_pbp release tag, season 2025"
       },
       "espn": {
         "release_tag": "espn_nba_pbp",
