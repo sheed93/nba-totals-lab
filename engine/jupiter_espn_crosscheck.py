@@ -326,18 +326,30 @@ def _int_or_none(value: Any) -> int | None:
 
 
 def _sum_player_stat(rows: list[dict[str, Any]], game_field: str, team_field: str,
-                     game_id: str, team_id: str, stat_field: str) -> dict[str, Any]:
+                     player_field: str, game_id: str, team_id: str,
+                     stat_field: str) -> dict[str, Any]:
     selected = [
         row for row in rows
         if _key(row.get(game_field)) == game_id and _key(row.get(team_field)) == team_id
     ]
     values = [_int_or_none(row.get(stat_field)) for row in selected]
-    missing_count = sum(value is None for value in values)
+    player_ids = [_key(row.get(player_field)) for row in selected]
+    id_counts = Counter(player_id for player_id in player_ids if player_id is not None)
+    missing_id_count = sum(player_id is None for player_id in player_ids)
+    duplicate_key_count = sum(count - 1 for count in id_counts.values() if count > 1)
+    missing_value_count = sum(value is None for value in values)
+    complete = (
+        bool(selected)
+        and missing_id_count == 0
+        and duplicate_key_count == 0
+        and missing_value_count == 0
+    )
     return {
         "row_count": len(selected),
-        "missing_value_count": missing_count,
-        "sum": sum(value for value in values if value is not None)
-        if selected and missing_count == 0 else None,
+        "missing_player_id_count": missing_id_count,
+        "duplicate_player_key_count": duplicate_key_count,
+        "missing_value_count": missing_value_count,
+        "sum": sum(values) if complete else None,
     }
 
 
@@ -429,10 +441,10 @@ def audit_team_steals_for_m60_games(
                 nba_team_steals = _int_or_none(nba_box[0].get("steals"))
                 espn_team_steals = _int_or_none(espn_box[0].get("steals"))
                 nba_player_sum = _sum_player_stat(
-                    nba_players, "game_id", "team_id", nba_game_id, nba_team_id, "steals"
+                    nba_players, "game_id", "team_id", "person_id", nba_game_id, nba_team_id, "steals"
                 )
                 espn_player_sum = _sum_player_stat(
-                    espn_players, "game_id", "team_id", espn_game_id, espn_team_id, "steals"
+                    espn_players, "game_id", "team_id", "athlete_id", espn_game_id, espn_team_id, "steals"
                 )
                 item.update({
                     "nba_team_box_steals": nba_team_steals,
@@ -443,6 +455,10 @@ def audit_team_steals_for_m60_games(
                     "espn_player_row_count": espn_player_sum["row_count"],
                     "nba_player_rows_missing_steals": nba_player_sum["missing_value_count"],
                     "espn_player_rows_missing_steals": espn_player_sum["missing_value_count"],
+                    "nba_player_rows_missing_ids": nba_player_sum["missing_player_id_count"],
+                    "espn_player_rows_missing_ids": espn_player_sum["missing_player_id_count"],
+                    "nba_duplicate_player_game_keys": nba_player_sum["duplicate_player_key_count"],
+                    "espn_duplicate_player_game_keys": espn_player_sum["duplicate_player_key_count"],
                     "team_steals_match": (
                         None if nba_team_steals is None or espn_team_steals is None
                         else nba_team_steals == espn_team_steals
