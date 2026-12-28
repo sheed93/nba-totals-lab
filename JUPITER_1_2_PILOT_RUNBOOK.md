@@ -191,3 +191,16 @@ For all 50 game-team pairs containing an M:60 player row, JUPITER compared NBA S
 Both providers are internally consistent for this game, but disagree with each other by one team steal. JUPITER therefore does not choose a winner. The conflict is now isolated to a specific player, game and field and is ready for event-level play-by-play review.
 
 CI: https://github.com/sheed93/nba-totals-lab/actions/runs/52349486336
+
+
+### Crosswalk and comparison quality controls
+
+The ESPN exact-ID comparison now reports, separately for schedule, player and team crosswalks:
+- missing source or target IDs;
+- missing match method or match confidence;
+- invalid or out-of-range match confidence;
+- duplicate exact pairs versus genuinely ambiguous one-to-many mappings.
+
+Duplicate copies of the same ID pair are measured but do not create a false ambiguity. Multiple target IDs for one source ID block the join. The comparison also requires the ESPN player-box team ID to agree with both the player crosswalk's ESPN team and the NBA-to-ESPN team crosswalk. An ESPN DNP flag against a nonzero NBA minutes row is retained as a participation conflict.
+
+Integer statistics compare by numeric value, so 18 and 18.0 are equivalent. Missing or nonnumeric values remain incomplete rather than being forced to zero. These checks do not promote a source or normalize a canonical fact.
