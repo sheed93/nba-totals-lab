@@ -14,6 +14,8 @@ class JupiterConflictRegistryTests(unittest.TestCase):
         self.assertEqual(ledger["schema_version"], "jupiter-source-conflict-ledger-1.0")
         self.assertEqual(len(ledger["conflicts"]), 1)
         conflict = ledger["conflicts"][0]
+        self.assertEqual(ledger["evidence_workflow_run_id"], 52351424927)
+        self.assertEqual(ledger["evidence_artifact"]["id"], 18073577545)
         self.assertEqual(conflict["field"], "steals")
         self.assertEqual(conflict["status"], "OPEN_SOURCE_EVENT_DISAGREEMENT")
         self.assertEqual(conflict["resolution"], "UNRESOLVED_NO_SOURCE_WINNER")
