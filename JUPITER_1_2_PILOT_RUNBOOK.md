@@ -297,3 +297,17 @@ The exact-ID participation diagnostic is now wired to the ESPN→NBA player cros
 ### Whole-minute versus MM:SS precision
 
 ESPN player-box minutes are exposed as Float64 but originate from integer display-minute values in the raw ESPN payload. NBA Stats stores MM:SS. JUPITER therefore no longer counts a raw-format difference as a minute mismatch. The full-season report separately measures exact decimal matches and candidate matches under floor, nearest-half-up and ceiling whole-minute interpretations. It does not select a rounding convention until the observed distribution and provider semantics support one. The M:60 cases remain a separate, explicit rounding-overflow diagnostic.
+
+
+## Full-season player reconciliation findings — 2024-25
+
+The full-season exact-crosswalk pass matched 32,515 NBA Stats player-game-team rows to ESPN rows. No duplicate NBA player-game-team keys were found. The player-stat comparison found five disagreements:
+- 2 assists disagreements involving two players in the same OKC team-game (the two values are offset by one);
+- 2 blocks disagreements involving two Phoenix players in one game;
+- 1 steals disagreement for Mamukelashvili in Spurs vs Detroit.
+
+All other compared counting fields matched when both providers supplied a value. No values were normalized or selected as canonical.
+
+Minutes require a separate precision interpretation. ESPN supplied 26,306 integer-minute values and 6,209 missing values; NBA Stats supplied 26,256 ordinary MM:SS values, 50 M:60 values and 6,209 missing values. Of the 25,804 ordinary rows where ESPN had whole minutes and NBA Stats had MM:SS, 25,744 match the nearest-half-up candidate, 12,643 match floor and 13,161 match ceiling (candidate counts overlap). There are no rows outside all three whole-minute candidates. All 50 M:60 rows match the NBA next-minute candidate. The rounding convention is not yet selected.
+
+The published player crosswalk method counts are 32,497 exact_name, 19 espn_id_carry and 18 name_order. Joins remain ID-based at runtime; the 18 name_order mappings are surfaced for explicit review rather than treated as unquestioned canonical identity.
