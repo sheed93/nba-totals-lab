@@ -1,6 +1,720 @@
 {
-  "generated_at": "2026-12-28T12:56:42.042556+00:00",
+  "generated_at": "2026-12-28T12:57:18.100390+00:00",
   "source": "ESPN game summaries/boxscores",
   "season_start": "20261001",
-  "teams": {}
+  "teams": {
+    "LAC": {
+      "games_sampled": 10,
+      "sample_window": "last_10_completed",
+      "points_for": 105.8,
+      "points_against": 117.7,
+      "pace": null,
+      "ortg": null,
+      "drtg": null,
+      "home": {
+        "ortg": null,
+        "drtg": null,
+        "pace": null,
+        "games": 6
+      },
+      "away": {
+        "ortg": null,
+        "drtg": null,
+        "pace": null,
+        "games": 4
+      },
+      "last_game_date": "2026-12-28T02:00Z",
+      "data_quality": "points_only"
+    },
+    "PHI": {
+      "games_sampled": 10,
+      "sample_window": "last_10_completed",
+      "points_for": 106.0,
+      "points_against": 113.1,
+      "pace": null,
+      "ortg": null,
+      "drtg": null,
+      "home": {
+        "ortg": null,
+        "drtg": null,
+        "pace": null,
+        "games": 5
+      },
+      "away": {
+        "ortg": null,
+        "drtg": null,
+        "pace": null,
+        "games": 5
+      },
+      "last_game_date": "2026-12-28T02:00Z",
+      "data_quality": "points_only"
+    },
+    "LAL": {
+      "games_sampled": 10,
+      "sample_window": "last_10_completed",
+      "points_for": 114.6,
+      "points_against": 114.0,
+      "pace": null,
+      "ortg": null,
+      "drtg": null,
+      "home": {
+        "ortg": null,
+        "drtg": null,
+        "pace": null,
+        "games": 6
+      },
+      "away": {
+        "ortg": null,
+        "drtg": null,
+        "pace": null,
+        "games": 4
+      },
+      "last_game_date": "2026-12-28T02:00Z",
+      "data_quality": "points_only"
+    },
+    "MEM": {
+      "games_sampled": 10,
+      "sample_window": "last_10_completed",
+      "points_for": 113.8,
+      "points_against": 108.7,
+      "pace": null,
+      "ortg": null,
+      "drtg": null,
+      "home": {
+        "ortg": null,
+        "drtg": null,
+        "pace": null,
+        "games": 7
+      },
+      "away": {
+        "ortg": null,
+        "drtg": null,
+        "pace": null,
+        "games": 3
+      },
+      "last_game_date": "2026-12-28T02:00Z",
+      "data_quality": "points_only"
+    },
+    "GS": {
+      "games_sampled": 10,
+      "sample_window": "last_10_completed",
+      "points_for": 116.1,
+      "points_against": 116.5,
+      "pace": null,
+      "ortg": null,
+      "drtg": null,
+      "home": {
+        "ortg": null,
+        "drtg": null,
+        "pace": null,
+        "games": 4
+      },
+      "away": {
+        "ortg": null,
+        "drtg": null,
+        "pace": null,
+        "games": 6
+      },
+      "last_game_date": "2026-12-28T01:30Z",
+      "data_quality": "points_only"
+    },
+    "MIN": {
+      "games_sampled": 10,
+      "sample_window": "last_10_completed",
+      "points_for": 112.3,
+      "points_against": 113.3,
+      "pace": null,
+      "ortg": null,
+      "drtg": null,
+      "home": {
+        "ortg": null,
+        "drtg": null,
+        "pace": null,
+        "games": 5
+      },
+      "away": {
+        "ortg": null,
+        "drtg": null,
+        "pace": null,
+        "games": 5
+      },
+      "last_game_date": "2026-12-28T01:30Z",
+      "data_quality": "points_only"
+    },
+    "DEN": {
+      "games_sampled": 10,
+      "sample_window": "last_10_completed",
+      "points_for": 120.9,
+      "points_against": 112.2,
+      "pace": null,
+      "ortg": null,
+      "drtg": null,
+      "home": {
+        "ortg": null,
+        "drtg": null,
+        "pace": null,
+        "games": 4
+      },
+      "away": {
+        "ortg": null,
+        "drtg": null,
+        "pace": null,
+        "games": 6
+      },
+      "last_game_date": "2026-12-28T01:00Z",
+      "data_quality": "points_only"
+    },
+    "IND": {
+      "games_sampled": 10,
+      "sample_window": "last_10_completed",
+      "points_for": 116.5,
+      "points_against": 109.2,
+      "pace": null,
+      "ortg": null,
+      "drtg": null,
+      "home": {
+        "ortg": null,
+        "drtg": null,
+        "pace": null,
+        "games": 4
+      },
+      "away": {
+        "ortg": null,
+        "drtg": null,
+        "pace": null,
+        "games": 6
+      },
+      "last_game_date": "2026-12-28T01:00Z",
+      "data_quality": "points_only"
+    },
+    "DET": {
+      "games_sampled": 10,
+      "sample_window": "last_10_completed",
+      "points_for": 111.3,
+      "points_against": 111.9,
+      "pace": null,
+      "ortg": null,
+      "drtg": null,
+      "home": {
+        "ortg": null,
+        "drtg": null,
+        "pace": null,
+        "games": 4
+      },
+      "away": {
+        "ortg": null,
+        "drtg": null,
+        "pace": null,
+        "games": 6
+      },
+      "last_game_date": "2026-12-28T00:00Z",
+      "data_quality": "points_only"
+    },
+    "POR": {
+      "games_sampled": 10,
+      "sample_window": "last_10_completed",
+      "points_for": 104.4,
+      "points_against": 112.6,
+      "pace": null,
+      "ortg": null,
+      "drtg": null,
+      "home": {
+        "ortg": null,
+        "drtg": null,
+        "pace": null,
+        "games": 3
+      },
+      "away": {
+        "ortg": null,
+        "drtg": null,
+        "pace": null,
+        "games": 7
+      },
+      "last_game_date": "2026-12-28T00:00Z",
+      "data_quality": "points_only"
+    },
+    "SA": {
+      "games_sampled": 10,
+      "sample_window": "last_10_completed",
+      "points_for": 107.1,
+      "points_against": 99.3,
+      "pace": null,
+      "ortg": null,
+      "drtg": null,
+      "home": {
+        "ortg": null,
+        "drtg": null,
+        "pace": null,
+        "games": 4
+      },
+      "away": {
+        "ortg": null,
+        "drtg": null,
+        "pace": null,
+        "games": 6
+      },
+      "last_game_date": "2026-12-28T00:00Z",
+      "data_quality": "points_only"
+    },
+    "ATL": {
+      "games_sampled": 10,
+      "sample_window": "last_10_completed",
+      "points_for": 109.4,
+      "points_against": 111.8,
+      "pace": null,
+      "ortg": null,
+      "drtg": null,
+      "home": {
+        "ortg": null,
+        "drtg": null,
+        "pace": null,
+        "games": 6
+      },
+      "away": {
+        "ortg": null,
+        "drtg": null,
+        "pace": null,
+        "games": 4
+      },
+      "last_game_date": "2026-12-28T00:00Z",
+      "data_quality": "points_only"
+    },
+    "CLE": {
+      "games_sampled": 10,
+      "sample_window": "last_10_completed",
+      "points_for": 112.6,
+      "points_against": 115.1,
+      "pace": null,
+      "ortg": null,
+      "drtg": null,
+      "home": {
+        "ortg": null,
+        "drtg": null,
+        "pace": null,
+        "games": 6
+      },
+      "away": {
+        "ortg": null,
+        "drtg": null,
+        "pace": null,
+        "games": 4
+      },
+      "last_game_date": "2026-12-27T23:00Z",
+      "data_quality": "points_only"
+    },
+    "WSH": {
+      "games_sampled": 10,
+      "sample_window": "last_10_completed",
+      "points_for": 107.1,
+      "points_against": 112.7,
+      "pace": null,
+      "ortg": null,
+      "drtg": null,
+      "home": {
+        "ortg": null,
+        "drtg": null,
+        "pace": null,
+        "games": 6
+      },
+      "away": {
+        "ortg": null,
+        "drtg": null,
+        "pace": null,
+        "games": 4
+      },
+      "last_game_date": "2026-12-27T23:00Z",
+      "data_quality": "points_only"
+    },
+    "MIA": {
+      "games_sampled": 10,
+      "sample_window": "last_10_completed",
+      "points_for": 115.6,
+      "points_against": 115.8,
+      "pace": null,
+      "ortg": null,
+      "drtg": null,
+      "home": {
+        "ortg": null,
+        "drtg": null,
+        "pace": null,
+        "games": 7
+      },
+      "away": {
+        "ortg": null,
+        "drtg": null,
+        "pace": null,
+        "games": 3
+      },
+      "last_game_date": "2026-12-27T23:00Z",
+      "data_quality": "points_only"
+    },
+    "CHA": {
+      "games_sampled": 10,
+      "sample_window": "last_10_completed",
+      "points_for": 112.3,
+      "points_against": 105.7,
+      "pace": null,
+      "ortg": null,
+      "drtg": null,
+      "home": {
+        "ortg": null,
+        "drtg": null,
+        "pace": null,
+        "games": 6
+      },
+      "away": {
+        "ortg": null,
+        "drtg": null,
+        "pace": null,
+        "games": 4
+      },
+      "last_game_date": "2026-12-27T23:00Z",
+      "data_quality": "points_only"
+    },
+    "NY": {
+      "games_sampled": 10,
+      "sample_window": "last_10_completed",
+      "points_for": 107.6,
+      "points_against": 108.3,
+      "pace": null,
+      "ortg": null,
+      "drtg": null,
+      "home": {
+        "ortg": null,
+        "drtg": null,
+        "pace": null,
+        "games": 4
+      },
+      "away": {
+        "ortg": null,
+        "drtg": null,
+        "pace": null,
+        "games": 6
+      },
+      "last_game_date": "2026-12-27T23:00Z",
+      "data_quality": "points_only"
+    },
+    "BKN": {
+      "games_sampled": 10,
+      "sample_window": "last_10_completed",
+      "points_for": 107.5,
+      "points_against": 107.8,
+      "pace": null,
+      "ortg": null,
+      "drtg": null,
+      "home": {
+        "ortg": null,
+        "drtg": null,
+        "pace": null,
+        "games": 8
+      },
+      "away": {
+        "ortg": null,
+        "drtg": null,
+        "pace": null,
+        "games": 2
+      },
+      "last_game_date": "2026-12-27T23:00Z",
+      "data_quality": "points_only"
+    },
+    "ORL": {
+      "games_sampled": 10,
+      "sample_window": "last_10_completed",
+      "points_for": 111.3,
+      "points_against": 104.1,
+      "pace": null,
+      "ortg": null,
+      "drtg": null,
+      "home": {
+        "ortg": null,
+        "drtg": null,
+        "pace": null,
+        "games": 7
+      },
+      "away": {
+        "ortg": null,
+        "drtg": null,
+        "pace": null,
+        "games": 3
+      },
+      "last_game_date": "2026-12-27T23:00Z",
+      "data_quality": "points_only"
+    },
+    "MIL": {
+      "games_sampled": 10,
+      "sample_window": "last_10_completed",
+      "points_for": 105.1,
+      "points_against": 121.3,
+      "pace": null,
+      "ortg": null,
+      "drtg": null,
+      "home": {
+        "ortg": null,
+        "drtg": null,
+        "pace": null,
+        "games": 4
+      },
+      "away": {
+        "ortg": null,
+        "drtg": null,
+        "pace": null,
+        "games": 6
+      },
+      "last_game_date": "2026-12-27T23:00Z",
+      "data_quality": "points_only"
+    },
+    "SAC": {
+      "games_sampled": 10,
+      "sample_window": "last_10_completed",
+      "points_for": 108.5,
+      "points_against": 117.8,
+      "pace": null,
+      "ortg": null,
+      "drtg": null,
+      "home": {
+        "ortg": null,
+        "drtg": null,
+        "pace": null,
+        "games": 4
+      },
+      "away": {
+        "ortg": null,
+        "drtg": null,
+        "pace": null,
+        "games": 6
+      },
+      "last_game_date": "2026-12-27T23:00Z",
+      "data_quality": "points_only"
+    },
+    "UTAH": {
+      "games_sampled": 10,
+      "sample_window": "last_10_completed",
+      "points_for": 119.7,
+      "points_against": 122.7,
+      "pace": null,
+      "ortg": null,
+      "drtg": null,
+      "home": {
+        "ortg": null,
+        "drtg": null,
+        "pace": null,
+        "games": 4
+      },
+      "away": {
+        "ortg": null,
+        "drtg": null,
+        "pace": null,
+        "games": 6
+      },
+      "last_game_date": "2026-12-27T23:00Z",
+      "data_quality": "points_only"
+    },
+    "HOU": {
+      "games_sampled": 10,
+      "sample_window": "last_10_completed",
+      "points_for": 116.6,
+      "points_against": 110.4,
+      "pace": null,
+      "ortg": null,
+      "drtg": null,
+      "home": {
+        "ortg": null,
+        "drtg": null,
+        "pace": null,
+        "games": 5
+      },
+      "away": {
+        "ortg": null,
+        "drtg": null,
+        "pace": null,
+        "games": 5
+      },
+      "last_game_date": "2026-12-27T20:30Z",
+      "data_quality": "points_only"
+    },
+    "OKC": {
+      "games_sampled": 10,
+      "sample_window": "last_10_completed",
+      "points_for": 115.2,
+      "points_against": 109.8,
+      "pace": null,
+      "ortg": null,
+      "drtg": null,
+      "home": {
+        "ortg": null,
+        "drtg": null,
+        "pace": null,
+        "games": 4
+      },
+      "away": {
+        "ortg": null,
+        "drtg": null,
+        "pace": null,
+        "games": 6
+      },
+      "last_game_date": "2026-12-27T20:30Z",
+      "data_quality": "points_only"
+    },
+    "CHI": {
+      "games_sampled": 10,
+      "sample_window": "last_10_completed",
+      "points_for": 115.2,
+      "points_against": 113.5,
+      "pace": null,
+      "ortg": null,
+      "drtg": null,
+      "home": {
+        "ortg": null,
+        "drtg": null,
+        "pace": null,
+        "games": 5
+      },
+      "away": {
+        "ortg": null,
+        "drtg": null,
+        "pace": null,
+        "games": 5
+      },
+      "last_game_date": "2026-12-27T01:00Z",
+      "data_quality": "points_only"
+    },
+    "DAL": {
+      "games_sampled": 10,
+      "sample_window": "last_10_completed",
+      "points_for": 118.8,
+      "points_against": 110.6,
+      "pace": null,
+      "ortg": null,
+      "drtg": null,
+      "home": {
+        "ortg": null,
+        "drtg": null,
+        "pace": null,
+        "games": 6
+      },
+      "away": {
+        "ortg": null,
+        "drtg": null,
+        "pace": null,
+        "games": 4
+      },
+      "last_game_date": "2026-12-27T01:00Z",
+      "data_quality": "points_only"
+    },
+    "PHX": {
+      "games_sampled": 10,
+      "sample_window": "last_10_completed",
+      "points_for": 111.1,
+      "points_against": 113.9,
+      "pace": null,
+      "ortg": null,
+      "drtg": null,
+      "home": {
+        "ortg": null,
+        "drtg": null,
+        "pace": null,
+        "games": 4
+      },
+      "away": {
+        "ortg": null,
+        "drtg": null,
+        "pace": null,
+        "games": 6
+      },
+      "last_game_date": "2026-12-27T01:00Z",
+      "data_quality": "points_only"
+    },
+    "TOR": {
+      "games_sampled": 10,
+      "sample_window": "last_10_completed",
+      "points_for": 106.2,
+      "points_against": 112.4,
+      "pace": null,
+      "ortg": null,
+      "drtg": null,
+      "home": {
+        "ortg": null,
+        "drtg": null,
+        "pace": null,
+        "games": 4
+      },
+      "away": {
+        "ortg": null,
+        "drtg": null,
+        "pace": null,
+        "games": 6
+      },
+      "last_game_date": "2026-12-27T00:00Z",
+      "data_quality": "points_only"
+    },
+    "NO": {
+      "games_sampled": 10,
+      "sample_window": "last_10_completed",
+      "points_for": 107.9,
+      "points_against": 113.1,
+      "pace": null,
+      "ortg": null,
+      "drtg": null,
+      "home": {
+        "ortg": null,
+        "drtg": null,
+        "pace": null,
+        "games": 6
+      },
+      "away": {
+        "ortg": null,
+        "drtg": null,
+        "pace": null,
+        "games": 4
+      },
+      "last_game_date": "2026-12-26T23:00Z",
+      "data_quality": "points_only"
+    },
+    "BOS": {
+      "games_sampled": 10,
+      "sample_window": "last_10_completed",
+      "points_for": 119.0,
+      "points_against": 103.9,
+      "pace": null,
+      "ortg": null,
+      "drtg": null,
+      "home": {
+        "ortg": null,
+        "drtg": null,
+        "pace": null,
+        "games": 7
+      },
+      "away": {
+        "ortg": null,
+        "drtg": null,
+        "pace": null,
+        "games": 3
+      },
+      "last_game_date": "2026-12-25T19:30Z",
+      "data_quality": "points_only"
+    },
+    "LON": {
+      "games_sampled": 1,
+      "sample_window": "last_10_completed",
+      "points_for": 66.0,
+      "points_against": 119.0,
+      "pace": null,
+      "ortg": null,
+      "drtg": null,
+      "home": {
+        "ortg": null,
+        "drtg": null,
+        "pace": null,
+        "games": 0
+      },
+      "away": {
+        "ortg": null,
+        "drtg": null,
+        "pace": null,
+        "games": 1
+      },
+      "last_game_date": "2026-10-12T20:00Z",
+      "data_quality": "points_only"
+    }
+  }
 }
