@@ -311,3 +311,6 @@ All other compared counting fields matched when both providers supplied a value.
 Minutes require a separate precision interpretation. ESPN supplied 26,306 integer-minute values and 6,209 missing values; NBA Stats supplied 26,256 ordinary MM:SS values, 50 M:60 values and 6,209 missing values. Of the 25,804 ordinary rows where ESPN had whole minutes and NBA Stats had MM:SS, 25,744 match the nearest-half-up candidate, 12,643 match floor and 13,161 match ceiling (candidate counts overlap). There are no rows outside all three whole-minute candidates. All 50 M:60 rows match the NBA next-minute candidate. The rounding convention is not yet selected.
 
 The published player crosswalk method counts are 32,497 exact_name, 19 espn_id_carry and 18 name_order. Joins remain ID-based at runtime; the 18 name_order mappings are surfaced for explicit review rather than treated as unquestioned canonical identity.
+
+
+The player crosswalk audit now distinguishes a true repeated mapping within the same ESPN team context from the same NBA↔ESPN player identity appearing across multiple team contexts (for example, a trade). Only the former counts as a duplicate exact pair; the latter is retained as a separate context-repetition diagnostic. The report also preserves unmatched crosswalk rows and missing/invalid confidence rather than silently dropping them.
