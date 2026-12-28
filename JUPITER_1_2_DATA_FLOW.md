@@ -72,3 +72,8 @@ Only after this identity check does JUPITER compare minutes and player boxscore 
 ### Full-season anomaly audit outcome
 
 The 2024-25 regular-season scan found 50 M:60 player-minute rows. All 50 have ESPN minute values equal to the next whole minute and pass team-ID corroboration. Six of seven player-stat fields match in all 50 rows; steals match in 49/50, with one explicit NBA Stats 2 vs ESPN 1 conflict. This is a field-level evidence result, not an automatic correction. The 2024-25 M:60 normalization rule remains unapproved pending event-level/third-source review of the steals conflict and validation across additional seasons.
+
+
+### Team steals reconciliation
+
+Across the 50 affected game-team pairs, 49 reconcile between NBA Stats and ESPN, including player-level sums against each provider's own team box. One game remains a genuine one-steal source conflict: NBA Stats 12 vs ESPN 11, with each provider's player sum matching its own team total. This is retained as an open field-level evidence conflict for play-by-play review. No source winner or normalization rule is applied.
