@@ -60,10 +60,13 @@ def run_pilot(*, input_dir: Path, archive_path: Path, ingested_at_utc: str,
         ("player_boxscores_2025.parquet", "player_game_boxscore"),
         ("team_boxscores_2025.parquet", "team_game_boxscore"),
     )
+    source_manifest_path = input_dir / "download_manifest.json"
+    source_manifest = json.loads(source_manifest_path.read_text(encoding="utf-8")) if source_manifest_path.exists() else None
+    source_assets = {item["name"]: item for item in (source_manifest or {}).get("assets", [])}
     parsed_assets: dict[str, dict[str, Any]] = {}
     for file_name, resource in definitions:
         raw = (input_dir / file_name).read_bytes()
-        parsed_assets[resource] = parse_local_payload(
+        parsed = parse_local_payload(
             raw,
             file_format="parquet",
             ingested_at_utc=ingested_at_utc,
@@ -71,6 +74,13 @@ def run_pilot(*, input_dir: Path, archive_path: Path, ingested_at_utc: str,
             resource=resource,
             file_name=file_name,
         )
+        source_asset = source_assets.get(file_name)
+        if source_asset:
+            parsed["manifest"]["source_url"] = source_asset.get("url")
+            parsed["manifest"]["source_git_blob_sha1"] = source_asset.get("git_blob_sha1")
+            parsed["manifest"]["source_last_modified"] = source_asset.get("last_modified")
+            parsed["manifest"]["source_etag"] = source_asset.get("etag")
+        parsed_assets[resource] = parsed
 
     archive_path.parent.mkdir(parents=True, exist_ok=True)
     archive = JupiterArchive(archive_path)
@@ -153,6 +163,7 @@ def run_pilot(*, input_dir: Path, archive_path: Path, ingested_at_utc: str,
         "raw_only": True,
         "normalization_performed": False,
         "prediction_or_model_calculation_performed": False,
+        "source_download_manifest": source_manifest,
         "archive_receipts": archive_receipts,
         "assets": {
             resource: {
