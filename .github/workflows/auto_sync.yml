@@ -8,6 +8,9 @@ on:
   push:
     paths:
       - "engine/**"
+      - "tests/**"
+      - "app.js"
+      - "bridge_core.js"
       - ".github/workflows/auto_sync.yml"
 permissions:
   contents: write
