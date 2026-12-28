@@ -46,6 +46,12 @@ ASSETS = (
         "release_tag": "nba_crosswalk",
         "resource": "espn_player_crosswalk",
     },
+    {
+        "name": "team_box_2025.parquet",
+        "url": "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_nba_team_boxscores/team_box_2025.parquet",
+        "release_tag": "espn_nba_team_boxscores",
+        "resource": "espn_team_boxscore",
+    },
 )
 
 
