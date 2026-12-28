@@ -21,7 +21,6 @@ from engine.jupiter_dataset_audit import (
 )
 from engine.jupiter_file_ingest import parse_local_payload
 
-ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_INPUT = ROOT / "data" / "raw" / "sportsdataverse" / "pilot_2024_25"
 
 
