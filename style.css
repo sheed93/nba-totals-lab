@@ -46,3 +46,112 @@ input,select,textarea{max-width:100%;min-height:44px}
 
 /* NEPTUNE daily board simplification */
 .daily-pick{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:15px 0 4px;padding:12px;border:1px solid #304454;border-radius:11px;background:#0c1721}.daily-pick>div{display:grid;gap:5px}.daily-label{font:8px var(--mono);letter-spacing:1px;color:var(--muted)}.daily-pick b{font-size:14px}.edge-chip{font:700 12px var(--mono);white-space:nowrap;padding:7px 9px;border-radius:8px;background:#1b2a35;color:var(--text)}.notice-mini{margin-top:10px;color:#a9b5c0;font-size:9px;line-height:1.5;padding:8px 10px;border-left:2px solid var(--amber);background:#efbd690b}.status.upcoming{color:var(--mint);border-color:#4be0a955}
+
+
+/* NEPTUNE LIGHT — macOS-inspired visual refresh */
+:root{
+ color-scheme:light;
+ --bg:#f3f5f8;--panel:#ffffff;--panel2:#f8fafc;--line:#e2e7ee;
+ --text:#172033;--muted:#748096;--mint:#087f62;--coral:#d94c58;--amber:#a86a12;
+ --mono:'DM Mono',ui-monospace,monospace;--sans:-apple-system,BlinkMacSystemFont,'SF Pro Display','Inter',system-ui,sans-serif;
+}
+html,body{background:var(--bg);color:var(--text)}
+body{background:radial-gradient(ellipse at 12% 0%,#e4f2ed 0,transparent 34%),radial-gradient(ellipse at 100% 12%,#e8efff 0,transparent 30%),#f3f5f8}
+.ambient{display:none}
+.app{max-width:1360px;padding:32px 34px 64px}
+.topbar{margin-bottom:46px}
+.brand{color:#172033}.brand-icon{box-shadow:0 5px 15px #087f6222}
+.brand b{font-size:15px;letter-spacing:1.1px}.brand small{font-size:10px;color:#8791a2}
+.connection{background:#fff;border-color:#e1e6ed;color:#526075;font-size:10px;padding:10px 14px}
+.install{background:#e8f5f0;color:#087f62;border-color:#c8e8dc;font-size:11px;padding:11px 15px}
+.eyebrow{color:#087f62;font-size:10px;letter-spacing:1.4px}
+h1{font-size:clamp(44px,6vw,72px);letter-spacing:-3.6px;color:#172033}
+h1 em{color:#078365}
+.hero{margin-bottom:34px}
+.hero p{font-size:15px;line-height:1.75;color:#667287;max-width:720px}
+.hero-meta{font-size:10px;color:#8993a4;margin-top:20px}
+.nav{top:10px;background:#ffffffd9;border:1px solid #e1e6ed;box-shadow:0 8px 28px #26344a0b;border-radius:17px;padding:6px;margin:26px 0 34px;backdrop-filter:blur(20px)}
+.nav-btn{color:#68758a;font-size:13px;padding:14px 12px;border-radius:12px}
+.nav-btn.active{background:#e9f5f0;color:#087f62;box-shadow:inset 0 0 0 1px #d5ebe2}
+.nav-btn b{font-size:11px}
+.section-head{margin:32px 0 18px}
+.section-head h2{font-size:25px;letter-spacing:-.8px;color:#172033}
+.small-mono{font-size:10px;color:#8791a2}
+.stat-grid{gap:14px;margin:18px 0 34px}
+.stat{background:#fff;border:1px solid #e4e9f0;border-radius:18px;padding:21px;box-shadow:0 5px 18px #27364a08}
+.stat span{font-size:10px;color:#7d889a;letter-spacing:.5px}
+.stat b{font-size:32px;color:#172033;margin:12px 0 5px}
+.stat small{font-size:11px;color:#8791a2}
+.market-grid{gap:16px}
+.market-card,.panel,.live-card{background:#fff;border:1px solid #e3e8ef;border-radius:20px;box-shadow:0 7px 24px #27364a0a;backdrop-filter:none}
+.market-card{padding:21px;transition:transform .18s,box-shadow .18s,border-color .18s}
+.market-card:hover{border-color:#c5d8d1;transform:translateY(-3px);box-shadow:0 12px 28px #27364a12}
+.market-top{font-size:10px;color:#7d889a;margin-bottom:20px}
+.status{border-color:#e2e7ee;color:#6d788b;font-size:9px;padding:6px 9px}
+.status.live{color:#087f62;border-color:#b9e2d4}.status.upcoming{color:#087f62;border-color:#b9e2d4}
+.team{gap:11px}.team-logo{width:42px;height:42px;border-radius:13px;background:#eef2f6;color:#344258;font-size:11px}
+.team-name{font-size:13px;color:#253148}
+.score{font-size:20px;color:#172033}.versus{font-size:11px;color:#9aa3b1}
+.metrics{gap:10px;margin:19px 0 15px;padding:14px 0;border-color:#edf0f4}
+.metric span{font-size:9px;color:#8791a2;letter-spacing:.3px}
+.metric b{font-size:17px;color:#202b40;margin-top:8px}
+.mint{color:#087f62}.coral{color:#d94c58}.amber{color:#a86a12}
+.binary{gap:10px}
+.binary-side{background:#f7f9fb;border-color:#e7ebf0;border-radius:12px;padding:13px}
+.binary-side.over{background:#eef8f4;border-color:#cfe9df}
+.binary-side.under{background:#fff2f2;border-color:#f3d6d8}
+.binary-side b{font-size:14px}.binary-side span{font-size:10px;color:#778398}
+.prob-bar{background:#e3e8ee;height:5px}
+.model-note{font-size:11px;color:#647187;border-color:#edf0f4;padding:11px 2px;line-height:1.6}
+.tag{border-color:#e1e6ed;color:#647187}
+.market-actions{margin-top:15px}
+.track-btn{background:#edf7f3;border-color:#cce8dc;color:#087f62;font-size:11px;padding:11px 14px}
+.track-btn.on{background:#087f62;color:#fff}
+.market-link{font-size:10px;color:#647187}
+.empty{border:1px dashed #cbd4df;background:#fff;border-radius:16px;padding:36px 24px;color:#788499;font-size:13px}
+.live-card{padding:22px}
+.live-head{font-size:10px;color:#7d889a}
+.live-team{font-size:12px;color:#69758a}.live-team b{font-size:23px;color:#172033}
+.live-score{font-size:29px;color:#172033}
+.live-metric{background:#f7f9fb;border:1px solid #e7ebf0;border-radius:12px;padding:13px}
+.live-metric span{font-size:9px;color:#8791a2}.live-metric b{font-size:15px;color:#26334a}
+.pace-alert{background:#eef8f4;color:#087f62;font-size:11px;padding:11px 13px}.pace-alert.hot{background:#fff1f1;color:#c74450}
+.notice{background:#fff8eb;border-color:#f0dfbd;color:#775c2e;font-size:11px}
+.notice b{color:#9a6719}
+.toolbar input,.toolbar select,.bankroll input{background:#fff;border-color:#dfe5ec;color:#26334a;border-radius:11px;font-size:12px;padding:13px 14px}
+.panel{padding:22px}.panel h3{font-size:18px;color:#1c2940}.panel p{font-size:12px;color:#69758a}
+.bankroll-inputs label{font-size:11px;color:#758197}
+.kelly-result div{background:#f7f9fb;border-color:#e4e9ef;border-radius:12px;padding:14px}
+.kelly-result span{font-size:9px;color:#7d889a}.kelly-result b{font-size:17px;color:#1c2940}
+.primary-btn{background:#087f62;color:white;font-size:11px;padding:12px 16px}
+.secondary-btn{background:#f6f8fa;color:#536178;border-color:#e0e6ed;font-size:10px}
+.position{background:#fff;border-color:#e3e8ef;border-radius:14px;padding:16px}
+.position-head{font-size:12px;color:#26334a}.position-meta{font-size:9px;color:#7d889a}.position-meta b{color:#26334a}
+.engine-state{border-color:#e7ebf0}.source-status{border-color:#e7ebf0;color:#59677e}
+.bridge-panel label{color:#087f62}.bridge-panel textarea{background:#f7f9fb;color:#26334a;border-color:#dfe5ec;font-size:12px}
+.bridge-item{background:#f8fafc;border-color:#e3e8ef}
+.daily-pick{background:#f5faf8;border-color:#d5e9e0}
+.edge-chip{background:#eaf0f5;color:#243149}
+.notice-mini{background:#fff8eb;color:#765d35}
+footer{color:#8993a4;border-color:#e1e6ed}
+.toast{box-shadow:0 10px 35px #27364a20}
+button,input,select,textarea{font-family:var(--sans)}
+button{font-size:12px}
+@media(max-width:720px){
+ .app{padding:18px 15px 44px}
+ .topbar{margin-bottom:32px}
+ .brand b{font-size:13px}.brand small{font-size:8px}
+ .connection{font-size:9px}
+ .nav{margin:20px 0 25px}
+ .nav-btn{font-size:11px;padding:13px 10px}
+ .section-head h2{font-size:21px}
+ .stat{padding:15px}.stat b{font-size:26px}
+ .market-card{padding:17px}
+ .team-logo{width:38px;height:38px}
+ .team-name{font-size:12px}
+ .metric b{font-size:15px}
+ .hero h1{font-size:46px}
+ .hero p{font-size:13px}
+ .live-card{padding:17px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
