@@ -163,51 +163,50 @@ function pickSignal(g){
  const edge=Math.abs(overEdge);
  const price=marketProb/100,payout=price>0?10/price:null,profit=payout===null?null:payout-10;
  const strength=edge>=8?'SIGNAL FORT':edge>=5?'VALEUR À ÉTUDIER':'PAS DE VALEUR SUFFISANTE';
- return {side,label:side==='OVER'?'JOUER OVER':side==='UNDER'?'JOUER UNDER':'PAS DE PARI',prob,marketProb,edge,price,payout,profit,strength,reason:side==='WAIT'?'Tendance '+leanSide+' : le prix du marché absorbe presque tout l’avantage estimé.':'Avantage estimé de '+edge.toFixed(1)+' points face au prix indicatif du marché.'};
+ return {side,leanSide,label:side==='OVER'?'JOUER OVER':side==='UNDER'?'JOUER UNDER':'PAS DE PARI',prob,marketProb,edge,price,payout,profit,strength,reason:side==='WAIT'?'Tendance '+leanSide+' : le prix du marché absorbe presque tout l’avantage estimé.':'Avantage estimé de '+edge.toFixed(1)+' points face au prix indicatif du marché.'};
 }
 function marketCard(g){
  g=effectiveGame(g);
- const s=status(g),live=liveCalc(g),p=g.overProbability,tracked=positions.some(x=>x.id===g.id);
+ const s=status(g),tracked=positions.some(x=>x.id===g.id);
  const sig=pickSignal(g),sideClass=sig.side==='OVER'?'pick-over':sig.side==='UNDER'?'pick-under':'pick-wait';
- const line=g.marketLine==null?'Ligne indisponible':('Ligne totale '+fmt(g.marketLine));
- const probability=sig.prob==null?'—':Math.round(sig.prob)+'%';
- const edge=sig.edge==null?'—':(sig.edge>=0?'+':'')+fmt(sig.edge)+' pp';
+ const model=g.model||{},probability=sig.prob==null?'—':Math.round(sig.prob)+'%';
  const marketSidePrice=sig.marketProb==null?'—':fmt(sig.marketProb)+'%';
- const returnText=sig.payout==null?'—':fmt(sig.payout)+' CHF';
- const profitText=sig.profit==null?'—':'+'+fmt(sig.profit)+' CHF';
- const model=g.model||{};
- return `<article class="market-card decision-card">
+ const edge=sig.edge==null?'—':'+'+fmt(sig.edge)+' pp';
+ const totalGap=model.available&&g.marketLine!=null?Number(model.projected_total)-Number(g.marketLine):null;
+ const gapText=totalGap==null?'—':(totalGap>0?'+':'')+fmt(totalGap)+' pts';
+ const marketSide=sig.leanSide||'OVER';
+ const level=sig.edge==null?'À CALCULER':sig.edge>=8?'SIGNAL FORT':sig.edge>=5?'VALEUR À ÉTUDIER':'SOUS LE SEUIL';
+ const direction=sig.side==='WAIT'&&sig.leanSide?'Tendance '+sig.leanSide+' · pas de pari':sig.label;
+ return `<article class="market-card decision-card compact-decision">
   <div class="market-top"><span>${esc(new Date(g.date).toLocaleString('fr-CH',{timeZone:'Europe/Zurich',day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}))}</span><span class="status ${s}">${s==='live'?'🔴 LIVE':s==='final'?'FINAL':'À VENIR'}</span></div>
   <div class="decision-match"><div class="decision-teams"><span>${esc(g.awayCode)}</span><span class="decision-at">@</span><span>${esc(g.homeCode)}</span></div><div class="decision-fullnames">${esc(g.awayName)} <span>contre</span> ${esc(g.homeName)}</div></div>
-  <div class="pick-hero ${sideClass}">
-   <div class="pick-kicker">LECTURE NEPTUNE</div>
-   <div class="pick-main"><strong>${sig.label}</strong><span class="pick-prob">${probability}</span></div>
-   <p>${esc(sig.reason)}</p>
-   <div class="pick-meter"><i style="width:${sig.prob==null?0:Math.max(0,Math.min(100,sig.prob))}%"></i></div>
-   <small class="pick-strength">${esc(sig.strength||'DONNÉES INSUFFISANTES')}</small>
+  <div class="decision-facts compact-facts">
+   <div><span>TOTAL NEPTUNE</span><b>${model.available?fmt(model.projected_total)+' pts':'—'}</b></div>
+   <div><span>LIGNE MARCHÉ</span><b>${g.marketLine==null?'—':fmt(g.marketLine)+' pts'}</b></div>
+   <div><span>ÉCART TOTAL</span><b class="${totalGap==null?'':totalGap>0?'mint':totalGap<0?'coral':''}">${gapText}</b></div>
   </div>
-  <div class="decision-facts">
-   <div><span>PROJECTION NEPTUNE</span><b>${model.available?fmt(model.projected_total)+' pts':'—'}</b></div>
-   <div><span>LIGNE DU MARCHÉ</span><b>${esc(line)}</b></div>
-   <div><span>ÉCART DE TOTAL</span><b>${model.available&&g.marketLine!=null?((model.projected_total-g.marketLine>0?'+':'')+fmt(model.projected_total-g.marketLine)+' pts'):'—'}</b></div>
+  <div class="pick-hero ${sideClass} compact-pick">
+   <div class="pick-kicker">DÉCISION NEPTUNE</div>
+   <div class="pick-main"><strong>${direction}</strong><span class="pick-prob">${probability}</span></div>
+   <div class="compact-signal"><span>${level}</span><span>Probabilité du côté ${marketSide}</span></div>
   </div>
-  <div class="decision-confidence">
+  <div class="decision-confidence compact-confidence">
    <div class="value-grid">
     <div><span>CHANCE NEPTUNE</span><b>${probability}</b></div>
-    <div><span>PRIX DU MARCHÉ · ${sig.side==='UNDER'?'UNDER':'OVER'}</span><b>${marketSidePrice}</b></div>
-    <div><span>AVANTAGE ESTIMÉ</span><b>${edge}</b></div>
+    <div><span>PRIX MARCHÉ · ${marketSide}</span><b>${marketSidePrice}</b></div>
+    <div><span>EDGE</span><b>${edge}</b></div>
    </div>
-   <div class="payout-line"><span>Pour 10 CHF au prix indicatif actuel</span><b>${returnText} au total · ${profitText} net si gagné</b></div>
-   <small>Prix indicatif (pas nécessairement le meilleur prix acheteur/vendeur). Probabilité NEPTUNE non calibrée empiriquement : estimation de recherche, pas une garantie.</small>
+   <small>Edge = avantage estimé en points de probabilité (pp). Écart total = différence entre projection et ligne, en points de score. Seuil de lecture actuel : 5 pp ; signal fort à partir de 8 pp.</small>
   </div>
-  <details class="decision-details"><summary>Voir les données et les deux côtés</summary>
-   <div class="binary"><div class="binary-side over"><b class="mint">OVER · ${p==null?'—':Math.round(p)+'%'}</b><span>Prix implicite du marché</span><div class="prob-bar"><i style="width:${p??0}%"></i></div></div><div class="binary-side under"><b class="coral">UNDER · ${p==null?'—':Math.round(100-p)+'%'}</b><span>Prix implicite complémentaire</span><div class="prob-bar"><i style="width:${p==null?0:100-p}%"></i></div></div></div>
-   <div class="model-note">${model.available?`Projection ${fmt(model.projected_total)} · P(OVER) modèle ${fmt(model.over_probability_normal_pct)}% · pace attendu ${fmt(model.expected_pace)} · P(OT) ${model.p_ot!=null?fmt(model.p_ot*100)+'%':'prior 6%'}`:'Projection indisponible : '+esc(model.reason||'données insuffisantes')}</div>
+  <details class="decision-details"><summary>Détails du modèle et qualité des données</summary>
+   <div class="model-note">${model.available?`Projection ${fmt(model.projected_total)} pts · P(OVER) modèle ${fmt(model.over_probability_normal_pct)}% · pace attendu ${fmt(model.expected_pace)} · P(OT) ${model.p_ot!=null?fmt(model.p_ot*100)+'%':'prior 6%'}`:'Projection indisponible : '+esc(model.reason||'données insuffisantes')}</div>
+   <p class="compact-reason">${esc(sig.reason||'Données insuffisantes pour établir un avantage.')}</p>
    ${g.bridgeOverride?'<span class="bridge-tag">CONTEXTE EXTERNE NON VÉRIFIÉ</span>':''}
   </details>
   <div class="market-actions"><button class="track-btn ${tracked?'on':''}" data-track="${esc(g.id)}">${tracked?'✓ Suivi actif':'＋ Ajouter au suivi'}</button>${g.marketUrl?`<a class="market-link" href="${esc(g.marketUrl)}" target="_blank" rel="noopener">Voir le marché ↗</a>`:'<span class="market-link">Marché non disponible</span>'}</div>
  </article>`;
 }
+
 function liveCard(g){
  const l=liveCalc(g),diff=l?.projected!==null&&g.marketLine!==null?l.projected-g.marketLine:null,alert=diff===null?'Rythme disponible, marché total non identifié':Math.abs(diff)>8?(diff>0?'Rythme nettement au-dessus de la ligne':'Rythme nettement sous la ligne'):'Rythme proche de la ligne';
  return `<article class="live-card"><div class="live-head"><span>${esc(g.awayCode)} @ ${esc(g.homeCode)}</span><span class="live-badge">● LIVE ${esc(g.status||'IN PLAY')}</span></div><div class="live-main"><div class="live-team">${esc(g.awayName)}<b>${g.awayScore}</b></div><div class="live-score">${g.awayScore} : ${g.homeScore}</div><div class="live-team right">${esc(g.homeName)}<b>${g.homeScore}</b></div></div><div class="live-metrics"><div class="live-metric"><span>PERIOD / CLOCK</span><b>${g.period?`Q${g.period} ${esc(g.displayClock||'')}`:'—'}</b></div><div class="live-metric"><span>RAW FINAL PACE</span><b>${l?.projected?fmt(l.projected):'Calcul indisponible'}</b></div><div class="live-metric"><span>MARKET LINE</span><b>${g.marketLine??'—'}</b></div></div><div class="pace-alert ${diff!==null&&Math.abs(diff)>8?'hot':''}">${esc(alert)}${diff!==null?' · '+(diff>0?'+':'')+fmt(diff)+' pts':''}</div></article>`;
