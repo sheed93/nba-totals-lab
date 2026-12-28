@@ -163,6 +163,7 @@ def main() -> int:
         "report_path": str(REPORT),
         "nba_stats_m60_rows": report["nba_stats_m60_rows_in_window"],
         "outcome_counts": report["comparison"]["outcome_counts"],
+        "comparisons": report["comparison"]["comparisons"],
         "decision": report["decision"],
     }, indent=2))
     return 0
