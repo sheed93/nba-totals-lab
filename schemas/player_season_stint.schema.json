@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nba-totals-lab.local/schemas/player_season_stint.schema.json",
+  "title": "JUPITER Player Season Stint",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "player_id",
+    "season",
+    "team_id",
+    "age_on_season_start",
+    "games_played",
+    "source_provider",
+    "source_record_id",
+    "source_updated_at",
+    "ingested_at_utc"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "player_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "season": {
+      "type": "string",
+      "pattern": "^20[0-9]{2}-[0-9]{2}$"
+    },
+    "team_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "age_on_season_start": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 16,
+      "maximum": 60
+    },
+    "games_played": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 100
+    },
+    "games_started": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 100
+    },
+    "minutes": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "points": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "rebounds": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "assists": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "three_pointers_made": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "source_provider": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_record_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_updated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "ingested_at_utc": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}
