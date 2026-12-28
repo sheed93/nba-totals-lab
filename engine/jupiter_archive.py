@@ -9,7 +9,7 @@ import hashlib, json, sqlite3
 from pathlib import Path
 from typing import Any, Iterable, Mapping
 from engine.source_contracts import validate_ingestion_manifest
-from engine.historical_store import validate_player_game_fact
+from engine.historical_store import validate_player_game_fact, coverage_report
 from engine.jupiter_memory import validate_timeline_event, build_memory_snapshot
 from engine.jupiter_periods import validate_team_game_score, build_game_scorecards, point_in_time_team_game_scores
 
@@ -155,6 +155,24 @@ class JupiterArchive:
             rows=[json.loads(r["score_json"]) for r in db.execute(
                 "SELECT score_json FROM team_game_scores ORDER BY game_id,team_id,score_hash")]
         return build_game_scorecards(point_in_time_team_game_scores(rows,as_of_utc=as_of_utc))
+
+    def coverage_audit(self, *, as_of_utc: str) -> dict[str,Any]:
+        snapshot=self.read_snapshot(as_of_utc=as_of_utc)
+        with self._connect() as db:
+            score_rows=[json.loads(r["score_json"]) for r in db.execute(
+                "SELECT score_json FROM team_game_scores ORDER BY game_id,team_id,score_hash")]
+        eligible_scores=point_in_time_team_game_scores(score_rows,as_of_utc=as_of_utc)
+        scorecards=build_game_scorecards(eligible_scores)
+        complete=sum(1 for g in scorecards["games"] if g["status"]=="COMPLETE")
+        partial=scorecards["game_count"]-complete
+        return {"as_of_utc":as_of_utc,
+            "player_game_coverage":coverage_report(snapshot["facts"]),
+            "team_score_observations":len(eligible_scores),
+            "scorecard_game_count":scorecards["game_count"],
+            "complete_scorecards":complete,"partial_or_review_scorecards":partial,
+            "expected_game_denominator":None,
+            "league_completeness":"NOT_ESTABLISHED_NO_VERIFIED_SCHEDULE_DENOMINATOR",
+            "status":"EMPTY" if not snapshot["facts"] and not eligible_scores else "SCOPED_COVERAGE_AUDIT"}
 
     def audit(self) -> dict[str,Any]:
         with self._connect() as db:
