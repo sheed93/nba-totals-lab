@@ -91,3 +91,25 @@ range and observed game-date range. It applies the supplied point-in-time cutoff
 and deliberately leaves the expected game denominator null until a verified
 schedule archive exists. This is an observed coverage inventory, not a completeness
 certificate or provider reliability score.
+
+## Provider-neutral schedule adapter contract
+
+`engine/jupiter_schedule_adapters.py` converts provider records only through
+explicit dotted-path mappings and explicit provider-status maps. It does not
+guess field names, infer status semantics, invent canonical team IDs or assume
+a provider response format. Unmapped/missing fields are quarantined with a
+row index and reason. Naive timestamps are accepted only when the profile
+explicitly declares UTC; numeric epoch timestamps require a future explicit
+unit-aware parser and are currently rejected.
+
+`data/schedule_adapter_profiles.json` records candidate providers as awaiting
+verified mappings. No live profile is enabled. Before enabling one, capture a
+licensed sample payload, verify its documented fields and pagination, establish
+timezone and schedule-revision semantics, map provider team IDs through the
+JUPITER team crosswalk, and review retention/derived-use rights. The normalized
+observations can then enter the existing append-only archive through the
+schedule-aware ingestion pipeline.
+
+The adapter's output is not proof of source completeness. The expected-game
+denominator remains provider- and season-scoped; source disagreement and missing
+coverage must remain visible rather than being filled by another provider.
