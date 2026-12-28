@@ -414,7 +414,30 @@ def audit_full_season_player_boxscores(
                     espn_reverse_keys[nba_key] += 1
                     nba_count = nba_key_counts[nba_key]
                     if nba_count == 0:
-                        status = "ESPN_PLAYER_GAME_ROW_NO_NBA_COUNTERPART"
+                        minutes_value = _decimal(row.get("minutes"))
+                        activity_fields = (
+                            "points", "rebounds", "assists", "steals", "blocks", "turnovers",
+                            "field_goals_made", "field_goals_attempted",
+                            "three_point_field_goals_made", "three_point_field_goals_attempted",
+                            "free_throws_made", "free_throws_attempted",
+                            "offensive_rebounds", "defensive_rebounds",
+                        )
+                        has_nonzero_activity = any(
+                            (value := _decimal(row.get(field))) is not None and value != 0
+                            for field in activity_fields
+                        )
+                        if row.get("did_not_play") is True:
+                            status = (
+                                "ESPN_DNP_FLAG_CONFLICTS_WITH_ACTIVITY"
+                                if (minutes_value is not None and minutes_value > 0) or has_nonzero_activity
+                                else "ESPN_ONLY_EXPLICIT_NONPARTICIPATION"
+                            )
+                        elif (minutes_value is not None and minutes_value > 0) or has_nonzero_activity:
+                            status = "ESPN_ONLY_PLAYER_GAME_ACTIVITY_WITHOUT_NBA_COUNTERPART"
+                        elif minutes_value == 0:
+                            status = "ESPN_ONLY_ZERO_MINUTES_ZERO_STATS"
+                        else:
+                            status = "ESPN_ONLY_ZERO_STATS_NO_MINUTES_PARTICIPATION_UNRESOLVED"
                     elif nba_count > 1:
                         status = "DUPLICATE_NBA_COUNTERPART_PLAYER_GAME_TEAM_KEY"
                     else:
@@ -435,6 +458,11 @@ def audit_full_season_player_boxscores(
                     "points": row.get("points"),
                     "steals": row.get("steals"),
                 })
+    unmatched_espn_player_ids = {
+        sample["espn_athlete_id"]
+        for sample in espn_unmatched_samples
+        if sample["status"] == "NO_NBA_PLAYER_CROSSWALK" and sample["espn_athlete_id"] is not None
+    }
     duplicate_espn_reverse_keys = {
         "duplicate_key_count": sum(count - 1 for count in espn_reverse_keys.values() if count > 1),
         "duplicate_key_samples": [
@@ -452,6 +480,7 @@ def audit_full_season_player_boxscores(
         "espn_reverse_matched_unique_nba_counterpart_rows": espn_reverse_matched_rows,
         "unmatched_espn_player_game_row_counts": dict(sorted(espn_unmatched_counts.items())),
         "unmatched_espn_player_game_row_samples": espn_unmatched_samples,
+        "unmatched_espn_player_identity_count_in_sample": len(unmatched_espn_player_ids),
         "duplicate_espn_reverse_player_game_team_keys": duplicate_espn_reverse_keys,
         "unmatched_or_ambiguous_counts": dict(sorted(counts.items())),
         "field_comparison_counts": {
