@@ -161,29 +161,12 @@ def run(*, ingested_at_utc: str, start_date: str, end_date: str) -> dict[str, An
         team_crosswalk,
         season=2025,
     )
-    affected_nba_team_ids = {str(row.get("team_id")) for row in nba_players_full_season}
-    affected_espn_team_ids = {
-        str(row.get("espn_team_id")) for row in team_crosswalk
-        if str(row.get("season")) == "2025"
-        and str(row.get("nba_team_id")) in affected_nba_team_ids
-        and row.get("espn_team_id") not in (None, "")
-    }
-    nba_team_rows_affected = [
-        row for row in nba_team_rows
-        if str(row.get("game_id")) in season_game_ids
-        and str(row.get("team_id")) in affected_nba_team_ids
-    ]
-    espn_team_rows_affected = [
-        row for row in espn_team_rows
-        if str(row.get("game_id")) in espn_game_ids
-        and str(row.get("team_id")) in affected_espn_team_ids
-    ]
     team_steals_audit = audit_team_steals_for_m60_games(
         nba_players_full_season,
         [row for row in nba_player_rows if str(row.get("game_id")) in season_game_ids],
-        espn_players_window,
-        nba_team_rows_affected,
-        espn_team_rows_affected,
+        espn_players_season,
+        nba_team_rows,
+        espn_team_rows,
         selected_game_crosswalk,
         team_crosswalk,
         nba_schedule_rows=nba_schedule,
@@ -228,8 +211,6 @@ def main() -> int:
         "team_steals_status_counts": report["team_steals_audit"]["status_counts"],
         "team_steals_comparisons": report["team_steals_audit"]["comparisons"],
         "comparisons": report["comparison"]["comparisons"],
-        "team_steals_status_counts": report["team_steals_comparison"]["status_counts"],
-        "team_steals_comparisons": report["team_steals_comparison"]["comparisons"],
         "decision": report["decision"],
     }, indent=2))
     return 0
