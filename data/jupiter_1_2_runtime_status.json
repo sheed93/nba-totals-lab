@@ -122,5 +122,18 @@
       "raw_archive_persistence": "EPHEMERAL_CI_ONLY"
     },
     "conflict_ledger": "data/jupiter_1_2_source_conflicts.json"
+  },
+  "regression_tests": {
+    "status": "PASS",
+    "count": 260,
+    "workflow_run_id": 52352783562,
+    "workflow_run_url": "https://github.com/sheed93/nba-totals-lab/actions/runs/52352783562"
+  },
+  "source_conflict_ledger": {
+    "path": "data/jupiter_1_2_source_conflicts.json",
+    "schema": "schemas/jupiter_source_conflict.schema.json",
+    "open_conflicts": 1,
+    "latest_evidence_workflow_run_id": 52351424927,
+    "resolution": "UNRESOLVED_NO_SOURCE_WINNER"
   }
 }
