@@ -5,12 +5,13 @@ import json
 import math
 import sys
 from concurrent.futures import ThreadPoolExecutor
+from itertools import groupby
 from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "engine"))
-from quant_pipeline import ALIASES, ESPN, fetch_game, possessions, canonical_code
+from quant_pipeline import ALIASES, ESPN, fetch_game, possessions, canonical_code, is_regular_season_event
 from model_comparison import rolling_mean, adjusted_efficiency, forecast_metrics
 
 ARCHIVE = ROOT / "data" / "game_history.json"
@@ -42,6 +43,7 @@ def update_archive(events):
         archive = {}
     games = archive.get("games", {})
     completed = [e for e in events if e.get("completed") and e.get("date")
+                 and is_regular_season_event(e)
                  and e.get("homeCode") in ALIASES and e.get("awayCode") in ALIASES]
     missing = [e for e in completed if str(e["id"]) not in games]
     with ThreadPoolExecutor(max_workers=5) as pool:
@@ -60,8 +62,9 @@ def evaluate_archive(archive):
     histories = {code: [] for code in ALIASES}
     output = {(window, method): [] for window in WINDOWS for method in METHODS}
     common_output = {(window, method): [] for window in WINDOWS for method in METHODS}
-    ordered = sorted(archive.get("games", {}).values(),
-                     key=lambda x: x["event"].get("date") or "")
+    eligible = [item for item in archive.get("games", {}).values()
+                if is_regular_season_event(item.get("event", {}))]
+    ordered = sorted(eligible, key=lambda x: x["event"].get("date") or "")
     for item in ordered:
         event, stats = item["event"], item["stats"]
         home, away = event["homeCode"], event["awayCode"]
