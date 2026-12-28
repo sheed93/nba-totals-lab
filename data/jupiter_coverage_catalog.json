@@ -1,0 +1,29 @@
+{
+  "catalog_version": "jupiter-coverage-catalog-1.1",
+  "status": "UNCONFIGURED_NO_PROVIDER_SELECTED",
+  "provider": null,
+  "canonical_grains": {
+    "player_game": "one player per game",
+    "team_game_score": "one team per game with regulation quarter and overtime points",
+    "timeline_event": "one sourced event version with effective, published and ingested timestamps"
+  },
+  "required_competitions": ["REG", "PRE", "PST", "PIT", "IST"],
+  "required_player_stats": ["points", "assists", "rebounds", "three_pointers_made", "three_pointers_attempted", "steals", "blocks", "minutes_seconds", "participation_status"],
+  "required_team_game_outputs": ["home_final_points", "away_final_points", "combined_final_points", "home_minus_away_margin", "home_first_half_points", "away_first_half_points", "home_second_half_points", "away_second_half_points", "combined_first_half_points", "combined_second_half_points", "period_points"],
+  "coverage_denominators": {
+    "expected_schedule": "MUST_BE_INGESTED_FROM_VERIFIED_SCHEDULE_SOURCE",
+    "expected_player_game_rows": "NOT_CONFIGURED",
+    "expected_team_game_rows": "NOT_CONFIGURED"
+  },
+  "audit_policy": {
+    "missing_values_remain_null": true,
+    "unknown_coverage_is_not_complete": true,
+    "historical_as_of_requires_publication_and_ingestion_timestamps": true,
+    "provider_ids_are_crosswalks_not_canonical_ids": true
+  },
+  "notes": [
+    "No historical NBA records have been imported yet.",
+    "Coverage percentages must not be reported until verified expected-game and expected-player denominators are available.",
+    "Provider licensing and storage rights must be reviewed before bulk backfill."
+  ]
+}
