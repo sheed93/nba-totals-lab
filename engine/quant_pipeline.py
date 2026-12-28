@@ -200,7 +200,7 @@ def build_team_cache(events,old):
             return sum(vals)/len(vals) if vals else None
         home=[r for r in rows if r["home"]]; away=[r for r in rows if not r["home"]]
         teams[code]={"games_sampled":len(rows),"sample_window":"last_10_completed","points_for":avg("points"),"points_against":avg("opp_points"),"pace":avg("possessions"),"ortg":avg("ortg"),"drtg":avg("drtg"),"home":{"ortg":avg("ortg",home),"drtg":avg("drtg",home),"pace":avg("possessions",home),"games":len(home)},"away":{"ortg":avg("ortg",away),"drtg":avg("drtg",away),"pace":avg("possessions",away),"games":len(away)},"last_game_date":rows[0]["date"] if rows else None,"data_quality":"boxscore_derived" if rows and any(r["ortg"] is not None for r in rows) else "points_only"}
-    return {"generated_at":datetime.now(timezone.utc).isoformat(),"source":"ESPN game summaries/boxscores","stats_parser_version":2,"season_start":SEASON_START,"teams":teams}
+    return {"generated_at":datetime.now(timezone.utc).isoformat(),"source":"ESPN game summaries/boxscores","stats_parser_version":3,"season_start":SEASON_START,"teams":teams}
 def rest_days(team,date,completed):
     prior=[e for e in completed if team in (e["homeCode"],e["awayCode"]) and e["date"]<date]
     if not prior:return None
@@ -311,7 +311,7 @@ def build():
     try:
         age=(now-datetime.fromisoformat(cache.get("generated_at","1970-01-01T00:00:00+00:00"))).total_seconds()/3600
     except Exception:age=999
-    if not cache.get("teams") or cache.get("stats_parser_version")!=2 or age>CACHE_HOURS:
+    if not cache.get("teams") or cache.get("stats_parser_version")!=3 or age>CACHE_HOURS:
         try:cache=build_team_cache(events,cache);CACHE.write_text(json.dumps(cache,indent=2)+"\n");fresh=True
         except Exception as ex:src["team_stats"]={"status":"error","error":str(ex)[:200]}
     src["team_stats"]={"status":"connected" if cache.get("teams") else "unavailable","teams":len(cache.get("teams",{})),"cache_refreshed":fresh}
