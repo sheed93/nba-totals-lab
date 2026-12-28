@@ -52,7 +52,7 @@ def point_in_time_schedule(records: Iterable[Mapping[str,Any]], *, as_of_utc: st
 def schedule_coverage(records: Iterable[Mapping[str,Any]], score_observations: Iterable[Mapping[str,Any]],
                       *, as_of_utc: str, provider: str, season_id: str | None=None) -> dict[str,Any]:
     schedule=point_in_time_schedule(records,as_of_utc=as_of_utc,provider=provider,season_id=season_id)
-    expected={r["game_id"]:r for r in schedule if r["status"]!="CANCELLED"}
+    expected={r["game_id"]:r for r in schedule if r["status"]!="CANCELLED" and _time(r["game_date_utc"],"game_date_utc")<=cutoff}
     observed={}
     cutoff=_time(as_of_utc,"as_of_utc")
     for raw in score_observations:
