@@ -61,8 +61,9 @@ def scoreboard_season(start, end, chunk_days=1):
         raise RuntimeError("ESPN scoreboard returned no events across daily requests. " + detail)
     return events, failures
 
-ESPN_TO_NBA={"GS":"GSW","NO":"NOP","NY":"NYK","UTAH":"UTA"}
+ESPN_TO_NBA={"GS":"GSW","NO":"NOP","NY":"NYK","UTAH":"UTA","SA":"SAS","WSH":"WAS"}
 def canonical_code(code):
+    """Normalize ESPN abbreviations to the 30-franchise NBA reference codes."""
     return ESPN_TO_NBA.get(str(code or "").upper(),str(code or "").upper())
 
 def market_for(markets,home,away):
@@ -103,7 +104,7 @@ def extract_events(board):
             h=next((x for x in cs if x.get("homeAway")=="home"),None); a=next((x for x in cs if x.get("homeAway")=="away"),None)
             if not h or not a:continue
             typ=(ev.get("status") or {}).get("type") or {}; ht,at=h.get("team",{}),a.get("team",{})
-            out.append({"id":str(ev.get("id")),"date":ev.get("date"),"homeCode":ht.get("abbreviation","?"),"awayCode":at.get("abbreviation","?"),"homeName":ht.get("displayName") or ht.get("name","Home"),"awayName":at.get("displayName") or at.get("name","Away"),"homeScore":int(float(h.get("score") or 0)),"awayScore":int(float(a.get("score") or 0)),"state":typ.get("state","pre"),"status":typ.get("shortDetail") or typ.get("description") or "Scheduled","period":(ev.get("status") or {}).get("period") or 0,"displayClock":(ev.get("status") or {}).get("displayClock"),"completed":typ.get("state")=="post","inProgress":typ.get("state")=="in"})
+            out.append({"id":str(ev.get("id")),"date":ev.get("date"),"homeCode":canonical_code(ht.get("abbreviation","?")),"awayCode":canonical_code(at.get("abbreviation","?")),"homeName":ht.get("displayName") or ht.get("name","Home"),"awayName":at.get("displayName") or at.get("name","Away"),"homeScore":int(float(h.get("score") or 0)),"awayScore":int(float(a.get("score") or 0)),"state":typ.get("state","pre"),"status":typ.get("shortDetail") or typ.get("description") or "Scheduled","period":(ev.get("status") or {}).get("period") or 0,"displayClock":(ev.get("status") or {}).get("displayClock"),"completed":typ.get("state")=="post","inProgress":typ.get("state")=="in"})
         except Exception as ex:
             print("Skipping malformed ESPN event:",str(ex)[:160])
     return out
@@ -174,6 +175,8 @@ def build_team_cache(events,old):
     per={}
     for e in completed:
         for code in (e["homeCode"],e["awayCode"]):
+            code=canonical_code(code)
+            if code not in ALIASES: continue  # Exclude preseason/exhibition opponents (e.g. London Lions).
             per.setdefault(code,[])
             if len(per[code])<10:per[code].append(e)
     chosen={e["id"]:e for arr in per.values() for e in arr}
