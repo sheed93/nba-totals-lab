@@ -75,10 +75,21 @@ def is_regular_season_event(event):
             return int(season_type) == 2
         except (TypeError, ValueError):
             return str(season_type).strip().lower() in ("regular", "regular season")
-    # Historical ESPN scoreboard events may omit season metadata.
+    # If season metadata is absent, accept only the regular-season calendar
+    # window (late October through April 20). This works across past seasons
+    # and deliberately fails closed during preseason and postseason.
     date_value = str(event.get("date") or "")[:10]
-    fallback = f"{REGULAR_SEASON_START[:4]}-{REGULAR_SEASON_START[4:6]}-{REGULAR_SEASON_START[6:]}"
-    return bool(date_value and date_value >= fallback)
+    if len(date_value) != 10:
+        return False
+    try:
+        year, month, day = int(date_value[:4]), int(date_value[5:7]), int(date_value[8:10])
+    except ValueError:
+        return False
+    if month >= 10:
+        return (month, day) >= (10, 21)
+    if month <= 4:
+        return (month, day) <= (4, 20)
+    return False
 
 def market_for(markets,home,away):
     home_aliases=ALIASES.get(canonical_code(home),[])
@@ -229,7 +240,7 @@ def build_team_cache(events,old):
         teams[code]={"games_sampled":len(model_rows),"boxscore_games_sampled":len(valid),"sample_window":"last_10_completed","recent_games":rows[:15],"points_for":avg("points"),"points_against":avg("opp_points"),"pace":avg("possessions"),"ortg":avg("ortg"),"drtg":avg("drtg"),"home":{"ortg":avg("ortg",valid_home),"drtg":avg("drtg",valid_home),"pace":avg("possessions",valid_home),"games":len(home),"boxscore_games":len(valid_home)},"away":{"ortg":avg("ortg",valid_away),"drtg":avg("drtg",valid_away),"pace":avg("possessions",valid_away),"games":len(away),"boxscore_games":len(valid_away)},"last_game_date":rows[0]["date"] if rows else None,"data_quality":"boxscore_derived" if valid else "points_only"}
     return {"generated_at":datetime.now(timezone.utc).isoformat(),"source":"ESPN game summaries/boxscores","stats_parser_version":5,"season_start":SEASON_START,"teams":teams}
 def rest_days(team,date,completed):
-    prior=[e for e in completed if team in (e["homeCode"],e["awayCode"]) and e["date"]<date]
+    prior=[e for e in completed if e.get("completed") and is_regular_season_event(e) and team in (e["homeCode"],e["awayCode"]) and e["date"]<date]
     if not prior:return None
     d1=datetime.fromisoformat(max(prior,key=lambda e:e["date"])["date"].replace("Z","+00:00")).date()
     d2=datetime.fromisoformat(date.replace("Z","+00:00")).date()
