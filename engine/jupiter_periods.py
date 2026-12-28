@@ -1,6 +1,7 @@
 """JUPITER 1.1: sourced team-period scores and match totals."""
 from __future__ import annotations
-from typing import Any, Iterable, Mapping\nfrom datetime import datetime, timezone
+from typing import Any, Iterable, Mapping
+from datetime import datetime, timezone
 
 def validate_team_game_score(row: Mapping[str, Any]) -> dict[str, Any]:
     required=("game_id","team_id","game_date_utc","source_provider","source_record_id","ingested_at_utc","raw_payload_hash")
