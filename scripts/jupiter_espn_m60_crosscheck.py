@@ -94,6 +94,7 @@ def run(*, ingested_at_utc: str, start_date: str, end_date: str) -> dict[str, An
     espn_player_path = ESPN_DIR / "player_box_2025.parquet"
     schedule_crosswalk_path = ESPN_DIR / "nba_schedule_crosswalk_2025.parquet"
     player_crosswalk_path = ESPN_DIR / "nba_player_crosswalk_2025.parquet"
+    team_crosswalk_path = ESPN_DIR / "nba_team_crosswalk_2025.parquet"
 
     archive = JupiterArchive(ARCHIVE)
     receipts = {}
@@ -101,6 +102,7 @@ def run(*, ingested_at_utc: str, start_date: str, end_date: str) -> dict[str, An
         (espn_player_path, "sportsdataverse_espn_nba", "espn_player_boxscore", espn_assets),
         (schedule_crosswalk_path, "sportsdataverse_espn_nba", "espn_schedule_crosswalk", espn_assets),
         (player_crosswalk_path, "sportsdataverse_espn_nba", "espn_player_crosswalk", espn_assets),
+        (team_crosswalk_path, "sportsdataverse_espn_nba", "espn_team_crosswalk", espn_assets),
     ):
         receipts[resource] = _archive_raw(archive, path, provider, resource, ingested_at_utc, manifest_assets)
 
