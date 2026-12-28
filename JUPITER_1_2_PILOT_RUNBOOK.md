@@ -277,3 +277,15 @@ The latest diagnostic pass adds representative rows for the three unresolved ESP
 
 
 The play-by-play follow-up uses a five-second clock tolerance around the two candidate 4th-quarter events. This is a context window only, not an event match rule: every nearby row is retained with its source-native event fields and the target clock(s) it falls near. Exact event equivalence still requires event semantics and player-credit evidence, not clock proximity alone.
+
+
+### Event-level context for the open steals conflict
+
+The five-second clock-window report now shows the sequence around the disputed 4th-quarter event:
+- NBA Stats at 9:50: Fontecchio lost-ball turnover, followed by a Mamukelashvili steal flag.
+- ESPN's nearby sequence: Beasley miss at 9:53, Mamukelashvili defensive rebound at 9:51, then Vassell miss at 9:47. No corresponding turnover or steal-credit row appears in that five-second window.
+- At 3:29, both sources record the Cunningham bad-pass turnover and Mamukelashvili steal; ESPN has an explicit steal_player_id.
+
+This narrows the one-steal discrepancy to an event present in the NBA Stats feed but not represented as a steal/turnover in ESPN's nearby sequence. It remains an unresolved source discrepancy, not an adjudication.
+
+The three remaining incomplete team sums are each caused by an ESPN player row with did_not_play=false, minutes=null and steals=0. JUPITER now maps those exact ESPN athlete IDs through the published player crosswalk to the NBA Stats player-game row. The result is diagnostic only: it will report whether NBA Stats records positive minutes, explicit non-participation, no matching row or an ambiguous mapping. It will not silently change ESPN participation status or force the team sum to pass.
