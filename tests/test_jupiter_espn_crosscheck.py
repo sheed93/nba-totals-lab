@@ -178,12 +178,12 @@ class ESPNMinuteCrosscheckTests(unittest.TestCase):
             {"season": 2025, "game_id": 401000001, "team_id": 9, "steals": 4},
         ]
         nba_players = [
-            {"game_id": "0022400001", "team_id": "1610612747", "person_id": "123", "steals": 3},
-            {"game_id": "0022400001", "team_id": "1610612738", "person_id": "124", "steals": 4},
+            {"game_id": "0022400001", "team_id": "1610612747", "person_id": "123", "minutes": "10:00", "comment": "", "steals": 3},
+            {"game_id": "0022400001", "team_id": "1610612738", "person_id": "124", "minutes": "10:00", "comment": "", "steals": 4},
         ]
         espn_players = [
-            {"season": 2025, "game_id": 401000001, "team_id": 10, "athlete_id": 999, "steals": 3},
-            {"season": 2025, "game_id": 401000001, "team_id": 9, "athlete_id": 998, "steals": 4},
+            {"season": 2025, "game_id": 401000001, "team_id": 10, "athlete_id": 999, "minutes": 10.0, "did_not_play": False, "steals": 3},
+            {"season": 2025, "game_id": 401000001, "team_id": 9, "athlete_id": 998, "minutes": 10.0, "did_not_play": False, "steals": 4},
         ]
         result = audit_team_steals_for_m60_games(
             self.nba, nba_players, espn_players, nba_team_rows, espn_team_rows,
