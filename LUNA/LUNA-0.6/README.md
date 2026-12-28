@@ -16,6 +16,7 @@ The goal is not to send everything LUNA sees. The goal is to send the smallest c
 - `handoff-schema.json`: machine-readable envelope for a game-specific LUNA package.
 - `translation-catalog.csv`: controlled mapping from LUNA concepts to consumer-neutral basketball variables.
 - `readiness-and-validation.md`: acceptance tests, quality gates, replay and compatibility rules.
+- `example-game-context-package.json`: illustrative game-scoped package showing provenance, uncertainty and a `not_estimable` influence.
 
 ## Handoff principles
 
