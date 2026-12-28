@@ -134,3 +134,12 @@ This rules out a simple player-row aggregation bug for that case: both sources a
 The ESPN cross-check branch now includes a five-asset raw bundle: player boxscores, team boxscores and the schedule/player/team crosswalks. The targeted M:60 comparison audits crosswalk missingness, duplicate exact pairs, ambiguity, confidence validity, team-ID agreement, duplicate ESPN player-game rows, minutes, participation status and seven player boxscore statistics. A second control compares team steals between providers and reconciles each provider's player-level steals sum to its own team boxscore.
 
 The team-steals denominator comes from both home/away team IDs in the NBA Stats schedule for every affected game. A missing team boxscore row cannot disappear by being absent from the observed table. Player sums are withheld if any player ID is missing, a player-game key is duplicated, or a player steals value is missing/non-integral. No source values are rewritten. These new checks are implemented and regression cases are added; the updated ESPN download and comparison workflow has not yet produced a confirmed CI run.
+
+
+### Corrected schedule denominator and full PBP conflict review
+
+The latest run used the rebuilt schedule master pinned to upstream commit 344a1e8391a12f2acb446c8f56f4197f8f840226. The 50 M:60 player rows occur across 48 games, so the two-team reconciliation covers 96 game-team pairs: 92 reconcile, 3 remain incomplete due an ESPN UNKNOWN participation row, and 1 is a genuine cross-provider steals conflict.
+
+For the conflict game 0022400802 / player 1630572, NBA Stats PBP credits two steals (Q4 09:50 and Q4 03:29); ESPN PBP credits one (Q4 03:29). Both PBP feeds align with their own player/team boxscore. The Q4 03:29 event is shared; the additional NBA Stats event at Q4 09:50 is not credited to this player in ESPN's PBP. This confirms the event-level disagreement but does not determine the authoritative record.
+
+The open conflict is recorded in `data/jupiter_1_2_source_conflicts.json`. No value is overwritten and no global M:60 rule is activated.
