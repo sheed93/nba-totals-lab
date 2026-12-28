@@ -350,6 +350,7 @@ def audit_team_steals_for_m60_games(
     schedule_crosswalk: Iterable[Mapping[str, Any]],
     team_crosswalk: Iterable[Mapping[str, Any]],
     *,
+    nba_schedule_rows: Iterable[Mapping[str, Any]] | None = None,
     season: int = 2025,
 ) -> dict[str, Any]:
     """Compare team steals and player-sum reconciliation for teams in M:60 games."""
@@ -366,11 +367,33 @@ def audit_team_steals_for_m60_games(
     m60_game_ids = {
         _key(row.get("game_id")) for row in m60 if _key(row.get("game_id"))
     }
-    pairs = sorted({
-        (_key(row.get("game_id")), _key(row.get("team_id")))
-        for row in nba_teams
-        if _key(row.get("game_id")) in m60_game_ids and _key(row.get("team_id"))
-    })
+    schedule_rows = [dict(row) for row in (nba_schedule_rows or [])]
+    schedule_by_game = {
+        _key(row.get("game_id")): row
+        for row in schedule_rows
+        if _key(row.get("game_id")) in m60_game_ids
+    }
+    games_missing_schedule_pairing = []
+    expected_pairs = set()
+    if nba_schedule_rows is not None:
+        for game_id in sorted(m60_game_ids):
+            schedule_row = schedule_by_game.get(game_id)
+            home_id = _key(schedule_row.get("home_team_id")) if schedule_row else None
+            away_id = _key(schedule_row.get("away_team_id")) if schedule_row else None
+            if not home_id or not away_id or home_id == away_id:
+                games_missing_schedule_pairing.append(game_id)
+                continue
+            expected_pairs.add((game_id, home_id))
+            expected_pairs.add((game_id, away_id))
+        pairing_basis = "NBA_STATS_SCHEDULE_HOME_AWAY_IDS"
+    else:
+        expected_pairs = {
+            (_key(row.get("game_id")), _key(row.get("team_id")))
+            for row in nba_teams
+            if _key(row.get("game_id")) in m60_game_ids and _key(row.get("team_id"))
+        }
+        pairing_basis = "OBSERVED_TEAM_BOX_ROWS_FALLBACK_NOT_COMPLETE"
+    pairs = sorted(expected_pairs)
     results = []
     statuses = Counter()
     for nba_game_id, nba_team_id in pairs:
@@ -446,9 +469,14 @@ def audit_team_steals_for_m60_games(
         statuses[item["status"]] += 1
         results.append(item)
 
+    if games_missing_schedule_pairing:
+        statuses["M60_GAME_MISSING_SCHEDULE_TEAM_PAIRING"] += len(games_missing_schedule_pairing)
     return {
         "status": "TEAM_LEVEL_STEALS_CROSSCHECK_ONLY_NO_SOURCE_WINNER",
+        "affected_games": len(m60_game_ids),
         "affected_game_team_pairs": len(pairs),
+        "expected_pairing_basis": pairing_basis,
+        "games_missing_schedule_team_pairing": games_missing_schedule_pairing,
         "status_counts": dict(sorted(statuses.items())),
         "comparisons": results,
         "join_policy": "EXACT_GAME_AND_TEAM_ID_CROSSWALKS_ONLY",
