@@ -197,7 +197,7 @@ def main() -> int:
             "steal_text_event_samples": report["espn"]["steal_text_event_samples"],
         },
         "decision": report["decision"],
-    }, indent=2))
+    }, indent=2, default=str))
     return 0
 
 
