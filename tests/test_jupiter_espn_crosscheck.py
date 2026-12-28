@@ -156,6 +156,45 @@ class ESPNMinuteCrosscheckTests(unittest.TestCase):
             "TEAM_STEALS_AND_PLAYER_SUMS_RECONCILED",
         )
 
+    def test_schedule_master_requires_both_home_and_away_team_pairs(self):
+        nba_schedule = [{
+            "game_id": "0022400001",
+            "home_team_id": "1610612747",
+            "away_team_id": "1610612738",
+        }]
+        team_crosswalk = self.teams + [{
+            "season": 2025,
+            "nba_team_id": "1610612738",
+            "espn_team_id": "9",
+            "match_method": "team_id_crosswalk",
+            "match_confidence": 1.0,
+        }]
+        nba_team_rows = [
+            {"game_id": "0022400001", "team_id": "1610612747", "steals": 3},
+            {"game_id": "0022400001", "team_id": "1610612738", "steals": 4},
+        ]
+        espn_team_rows = [
+            {"season": 2025, "game_id": 401000001, "team_id": 10, "steals": 3},
+            {"season": 2025, "game_id": 401000001, "team_id": 9, "steals": 4},
+        ]
+        nba_players = [
+            {"game_id": "0022400001", "team_id": "1610612747", "person_id": "123", "steals": 3},
+            {"game_id": "0022400001", "team_id": "1610612738", "person_id": "124", "steals": 4},
+        ]
+        espn_players = [
+            {"season": 2025, "game_id": 401000001, "team_id": 10, "athlete_id": 999, "steals": 3},
+            {"season": 2025, "game_id": 401000001, "team_id": 9, "athlete_id": 998, "steals": 4},
+        ]
+        result = audit_team_steals_for_m60_games(
+            self.nba, nba_players, espn_players, nba_team_rows, espn_team_rows,
+            self.schedule, team_crosswalk, nba_schedule_rows=nba_schedule,
+        )
+        self.assertEqual(result["affected_game_team_pairs"], 2)
+        self.assertEqual(
+            result["status_counts"],
+            {"TEAM_STEALS_AND_PLAYER_SUMS_RECONCILED": 2},
+        )
+
     def test_team_steals_disagreement_is_not_resolved_automatically(self):
         result = audit_team_steals_for_m60_games(
             self.nba,
