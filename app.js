@@ -99,7 +99,8 @@ async function refreshStatistics(){
   const [audit,walk,history,ledgerEvents]=await Promise.all([
    fetchJSON('data/backtest_report.json?t='+Date.now(),8000),
    fetchJSON('data/walk_forward_report.json?t='+Date.now(),8000),
-   fetchJSON('data/market_feed.json?t='+Date.now(),8000)
+   fetchJSON('data/market_feed.json?t='+Date.now(),8000),
+   loadPredictionEvents()
   ]);
   set('slArchived',walk.games_archived??history.games?.length??'—');
   set('slPredictions',audit.prediction_count??'—');
