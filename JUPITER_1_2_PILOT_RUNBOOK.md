@@ -225,3 +225,8 @@ The team-steals consistency audit is intentionally limited to games containing o
 
 
 The team-steals report stores each provider's player-row count, missing player-ID count, duplicate player-game key count, missing steals count and complete-only sum. Fractional, non-finite or missing steals values are treated as incomplete; no integer truncation or partial summation is allowed to produce a false reconciliation.
+
+
+### Participation-aware team aggregation
+
+Player-to-team reconciliation now distinguishes played rows from explicit non-participation. NBA Stats DNP/DND/NWT comments and ESPN did_not_play flags are retained as explicit exclusion evidence; zero-minute rows are not added to a team total. A positive-minutes row that is simultaneously marked DNP is a participation conflict. Missing minutes with no reliable status remain unknown and block a complete sum. This avoids treating null DNP statistics as missing played-player statistics or silently filling them with zero.
