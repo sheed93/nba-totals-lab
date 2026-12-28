@@ -8,7 +8,8 @@ from engine.jupiter_stats import build_player_stat_profile
 from engine.team_game_stats import build_team_game_boxscores
 from engine.jupiter_longitudinal import reconstruct_player_career, reconstruct_team_history
 from engine.jupiter_advanced import build_advanced_player_metrics
-from engine.jupiter_features import build_player_prediction_features\nfrom engine.jupiter_game_history import reconstruct_game_history
+from engine.jupiter_features import build_player_prediction_features
+from engine.jupiter_game_history import reconstruct_game_history
 
 def build_analytics_snapshot(
     facts: Iterable[Mapping[str, Any]], *, as_of_utc: str,
@@ -51,7 +52,8 @@ def build_analytics_snapshot(
             availability=availability_by_player.get(pid),
             team_context=team_context_by_player.get(pid),as_of_utc=as_of_utc)
         players[pid]=profile; careers[pid]=career; features[pid]=feature
-    teams=build_team_game_boxscores(eligible)\n    games=reconstruct_game_history(eligible)
+    teams=build_team_game_boxscores(eligible)
+    games=reconstruct_game_history(eligible)
     team_histories={
         tid: reconstruct_team_history(eligible,team_id=tid,as_of_utc=as_of_utc,team_events=team_events)
         for tid in sorted(by_team)
