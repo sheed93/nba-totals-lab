@@ -11,6 +11,7 @@ from typing import Any, Iterable, Mapping
 from engine.source_contracts import validate_ingestion_manifest
 from engine.historical_store import validate_player_game_fact
 from engine.jupiter_memory import validate_timeline_event, build_memory_snapshot
+from engine.jupiter_periods import validate_team_game_score, build_game_scorecards
 
 def _json(value: Any) -> str:
     return json.dumps(value,sort_keys=True,separators=(",",":"),ensure_ascii=False,default=str)
@@ -59,8 +60,17 @@ class JupiterArchive:
             CREATE INDEX IF NOT EXISTS idx_facts_player_game ON player_game_facts(player_id,game_id);
             CREATE INDEX IF NOT EXISTS idx_facts_game ON player_game_facts(game_id);
             CREATE INDEX IF NOT EXISTS idx_events_event_id ON timeline_events(event_id);
+            CREATE TABLE IF NOT EXISTS team_game_scores(
+              score_hash TEXT PRIMARY KEY, batch_id TEXT NOT NULL, game_id TEXT NOT NULL,
+              team_id TEXT NOT NULL, score_json TEXT NOT NULL,
+              FOREIGN KEY(batch_id) REFERENCES ingestion_batches(batch_id));
+            CREATE TABLE IF NOT EXISTS quarantined_rows(
+              quarantine_id TEXT PRIMARY KEY, batch_id TEXT NOT NULL, row_index INTEGER,
+              reason TEXT NOT NULL, row_json TEXT NOT NULL,
+              FOREIGN KEY(batch_id) REFERENCES ingestion_batches(batch_id));
+            CREATE INDEX IF NOT EXISTS idx_team_scores_game ON team_game_scores(game_id);
             """)
-            for table in ("raw_payloads","ingestion_batches","player_game_facts","timeline_events"):
+            for table in ("raw_payloads","ingestion_batches","player_game_facts","timeline_events","team_game_scores","quarantined_rows"):
                 db.executescript(f"""
                 CREATE TRIGGER IF NOT EXISTS {table}_no_update
                 BEFORE UPDATE ON {table} BEGIN SELECT RAISE(ABORT,'JUPITER_ARCHIVE_APPEND_ONLY'); END;
@@ -70,6 +80,7 @@ class JupiterArchive:
 
     def ingest_batch(self, *, manifest: Mapping[str,Any], raw_payload: bytes,
         facts: Iterable[Mapping[str,Any]], events: Iterable[Mapping[str,Any]]=(),
+        team_game_scores: Iterable[Mapping[str,Any]]=(), quarantine_rows: Iterable[Mapping[str,Any]]=(),
         source_record_count: int | None=None) -> dict[str,Any]:
         checked=validate_ingestion_manifest(manifest)
         if not isinstance(raw_payload,bytes): raise TypeError("raw_payload_must_be_bytes")
@@ -77,6 +88,8 @@ class JupiterArchive:
         if digest!=checked["raw_payload_sha256"].lower(): raise ValueError("raw_payload_hash_mismatch")
         fact_rows=[validate_player_game_fact(f) for f in facts]
         event_rows=[validate_timeline_event(e) for e in events]
+        score_rows=[validate_team_game_score(s) for s in team_game_scores]
+        quarantine=list(quarantine_rows)
         observed_count=len(fact_rows) if source_record_count is None else source_record_count
         if isinstance(observed_count,bool) or not isinstance(observed_count,int) or observed_count<len(fact_rows):
             raise ValueError("invalid_source_record_count")
@@ -86,6 +99,8 @@ class JupiterArchive:
             raise ValueError("batch_status_not_ingestable")
         if any(str(f["raw_payload_hash"]).lower()!=digest for f in fact_rows):
             raise ValueError("fact_raw_payload_hash_mismatch")
+        if any(str(s["raw_payload_hash"]).lower()!=digest for s in score_rows):
+            raise ValueError("team_score_raw_payload_hash_mismatch")
         fact_rows=[dict(f,batch_id=checked["batch_id"]) for f in fact_rows]
         event_rows=[dict(e,batch_id=checked["batch_id"]) for e in event_rows]
         manifest_json=_json(checked)
@@ -109,8 +124,19 @@ class JupiterArchive:
                 db.execute("INSERT INTO timeline_events VALUES(?,?,?,?,?,?)",
                   (e["event_hash"],checked["batch_id"],str(e["event_id"]),
                    str(e["source_provider"]),str(e["source_record_id"]),_json(e)))
+            for s in score_rows:
+                score=dict(s,batch_id=checked["batch_id"])
+                sh=hashlib.sha256(_json(score).encode()).hexdigest()
+                db.execute("INSERT INTO team_game_scores VALUES(?,?,?,?,?)",
+                  (sh,checked["batch_id"],str(s["game_id"]),str(s["team_id"]),_json(score)))
+            for i,q in enumerate(quarantine):
+                qid=hashlib.sha256((checked["batch_id"]+":"+str(i)+":"+_json(q)).encode()).hexdigest()
+                db.execute("INSERT INTO quarantined_rows VALUES(?,?,?,?,?)",
+                  (qid,checked["batch_id"],q.get("row_index",q.get("index",i)),
+                   str(q.get("reason","UNSPECIFIED")), _json(q)))
         return {"batch_id":checked["batch_id"],"payload_sha256":digest,
           "fact_count":len(fact_rows),"source_record_count":observed_count,"event_count":len(event_rows),
+          "team_game_score_count":len(score_rows),"quarantined_row_count":len(quarantine),
           "status":"ARCHIVED_IMMUTABLY"}
 
     def read_snapshot(self, *, as_of_utc: str) -> dict[str,Any]:
@@ -124,10 +150,16 @@ class JupiterArchive:
         return build_memory_snapshot(facts,events=events,as_of_utc=as_of_utc,
             source_manifest_ids=manifests)
 
+    def read_scorecards(self) -> dict[str,Any]:
+        with self._connect() as db:
+            rows=[json.loads(r["score_json"]) for r in db.execute(
+                "SELECT score_json FROM team_game_scores ORDER BY game_id,team_id,score_hash")]
+        return build_game_scorecards(rows)
+
     def audit(self) -> dict[str,Any]:
         with self._connect() as db:
             counts={table:db.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0]
-                for table in ("raw_payloads","ingestion_batches","player_game_facts","timeline_events")}
+                for table in ("raw_payloads","ingestion_batches","player_game_facts","timeline_events","team_game_scores","quarantined_rows")}
             payloads=db.execute("SELECT payload_sha256,payload FROM raw_payloads").fetchall()
         corrupt=[r["payload_sha256"] for r in payloads if _sha(bytes(r["payload"]))!=r["payload_sha256"]]
         return {"counts":counts,"corrupt_payload_hashes":corrupt,
