@@ -139,7 +139,7 @@ class WalkForwardTests(unittest.TestCase):
             }
             games[str(i)] = {"event": event, "stats": stats}
         report = evaluate_archive({"games": games})
-        self.assertEqual(report["games_archived"], 6)
+        self.assertEqual(report["games_archived"], 16)
         self.assertEqual(report["comparisons"]["last_5_blend"]["sample_size"], 11)
         self.assertEqual(report["comparisons"]["last_10_blend"]["sample_size"], 6)
         self.assertEqual(report["comparisons"]["last_15_blend"]["sample_size"], 1)
