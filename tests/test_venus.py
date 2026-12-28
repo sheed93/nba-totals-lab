@@ -69,3 +69,42 @@ class EndToEndLifecycleTests(unittest.TestCase):
                 calibration.LEDGER,calibration.REPORT=old_ledger,old_report
 
 if __name__=="__main__": unittest.main()
+
+
+class ESPNAndPolymarketParsingTests(unittest.TestCase):
+    def test_combined_espn_boxscore_values_produce_possessions(self):
+        import quant_pipeline as qp
+        stats=qp.normalize_team_stats({
+            "fieldgoalsmade-fieldgoalsattempted":"40-88",
+            "offensiverebounds":10,
+            "turnovers":12,
+            "freethrowsmade-freethrowsattempted":"15-20"
+        })
+        self.assertEqual(stats["fieldgoalsattempted"],88.0)
+        self.assertEqual(stats["freethrowsattempted"],20.0)
+        self.assertAlmostEqual(qp.possessions(stats),98.8,places=6)
+
+    def test_espn_abbreviations_map_to_canonical_nba_codes(self):
+        import quant_pipeline as qp
+        self.assertEqual(qp.canonical_code("GS"),"GSW")
+        self.assertEqual(qp.canonical_code("NO"),"NOP")
+        self.assertEqual(qp.canonical_code("NY"),"NYK")
+        self.assertEqual(qp.canonical_code("UTAH"),"UTA")
+
+    def test_polymarket_total_match_returns_line_and_over_price(self):
+        import quant_pipeline as qp
+        markets=[{
+            "id":"fixture-market","slug":"nba-gsw-phx-2026-12-28-total-219pt5",
+            "question":"Warriors vs. Suns: O/U 219.5",
+            "outcomes":'["Over","Under"]',"outcomePrices":'["0.51","0.49"]',
+            "volume24hr":"2500"
+        }]
+        matched=qp.market_for(markets,"PHX","GS")
+        self.assertIsNotNone(matched)
+        self.assertEqual(matched["line"],219.5)
+        self.assertAlmostEqual(matched["over_probability"],51.0)
+        self.assertEqual(matched["market_id"],"fixture-market")
+
+    def test_missing_market_is_not_fabricated(self):
+        import quant_pipeline as qp
+        self.assertIsNone(qp.market_for([],"BOS","CLE"))
