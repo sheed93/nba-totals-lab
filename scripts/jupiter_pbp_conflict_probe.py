@@ -118,9 +118,15 @@ def _probe(path: Path, game_id: str, player_id: str) -> dict[str, Any]:
     period_fields = [name for name in names if name.lower() in {"period", "period_number", "qtr"}]
     clock_fields = [name for name in names if name.lower() in {"clock", "clock_display_value", "time"}]
     period_field = period_fields[0] if period_fields else None
+    scan_columns = list(dict.fromkeys(
+        [field for field in (
+            [game_field] + player_fields + steal_flag_fields + steal_credit_fields
+            + text_fields + period_fields + clock_fields
+        ) if field is not None]
+    ))
     game_rows = []
     if game_field is not None:
-        for batch in parquet.iter_batches(batch_size=65536):
+        for batch in parquet.iter_batches(batch_size=65536, columns=scan_columns):
             for row in batch.to_pylist():
                 if str(row.get(game_field)) == str(game_id):
                     game_rows.append(row)
