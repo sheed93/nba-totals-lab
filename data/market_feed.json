@@ -1,11 +1,11 @@
 {
   "schema_version": 3,
-  "generated_at": "2026-12-28T12:43:02.090284+00:00",
+  "generated_at": "2026-12-28T12:56:41.622625+00:00",
   "timezone": "UTC",
   "sources": {
     "espn": {
       "status": "error",
-      "error": "HTTP Error 400: Bad Request"
+      "error": "ESPN scoreboard returned no events across chunked season ranges. 20261001-20261007: HTTP Error 400: Bad Request; 20261008-20261014: HTTP Error 400: Bad Request; 20261015-20261021: HTTP Error 400: Bad "
     },
     "polymarket": {
       "status": "connected",
@@ -20,7 +20,7 @@
   "games": [],
   "team_ratings": {},
   "backtest": {
-    "generated_at": "2026-12-28T12:43:02.538222+00:00",
+    "generated_at": "2026-12-28T12:56:42.080039+00:00",
     "status": "calibration",
     "sample_size": 0,
     "edge_thresholds": {
