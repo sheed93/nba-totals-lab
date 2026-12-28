@@ -1,0 +1,33 @@
+# JUPITER 1.1 — Match, period and player-stat foundation
+
+## Scope
+
+JUPITER 1.1 extends the 1.0 historical memory contract with match-level and player-level statistical history.
+
+## Match and team scorecard grain
+
+One sourced team-game score record per team per game contains canonical game/team identity, home/away designation, final points and period scores. Period numbers 1–4 represent regulation quarters; periods above four represent overtime periods. The scorecard builder derives each team's first-half points (periods 1 + 2), second-half regulation points (periods 3 + 4), combined match total (both final scores), home-minus-away exact margin, and combined first-/second-half totals.
+
+A half total remains null unless both constituent quarters exist for both teams. Match total and margin remain null unless both team final scores exist and home/away assignment is unambiguous. Overtime is retained as its own period and included in sourced final score; it is not silently folded into second-half regulation points.
+
+## Player boxscore grain
+
+The normalized player-game fact remains one player in one game. Core outcomes are points, assists, total rebounds (plus offensive/defensive splits), three-pointers made and attempted, steals, blocks, minutes and participation status. Three-pointers made is the scoring count; attempts are separately retained. Missing values remain null.
+
+## Quality rules
+
+- Never synthesize missing quarters, player stats, minutes, identities or team totals.
+- Keep raw source payload, normalized observations and derived scorecards separate.
+- Retain provider/source record provenance and ingestion timestamps.
+- A reconstructed scorecard is not proof of complete league coverage.
+- Keep regular season, playoffs, preseason and tournament scope explicit.
+- Use exact internal IDs and reviewed provider crosswalks; no fuzzy name joins.
+- Corrections are new immutable observations, not overwrites.
+
+## Current boundary
+
+This commit adds scorecard computation and its schema contract. It does not select a provider, fetch NBA history, populate the archive or certify coverage. Team-period facts still need persistent archive ingestion and provider adapters. The existing player-game schema already includes the requested player boxscore categories, with nulls allowed.
+
+## Verification
+
+The repository's quantitative workflow must include tests/test_jupiter_periods.py, schema validation and existing regression tests.
