@@ -38,7 +38,7 @@ ASSETS = (
 
 
 def git_blob_sha1(payload: bytes) -> str:
-    header = b"blob " + str(len(payload)).encode("ascii") + b"\\0"
+    header = b"blob " + str(len(payload)).encode("ascii") + b"\0"
     return hashlib.sha1(header + payload).hexdigest()
 
 
@@ -115,7 +115,7 @@ def main() -> int:
         "assets": results,
     }
     manifest_path = args.output_dir / "download_manifest.json"
-    manifest_path.write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\\n", encoding="utf-8")
+    manifest_path.write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(json.dumps({"manifest_path": str(manifest_path), "assets": results}, indent=2))
     return 0
 
