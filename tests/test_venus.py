@@ -3,7 +3,7 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"engine"))
 from model_factory import mixture_cdf, mixture_quantile, probabilities, project_total, overtime_probability
-from quant_pipeline import canonical_code, market_for, shrink_split
+from quant_pipeline import canonical_code, market_for, shrink_split, calculate_clv_points
 from market_engine import binary_kelly
 import calibration_engine as calibration
 
@@ -25,6 +25,14 @@ class TeamReferenceTests(unittest.TestCase):
         ]
         self.assertEqual(market_for(markets,"SAS","DAL")["line"],224.5)
         self.assertEqual(market_for(markets,"WAS","MIA")["line"],218.5)
+
+class CLVSignTests(unittest.TestCase):
+    def test_over_gets_positive_clv_when_closing_line_rises(self):
+        self.assertEqual(calculate_clv_points(220.5,222.5,225.0),2.0)
+    def test_under_gets_positive_clv_when_closing_line_falls(self):
+        self.assertEqual(calculate_clv_points(220.5,218.5,215.0),2.0)
+    def test_worse_closing_line_is_negative_clv(self):
+        self.assertEqual(calculate_clv_points(220.5,219.5,225.0),-1.0)
 
 class VenueShrinkageTests(unittest.TestCase):
     def test_small_venue_split_is_shrunk_toward_overall(self):
