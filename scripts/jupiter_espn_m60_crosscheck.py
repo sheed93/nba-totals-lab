@@ -20,6 +20,7 @@ from engine.jupiter_espn_crosscheck import (
     audit_m60_minute_crosscheck,
     audit_team_steals_for_m60_games,
 )
+from engine.jupiter_espn_full_season import audit_full_season_player_boxscores
 from engine.jupiter_file_ingest import parse_local_payload
 
 NBA_DIR = ROOT / "data" / "raw" / "sportsdataverse" / "pilot_2024_25"
@@ -167,6 +168,14 @@ def run(*, ingested_at_utc: str, start_date: str, end_date: str) -> dict[str, An
         row for row in espn_players if str(row.get("game_id")) in espn_game_ids
     ]
 
+    full_season_reconciliation = audit_full_season_player_boxscores(
+        [row for row in nba_player_rows if str(row.get("game_id")) in season_game_ids],
+        espn_players_window,
+        selected_game_crosswalk,
+        player_crosswalk,
+        team_crosswalk,
+        season=2025,
+    )
     comparison = audit_m60_minute_crosscheck(
         nba_players_full_season,
         espn_players_season,
@@ -198,6 +207,7 @@ def run(*, ingested_at_utc: str, start_date: str, end_date: str) -> dict[str, An
         "nba_stats_m60_rows_full_season": len(nba_players_full_season),
         "crosscheck_scope": "ALL_2024_25_REGULAR_SEASON_M60_ROWS",
         "espn_game_ids_selected": len(espn_game_ids),
+        "full_season_player_reconciliation": full_season_reconciliation,
         "comparison": comparison,
         "team_steals_audit": team_steals_audit,
         "decision": "NO_NORMALIZATION_NO_SOURCE_WINNER_PENDING_REVIEW",
@@ -224,6 +234,18 @@ def main() -> int:
         "player_stat_conflict_counts": report["comparison"]["player_stat_conflict_counts"],
         "team_steals_status_counts": report["team_steals_audit"]["status_counts"],
         "team_steals_comparisons": report["team_steals_audit"]["comparisons"],
+        "full_season_player_reconciliation": {
+            "nba_player_game_rows": report["full_season_player_reconciliation"]["nba_player_game_rows"],
+            "espn_player_game_rows": report["full_season_player_reconciliation"]["espn_player_game_rows"],
+            "matched_exact_id_and_team_rows": report["full_season_player_reconciliation"]["matched_exact_id_and_team_rows"],
+            "unmatched_or_ambiguous_counts": report["full_season_player_reconciliation"]["unmatched_or_ambiguous_counts"],
+            "field_comparison_counts": report["full_season_player_reconciliation"]["field_comparison_counts"],
+            "minutes_format_counts": report["full_season_player_reconciliation"]["minutes_format_counts"],
+            "m60_rows": report["full_season_player_reconciliation"]["m60_rows"],
+            "m60_round_up_matches": report["full_season_player_reconciliation"]["m60_round_up_matches"],
+            "m60_round_up_mismatches": report["full_season_player_reconciliation"]["m60_round_up_mismatches"],
+            "player_stat_conflict_sample": report["full_season_player_reconciliation"]["player_stat_conflict_sample"][:10],
+        },
         "comparisons": report["comparison"]["comparisons"],
         "decision": report["decision"],
     }, indent=2))
