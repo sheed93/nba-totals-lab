@@ -38,6 +38,18 @@ def parse_local_payload(raw_payload: bytes, *, file_format: str, ingested_at_utc
         for index, row in enumerate(reader):
             if None in row: raise ValueError("csv_row_has_extra_columns:" + str(index))
             rows.append({str(k).strip(): v for k, v in row.items()})
+    elif fmt == "parquet":
+        try:
+            import pyarrow.parquet as parquet
+        except ImportError as exc:
+            raise ValueError("parquet_support_requires_pyarrow") from exc
+        try:
+            table = parquet.read_table(io.BytesIO(raw_payload))
+        except Exception as exc:
+            raise ValueError("invalid_parquet_payload") from exc
+        rows = table.to_pylist()
+        parquet_columns = list(table.column_names)
+        parquet_schema = str(table.schema)
     elif fmt == "json":
         try: parsed = json.loads(decoded)
         except json.JSONDecodeError as exc: raise ValueError("invalid_json_payload") from exc
@@ -62,7 +74,11 @@ def parse_local_payload(raw_payload: bytes, *, file_format: str, ingested_at_utc
         "schema_version": "jupiter-local-file-batch-1.2", "adapter_version": "explicit-mapping-required",
         "status": "FETCHED" if rows else "EMPTY", "source_file_name": file_name,
         "source_file_format": fmt}
+    parse_audit = {"format": fmt, "record_count": len(rows), "raw_byte_count": len(raw_payload),
+        "raw_payload_sha256": digest, "decoding": "BINARY" if fmt == "parquet" else "UTF8",
+        "normalization_performed": False, "network_access_performed": False}
+    if fmt == "parquet":
+        parse_audit["columns"] = parquet_columns
+        parse_audit["schema"] = parquet_schema
     return {"manifest": manifest, "raw_payload_bytes": raw_payload, "rows": rows,
-        "parse_audit": {"format": fmt, "record_count": len(rows), "raw_byte_count": len(raw_payload),
-            "raw_payload_sha256": digest, "decoding": "UTF8", "normalization_performed": False,
-            "network_access_performed": False}}
+        "parse_audit": parse_audit}
