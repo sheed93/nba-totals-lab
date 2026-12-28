@@ -79,8 +79,13 @@ def _probe(path: Path, game_id: str, player_id: str) -> dict[str, Any]:
     game_field = game_candidates[0] if game_candidates else None
     player_fields = [
         name for name in names
-        if ("player" in name.lower() or "athlete" in name.lower())
-        and "id" in name.lower()
+        if (
+            name.lower() in {"person_id", "player_id", "athlete_id"}
+            or (
+                ("player" in name.lower() or "athlete" in name.lower() or "person" in name.lower())
+                and "id" in name.lower()
+            )
+        )
     ]
     text_fields = [
         name for name in names
@@ -177,6 +182,8 @@ def main() -> int:
             "schema": report["nba_stats"]["schema"],
             "player_id_fields": report["nba_stats"]["player_id_candidate_fields"],
             "text_fields": report["nba_stats"]["text_candidate_fields"],
+            "target_player_event_samples": report["nba_stats"]["target_player_event_samples"],
+            "steal_text_event_samples": report["nba_stats"]["steal_text_event_samples"],
         },
         "espn": {
             "total_rows": report["espn"]["row_count_total"],
@@ -186,6 +193,8 @@ def main() -> int:
             "schema": report["espn"]["schema"],
             "player_id_fields": report["espn"]["player_id_candidate_fields"],
             "text_fields": report["espn"]["text_candidate_fields"],
+            "target_player_event_samples": report["espn"]["target_player_event_samples"],
+            "steal_text_event_samples": report["espn"]["steal_text_event_samples"],
         },
         "decision": report["decision"],
     }, indent=2))
