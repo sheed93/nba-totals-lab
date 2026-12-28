@@ -46,21 +46,22 @@ def build_advanced_player_metrics(player: Mapping[str, Any], team: Mapping[str, 
     opp_reb=_n(ostats,"rebounds"); opp_pts=_n(ostats,"points")
     minutes_scale=(tm_minutes/5) if tm_minutes is not None and tm_minutes>0 else None
     usage_num=(p_fga+.44*p_fta+p_tov) if all(x is not None for x in (p_fga,p_fta,p_tov)) else None
-    usage_den=((team_fga+.44*team_fta+team_tov)*minutes_scale/pm
-               if all(x is not None for x in (team_fga,team_fta,team_tov,minutes_scale,pm)) and pm>0 else None)
-    usage=_ratio(usage_num,usage_den)*100 if usage_num is not None else None
+    team_usage_term=(team_fga+.44*team_fta+team_tov) if all(x is not None for x in (team_fga,team_fta,team_tov)) else None
+    usage_den=(pm*team_usage_term if pm is not None and team_usage_term is not None and pm>0 else None)
+    usage_ratio=_ratio(usage_num*minutes_scale if usage_num is not None and minutes_scale is not None else None,usage_den)
+    usage=usage_ratio*100 if usage_ratio is not None else None
     ast_den=((pm/minutes_scale)*team_fgm-p_fgm
              if all(x is not None for x in (pm,minutes_scale,team_fgm,p_fgm)) and minutes_scale>0 else None)
-    ast_pct=_ratio(p_ast,ast_den)*100 if p_ast is not None else None
+    ast_ratio=_ratio(p_ast,ast_den)\n    ast_pct=ast_ratio*100 if ast_ratio is not None else None
     rebound_den=(pm*(team_reb+opp_reb)/minutes_scale
                  if all(x is not None for x in (pm,team_reb,opp_reb,minutes_scale)) and minutes_scale>0 else None)
-    trb_pct=_ratio(p_reb,rebound_den)*100 if p_reb is not None else None
+    trb_ratio=_ratio(p_reb,rebound_den)\n    trb_pct=trb_ratio*100 if trb_ratio is not None else None
     orb_den=(pm*(team_orb+opp_drb)/minutes_scale
              if all(x is not None for x in (pm,team_orb,opp_drb,minutes_scale)) and minutes_scale>0 else None)
-    orb_pct=_ratio(p_orb,orb_den)*100 if p_orb is not None else None
+    orb_ratio=_ratio(p_orb,orb_den)\n    orb_pct=orb_ratio*100 if orb_ratio is not None else None
     drb_den=(pm*(team_drb+opp_orb)/minutes_scale
              if all(x is not None for x in (pm,team_drb,opp_orb,minutes_scale)) and minutes_scale>0 else None)
-    drb_pct=_ratio(p_drb,drb_den)*100 if p_drb is not None else None
+    drb_ratio=_ratio(p_drb,drb_den)\n    drb_pct=drb_ratio*100 if drb_ratio is not None else None
     poss=(team_fga+.44*team_fta-team_orb+team_tov
           if all(x is not None for x in (team_fga,team_fta,team_orb,team_tov)) else None)
     pace=(poss*48/game_minutes if poss is not None and game_minutes is not None and game_minutes>0 else None)
