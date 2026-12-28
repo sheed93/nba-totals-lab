@@ -8,6 +8,8 @@ on:
   push:
     paths:
       - "engine/**"
+      - "tests/**"
+      - "schemas/**"
       - "app.js"
       - "index.html"
       - "style.css"
