@@ -222,3 +222,6 @@ JUPITER now pins the rebuilt master to upstream commit `344a1e8391a12f2acb446c8f
 
 
 The team-steals consistency audit is intentionally limited to games containing one of the identified M:60 rows. It uses the NBA Stats schedule as the expected two-team denominator, not the set of team rows that happen to be present. The runner passes the full season player and team tables into the audit; the audit narrows by exact game/team IDs. This prevents missing opponent rows from disappearing from the denominator.
+
+
+The team-steals report stores each provider's player-row count, missing player-ID count, duplicate player-game key count, missing steals count and complete-only sum. Fractional, non-finite or missing steals values are treated as incomplete; no integer truncation or partial summation is allowed to produce a false reconciliation.
