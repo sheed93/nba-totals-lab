@@ -27,7 +27,8 @@ def reconstruct_player_career(facts: Iterable[Mapping[str,Any]], *,
         if not gid or gid in seen: continue
         seen.add(gid); rows.append(dict(f,_game=game))
     rows.sort(key=lambda x:x["_game"])
-    by_team=defaultdict(list); by_season=defaultdict(list); team_dates=defaultdict(list)\n    chronological_stints=[]; current=[]; current_team=None
+    by_team=defaultdict(list); by_season=defaultdict(list); team_dates=defaultdict(list)
+    chronological_stints=[]; current=[]; current_team=None
     for r in rows:
         by_team[str(r["team_id"])].append(r)
         by_season[str(r.get("season_id") or "UNKNOWN")].append(r)
@@ -38,7 +39,8 @@ def reconstruct_player_career(facts: Iterable[Mapping[str,Any]], *,
           "first_game":items[0]["_game"].isoformat(),"last_game":items[-1]["_game"].isoformat(),
           "mean_minutes_per_game":mins/len(items) if items else None,
           "started_games":sum(r.get("started") is True for r in items)}
-    if current: chronological_stints.append({"team_id":current_team, **segment(current)})\n    roster=[]
+    if current: chronological_stints.append({"team_id":current_team, **segment(current)})
+    roster=[]
     for e in roster_events:
         if str(e.get("player_id"))!=str(player_id): continue
         eff=_dt(e.get("effective_at") or e.get("valid_from"))
@@ -52,7 +54,9 @@ def reconstruct_player_career(facts: Iterable[Mapping[str,Any]], *,
         if eff and pub and eff<=cutoff and pub<=cutoff: roles.append(dict(e))
     return {"player_id":str(player_id),"as_of_utc":cutoff.isoformat(),
       "career_games":len(rows),"career_minutes":sum((r.get("minutes_seconds") or 0)/60 for r in rows),
-      "team_totals_by_franchise":{k:segment(v) for k,v in sorted(by_team.items())},\n      "team_stints":{k:segment(v) for k,v in sorted(by_team.items())},\n      "chronological_team_stints":chronological_stints,
+      "team_totals_by_franchise":{k:segment(v) for k,v in sorted(by_team.items())},
+      "team_stints":{k:segment(v) for k,v in sorted(by_team.items())},
+      "chronological_team_stints":chronological_stints,
       "season_stints":{k:segment(v) for k,v in sorted(by_season.items())},
       "team_timeline":[{"team_id":k,"first_game":min(v).isoformat(),"last_game":max(v).isoformat(),
                        "games":len(v)} for k,v in sorted(team_dates.items())],
