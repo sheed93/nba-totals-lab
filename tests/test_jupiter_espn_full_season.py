@@ -124,6 +124,22 @@ class FullSeasonPlayerReconciliationTests(unittest.TestCase):
         self.assertEqual(result["player_crosswalk_audit"]["ambiguous_source_key_count"], 0)
         self.assertEqual(result["player_crosswalk_review_samples"][0]["match_method"], "name_order")
 
+    def test_repeated_player_identity_across_team_contexts_is_not_false_duplicate(self):
+        players = [
+            dict(self.players[0], espn_team_id=10),
+            dict(self.players[0], espn_team_id=11),
+        ]
+        result = self.audit(players=players)
+        audit = result["player_crosswalk_audit"]
+        self.assertEqual(audit["duplicate_exact_pair_count"], 0)
+        self.assertEqual(audit["repeated_identity_pair_across_contexts_count"], 1)
+        self.assertEqual(audit["ambiguous_source_key_count"], 0)
+
+    def test_same_player_crosswalk_pair_same_team_is_duplicate(self):
+        result = self.audit(players=self.players + [dict(self.players[0])])
+        self.assertEqual(result["player_crosswalk_audit"]["duplicate_exact_pair_count"], 1)
+        self.assertEqual(result["player_crosswalk_audit"]["repeated_identity_pair_across_contexts_count"], 0)
+
     def test_invalid_crosswalk_confidence_is_reported_without_crashing(self):
         players = [dict(self.players[0], match_confidence="not-a-number")]
         result = self.audit(players=players)
