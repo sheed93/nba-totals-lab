@@ -3,8 +3,28 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"engine"))
 from model_factory import mixture_cdf, mixture_quantile, probabilities, project_total, overtime_probability
+from quant_pipeline import canonical_code, market_for
 from market_engine import binary_kelly
 import calibration_engine as calibration
+
+class TeamReferenceTests(unittest.TestCase):
+    def test_espn_abbreviations_normalize_to_nba_franchises(self):
+        expected={"GS":"GSW","NO":"NOP","NY":"NYK","UTAH":"UTA","SA":"SAS","WSH":"WAS"}
+        for raw,canonical in expected.items():
+            with self.subTest(raw=raw):
+                self.assertEqual(canonical_code(raw),canonical)
+
+    def test_spurs_and_wizards_market_matching_uses_canonical_codes(self):
+        markets=[
+            {"id":"spurs-total","question":"San Antonio Spurs vs. Dallas Mavericks: O/U 224.5",
+             "slug":"nba-sas-dal-total-224pt5","volume24hr":100,
+             "outcomes":["Over","Under"],"outcomePrices":["0.51","0.49"]},
+            {"id":"wizards-total","question":"Washington Wizards vs. Miami Heat: O/U 218.5",
+             "slug":"nba-was-mia-total-218pt5","volume24hr":100,
+             "outcomes":["Over","Under"],"outcomePrices":["0.51","0.49"]}
+        ]
+        self.assertEqual(market_for(markets,"SAS","DAL")["line"],224.5)
+        self.assertEqual(market_for(markets,"WAS","MIA")["line"],218.5)
 
 class OvertimeMixtureTests(unittest.TestCase):
     def test_cdf_is_monotone_and_bounded(self):
