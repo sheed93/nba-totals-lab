@@ -1,0 +1,130 @@
+{
+  "profile_schema_version": "jupiter-source-profile-1.0",
+  "provider": "nocturnebear_nba_data_2010_2024",
+  "display_name": "NocturneBear NBA Data 2010-2024",
+  "source_url": "https://github.com/NocturneBear/NBA-Data-2010-2024",
+  "source_type": "public_static_csv_repository",
+  "candidate_status": "SCHEMA_REVIEWED_PILOT_BLOCKED_PENDING_FULL_FILE_AND_TERMS_REVIEW",
+  "repository_license": {
+    "declared": "MIT",
+    "scope": "repository license file",
+    "underlying_nba_data_rights": "NOT_ESTABLISHED",
+    "commercial_reuse": "NOT_CLEARED"
+  },
+  "coverage_claim_from_readme": {
+    "start": "2010",
+    "end": "2024",
+    "exact_game_and_row_counts": "NOT_DOCUMENTED_IN_README"
+  },
+  "available_resources": {
+    "regular_season_player_boxscore": {
+      "files": [
+        "regular_season_box_scores_2010_2024_part_1.csv",
+        "regular_season_box_scores_2010_2024_part_2.csv",
+        "regular_season_box_scores_2010_2024_part_3.csv"
+      ],
+      "fields": [
+        "season_year",
+        "game_date",
+        "gameId",
+        "teamId",
+        "teamTricode",
+        "personId",
+        "personName",
+        "comment",
+        "minutes",
+        "fieldGoalsMade",
+        "fieldGoalsAttempted",
+        "threePointersMade",
+        "threePointersAttempted",
+        "freeThrowsMade",
+        "freeThrowsAttempted",
+        "reboundsOffensive",
+        "reboundsDefensive",
+        "reboundsTotal",
+        "assists",
+        "steals",
+        "blocks",
+        "turnovers",
+        "foulsPersonal",
+        "points",
+        "plusMinusPoints"
+      ],
+      "schema_sample_reviewed": true,
+      "import_enabled": false,
+      "blockers": [
+        "game_date_is_calendar_date_not_verified_tipoff_utc",
+        "no_source_publication_timestamp_in_sample_schema",
+        "player_and_team_crosswalks_not_loaded",
+        "game_id_width_and_semantics_require_full_file_audit",
+        "comment_and_zero_stat_semantics_require_validation"
+      ]
+    },
+    "regular_season_team_game_totals": {
+      "files": [
+        "regular_season_totals_2010_2024.csv"
+      ],
+      "fields": [
+        "SEASON_YEAR",
+        "TEAM_ID",
+        "TEAM_ABBREVIATION",
+        "TEAM_NAME",
+        "GAME_ID",
+        "GAME_DATE",
+        "MATCHUP",
+        "WL",
+        "MIN",
+        "FGM",
+        "FGA",
+        "FG3M",
+        "FG3A",
+        "FTM",
+        "FTA",
+        "OREB",
+        "DREB",
+        "REB",
+        "AST",
+        "TOV",
+        "STL",
+        "BLK",
+        "PTS",
+        "PLUS_MINUS"
+      ],
+      "schema_sample_reviewed": true,
+      "import_enabled": false,
+      "blockers": [
+        "team_rows_must_be_paired_by_verified_game_identity",
+        "date_and_tipoff_semantics_unverified",
+        "no_period_scores_in_this_resource",
+        "full_file_coverage_not_audited"
+      ]
+    },
+    "playoff_player_boxscore": {
+      "files": [
+        "play_off_box_scores_2010_2024.csv"
+      ],
+      "schema_documented": true,
+      "import_enabled": false
+    },
+    "playoff_team_totals": {
+      "files": [
+        "play_off_totals_2010_2024.csv"
+      ],
+      "schema_documented": true,
+      "import_enabled": false
+    }
+  },
+  "known_semantic_warnings": [
+    "Player sample contains DNP - Coach's Decision rows with blank minutes and zero-valued counting stats; do not interpret those zeros as played-game performance.",
+    "The player-game sample uses gameId values such as 21000112 while the team totals sample uses GAME_ID values such as 0022201230; cross-resource ID equivalence must be tested, never assumed.",
+    "No quarter/period score fields are documented in these files.",
+    "The source schema does not provide publication or correction timestamps; this source alone cannot support full point-in-time revision replay."
+  ],
+  "pilot_plan": {
+    "scope": "one selected regular-season month or a small fixed date range after full-file inspection",
+    "first_import_resource": "regular_season_player_boxscore",
+    "raw_import_only_first": true,
+    "normalization_after": "field semantics, game IDs, date semantics, and identity crosswalks are verified",
+    "no_bulk_backfill": true
+  }
+}
