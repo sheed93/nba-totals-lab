@@ -44,6 +44,51 @@ def evaluate_model_readiness(settled):
             "gating":{"min_matches":n>=20,"positive_clv":clv is not None and clv>0,"mae_below_15":mae is not None and mae<15,"brier_below_0_25":brier is not None and brier<0.25},
             "status":"validated" if ready else "calibration"}
 
+def _group_diagnostics(rows, key_fn, minimum=5):
+    groups={}
+    for row in rows:
+        key=key_fn(row)
+        if key is None: continue
+        groups.setdefault(str(key),[]).append(row)
+    result=[]
+    for key,items in sorted(groups.items(),key=lambda pair:pair[0]):
+        errors=[float(x["signed_error"]) for x in items if isinstance(x.get("signed_error"),(int,float))]
+        if not errors: continue
+        result.append({"segment":key,"sample_size":len(errors),
+          "mae":round(sum(abs(x) for x in errors)/len(errors),3),
+          "rmse":round((sum(x*x for x in errors)/len(errors))**0.5,3),
+          "mean_bias":round(sum(errors)/len(errors),3),
+          "reliable_sample":len(errors)>=minimum})
+    return sorted(result,key=lambda x:(x["mae"],-x["sample_size"]))
+
+def diagnostic_breakdowns(settled):
+    """Descriptive slices only; never auto-adjust coefficients from these correlations."""
+    rows=[x for x in settled if isinstance(x.get("signed_error"),(int,float))]
+    def pace_band(x):
+        v=x.get("expected_pace")
+        if not isinstance(v,(int,float)): return None
+        return "<=96" if v<=96 else "96-100" if v<=100 else "100-104" if v<=104 else ">104"
+    def rest_band(x):
+        h=x.get("home_rest_days"); a=x.get("away_rest_days")
+        if not isinstance(h,(int,float)) or not isinstance(a,(int,float)): return None
+        if h<=1 or a<=1: return "B2B / 1 jour"
+        if h>=3 and a>=3: return "3+ jours les deux"
+        return "Repos mixte"
+    def edge_band(x):
+        v=x.get("edge_points")
+        if not isinstance(v,(int,float)): return None
+        v=abs(v)
+        return "<=3" if v<=3 else "3-6" if v<=6 else "6-10" if v<=10 else ">10"
+    return {
+      "by_team":_group_diagnostics(rows,lambda x:x.get("home")),
+      "by_model_version":_group_diagnostics(rows,lambda x:x.get("model_version")),
+      "by_pace_band":_group_diagnostics(rows,pace_band),
+      "by_rest_context":_group_diagnostics(rows,rest_band),
+      "by_edge_band":_group_diagnostics(rows,edge_band),
+      "minimum_sample_for_interpretation":5,
+      "warning":"Segments descriptifs; petits échantillons instables et aucune causalité démontrée. Aucune correction automatique n'est appliquée."
+    }
+
 def build_report():
     rows=read_jsonl(LEDGER)
     settled=[r for r in rows if r.get("event_type")=="settlement" and r.get("actual_total") is not None]
@@ -100,7 +145,7 @@ def build_report():
       "market_win_rate":round(wins/nbet*100,2) if nbet else None,
       "flat_roi_pct":round(pnl/nbet*100,2) if nbet else None,"theoretical_roi":round(pnl/nbet*100,2) if nbet else None,
       "quarter_kelly_roi_pct":round(q_pnl/q_stakes*100,2) if q_stakes>0 else None,"calibration_curve":bins,"sigma_empirical":round(empirical_sigma,3) if empirical_sigma is not None else None,
-      "sigma_shrunk":round(sigma,3),"b2b_sample_size":len(b2b_res),"rested_sample_size":len(rest_res),"b2b_mean_residual":round(sum(b2b_res)/len(b2b_res),3) if b2b_res else None,"rested_mean_residual":round(sum(rest_res)/len(rest_res),3) if rest_res else None,"b2b_residual_difference":round(rest_impact,3) if rest_impact is not None else None,"readiness":readiness,"recent_ledger":settled[-15:][::-1],
+      "sigma_shrunk":round(sigma,3),"b2b_sample_size":len(b2b_res),"rested_sample_size":len(rest_res),"b2b_mean_residual":round(sum(b2b_res)/len(b2b_res),3) if b2b_res else None,"rested_mean_residual":round(sum(rest_res)/len(rest_res),3) if rest_res else None,"b2b_residual_difference":round(rest_impact,3) if rest_impact is not None else None,"readiness":readiness,"diagnostics":diagnostic_breakdowns(settled),"recent_ledger":settled[-15:][::-1],
       "note":"Mesures prospectives issues des enregistrements append-only. ROI calculé sur un pari OVER à prix capturé uniquement lorsque le prix est disponible; quarter Kelly non publié sans bankroll et politique de mise figées."}
     REPORT.write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     return report
