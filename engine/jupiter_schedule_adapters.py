@@ -39,14 +39,33 @@ def _payload_hash(payload: Any) -> str:
     raw=json.dumps(payload,sort_keys=True,separators=(",",":"),ensure_ascii=False,default=str).encode()
     return hashlib.sha256(raw).hexdigest()
 
+def validate_schedule_adapter_profile(profile: Mapping[str,Any]) -> dict[str,Any]:
+    provider=str(profile.get("provider") or "").strip()
+    version=str(profile.get("profile_version") or "").strip()
+    paths=profile.get("fields")
+    status_map=profile.get("status_map")
+    required={"game_id","season_id","competition","game_date_utc","home_team_id",
+        "away_team_id","status","source_record_id"}
+    if not provider: raise ValueError("profile_provider_required")
+    if not version: raise ValueError("profile_version_required")
+    if not isinstance(paths,Mapping): raise ValueError("profile_fields_must_be_mapping")
+    missing=sorted(k for k in required if not isinstance(paths.get(k),str) or not paths.get(k).strip())
+    if missing: raise ValueError("profile_missing_field_paths:"+",".join(missing))
+    if not isinstance(status_map,Mapping) or not status_map: raise ValueError("profile_status_map_required")
+    invalid=sorted(str(k) for k,v in status_map.items() if v not in STATUSES)
+    if invalid: raise ValueError("profile_has_invalid_status_targets:"+",".join(invalid))
+    timezone_name=profile.get("naive_datetime_timezone")
+    if timezone_name not in (None,"UTC"): raise ValueError("unsupported_naive_datetime_timezone")
+    out=dict(profile); out["provider"]=provider; out["profile_version"]=version
+    return out
+
 def normalize_schedule_records(records: Iterable[Mapping[str,Any]], *, profile: Mapping[str,Any],
                                ingested_at_utc: str, raw_payload_hash: str) -> dict[str,Any]:
     """Normalize records only through explicit profile paths and value maps."""
-    provider=str(profile.get("provider") or "")
-    paths=profile.get("fields")
-    status_map=profile.get("status_map")
-    if not provider or not isinstance(paths,Mapping) or not isinstance(status_map,Mapping):
-        raise ValueError("invalid_schedule_adapter_profile")
+    profile=validate_schedule_adapter_profile(profile)
+    provider=profile["provider"]
+    paths=profile["fields"]
+    status_map=profile["status_map"]
     ingested=_iso(ingested_at_utc)
     if not ingested: raise ValueError("invalid_ingested_at_utc")
     if len(raw_payload_hash)!=64: raise ValueError("invalid_raw_payload_hash")
