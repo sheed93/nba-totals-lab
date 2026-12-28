@@ -63,7 +63,7 @@ class JupiterArchiveTests(unittest.TestCase):
         scores=[]
         for team,home,final in (("t1",True,110),("t2",False,100)):
             scores.append({"game_id":"g1","team_id":team,"is_home":home,"game_date_utc":"2026-12-01T00:00:00Z","final_points":final,
-                "period_points":([25,27,28,30] if final==110 else [22,24,26,28]),
+                "period_points":[{"period_number":i+1,"points":v} for i,v in enumerate([25,27,28,30] if final==110 else [22,24,26,28])],
                 "source_provider":"test","source_record_id":"score-"+team,
                 "ingested_at_utc":"2026-12-03T00:00:00Z","raw_payload_hash":m["raw_payload_sha256"]})
         result=self.archive.ingest_batch(manifest=m,raw_payload=raw,facts=facts,
