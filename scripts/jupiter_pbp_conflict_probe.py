@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sqlite3
 import sys
 from datetime import datetime
@@ -71,6 +72,24 @@ def _archive_raw(archive: JupiterArchive, path: Path, provider: str,
     )
 
 
+def _clock_label(value: Any) -> str | None:
+    if value in (None, ""):
+        return None
+    raw = str(value).strip()
+    simple = re.fullmatch(r"(\\d{1,2}):(\\d{2})", raw)
+    if simple:
+        return f"{int(simple.group(1))}:{int(simple.group(2)):02d}"
+    iso = re.fullmatch(r"PT(?:(\\d+)H)?(?:(\\d+)M)?(?:(\\d+(?:\\.\\d+)?)S)?", raw.upper())
+    if iso and any(iso.groups()):
+        total = int(round(
+            int(iso.group(1) or 0) * 3600
+            + int(iso.group(2) or 0) * 60
+            + float(iso.group(3) or 0)
+        ))
+        return f"{total // 60}:{total % 60:02d}"
+    return None
+
+
 def _probe(path: Path, game_id: str, player_id: str) -> dict[str, Any]:
     parquet = pq.ParquetFile(path)
     schema = parquet.schema_arrow
@@ -96,6 +115,9 @@ def _probe(path: Path, game_id: str, player_id: str) -> dict[str, Any]:
         name for name in names
         if any(token in name.lower() for token in ("description", "text", "action", "type"))
     ]
+    period_fields = [name for name in names if name.lower() in {"period", "period_number", "qtr"}]
+    clock_fields = [name for name in names if name.lower() in {"clock", "clock_display_value", "time"}]
+    period_field = period_fields[0] if period_fields else None
     game_rows = []
     if game_field is not None:
         for batch in parquet.iter_batches(batch_size=65536):
@@ -107,6 +129,8 @@ def _probe(path: Path, game_id: str, player_id: str) -> dict[str, Any]:
     steal_text_rows = []
     steal_flag_rows = []
     target_steal_credit_rows = []
+    clock_context_rows = []
+    clock_targets = {"9:50", "3:29"}
     for row in game_rows:
         player_hit = any(str(row.get(field)) == str(player_id) for field in player_fields)
         steal_flag = any(row.get(field) is True for field in steal_flag_fields)
@@ -129,6 +153,14 @@ def _probe(path: Path, game_id: str, player_id: str) -> dict[str, Any]:
             target_steal_credit_rows.append(row)
         if "steal" in text_blob:
             steal_text_rows.append(row)
+        period_value = row.get(period_field) if period_field else None
+        try:
+            period_number = int(period_value) if period_value is not None else None
+        except (TypeError, ValueError):
+            period_number = None
+        clock_labels = {_clock_label(row.get(field)) for field in clock_fields}
+        if period_number == 4 and clock_labels.intersection(clock_targets):
+            clock_context_rows.append(row)
 
     def compact(rows: list[dict[str, Any]], limit: int = 100) -> list[dict[str, Any]]:
         return [{key: value for key, value in row.items()
@@ -146,6 +178,11 @@ def _probe(path: Path, game_id: str, player_id: str) -> dict[str, Any]:
         "steal_flag_fields": steal_flag_fields,
         "steal_credit_candidate_fields": steal_credit_fields,
         "text_candidate_fields": text_fields,
+        "period_field": period_field,
+        "clock_fields": clock_fields,
+        "clock_context_targets_period_4": sorted(clock_targets),
+        "clock_context_row_count": len(clock_context_rows),
+        "clock_context_samples": compact(clock_context_rows, limit=100), 
         "target_game_row_count": len(game_rows),
         "target_player_event_row_count": len(player_event_rows),
         "steal_flag_event_row_count": len(steal_flag_rows),
@@ -214,6 +251,8 @@ def main() -> int:
             "steal_flag_rows": report["nba_stats"]["steal_flag_event_row_count"],
             "target_player_steal_credit_candidates": report["nba_stats"]["target_player_steal_credit_candidate_row_count"],
             "steal_credit_interpretation": report["nba_stats"]["steal_credit_interpretation"],
+            "clock_context_rows": report["nba_stats"]["clock_context_row_count"],
+            "clock_context_samples": report["nba_stats"]["clock_context_samples"],
             "schema": report["nba_stats"]["schema"],
             "player_id_fields": report["nba_stats"]["player_id_candidate_fields"],
             "text_fields": report["nba_stats"]["text_candidate_fields"],
@@ -230,6 +269,8 @@ def main() -> int:
             "steal_flag_rows": report["espn"]["steal_flag_event_row_count"],
             "target_player_steal_credit_candidates": report["espn"]["target_player_steal_credit_candidate_row_count"],
             "steal_credit_interpretation": report["espn"]["steal_credit_interpretation"],
+            "clock_context_rows": report["espn"]["clock_context_row_count"],
+            "clock_context_samples": report["espn"]["clock_context_samples"],
             "schema": report["espn"]["schema"],
             "player_id_fields": report["espn"]["player_id_candidate_fields"],
             "text_fields": report["espn"]["text_candidate_fields"],
