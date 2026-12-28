@@ -16,7 +16,7 @@ def ingest_player_game_batch(
     rows: Sequence[Mapping[str, Any]], field_map: Mapping[str, Any],
     player_registry: Mapping[str, Any], team_registry: Mapping[str, Any],
     archive: Any | None=None, timeline_events: Sequence[Mapping[str,Any]]=(),
-    team_game_scores: Sequence[Mapping[str,Any]]=(),
+    schedule_observations: Sequence[Mapping[str,Any]]=(), team_game_scores: Sequence[Mapping[str,Any]]=(),
 ) -> dict[str, Any]:
     checked = validate_ingestion_manifest(manifest)
     if not isinstance(raw_payload_bytes, bytes):
@@ -39,7 +39,7 @@ def ingest_player_game_batch(
     archive_receipt = None
     if archive is not None:
         archive_receipt = archive.ingest_batch(manifest=checked, raw_payload=raw_payload_bytes,
-            facts=deduped["facts"], events=timeline_events, team_game_scores=team_game_scores,
+            facts=deduped["facts"], events=timeline_events, schedule_observations=schedule_observations, team_game_scores=team_game_scores,
             quarantine_rows=parsed["rejected_rows"]+deduped["rejected"], source_record_count=len(rows))
     return {
         "batch_id": checked["batch_id"],
