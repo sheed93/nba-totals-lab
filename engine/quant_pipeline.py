@@ -328,6 +328,13 @@ def build():
                      "failed_ranges":failed_ranges,"endpoint":ESPN+"/scoreboard"}
     except Exception as ex:
         events=[];src["espn"]={"status":"error","error":str(ex)[:200]}
+    # Build an append-only historical ESPN archive and leakage-safe research report.
+    try:
+        from walk_forward import run as run_walk_forward
+        walk_forward_report = run_walk_forward(events)
+        src["walk_forward"] = {"status": walk_forward_report.get("status"), "games_archived": walk_forward_report.get("games_archived")}
+    except Exception as ex:
+        src["walk_forward"] = {"status": "error", "error": str(ex)[:240]}
     cache={}
     try:
         if CACHE.exists():cache=json.loads(CACHE.read_text())
