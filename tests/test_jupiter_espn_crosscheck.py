@@ -109,6 +109,23 @@ class ESPNMinuteCrosscheckTests(unittest.TestCase):
             "PLAYER_TEAM_CROSSWALK_DISAGREEMENT",
         )
 
+    def test_seasonal_player_crosswalk_can_contain_multiple_teams(self):
+        traded_player = self.players + [{
+            "season": 2025,
+            "nba_player_id": "123",
+            "espn_athlete_id": "999",
+            "espn_team_id": "11",
+            "match_method": "exact_name",
+            "match_confidence": 1.0,
+        }]
+        result = audit_m60_minute_crosscheck(
+            self.nba, self.espn, self.schedule, traded_player, self.teams
+        )
+        row = result["comparisons"][0]
+        self.assertEqual(row["comparison_status"], "ESPN_MATCHES_ROUNDED_UP_CANDIDATE")
+        self.assertEqual(row["player_crosswalk_espn_team_ids"], ["10", "11"])
+        self.assertTrue(row["player_crosswalk_team_id_match"])
+
     def test_espn_boxscore_team_id_must_match_team_crosswalk(self):
         self.espn[0]["team_id"] = 11
         result = audit_m60_minute_crosscheck(
