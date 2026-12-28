@@ -12,10 +12,10 @@ class PlayerGameReaderTests(unittest.TestCase):
         self.tid = register_team(self.teams, franchise_name="Test Team", provider="sportradar", external_id="t1")
         self.mapping = {"game_id":"gid","game_date_utc":"date","player_external_id":"pid",
             "team_external_id":"tid","source_record_id":"rid","minutes":"min",
-            "season_id":"season","participation_status":"status",
+            "season_id":"season","participation_status":"status","is_home":"home",
             "stats":{"points":"pts","rebounds":"reb","assists":"ast"}}
         self.row = {"gid":"g1","date":"2026-12-01T03:00:00Z","pid":"p1","tid":"t1",
-            "rid":"r1","min":"32:30","season":"2026-27","status":"PLAYED",
+            "rid":"r1","min":"32:30","season":"2026-27","status":"PLAYED","home":True,
             "pts":"24","reb":"8","ast":None}
     def test_minutes_parser(self):
         self.assertEqual(parse_minutes("32:30"),1950)
@@ -29,7 +29,7 @@ class PlayerGameReaderTests(unittest.TestCase):
         fact=result["facts"][0]
         self.assertEqual(fact["player_id"],self.pid)
         self.assertEqual(fact["team_id"],self.tid)
-        self.assertEqual(fact["minutes_seconds"],1950)
+        self.assertEqual(fact["minutes_seconds"],1950)\n        self.assertTrue(fact["is_home"])
         self.assertIsNone(fact["stats"]["assists"])
     def test_unknown_player_quarantined_not_fuzzy_matched(self):
         row=dict(self.row,pid="unknown")
