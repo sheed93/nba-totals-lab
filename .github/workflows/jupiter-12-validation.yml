@@ -7,6 +7,7 @@ on:
   pull_request:
     branches:
       - jupiter-1.2-data-flow
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -23,3 +24,31 @@ jobs:
           python-version: "3.11"
       - name: Run JUPITER regression suite
         run: python -m unittest discover -s tests -v
+
+  sportsdataverse-pilot:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[run-jupiter-pilot]')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install optional Parquet reader
+        run: python -m pip install --upgrade pyarrow
+      - name: Download pinned public research assets
+        run: python scripts/jupiter_download_sportsdataverse_pilot.py
+      - name: Run raw-only pilot import and audit
+        run: |
+          python scripts/jupiter_sportsdataverse_pilot.py \
+            --ingested-at-utc "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+      - name: Publish pilot metadata report
+        uses: actions/upload-artifact@v4
+        with:
+          name: jupiter-sportsdataverse-pilot-report
+          path: |
+            data/raw/sportsdataverse/pilot_2024_25/download_manifest.json
+            data/reports/jupiter_sportsdataverse_pilot_2024_25.json
+          if-no-files-found: error
+          retention-days: 14
