@@ -19,7 +19,8 @@
 | 0.7 Player trajectory | Age on game date, career-stage descriptor, 5/10/20/30 descriptive windows, aggregate shooting efficiency, per-36 rates, volatility, return-ramp descriptor | Age effects are not learned; no injury severity/recovery model; role stints require sourced input |
 | 0.8 Team regime | Minute-share roster continuity; longitudinal team rotation shares; team-game boxscore reconstruction | No sourced coach/system timeline yet |
 | 0.9 Joint simulation | Reproducible correlated team-total research simulation | Illustrative normal assumptions only; no player-minute/usage joint scenario generator yet |
-| 0.9 Advanced metrics | Context-dependent usage%, assist%, rebound%, pace and estimated team ratings | Same-scope team/opponent denominators required; missing inputs remain null |\n| 0.95 Analytics flow | Point-in-time snapshots connect player profiles, career/team/game histories and prediction feature candidates | Supplied validated facts only; no production provider feed or populated archive |
+| 0.9 Advanced metrics | Context-dependent usage%, assist%, rebound%, pace and estimated team ratings | Same-scope team/opponent denominators required; missing inputs remain null |
+| 0.95 Analytics flow | Point-in-time snapshots connect player profiles, career/team/game histories and prediction feature candidates | Supplied validated facts only; no production provider feed or populated archive |
 | 1.0 Validation | Brier, log-loss and reliability-bin diagnostics | Not calibrated until chronological out-of-sample predictions and outcomes exist |
 
 ## Player age, decline and development
