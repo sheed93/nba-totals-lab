@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "jupiter-ingestion-batch-1.0",
+  "title": "JUPITER ingestion batch manifest",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "batch_id",
+    "provider",
+    "resource",
+    "request_fingerprint",
+    "fetched_at_utc",
+    "raw_payload_sha256",
+    "record_count",
+    "schema_version",
+    "adapter_version",
+    "status"
+  ],
+  "properties": {
+    "batch_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "provider": {
+      "type": "string",
+      "minLength": 1
+    },
+    "resource": {
+      "type": "string",
+      "minLength": 1
+    },
+    "request_fingerprint": {
+      "type": "string",
+      "pattern": "^[a-fA-F0-9]{64}$"
+    },
+    "fetched_at_utc": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "source_updated_at_utc": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "source_published_at_utc": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "raw_payload_sha256": {
+      "type": "string",
+      "pattern": "^[a-fA-F0-9]{64}$"
+    },
+    "record_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "cursor_in": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "cursor_out": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "license_reference": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "schema_version": {
+      "type": "string"
+    },
+    "adapter_version": {
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "FETCHED",
+        "EMPTY",
+        "FAILED",
+        "QUARANTINED"
+      ]
+    }
+  }
+}\n
