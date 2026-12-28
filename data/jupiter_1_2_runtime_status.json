@@ -3,7 +3,7 @@
   "project": "JUPITER",
   "release": "1.2",
   "branch": "jupiter-1.2-data-flow",
-  "operational_state": "RAW_PILOT_EXECUTED_EPHEMERAL_CI_PERSISTENCE_PENDING",
+  "operational_state": "RAW_PILOT_AND_FULL_SEASON_ANOMALY_CROSSCHECK_EXECUTED_EPHEMERAL_CI_PERSISTENCE_PENDING",
   "historical_archive": {
     "population": "EPHEMERAL_RAW_PILOT_ONLY_PERSISTENT_ARCHIVE_NOT_POPULATED",
     "expected_game_denominator": null,
@@ -30,7 +30,7 @@
   ],
   "prediction_release_gate": "CLOSED_UNTIL_CHRONOLOGICAL_BACKTEST_AND_CALIBRATION",
   "network_requests_made_by_jupiter_1_2_planner": 0,
-  "notes": "This file records configuration and the latest pilot execution. Raw payloads were archived only in an ephemeral CI SQLite database; no persistent local archive or normalized facts exist. The 16 M:60 minute values remain under independent source review.",
+  "notes": "Raw NBA Stats and ESPN assets were archived only in ephemeral CI SQLite. No persistent local archive or normalized facts exist. All 50 2024-25 M:60 rows match ESPN next-minute values and team-ID corroboration; one steals conflict remains open.",
   "pilot_execution": {
     "workflow_run_id": 52344043935,
     "date_window_utc": {
@@ -61,5 +61,36 @@
     "normalized_facts_written": 0,
     "persistent_archive_created": false
   },
-  "raw_pilot_network_requests": 3
+  "raw_pilot_network_requests": 3,
+  "phase2_espn_crosscheck": {
+    "status": "FULL_SEASON_2024_25_M60_CROSSCHECK_COMPLETED_ONE_STEALS_CONFLICT_OPEN",
+    "workflow_run_id": 52348919353,
+    "workflow_run_url": "https://github.com/sheed93/nba-totals-lab/actions/runs/52348919353",
+    "nba_stats_m60_rows_full_season": 50,
+    "minutes_rounded_up_candidate": 50,
+    "team_id_corroboration_passed": 50,
+    "player_stat_field_match_counts": {
+      "points": 50,
+      "rebounds": 50,
+      "assists": 50,
+      "steals": 49,
+      "blocks": 50,
+      "three_point_made": 50,
+      "three_point_attempted": 50
+    },
+    "player_stat_conflict_counts": {
+      "steals": 1
+    },
+    "conflict": {
+      "nba_game_id": "0022400802",
+      "nba_player_id": "1630572",
+      "espn_game_id": "401705368",
+      "espn_athlete_id": "4278580",
+      "nba_steals": 2,
+      "espn_steals": 1
+    },
+    "normalized_facts_written": 0,
+    "normalization_applied": false,
+    "raw_assets_persisted_only_in_ephemeral_ci": true
+  }
 }
