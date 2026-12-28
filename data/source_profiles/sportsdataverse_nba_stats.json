@@ -223,7 +223,7 @@
     }
   },
   "pbp_conflict_probe": {
-    "status": "NBA_PERSON_ID_DETECTION_FIXED_CI_RERUN_PENDING",
+    "status": "PBP_PROBE_JSON_SERIALIZATION_FIXED_CI_RERUN_PENDING",
     "target": {
       "nba_game_id": "0022400802",
       "nba_player_id": "1630572",
