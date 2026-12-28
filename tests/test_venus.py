@@ -1,4 +1,5 @@
 import sys, math, unittest
+from unittest import mock
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"engine"))
@@ -157,10 +158,16 @@ class WalkForwardTests(unittest.TestCase):
                      "homeCode": "ATL", "awayCode": "BOS",
                      "homeScore": score, "awayScore": 100}
             games[game_id] = {"event": event, "stats": stats}
-        report = evaluate_archive({"games": games})
-        same_day = [row for row in report["predictions"]
-                    if row["date"].startswith("2026-11-16") and row["window"] == 5 and row["adjustment"] == "blend"]
-        self.assertEqual(len(same_day), 2)
+        import walk_forward
+        captured = []
+        original_metrics = walk_forward.forecast_metrics
+        def capture_metrics(rows):
+            captured.extend(rows)
+            return original_metrics(rows)
+        with mock.patch.object(walk_forward, "forecast_metrics", side_effect=capture_metrics):
+            report = evaluate_archive({"games": games})
+        same_day = [row for row in captured if row["date"].startswith("2026-11-16")]
+        self.assertEqual({row["game_id"] for row in same_day}, {"same-day-a", "same-day-b"})
         self.assertEqual({row["prior_games_home"] for row in same_day}, {15})
         self.assertEqual({row["prior_games_away"] for row in same_day}, {15})
 
