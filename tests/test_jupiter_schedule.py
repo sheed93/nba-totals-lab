@@ -43,6 +43,18 @@ class JupiterScheduleTests(unittest.TestCase):
         self.assertEqual(report["expected_games"],0)
         self.assertEqual(report["coverage_rate"],None)
 
+    def test_postponed_games_are_not_treated_as_missing_final_scores(self):
+        postponed=schedule("p1","POSTPONED")
+        report=schedule_coverage([postponed],[],as_of_utc="2026-12-05T00:00:00Z",provider="schedule_ref")
+        self.assertEqual(report["expected_games"],0)
+        self.assertEqual(report["postponed_games_excluded"],1)
+
+    def test_late_source_update_is_not_visible_before_update_time(self):
+        revised=schedule(status="POSTPONED")
+        revised["source_updated_at"]="2026-12-06T00:00:00Z"
+        rows=point_in_time_schedule([revised],as_of_utc="2026-12-05T00:00:00Z",provider="schedule_ref")
+        self.assertEqual(rows,[])
+
     def test_late_score_not_counted(self):
         expected=[schedule("g1")]
         scores=[score("g1","home","2026-12-06T00:00:00Z"),score("g1","away")]
