@@ -103,7 +103,8 @@ class JupiterArchive:
         if digest!=checked["raw_payload_sha256"].lower(): raise ValueError("raw_payload_hash_mismatch")
         fact_rows=[validate_player_game_fact(f) for f in facts]
         event_rows=[validate_timeline_event(e) for e in events]
-        score_rows=[validate_team_game_score(s) for s in team_game_scores]\n        schedule_rows=[validate_schedule_observation(s) for s in schedule_observations]
+        score_rows=[validate_team_game_score(s) for s in team_game_scores]
+        schedule_rows=[validate_schedule_observation(s) for s in schedule_observations]
         quarantine=list(quarantine_rows)
         observed_count=len(fact_rows) if source_record_count is None else source_record_count
         if isinstance(observed_count,bool) or not isinstance(observed_count,int) or observed_count<len(fact_rows):
@@ -116,6 +117,8 @@ class JupiterArchive:
             raise ValueError("fact_raw_payload_hash_mismatch")
         if any(str(s["raw_payload_hash"]).lower()!=digest for s in score_rows):
             raise ValueError("team_score_raw_payload_hash_mismatch")
+        if any(str(s["raw_payload_hash"]).lower()!=digest for s in schedule_rows):
+            raise ValueError("schedule_raw_payload_hash_mismatch")
         fact_rows=[dict(f,batch_id=checked["batch_id"]) for f in fact_rows]
         event_rows=[dict(e,batch_id=checked["batch_id"]) for e in event_rows]
         manifest_json=_json(checked)
