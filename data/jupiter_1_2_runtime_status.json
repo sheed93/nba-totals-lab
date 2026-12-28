@@ -3,21 +3,22 @@
   "project": "JUPITER",
   "release": "1.2",
   "branch": "jupiter-1.2-data-flow",
-  "operational_state": "INGESTION_FRAMEWORK_READY_PROVIDER_ACTIVATION_BLOCKED",
+  "operational_state": "RAW_PILOT_EXECUTED_EPHEMERAL_CI_PERSISTENCE_PENDING",
   "historical_archive": {
-    "population": "NOT_VERIFIED",
+    "population": "EPHEMERAL_RAW_PILOT_ONLY_PERSISTENT_ARCHIVE_NOT_POPULATED",
     "expected_game_denominator": null,
     "league_completeness": "NOT_ESTABLISHED",
-    "raw_payloads_loaded": null,
-    "ingestion_batches_loaded": null,
-    "player_game_facts_loaded": null,
-    "team_game_scores_loaded": null
+    "persistent_raw_payloads_loaded": null,
+    "persistent_ingestion_batches_loaded": null,
+    "persistent_player_game_facts_loaded": null,
+    "persistent_team_game_scores_loaded": null
   },
   "provider_activation": {
-    "sportradar": "NOT_CONNECTED_LICENSE_AND_VERIFIED_ADAPTER_REQUIRED",
-    "sportsdataio": "NOT_CONNECTED_LICENSE_AND_VERIFIED_ADAPTER_REQUIRED",
-    "espn": "REFERENCE_ONLY_UNVERIFIED",
-    "nba_stats": "REFERENCE_ONLY_UNVERIFIED",
+    "sportsdataverse_nba_stats": "RAW_PILOT_EXECUTED_EPHEMERAL_CI_PLAYER_MINUTES_REVIEW_REQUIRED",
+    "sportsdataverse_espn_nba": "SECONDARY_INDEPENDENT_CROSSCHECK_CANDIDATE_NOT_DOWNLOADED",
+    "nocturnebear_nba_data_2010_2024": "SECONDARY_STATIC_CSV_CANDIDATE_NOT_IMPORTED",
+    "sportradar": "NOT_CONNECTED_NO_LICENSE",
+    "sportsdataio": "NOT_CONNECTED_NO_LICENSE",
     "polymarket": "SEPARATE_MARKET_DATA_NOT_OUTCOME_SOURCE"
   },
   "capabilities_added": [
@@ -29,5 +30,36 @@
   ],
   "prediction_release_gate": "CLOSED_UNTIL_CHRONOLOGICAL_BACKTEST_AND_CALIBRATION",
   "network_requests_made_by_jupiter_1_2_planner": 0,
-  "notes": "This status file records configuration state only. It is not a claim that historical data has been loaded or that provider access is active."
+  "notes": "This file records configuration and the latest pilot execution. Raw payloads were archived only in an ephemeral CI SQLite database; no persistent local archive or normalized facts exist. The 16 M:60 minute values remain under independent source review.",
+  "pilot_execution": {
+    "workflow_run_id": 52344043935,
+    "date_window_utc": {
+      "start": "2024-10-22",
+      "end": "2024-11-30"
+    },
+    "raw_assets_archived_ephemerally": 3,
+    "source_asset_record_counts": {
+      "schedule_master": 42315,
+      "player_boxscores_2025": 35114,
+      "team_boxscores_2025": 2642
+    },
+    "observed_window_counts": {
+      "schedule_games": 289,
+      "player_boxscore_rows": 7699,
+      "team_boxscore_rows": 578
+    },
+    "audit": {
+      "schedule": "PASS",
+      "team_boxscores": "PASS",
+      "player_boxscores": "PARTIAL_REVIEW_REQUIRED",
+      "dnp": 1255,
+      "dnd": 139,
+      "nwt": 11,
+      "blank_minutes_without_status": 0,
+      "minutes_rounding_overflow": 16
+    },
+    "normalized_facts_written": 0,
+    "persistent_archive_created": false
+  },
+  "raw_pilot_network_requests": 3
 }
