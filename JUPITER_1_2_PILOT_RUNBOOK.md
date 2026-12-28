@@ -82,3 +82,17 @@ Only after the raw audit is reviewed:
 5. then design explicit field mappings and canonical identity crosswalks.
 
 A successful pilot is permission to begin the next validation step, not permission to launch a season-wide backfill or forecasts.
+
+
+## First raw pilot execution — 2026-12-28
+
+The first CI pilot successfully downloaded and immutably archived all three raw assets. For the selected date window it observed:
+- 289 schedule games, all FINAL;
+- 7,699 player-boxscore rows and 578 team-boxscore rows;
+- all 289 games flagged as having player and team boxscores in the schedule master;
+- no duplicate player-game or team-game keys;
+- exactly two distinct team IDs for every game.
+
+The first player-minute audit found 1,255 explicit DNP rows, 150 rows with blank/zero minutes and no explicit participation status, and 16 minute strings not understood by the initial parser. This correctly held normalization closed. The audit now recognizes ISO-8601 duration strings and records representative ambiguous/invalid rows for the next pass. The pilot must be rerun before any decision about player participation semantics.
+
+The CI run stores the SQLite raw archive only on the ephemeral runner; it publishes the metadata report and download manifest, not bulk source data. For a persistent local archive, run the same pilot script locally as described above.
