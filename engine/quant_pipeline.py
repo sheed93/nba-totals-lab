@@ -285,7 +285,8 @@ def capture_ledger(games, now):
             close=[x for x in snaps if x.get("match_id")==mid and x.get("window")=="closing"]
             closing_line=close[-1].get("market_line") if close else None
             direction=1 if projected>line else -1 if projected<line else 0
-            clv=(line-float(closing_line))*direction if closing_line is not None else None
+            # Positive CLV means the entry line was better than the closing line for the model's side.
+            clv=(float(closing_line)-line)*direction if closing_line is not None and direction!=0 else None
             probability=pred.get("probability_over")
             outcome=1 if actual>line else 0 if actual<line else None
             row={"event_type":"settlement","match_id":mid,"window":"settlement","capture_date":day,"settled_at":now.isoformat(),
