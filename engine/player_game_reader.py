@@ -125,7 +125,7 @@ def normalize_player_game_rows(
                 "season_id": _get(row, field_map.get("season_id")),
                 "team_id": team_id, "minutes_seconds": minutes,
                 "participation_status": status,
-                "started": _get(row, field_map.get("started")),
+                "started": _get(row, field_map.get("started")),\n                "is_home": _get(row, field_map.get("is_home")),
                 "stats": stats, "source_provider": provider,
                 "source_record_id": str(source_record),
                 "source_published_at": _get(row, field_map.get("source_published_at")),
