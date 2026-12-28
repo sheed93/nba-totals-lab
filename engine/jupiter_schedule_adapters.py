@@ -50,6 +50,7 @@ def normalize_schedule_records(records: Iterable[Mapping[str,Any]], *, profile: 
     ingested=_iso(ingested_at_utc)
     if not ingested: raise ValueError("invalid_ingested_at_utc")
     if len(raw_payload_hash)!=64: raise ValueError("invalid_raw_payload_hash")
+    records=list(records)
     normalized=[]; quarantined=[]
     required=("game_id","season_id","competition","game_date_utc","home_team_id","away_team_id","status","source_record_id")
     for index,record in enumerate(records):
@@ -81,7 +82,7 @@ def normalize_schedule_records(records: Iterable[Mapping[str,Any]], *, profile: 
         except ValueError as exc:
             quarantined.append({"row_index":index,"reason":"NORMALIZED_ROW_INVALID","detail":str(exc)})
     return {"provider":provider,"normalized":normalized,"quarantined":quarantined,
-        "input_record_count":len(list(records)) if not isinstance(records,(list,tuple)) else len(records),
+        "input_record_count":len(records),
         "accepted_count":len(normalized),"quarantined_count":len(quarantined),
         "raw_payload_hash":raw_payload_hash.lower(),"status":"NORMALIZED" if normalized else "NO_VALID_RECORDS"}
 
