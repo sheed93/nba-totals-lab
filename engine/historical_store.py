@@ -37,7 +37,7 @@ def validate_player_game_fact(record: Mapping[str, Any]) -> dict[str, Any]:
     normalized_stats = {}
     for key, value in stats.items():
         if value is None: normalized_stats[str(key)] = None
-        elif isinstance(value, bool) or not isinstance(value, (int, float)) or value < 0:
+        elif isinstance(value, bool) or not isinstance(value, (int, float)) or (value < 0 and str(key) != "plus_minus"):
             raise ValueError("invalid_stat:" + str(key))
         else: normalized_stats[str(key)] = float(value)
     out = dict(record); out["stats"] = normalized_stats
