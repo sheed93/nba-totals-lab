@@ -48,8 +48,9 @@ JUPITER now has a provider-neutral schedule observation contract, an append-only
 schedule ledger and an as-of coverage report. Schedule revisions are preserved;
 the latest revision visible from the explicitly selected schedule provider is
 used at the requested cutoff. Coverage is scoped by provider and season.
-Cancelled games are excluded from the expected-game denominator; postponed games
-remain in the schedule history and are not silently discarded.
+Cancelled games are excluded from the expected-game denominator. Postponed games
+remain in the schedule history but are excluded from expected final-score coverage
+until a revised scheduled date/status makes them due again.
 
 The coverage report compares the selected schedule denominator with observed
 team score rows and distinguishes games with two team score observations, partial
