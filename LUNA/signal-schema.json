@@ -1,0 +1,116 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nba-totals-lab.example/schemas/luna-signal-0.1.json",
+  "title": "LUNA 0.1 Qualified Signal",
+  "description": "Auditable contextual observation. Ordinal ratings are evidence assessments, not outcome probabilities or point adjustments.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "signal_id",
+    "schema_version",
+    "scope",
+    "primary_module",
+    "observation",
+    "evidence",
+    "qualification",
+    "lifecycle"
+  ],
+  "properties": {
+    "signal_id": { "type": "string", "minLength": 1 },
+    "schema_version": { "const": "0.1" },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["scope_type"],
+      "properties": {
+        "scope_type": { "enum": ["game", "team", "player", "league"] },
+        "game_id": { "type": ["string", "null"] },
+        "game_date": { "type": ["string", "null"], "format": "date" },
+        "team_id": { "type": ["string", "null"] },
+        "player_id": { "type": ["string", "null"] },
+        "entity_name": { "type": ["string", "null"] }
+      }
+    },
+    "primary_module": {
+      "enum": [
+        "player_condition",
+        "team_dynamics",
+        "physical_rhythm",
+        "human_intelligence",
+        "game_environment",
+        "trend_detection"
+      ]
+    },
+    "tags": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+    "observation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["description", "evidence_type", "observed_at"],
+      "properties": {
+        "description": { "type": "string", "minLength": 1 },
+        "evidence_type": { "enum": ["confirmed_fact", "measured_observation", "hypothesis"] },
+        "original_quote_or_excerpt": { "type": ["string", "null"] },
+        "observed_at": { "type": "string", "format": "date-time" },
+        "published_at": { "type": ["string", "null"], "format": "date-time" },
+        "collected_at": { "type": "string", "format": "date-time" },
+        "valid_until": { "type": ["string", "null"], "format": "date-time" }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sources"],
+      "properties": {
+        "sources": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["source_name", "source_class", "source_type"],
+            "properties": {
+              "source_name": { "type": "string", "minLength": 1 },
+              "source_class": { "enum": ["official", "direct_statement", "established_reporting", "data_provider", "secondary", "unverified_lead"] },
+              "source_type": { "enum": ["primary", "secondary"] },
+              "url": { "type": ["string", "null"], "format": "uri" },
+              "reference": { "type": ["string", "null"] },
+              "published_at": { "type": ["string", "null"], "format": "date-time" },
+              "notes": { "type": ["string", "null"] }
+            }
+          }
+        },
+        "corroborates": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+        "conflicts_with": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+        "duplicate_group_id": { "type": ["string", "null"] }
+      }
+    },
+    "qualification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "direction", "confidence", "potential_relevance", "uncertainty", "rationale"],
+      "properties": {
+        "status": { "enum": ["provisional", "qualified", "rejected", "superseded", "expired"] },
+        "direction": { "enum": ["increase", "decrease", "mixed", "neutral", "unknown"] },
+        "direction_variable": { "type": ["string", "null"] },
+        "confidence": { "type": "integer", "minimum": 0, "maximum": 10 },
+        "potential_relevance": { "type": "integer", "minimum": 0, "maximum": 10 },
+        "uncertainty": { "type": "integer", "minimum": 0, "maximum": 10 },
+        "rationale": { "type": "string", "minLength": 1 },
+        "limitations": { "type": "array", "items": { "type": "string" } },
+        "reviewed_by": { "type": ["string", "null"] },
+        "reviewed_at": { "type": ["string", "null"], "format": "date-time" }
+      }
+    },
+    "lifecycle": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "updated_at"],
+      "properties": {
+        "status": { "enum": ["discovered", "recorded", "verified", "qualified", "rejected", "superseded", "expired"] },
+        "updated_at": { "type": "string", "format": "date-time" },
+        "supersedes_signal_id": { "type": ["string", "null"] },
+        "rejection_reason": { "type": ["string", "null"] }
+      }
+    }
+  }
+}
