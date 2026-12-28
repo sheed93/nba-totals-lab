@@ -15,6 +15,7 @@ def ingest_player_game_batch(
     *, manifest: Mapping[str, Any], raw_payload_bytes: bytes,
     rows: Sequence[Mapping[str, Any]], field_map: Mapping[str, Any],
     player_registry: Mapping[str, Any], team_registry: Mapping[str, Any],
+    archive: Any | None=None, timeline_events: Sequence[Mapping[str,Any]]=(),
 ) -> dict[str, Any]:
     checked = validate_ingestion_manifest(manifest)
     if not isinstance(raw_payload_bytes, bytes):
