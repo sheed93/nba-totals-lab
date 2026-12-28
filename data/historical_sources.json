@@ -1,7 +1,20 @@
 {
-  "schema_version":"jupiter-historical-sources-1.0",
-  "status":"UNCONFIGURED",
-  "policy":{"no_unverified_provider_ids":true,"no_synthetic_player_game_rows":true,
-    "raw_payloads_immutable":true,"capture_publication_and_ingestion_timestamps":true,"licensing_review_required":true},
-  "sources":[]
+  "schema_version":"jupiter-historical-sources-1.1",
+  "status":"MULTI_SOURCE_CANDIDATES_UNCONFIGURED",
+  "policy":{
+    "no_unverified_provider_ids":true,
+    "no_synthetic_player_game_rows":true,
+    "raw_payloads_immutable":true,
+    "capture_publication_and_ingestion_timestamps":true,
+    "licensing_review_required":true,
+    "no_automatic_source_winner":true,
+    "field_specific_quality_audits":true
+  },
+  "sources":[
+    {"provider":"sportradar","role":"PRIMARY_PILOT_CANDIDATE","status":"NOT_CONNECTED","domains":["schedule","team_game_score","period_scores","player_game_boxscore","availability","transactions","change_log"],"notes":"First paid-source pilot candidate; no credentials, contract or import yet."},
+    {"provider":"sportsdataio","role":"SECONDARY_COMMERCIAL_CANDIDATE","status":"NOT_CONNECTED","domains":["schedule","team_game_score","player_game_boxscore","season_stats"],"notes":"Independent commercial comparison; verify historical versioning and exact field coverage."},
+    {"provider":"espn","role":"INDEPENDENT_REFERENCE_CANDIDATE","status":"REFERENCE_ONLY","domains":["schedule","team_game_score","boxscore"],"notes":"Existing project reference source; audit historical depth, timestamps, field semantics and permitted use before bulk archival."},
+    {"provider":"nba_stats","role":"NBA_NATIVE_REFERENCE","status":"REFERENCE_ONLY_UNVERIFIED","domains":["player_game_log","team_stats","boxscore"],"notes":"Supplementary cross-check only; availability, stability and permitted use not assumed."},
+    {"provider":"polymarket","role":"MARKET_REFERENCE","status":"SEPARATE_MARKET_DATA","domains":["market_line","market_price","market_volume"],"notes":"Market observations are timestamped separately and never treated as basketball outcome facts."}
+  ]
 }
