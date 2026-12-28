@@ -91,12 +91,25 @@
       "resource": "team_game_score",
       "file_stem": "team_box_{season}.{parquet,csv,rds}",
       "coverage": "1994-to-current",
-      "role": "independent_team_boxscore_crosscheck",
+      "role": "independent_team_boxscore_and_player_sum_reconciliation",
       "release_assets_last_published": "2026-11-13",
       "known_historical_caveats": [
         "ESPN team turnovers have documented historical inconsistencies: total_turnovers was double-counted in 2002-2012; team_turnovers semantics differ before/after 2013.",
         "Rebounds have a documented column-shift issue in 2007-08 and inconsistent team rebound inclusion around 2019-20 to 2020-21. Do not treat these fields as stable without season-specific mapping."
-      ]
+      ],
+      "documented_fields": [
+        "game_id",
+        "season",
+        "season_type",
+        "team_id",
+        "team_score",
+        "steals",
+        "assists",
+        "blocks",
+        "rebounds",
+        "turnovers"
+      ],
+      "phase2_usage": "Compare team steals against NBA Stats team boxscores and each source's player-level steals sum for both teams in every game containing an NBA Stats M:60 row. Do not use historically caveated turnovers/rebounds as the first reconciliation field."
     },
     "espn_nba_pbp": {
       "release_tag": "espn_nba_pbp",
@@ -207,7 +220,10 @@
       "steals",
       "blocks",
       "three_point_field_goals_made",
-      "three_point_field_goals_attempted"
+      "three_point_field_goals_attempted",
+      "team_steals_source_to_source",
+      "nba_player_steals_sum_to_nba_team_box",
+      "espn_player_steals_sum_to_espn_team_box"
     ],
     "scope": "Only the 16 NBA Stats M:60 rows plus a small sample of matched player-game rows in the same 2024-10-22 to 2024-11-30 window.",
     "policy": "Preserve match_method and match_confidence; no name-based joins; no automatic winner; retain source disagreements.",
@@ -323,6 +339,7 @@
       },
       "decision": "KEEP_STEALS_CONFLICT_OPEN_NO_SOURCE_WINNER"
     },
-    "normalization_policy": "No M:60 canonicalization or steals source selection until the single full-season field conflict is resolved or formally quarantined."
+    "normalization_policy": "No M:60 canonicalization or steals source selection until the single full-season field conflict is resolved or formally quarantined.",
+    "team_pairing_basis": "NBA Stats schedule home_team_id and away_team_id; require both teams for every affected game."
   }
 }
