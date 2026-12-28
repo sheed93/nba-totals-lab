@@ -53,6 +53,16 @@ async function refreshAudit(){
  }catch(err){console.warn('Audit report unavailable',err)}
 }
 
+let statisticsDiagnostics={};
+function renderDiagnostics(){
+ const select=document.getElementById('slDiagFilter'),body=document.getElementById('slDiagRows');
+ if(!select||!body)return;
+ const rows=statisticsDiagnostics[select.value]||[];
+ body.innerHTML=rows.length?rows.map(x=>'<tr><td>'+esc(x.segment)+'</td><td>'+x.sample_size+'</td><td>'+fmt(x.mae)+'</td><td>'+fmt(x.rmse)+'</td><td>'+fmt(x.mean_bias)+'</td><td>'+(x.reliable_sample?'Échantillon ≥ 5':'Fragile')+'</td></tr>').join(''):'<tr><td colspan="6">Pas encore assez de données pour cette dimension.</td></tr>';
+ const note=document.getElementById('slDiagNote');
+ if(note)note.textContent='Lecture descriptive uniquement. '+(statisticsDiagnostics.warning||'Aucune correction automatique; vérifier les segments sur une période indépendante.');
+}
+document.addEventListener('change',event=>{if(event.target?.id==='slDiagFilter')renderDiagnostics()});
 async function refreshStatistics(){
  const set=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value};
  const cell=n=>n==null?'—':fmt(n);
@@ -70,6 +80,7 @@ async function refreshStatistics(){
   set('slRmse',cell(audit.model_rmse));
   set('slBias',cell(audit.mean_bias));
   set('slBrier',cell(audit.brier_score));
+  statisticsDiagnostics=audit.diagnostics||{};renderDiagnostics();
   set('statsUpdated',audit.generated_at?'RAPPORT '+new Date(audit.generated_at).toLocaleString('fr-CH',{timeZone:'Europe/Zurich'}):'RAPPORT DISPONIBLE');
   const comparisons=walk.common_cohort?.comparisons||walk.comparisons||{};
   const rows=Object.entries(comparisons).map(([name,x])=>({name,sample:x.sample_size,mae:x.mae,rmse:x.rmse,bias:x.mean_bias})).sort((x,y)=>(x.mae??Infinity)-(y.mae??Infinity));
