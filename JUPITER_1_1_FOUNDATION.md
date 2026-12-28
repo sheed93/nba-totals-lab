@@ -26,7 +26,7 @@ The normalized player-game fact remains one player in one game. Core outcomes ar
 
 ## Current boundary
 
-This commit adds scorecard computation and its schema contract. It does not select a provider, fetch NBA history, populate the archive or certify coverage. Team-period facts still need persistent archive ingestion and provider adapters. The existing player-game schema already includes the requested player boxscore categories, with nulls allowed.
+This commit adds scorecard computation, schema contract, append-only persistence for team score facts, row-level quarantine storage and pipeline handoff. It does not select a provider, fetch NBA history, populate the archive or certify coverage. A reviewed provider adapter and licensed historical feed are still required. The existing player-game schema already includes the requested player boxscore categories, with nulls allowed.
 
 ## Verification
 
