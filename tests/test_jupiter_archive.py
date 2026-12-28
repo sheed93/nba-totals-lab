@@ -82,6 +82,7 @@ class JupiterArchiveTests(unittest.TestCase):
 
     def test_source_coverage_report_is_scoped_and_does_not_claim_completeness(self):
         m,raw,facts=setup_batch()
+        m["record_count"]=2
         self.archive.ingest_batch(manifest=m,raw_payload=raw,facts=facts,
             quarantine_rows=[{"row_index":4,"reason":"unmapped_player"}],source_record_count=2)
         report=self.archive.source_coverage_report(as_of_utc="2026-12-28T00:00:00Z")
