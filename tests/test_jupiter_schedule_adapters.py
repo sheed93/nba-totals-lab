@@ -1,5 +1,5 @@
 import unittest
-from engine.jupiter_schedule_adapters import normalize_schedule_records, payload_sha256
+from engine.jupiter_schedule_adapters import normalize_schedule_records, payload_sha256, validate_schedule_adapter_profile
 
 PROFILE={"provider":"fixture_provider","profile_version":"test-1","naive_datetime_timezone":"UTC",
  "fields":{"game_id":"id","season_id":"season","competition":"league","game_date_utc":"start.date",
@@ -43,6 +43,20 @@ class JupiterScheduleAdapterTests(unittest.TestCase):
   result=normalize_schedule_records(records,profile=PROFILE,
    ingested_at_utc="2026-12-20T00:06:00Z",raw_payload_hash="a"*64)
   self.assertEqual(result["input_record_count"],2)
+ def test_profile_requires_versioned_explicit_mappings(self):
+  with self.assertRaisesRegex(ValueError,"profile_missing_field_paths"):
+   validate_schedule_adapter_profile({"provider":"unverified","profile_version":"1","fields":{},"status_map":{}})
+ def test_profile_rejects_noncanonical_status_target(self):
+  profile=dict(PROFILE,status_map={"DONE":"COMPLETE"})
+  with self.assertRaisesRegex(ValueError,"profile_has_invalid_status_targets"):
+   validate_schedule_adapter_profile(profile)
+ def test_candidate_profile_registry_is_not_enableable(self):
+  import json
+  from pathlib import Path
+  registry=json.loads(Path("data/schedule_adapter_profiles.json").read_text())
+  self.assertTrue(all(item["status"]!="ENABLED" for item in registry["profiles"]))
+  self.assertTrue(all(item["fields"]=={} for item in registry["profiles"]))
+
  def test_payload_hash_is_deterministic(self):
   self.assertEqual(payload_sha256({"b":2,"a":1}),payload_sha256({"a":1,"b":2}))
 
