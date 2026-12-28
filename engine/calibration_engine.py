@@ -127,7 +127,12 @@ def build_report():
         elif x.get("result")=="LOSS": losses+=1
         elif x.get("result")=="PUSH": pushes+=1
         p=x.get("entry_price_over"); y=x.get("outcome_over")
-        direction=1 if x.get("projected_total",0)>x.get("market_line",0) else -1
+        # Forecasts without a matched market still count for model accuracy,
+        # but must never enter market-side ROI calculations.
+        line=x.get("market_line"); projection=x.get("projected_total")
+        if not isinstance(line,(int,float)) or not isinstance(projection,(int,float)):
+            continue
+        direction=1 if projection>line else -1
         chosen_price=p if direction==1 else (1-p if isinstance(p,(int,float)) else None)
         chosen_win=(y==1) if direction==1 else (y==0)
         if isinstance(chosen_price,(int,float)) and 0<chosen_price<1 and y in (0,1):
