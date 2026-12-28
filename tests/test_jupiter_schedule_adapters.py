@@ -25,27 +25,27 @@ class JupiterScheduleAdapterTests(unittest.TestCase):
   self.assertEqual(row["normalized"][0]["status"],"FINAL")
   self.assertEqual(row["normalized"][0]["source_provider"],"fixture_provider")
  def test_unmapped_status_is_quarantined_not_guessed(self):
-  result=normalize_schedule_records([record("UNKNOWN")],profile=PROFILE,
+  result=normalize_schedule_records([record("UNKNOWN")],profile=PROFILE,team_identity_registry=TEAM_REGISTRY,
    ingested_at_utc="2026-12-20T00:06:00Z",raw_payload_hash="a"*64)
   self.assertEqual(result["accepted_count"],0)
   self.assertEqual(result["quarantined"][0]["reason"],"UNMAPPED_PROVIDER_STATUS")
  def test_missing_identity_is_quarantined(self):
   row=record(); del row["teams"]["away"]["id"]
-  result=normalize_schedule_records([row],profile=PROFILE,
+  result=normalize_schedule_records([row],profile=PROFILE,team_identity_registry=TEAM_REGISTRY,
    ingested_at_utc="2026-12-20T00:06:00Z",raw_payload_hash="a"*64)
   self.assertEqual(result["quarantined"][0]["reason"],"MISSING_MAPPED_FIELDS")
  def test_naive_datetime_requires_explicit_utc_profile(self):
   row=record(); row["start"]["date"]="2026-12-20T00:30:00"
-  result=normalize_schedule_records([row],profile=PROFILE,
+  result=normalize_schedule_records([row],profile=PROFILE,team_identity_registry=TEAM_REGISTRY,
    ingested_at_utc="2026-12-20T00:06:00Z",raw_payload_hash="a"*64)
   self.assertEqual(result["accepted_count"],1)
   profile=dict(PROFILE,naive_datetime_timezone=None)
-  result=normalize_schedule_records([row],profile=profile,team_identity_registry=TEAM_REGISTRY,team_identity_registry=TEAM_REGISTRY,
+  result=normalize_schedule_records([row],profile=profile,team_identity_registry=TEAM_REGISTRY,
    ingested_at_utc="2026-12-20T00:06:00Z",raw_payload_hash="a"*64)
   self.assertEqual(result["quarantined"][0]["reason"],"INVALID_GAME_DATE")
  def test_generator_input_count_is_preserved(self):
   records=(record() for _ in range(2))
-  result=normalize_schedule_records(records,profile=PROFILE,
+  result=normalize_schedule_records(records,profile=PROFILE,team_identity_registry=TEAM_REGISTRY,
    ingested_at_utc="2026-12-20T00:06:00Z",raw_payload_hash="a"*64)
   self.assertEqual(result["input_record_count"],2)
  def test_profile_requires_versioned_explicit_mappings(self):
