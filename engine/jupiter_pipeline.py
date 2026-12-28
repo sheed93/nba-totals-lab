@@ -34,6 +34,10 @@ def ingest_player_game_batch(
     )
     deduped = deduplicate_facts(parsed["facts"])
     audit = coverage_report(deduped["facts"])
+    archive_receipt = None
+    if archive is not None:
+        archive_receipt = archive.ingest_batch(manifest=checked, raw_payload=raw_payload_bytes,
+            facts=deduped["facts"], events=timeline_events, source_record_count=len(rows))
     return {
         "batch_id": checked["batch_id"],
         "ingestion_status": "ACCEPTED" if not parsed["rejected_rows"] and not deduped["conflicts"] else "REVIEW_REQUIRED",
@@ -42,6 +46,7 @@ def ingest_player_game_batch(
         "quarantined_rows": parsed["rejected_rows"],
         "duplicate_conflicts": deduped["conflicts"],
         "coverage_audit": audit,
+        "archive_receipt": archive_receipt,
         "stages": {
             "manifest": "VALIDATED", "raw_hash": "VERIFIED",
             "reader": parsed["status"], "identity": parsed["identity_policy"],
