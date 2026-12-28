@@ -12,7 +12,8 @@ class LongitudinalTests(unittest.TestCase):
         out=reconstruct_player_career(rows,player_id="p1",as_of_utc="2026-12-28T00:00:00Z")
         self.assertEqual(out["career_games"],3)
         self.assertEqual(out["team_stints"]["t1"]["games"],2)
-        self.assertEqual(out["team_stints"]["t2"]["games"],1)\n        self.assertEqual(len(out["chronological_team_stints"]),2)
+        self.assertEqual(out["team_stints"]["t2"]["games"],1)
+        self.assertEqual(len(out["chronological_team_stints"]),2)
         self.assertTrue(out["unknown_gaps_are_not_INFERRED_TRADES"])
     def test_future_events_excluded(self):
         events=[{"player_id":"p1","effective_at":"2026-12-29T00:00:00Z",
