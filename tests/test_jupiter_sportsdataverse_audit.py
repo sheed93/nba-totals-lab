@@ -73,6 +73,12 @@ class SportsDataverseRawAuditTests(unittest.TestCase):
         self.assertEqual(result["minutes_rounding_overflow_count"], 1)
         self.assertEqual(result["status"], "PARTIAL_SEMANTIC_REVIEW_REQUIRED")
 
+    def test_all_minute_rounding_overflow_rows_are_retained_for_crosscheck(self):
+        rows = [self.player(person_id=i, minutes="13:60") for i in range(20)]
+        result = audit_sportsdataverse_player_boxscores(rows)
+        self.assertEqual(result["minutes_rounding_overflow_count"], 20)
+        self.assertEqual(len(result["minutes_rounding_overflow_samples"]), 20)
+
     def test_schedule_missing_status_is_visible(self):
         row = {"game_id": "g1", "season": 2025, "game_date_time_utc": "2024-10-22T23:30:00Z",
                "home_team_id": 1, "away_team_id": 2, "game_status": 3,
