@@ -68,7 +68,7 @@ class JupiterArchive:
                 """)
 
     def ingest_batch(self, *, manifest: Mapping[str,Any], raw_payload: bytes,
-        facts: Iterable[Mapping[str,Any]], events: Iterable[Mapping[str,Any]]=()) -> dict[str,Any]:
+        facts: Iterable[Mapping[str,Any]], events: Iterable[Mapping[str,Any]]=(),\n        source_record_count: int | None=None) -> dict[str,Any]:
         checked=validate_ingestion_manifest(manifest)
         if not isinstance(raw_payload,bytes): raise TypeError("raw_payload_must_be_bytes")
         digest=_sha(raw_payload)
@@ -105,7 +105,7 @@ class JupiterArchive:
                   (e["event_hash"],checked["batch_id"],str(e["event_id"]),
                    str(e["source_provider"]),str(e["source_record_id"]),_json(e)))
         return {"batch_id":checked["batch_id"],"payload_sha256":digest,
-          "fact_count":len(fact_rows),"event_count":len(event_rows),
+          "fact_count":len(fact_rows),"source_record_count":observed_count,"event_count":len(event_rows),
           "status":"ARCHIVED_IMMUTABLY"}
 
     def read_snapshot(self, *, as_of_utc: str) -> dict[str,Any]:
