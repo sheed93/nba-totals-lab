@@ -2,10 +2,7 @@
 
 ## Decision
 
-Do not bind the canonical database to a provider yet. Run a source proof-of-coverage and
-rights review first. The likely first paid-source pilot is Sportradar NBA API; SportsDataIO
-is a credible comparison candidate. NBA Stats may be explored as a supplementary
-reference only after access, stability and permitted-use review.
+Use a multi-source architecture. Sportradar NBA API is the first paid-source pilot candidate; SportsDataIO is the independent commercial comparison; ESPN is a reference source already used by the project; NBA Stats is supplementary only after access, stability and permitted-use review. Do not bind the canonical database to one provider. Run field-level proof-of-coverage and rights review before ingestion. No provider is currently connected or licensed.
 
 ## Candidate A — Sportradar NBA API
 
