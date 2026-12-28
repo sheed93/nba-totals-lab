@@ -1,0 +1,150 @@
+{
+  "profile_schema_version": "jupiter-source-profile-1.0",
+  "provider": "sportsdataverse_espn_nba",
+  "display_name": "SportsDataverse — ESPN NBA data (hoopR-nba-data)",
+  "source_url": "https://github.com/sportsdataverse/hoopR-nba-data",
+  "data_use_policy_url": "https://github.com/sportsdataverse/sportsdataverse-data/blob/main/DATA-USE.md",
+  "source_type": "public_versioned_release_assets",
+  "candidate_status": "SECONDARY_INDEPENDENT_CROSSCHECK_NOT_YET_DOWNLOADED",
+  "declared_compilation_license": "CC-BY-4.0",
+  "attribution_required": "Data: SportsDataverse (sportsdataverse.org), CC BY 4.0",
+  "publisher_use_statement": {
+    "private_personal_or_academic_research": "FREE_NO_PERMISSION_REQUIRED_FROM_SPORTSDATAVERSE",
+    "upstream_rights": "ESPN terms and other upstream rights remain separate",
+    "commercial_or_public_display": "NOT_CLEARED_BY_THIS_PROFILE"
+  },
+  "upstream_lineage": "ESPN game data collected by hoopR-nba-raw and compiled by SportsDataverse; separate from the stats.nba.com pipeline used by the NBA Stats dataset.",
+  "coverage_claims_from_repository_readme": {
+    "schedules": "1994-to-current",
+    "player_boxscores": "1994-to-current",
+    "team_boxscores": "1994-to-current",
+    "game_rosters": "1994-to-current",
+    "play_by_play": "2002-to-current"
+  },
+  "available_resources": {
+    "espn_nba_schedules": {
+      "release_tag": "espn_nba_schedules",
+      "resource": "schedule_observation",
+      "coverage": "1994-to-current",
+      "documented_fields": [
+        "game_id",
+        "season",
+        "season_type",
+        "game_date",
+        "game_date_time",
+        "home_id",
+        "away_id",
+        "home_score",
+        "away_score",
+        "home_linescores",
+        "away_linescores",
+        "PBP",
+        "team_box",
+        "player_box"
+      ],
+      "role": "independent_schedule_and_final_score_crosscheck",
+      "time_semantics": "game_date_time uses America/New_York timezone"
+    },
+    "espn_nba_player_boxscores": {
+      "release_tag": "espn_nba_player_boxscores",
+      "resource": "player_game_boxscore",
+      "file_stem": "player_box_{season}",
+      "coverage": "1994-to-current",
+      "documented_fields": [
+        "game_id",
+        "season",
+        "season_type",
+        "game_date",
+        "game_date_time",
+        "athlete_id",
+        "team_id",
+        "opponent_team_id",
+        "minutes",
+        "field_goals_made",
+        "field_goals_attempted",
+        "three_point_field_goals_made",
+        "three_point_field_goals_attempted",
+        "free_throws_made",
+        "free_throws_attempted",
+        "offensive_rebounds",
+        "defensive_rebounds",
+        "rebounds",
+        "assists",
+        "steals",
+        "blocks",
+        "turnovers",
+        "points",
+        "starter",
+        "ejected",
+        "did_not_play",
+        "reason",
+        "active",
+        "team_score",
+        "opponent_team_score"
+      ],
+      "role": "independent_player_fact_crosscheck"
+    },
+    "espn_nba_team_boxscores": {
+      "release_tag": "espn_nba_team_boxscores",
+      "resource": "team_game_score",
+      "file_stem": "team_box_{season}",
+      "coverage": "1994-to-current",
+      "role": "independent_team_boxscore_crosscheck"
+    },
+    "espn_nba_pbp": {
+      "release_tag": "espn_nba_pbp",
+      "resource": "play_by_play",
+      "file_stem": "play_by_play_{season}",
+      "coverage": "2002-to-current",
+      "documented_fields": [
+        "game_id",
+        "period",
+        "clock",
+        "home_score",
+        "away_score",
+        "team_id",
+        "play_text"
+      ],
+      "role": "independent_period_score_and_event_crosscheck"
+    },
+    "espn_crosswalks": {
+      "resource": "identity_crosswalk",
+      "documented_keys": [
+        "schedule_crosswalk.espn_game_id",
+        "player_crosswalk.espn_athlete_id",
+        "team_crosswalk.espn_team_id"
+      ],
+      "role": "candidate_provider_id_mapping_to_nba_stats_fox_yahoo",
+      "import_enabled": false
+    }
+  },
+  "known_limits": [
+    "This is a separate upstream ESPN data lineage, but SportsDataverse's compilation license does not grant ESPN's upstream rights.",
+    "ESPN game/player/team IDs are different from NBA Stats IDs; crosswalk records must be imported and validated, never replaced with name-based joins.",
+    "ESPN PBP begins in 2002, so it cannot fill the earlier NBA Stats PBP history by itself.",
+    "No original provider publication/correction timestamp guarantee has been verified for every resource.",
+    "No ESPN assets or crosswalks have been downloaded or ingested into JUPITER."
+  ],
+  "activation": {
+    "provider_connected": false,
+    "adapter_enabled": false,
+    "local_assets_downloaded": false,
+    "sample_hash_verified": false,
+    "field_mapping_verified": false,
+    "identity_crosswalk_verified": false
+  },
+  "pilot_plan": {
+    "sequence": "Phase 2 only, after the NBA Stats raw pilot passes",
+    "scope": "same exact 2024-25 date window and same canonical games as the NBA Stats pilot",
+    "compare": [
+      "schedule/game dates",
+      "home/away teams",
+      "final team scores",
+      "player points/rebounds/assists/steals/blocks/3PM",
+      "DNP status",
+      "period/final score from PBP"
+    ],
+    "no_automatic_source_winner": true,
+    "no_bulk_backfill": true
+  }
+}
