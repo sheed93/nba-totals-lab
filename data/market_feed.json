@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "generated_at": "2026-12-28T15:45:43.599419+00:00",
+  "generated_at": "2026-12-28T17:59:08.371058+00:00",
   "timezone": "UTC",
   "sources": {
     "espn": {
@@ -28,6 +28,8 @@
     {
       "id": "401902644",
       "date": "2026-10-03T23:00Z",
+      "seasonYear": 2027,
+      "seasonType": 1,
       "homeCode": "TOR",
       "awayCode": "MIA",
       "homeName": "Toronto Raptors",
@@ -59,6 +61,8 @@
     {
       "id": "401914127",
       "date": "2026-10-04T23:00Z",
+      "seasonYear": 2027,
+      "seasonType": 1,
       "homeCode": "DEN",
       "awayCode": "UTA",
       "homeName": "Denver Nuggets",
@@ -90,6 +94,8 @@
     {
       "id": "401918010",
       "date": "2026-10-04T23:00Z",
+      "seasonYear": 2027,
+      "seasonType": 1,
       "homeCode": "LAC",
       "awayCode": "GSW",
       "homeName": "LA Clippers",
@@ -121,6 +127,8 @@
     {
       "id": "401898388",
       "date": "2026-10-05T23:00Z",
+      "seasonYear": 2027,
+      "seasonType": 1,
       "homeCode": "ATL",
       "awayCode": "MEM",
       "homeName": "Atlanta Hawks",
@@ -152,6 +160,8 @@
     {
       "id": "401908947",
       "date": "2026-10-05T23:00Z",
+      "seasonYear": 2027,
+      "seasonType": 1,
       "homeCode": "DET",
       "awayCode": "PHX",
       "homeName": "Detroit Pistons",
@@ -183,6 +193,8 @@
     {
       "id": "401914101",
       "date": "2026-10-05T23:00Z",
+      "seasonYear": 2027,
+      "seasonType": 1,
       "homeCode": "PHI",
       "awayCode": "NYK",
       "homeName": "Philadelphia 76ers",
@@ -214,6 +226,8 @@
     {
       "id": "401914102",
       "date": "2026-10-06T00:00Z",
+      "seasonYear": 2027,
+      "seasonType": 1,
       "homeCode": "MIL",
       "awayCode": "MIN",
       "homeName": "Milwaukee Bucks",
@@ -245,6 +259,8 @@
     {
       "id": "401898716",
       "date": "2026-10-06T02:00Z",
+      "seasonYear": 2027,
+      "seasonType": 1,
       "homeCode": "SAC",
       "awayCode": "LAL",
       "homeName": "Sacramento Kings",
@@ -276,6 +292,8 @@
     {
       "id": "401901820",
       "date": "2026-10-06T23:00Z",
+      "seasonYear": 2027,
+      "seasonType": 1,
       "homeCode": "CHA",
       "awayCode": "BKN",
       "homeName": "Charlotte Hornets",
@@ -307,6 +325,8 @@
     {
       "id": "401898389",
       "date": "2026-10-07T00:00Z",
+      "seasonYear": 2027,
+      "seasonType": 1,
       "homeCode": "OKC",
       "awayCode": "NOP",
       "homeName": "Oklahoma City Thunder",
@@ -338,6 +358,8 @@
     {
       "id": "401914128",
       "date": "2026-10-07T01:00Z",
+      "seasonYear": 2027,
+      "seasonType": 1,
       "homeCode": "UTA",
       "awayCode": "DEN",
       "homeName": "Utah Jazz",
@@ -369,6 +391,8 @@
     {
       "id": "401898390",
       "date": "2026-10-07T02:00Z",
+      "seasonYear": 2027,
+      "seasonType": 1,
       "homeCode": "GSW",
       "awayCode": "LAL",
       "homeName": "Golden State Warriors",
@@ -400,6 +424,8 @@
     {
       "id": "401914123",
       "date": "2026-10-07T23:00Z",
+      "seasonYear": 2027,
+      "seasonType": 1,
       "homeCode": "IND",
       "awayCode": "MIN",
       "homeName": "Indiana Pacers",
@@ -431,6 +457,8 @@
     {
       "id": "401898391",
       "date": "2026-10-08T00:00Z",
+      "seasonYear": 2027,
+      "seasonType": 1,
       "homeCode": "MEM",
       "awayCode": "ORL",
       "homeName": "Memphis Grizzlies",
@@ -462,6 +490,8 @@
     {
       "id": "401908620",
       "date": "2026-10-08T00:00Z",
+      "seasonYear": 2027,
+      "seasonType": 1,
       "homeCode": "OKC",
       "awayCode": "MIL",
       "homeName": "Oklahoma City Thunder",
@@ -493,6 +523,8 @@
     {
       "id": "401908939",
       "date": "2026-10-08T00:00Z",
+      "seasonYear": 2027,
+      "seasonType": 1,
       "homeCode": "CHI",
       "awayCode": "PHX",
       "homeName": "Chicago Bulls",
@@ -524,6 +556,8 @@
     {
       "id": "401914129",
       "date": "2026-10-08T02:00Z",
+      "seasonYear": 2027,
+      "seasonType": 1,
       "homeCode": "POR",
       "awayCode": "GSW",
       "homeName": "Portland Trail Blazers",
@@ -555,6 +589,8 @@
     {
       "id": "401898392",
       "date": "2026-10-08T23:00Z",
+      "seasonYear": 2027,
+      "seasonType": 1,
       "homeCode": "CLE",
       "awayCode": "BOS",
       "homeName": "Cleveland Cavaliers",
@@ -567,12 +603,12 @@
       "displayClock": "12:00",
       "completed": true,
       "inProgress": false,
-      "marketLine": 223.5,
-      "overProbability": 48.5,
-      "marketName": "Cavaliers vs. Celtics: O/U 223.5",
-      "marketUrl": "https://polymarket.com/event/nba-cle-bos-2026-12-28-total-223pt5",
-      "volume": 2537.329993,
-      "market_id": "8081169",
+      "marketLine": 222.5,
+      "overProbability": 50.5,
+      "marketName": "Cavaliers vs. Celtics: O/U 222.5",
+      "marketUrl": "https://polymarket.com/event/nba-cle-bos-2026-12-28-total-222pt5",
+      "volume": 14188.281775,
+      "market_id": "8080280",
       "marketMatched": true,
       "model": {
         "available": false,
@@ -586,6 +622,8 @@
     {
       "id": "401898393",
       "date": "2026-10-08T23:30Z",
+      "seasonYear": 2027,
+      "seasonType": 1,
       "homeCode": "MIA",
       "awayCode": "NOP",
       "homeName": "Miami Heat",
@@ -617,6 +655,8 @@
     {
       "id": "401901823",
       "date": "2026-10-08T23:30Z",
+      "seasonYear": 2027,
+      "seasonType": 1,
       "homeCode": "BKN",
       "awayCode": "PHI",
       "homeName": "Brooklyn Nets",
@@ -648,6 +688,8 @@
     {
       "id": "401906508",
       "date": "2026-10-08T23:30Z",
+      "seasonYear": 2027,
+      "seasonType": 1,
       "homeCode": "NYK",
       "awayCode": "WAS",
       "homeName": "New York Knicks",
@@ -679,6 +721,8 @@
     {
       "id": "401898394",
       "date": "2026-10-09T00:00Z",
+      "seasonYear": 2027,
+      "seasonType": 1,
       "homeCode": "SAS",
       "awayCode": "ATL",
       "homeName": "San Antonio Spurs",
@@ -710,6 +754,8 @@
     {
       "id": "401898717",
       "date": "2026-10-09T02:45Z",
+      "seasonYear": 2027,
+      "seasonType": 1,
       "homeCode": "LAL",
       "awayCode": "SAC",
       "homeName": "Los Angeles Lakers",
@@ -741,6 +787,8 @@
     {
       "id": "401898395",
       "date": "2026-10-09T12:00Z",
+      "seasonYear": 2027,
+      "seasonType": 1,
       "homeCode": "DAL",
       "awayCode": "HOU",
       "homeName": "Dallas Mavericks",
@@ -772,6 +820,8 @@
     {
       "id": "401908940",
       "date": "2026-10-10T00:00Z",
+      "seasonYear": 2027,
+      "seasonType": 1,
       "homeCode": "CHI",
       "awayCode": "MEM",
       "homeName": "Chicago Bulls",
@@ -803,6 +853,8 @@
     {
       "id": "401902645",
       "date": "2026-10-10T22:30Z",
+      "seasonYear": 2027,
+      "seasonType": 1,
       "homeCode": "TOR",
       "awayCode": "LAC",
       "homeName": "Toronto Raptors",
@@ -834,6 +886,8 @@
     {
       "id": "401898396",
       "date": "2026-10-10T23:00Z",
+      "seasonYear": 2027,
+      "seasonType": 1,
       "homeCode": "IND",
       "awayCode": "ATL",
       "homeName": "Indiana Pacers",
@@ -865,6 +919,8 @@
     {
       "id": "401906510",
       "date": "2026-10-10T23:00Z",
+      "seasonYear": 2027,
+      "seasonType": 1,
       "homeCode": "WAS",
       "awayCode": "DET",
       "homeName": "Washington Wizards",
@@ -896,6 +952,8 @@
     {
       "id": "401898397",
       "date": "2026-10-11T00:00Z",
+      "seasonYear": 2027,
+      "seasonType": 1,
       "homeCode": "MIA",
       "awayCode": "MIN",
       "homeName": "Miami Heat",
@@ -927,6 +985,8 @@
     {
       "id": "401898398",
       "date": "2026-10-11T00:00Z",
+      "seasonYear": 2027,
+      "seasonType": 1,
       "homeCode": "BOS",
       "awayCode": "PHI",
       "homeName": "Boston Celtics",
@@ -958,6 +1018,8 @@
     {
       "id": "401898399",
       "date": "2026-10-11T00:30Z",
+      "seasonYear": 2027,
+      "seasonType": 1,
       "homeCode": "GSW",
       "awayCode": "SAC",
       "homeName": "Golden State Warriors",
@@ -989,6 +1051,8 @@
     {
       "id": "401898720",
       "date": "2026-10-11T02:30Z",
+      "seasonYear": 2027,
+      "seasonType": 1,
       "homeCode": "PHX",
       "awayCode": "SAS",
       "homeName": "Phoenix Suns",
@@ -1020,6 +1084,8 @@
     {
       "id": "401898400",
       "date": "2026-10-11T10:00Z",
+      "seasonYear": 2027,
+      "seasonType": 1,
       "homeCode": "HOU",
       "awayCode": "DAL",
       "homeName": "Houston Rockets",
@@ -1051,6 +1117,8 @@
     {
       "id": "401898401",
       "date": "2026-10-11T22:30Z",
+      "seasonYear": 2027,
+      "seasonType": 1,
       "homeCode": "CLE",
       "awayCode": "ORL",
       "homeName": "Cleveland Cavaliers",
@@ -1082,6 +1150,8 @@
     {
       "id": "401901821",
       "date": "2026-10-11T23:00Z",
+      "seasonYear": 2027,
+      "seasonType": 1,
       "homeCode": "CHA",
       "awayCode": "MIL",
       "homeName": "Charlotte Hornets",
@@ -1113,6 +1183,8 @@
     {
       "id": "401908941",
       "date": "2026-10-12T01:00Z",
+      "seasonYear": 2027,
+      "seasonType": 1,
       "homeCode": "DEN",
       "awayCode": "CHI",
       "homeName": "Denver Nuggets",
@@ -1144,6 +1216,8 @@
     {
       "id": "401914130",
       "date": "2026-10-12T20:00Z",
+      "seasonYear": 2027,
+      "seasonType": 1,
       "homeCode": "POR",
       "awayCode": "LON",
       "homeName": "Portland Trail Blazers",
@@ -1175,6 +1249,8 @@
     {
       "id": "401898402",
       "date": "2026-10-12T23:00Z",
+      "seasonYear": 2027,
+      "seasonType": 1,
       "homeCode": "ATL",
       "awayCode": "OKC",
       "homeName": "Atlanta Hawks",
@@ -1206,6 +1282,8 @@
     {
       "id": "401901824",
       "date": "2026-10-12T23:00Z",
+      "seasonYear": 2027,
+      "seasonType": 1,
       "homeCode": "WAS",
       "awayCode": "BKN",
       "homeName": "Washington Wizards",
@@ -1237,6 +1315,8 @@
     {
       "id": "401914124",
       "date": "2026-10-12T23:30Z",
+      "seasonYear": 2027,
+      "seasonType": 1,
       "homeCode": "NYK",
       "awayCode": "MIN",
       "homeName": "New York Knicks",
@@ -1268,6 +1348,8 @@
     {
       "id": "401898721",
       "date": "2026-10-13T01:00Z",
+      "seasonYear": 2027,
+      "seasonType": 1,
       "homeCode": "UTA",
       "awayCode": "SAS",
       "homeName": "Utah Jazz",
@@ -1299,6 +1381,8 @@
     {
       "id": "401898403",
       "date": "2026-10-13T23:00Z",
+      "seasonYear": 2027,
+      "seasonType": 1,
       "homeCode": "ORL",
       "awayCode": "CLE",
       "homeName": "Orlando Magic",
@@ -1330,6 +1414,8 @@
     {
       "id": "401908944",
       "date": "2026-10-13T23:00Z",
+      "seasonYear": 2027,
+      "seasonType": 1,
       "homeCode": "TOR",
       "awayCode": "NYK",
       "homeName": "Toronto Raptors",
@@ -1361,6 +1447,8 @@
     {
       "id": "401908621",
       "date": "2026-10-14T00:00Z",
+      "seasonYear": 2027,
+      "seasonType": 1,
       "homeCode": "OKC",
       "awayCode": "IND",
       "homeName": "Oklahoma City Thunder",
@@ -1392,6 +1480,8 @@
     {
       "id": "401898718",
       "date": "2026-10-14T02:00Z",
+      "seasonYear": 2027,
+      "seasonType": 1,
       "homeCode": "LAL",
       "awayCode": "GSW",
       "homeName": "Los Angeles Lakers",
@@ -1423,6 +1513,8 @@
     {
       "id": "401901826",
       "date": "2026-10-14T02:00Z",
+      "seasonYear": 2027,
+      "seasonType": 1,
       "homeCode": "SAC",
       "awayCode": "POR",
       "homeName": "Sacramento Kings",
@@ -1454,6 +1546,8 @@
     {
       "id": "401898404",
       "date": "2026-10-14T23:30Z",
+      "seasonYear": 2027,
+      "seasonType": 1,
       "homeCode": "MIA",
       "awayCode": "BKN",
       "homeName": "Miami Heat",
@@ -1485,6 +1579,8 @@
     {
       "id": "401898405",
       "date": "2026-10-14T23:30Z",
+      "seasonYear": 2027,
+      "seasonType": 1,
       "homeCode": "BOS",
       "awayCode": "CHA",
       "homeName": "Boston Celtics",
@@ -1516,6 +1612,8 @@
     {
       "id": "401898722",
       "date": "2026-10-15T00:00Z",
+      "seasonYear": 2027,
+      "seasonType": 1,
       "homeCode": "SAS",
       "awayCode": "PHX",
       "homeName": "San Antonio Spurs",
@@ -1547,6 +1645,8 @@
     {
       "id": "401901825",
       "date": "2026-10-15T00:00Z",
+      "seasonYear": 2027,
+      "seasonType": 1,
       "homeCode": "DAL",
       "awayCode": "NOP",
       "homeName": "Dallas Mavericks",
@@ -1578,6 +1678,8 @@
     {
       "id": "401908942",
       "date": "2026-10-15T00:00Z",
+      "seasonYear": 2027,
+      "seasonType": 1,
       "homeCode": "MIL",
       "awayCode": "CHI",
       "homeName": "Milwaukee Bucks",
@@ -1609,6 +1711,8 @@
     {
       "id": "401914125",
       "date": "2026-10-15T00:00Z",
+      "seasonYear": 2027,
+      "seasonType": 1,
       "homeCode": "MIN",
       "awayCode": "DET",
       "homeName": "Minnesota Timberwolves",
@@ -1640,6 +1744,8 @@
     {
       "id": "401918011",
       "date": "2026-10-15T02:30Z",
+      "seasonYear": 2027,
+      "seasonType": 1,
       "homeCode": "LAC",
       "awayCode": "DEN",
       "homeName": "LA Clippers",
@@ -1671,6 +1777,8 @@
     {
       "id": "401908945",
       "date": "2026-10-15T23:30Z",
+      "seasonYear": 2027,
+      "seasonType": 1,
       "homeCode": "NYK",
       "awayCode": "TOR",
       "homeName": "New York Knicks",
@@ -1702,6 +1810,8 @@
     {
       "id": "401908622",
       "date": "2026-10-16T00:30Z",
+      "seasonYear": 2027,
+      "seasonType": 1,
       "homeCode": "HOU",
       "awayCode": "OKC",
       "homeName": "Houston Rockets",
@@ -1733,6 +1843,8 @@
     {
       "id": "401898406",
       "date": "2026-10-16T23:00Z",
+      "seasonYear": 2027,
+      "seasonType": 1,
       "homeCode": "ORL",
       "awayCode": "MIA",
       "homeName": "Orlando Magic",
@@ -1764,6 +1876,8 @@
     {
       "id": "401898407",
       "date": "2026-10-16T23:00Z",
+      "seasonYear": 2027,
+      "seasonType": 1,
       "homeCode": "PHI",
       "awayCode": "BOS",
       "homeName": "Philadelphia 76ers",
@@ -1795,6 +1909,8 @@
     {
       "id": "401908946",
       "date": "2026-10-16T23:00Z",
+      "seasonYear": 2027,
+      "seasonType": 1,
       "homeCode": "DET",
       "awayCode": "TOR",
       "homeName": "Detroit Pistons",
@@ -1826,6 +1942,8 @@
     {
       "id": "401914126",
       "date": "2026-10-16T23:00Z",
+      "seasonYear": 2027,
+      "seasonType": 1,
       "homeCode": "IND",
       "awayCode": "MIL",
       "homeName": "Indiana Pacers",
@@ -1857,6 +1975,8 @@
     {
       "id": "401898408",
       "date": "2026-10-17T00:00Z",
+      "seasonYear": 2027,
+      "seasonType": 1,
       "homeCode": "DAL",
       "awayCode": "ATL",
       "homeName": "Dallas Mavericks",
@@ -1888,6 +2008,8 @@
     {
       "id": "401898843",
       "date": "2026-10-17T00:00Z",
+      "seasonYear": 2027,
+      "seasonType": 1,
       "homeCode": "SAS",
       "awayCode": "SAC",
       "homeName": "San Antonio Spurs",
@@ -1919,6 +2041,8 @@
     {
       "id": "401901822",
       "date": "2026-10-17T00:00Z",
+      "seasonYear": 2027,
+      "seasonType": 1,
       "homeCode": "MEM",
       "awayCode": "CHA",
       "homeName": "Memphis Grizzlies",
@@ -1950,6 +2074,8 @@
     {
       "id": "401906509",
       "date": "2026-10-17T00:00Z",
+      "seasonYear": 2027,
+      "seasonType": 1,
       "homeCode": "NOP",
       "awayCode": "WAS",
       "homeName": "New Orleans Pelicans",
@@ -1981,6 +2107,8 @@
     {
       "id": "401908943",
       "date": "2026-10-17T00:00Z",
+      "seasonYear": 2027,
+      "seasonType": 1,
       "homeCode": "CHI",
       "awayCode": "MIN",
       "homeName": "Chicago Bulls",
@@ -2012,6 +2140,8 @@
     {
       "id": "401898409",
       "date": "2026-10-17T02:00Z",
+      "seasonYear": 2027,
+      "seasonType": 1,
       "homeCode": "GSW",
       "awayCode": "POR",
       "homeName": "Golden State Warriors",
@@ -2043,6 +2173,8 @@
     {
       "id": "401908948",
       "date": "2026-10-17T02:00Z",
+      "seasonYear": 2027,
+      "seasonType": 1,
       "homeCode": "PHX",
       "awayCode": "UTA",
       "homeName": "Phoenix Suns",
@@ -2074,6 +2206,8 @@
     {
       "id": "401898719",
       "date": "2026-10-17T02:30Z",
+      "seasonYear": 2027,
+      "seasonType": 1,
       "homeCode": "LAL",
       "awayCode": "DEN",
       "homeName": "Los Angeles Lakers",
@@ -2105,6 +2239,8 @@
     {
       "id": "401909088",
       "date": "2026-10-20T19:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "DET",
       "awayCode": "BOS",
       "homeName": "Detroit Pistons",
@@ -2136,6 +2272,8 @@
     {
       "id": "401909089",
       "date": "2026-10-20T23:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "NYK",
       "awayCode": "PHI",
       "homeName": "New York Knicks",
@@ -2167,6 +2305,8 @@
     {
       "id": "401909090",
       "date": "2026-10-21T01:50Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "SAS",
       "awayCode": "OKC",
       "homeName": "San Antonio Spurs",
@@ -2198,6 +2338,8 @@
     {
       "id": "401909834",
       "date": "2026-10-21T23:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "ORL",
       "awayCode": "ATL",
       "homeName": "Orlando Magic",
@@ -2229,6 +2371,8 @@
     {
       "id": "401909835",
       "date": "2026-10-21T23:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "WAS",
       "awayCode": "MIL",
       "homeName": "Washington Wizards",
@@ -2260,6 +2404,8 @@
     {
       "id": "401909091",
       "date": "2026-10-21T23:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "MIA",
       "awayCode": "MIN",
       "homeName": "Miami Heat",
@@ -2291,6 +2437,8 @@
     {
       "id": "401909836",
       "date": "2026-10-21T23:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "BKN",
       "awayCode": "CHA",
       "homeName": "Brooklyn Nets",
@@ -2322,6 +2470,8 @@
     {
       "id": "401909837",
       "date": "2026-10-21T23:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "TOR",
       "awayCode": "CHI",
       "homeName": "Toronto Raptors",
@@ -2353,6 +2503,8 @@
     {
       "id": "401909838",
       "date": "2026-10-22T00:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "MEM",
       "awayCode": "UTA",
       "homeName": "Memphis Grizzlies",
@@ -2384,6 +2536,8 @@
     {
       "id": "401909839",
       "date": "2026-10-22T00:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "NOP",
       "awayCode": "IND",
       "homeName": "New Orleans Pelicans",
@@ -2415,6 +2569,8 @@
     {
       "id": "401909840",
       "date": "2026-10-22T00:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "HOU",
       "awayCode": "DAL",
       "homeName": "Houston Rockets",
@@ -2446,6 +2602,8 @@
     {
       "id": "401909092",
       "date": "2026-10-22T02:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "LAL",
       "awayCode": "GSW",
       "homeName": "Los Angeles Lakers",
@@ -2477,6 +2635,8 @@
     {
       "id": "401909841",
       "date": "2026-10-22T02:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "POR",
       "awayCode": "PHX",
       "homeName": "Portland Trail Blazers",
@@ -2508,6 +2668,8 @@
     {
       "id": "401909842",
       "date": "2026-10-22T02:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "LAC",
       "awayCode": "SAC",
       "homeName": "LA Clippers",
@@ -2539,6 +2701,8 @@
     {
       "id": "401909093",
       "date": "2026-10-22T23:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "PHI",
       "awayCode": "CLE",
       "homeName": "Philadelphia 76ers",
@@ -2570,6 +2734,8 @@
     {
       "id": "401909094",
       "date": "2026-10-23T01:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "OKC",
       "awayCode": "DEN",
       "homeName": "Oklahoma City Thunder",
@@ -2601,6 +2767,8 @@
     {
       "id": "401909848",
       "date": "2026-10-23T20:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "MIL",
       "awayCode": "CHI",
       "homeName": "Milwaukee Bucks",
@@ -2632,6 +2800,8 @@
     {
       "id": "401909095",
       "date": "2026-10-23T23:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "BOS",
       "awayCode": "NYK",
       "homeName": "Boston Celtics",
@@ -2663,6 +2833,8 @@
     {
       "id": "401909843",
       "date": "2026-10-23T23:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "CHA",
       "awayCode": "ATL",
       "homeName": "Charlotte Hornets",
@@ -2694,6 +2866,8 @@
     {
       "id": "401909844",
       "date": "2026-10-23T23:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "IND",
       "awayCode": "DAL",
       "homeName": "Indiana Pacers",
@@ -2725,6 +2899,8 @@
     {
       "id": "401909845",
       "date": "2026-10-23T23:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "ORL",
       "awayCode": "MIN",
       "homeName": "Orlando Magic",
@@ -2756,6 +2932,8 @@
     {
       "id": "401909846",
       "date": "2026-10-23T23:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "WAS",
       "awayCode": "TOR",
       "homeName": "Washington Wizards",
@@ -2787,6 +2965,8 @@
     {
       "id": "401909847",
       "date": "2026-10-24T00:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "MIA",
       "awayCode": "DET",
       "homeName": "Miami Heat",
@@ -2818,6 +2998,8 @@
     {
       "id": "401909096",
       "date": "2026-10-24T01:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "SAS",
       "awayCode": "HOU",
       "homeName": "San Antonio Spurs",
@@ -2849,6 +3031,8 @@
     {
       "id": "401909849",
       "date": "2026-10-24T01:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "UTA",
       "awayCode": "NOP",
       "homeName": "Utah Jazz",
@@ -2880,6 +3064,8 @@
     {
       "id": "401909850",
       "date": "2026-10-24T02:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "GSW",
       "awayCode": "MEM",
       "homeName": "Golden State Warriors",
@@ -2911,6 +3097,8 @@
     {
       "id": "401909851",
       "date": "2026-10-24T02:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "LAL",
       "awayCode": "LAC",
       "homeName": "Los Angeles Lakers",
@@ -2942,6 +3130,8 @@
     {
       "id": "401909852",
       "date": "2026-10-24T02:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "SAC",
       "awayCode": "POR",
       "homeName": "Sacramento Kings",
@@ -2973,6 +3163,8 @@
     {
       "id": "401909853",
       "date": "2026-10-24T22:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "CHA",
       "awayCode": "MIA",
       "homeName": "Charlotte Hornets",
@@ -3004,6 +3196,8 @@
     {
       "id": "401909854",
       "date": "2026-10-24T23:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "CLE",
       "awayCode": "BKN",
       "homeName": "Cleveland Cavaliers",
@@ -3035,6 +3229,8 @@
     {
       "id": "401909855",
       "date": "2026-10-24T23:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "PHI",
       "awayCode": "MIL",
       "homeName": "Philadelphia 76ers",
@@ -3066,6 +3262,8 @@
     {
       "id": "401909857",
       "date": "2026-10-25T00:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "CHI",
       "awayCode": "WAS",
       "homeName": "Chicago Bulls",
@@ -3097,6 +3295,8 @@
     {
       "id": "401909858",
       "date": "2026-10-25T00:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "DAL",
       "awayCode": "SAS",
       "homeName": "Dallas Mavericks",
@@ -3128,6 +3328,8 @@
     {
       "id": "401909856",
       "date": "2026-10-25T00:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "ATL",
       "awayCode": "HOU",
       "homeName": "Atlanta Hawks",
@@ -3159,6 +3361,8 @@
     {
       "id": "401909859",
       "date": "2026-10-25T01:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "DEN",
       "awayCode": "NOP",
       "homeName": "Denver Nuggets",
@@ -3190,6 +3394,8 @@
     {
       "id": "401909860",
       "date": "2026-10-25T02:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "PHX",
       "awayCode": "GSW",
       "homeName": "Phoenix Suns",
@@ -3202,12 +3408,12 @@
       "displayClock": "0.0",
       "completed": true,
       "inProgress": false,
-      "marketLine": 221.5,
-      "overProbability": 46.5,
-      "marketName": "Warriors vs. Suns: O/U 221.5",
-      "marketUrl": "https://polymarket.com/event/nba-gsw-phx-2026-12-28-total-221pt5",
-      "volume": 7056.992638,
-      "market_id": "8080264",
+      "marketLine": 219.5,
+      "overProbability": 51.5,
+      "marketName": "Warriors vs. Suns: O/U 219.5",
+      "marketUrl": "https://polymarket.com/event/nba-gsw-phx-2026-12-28-total-219pt5",
+      "volume": 12062.488818,
+      "market_id": "8080281",
       "marketMatched": true,
       "model": {
         "available": false,
@@ -3221,6 +3427,8 @@
     {
       "id": "401909861",
       "date": "2026-10-25T21:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "UTA",
       "awayCode": "LAL",
       "homeName": "Utah Jazz",
@@ -3252,6 +3460,8 @@
     {
       "id": "401909862",
       "date": "2026-10-25T22:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "BKN",
       "awayCode": "IND",
       "homeName": "Brooklyn Nets",
@@ -3283,6 +3493,8 @@
     {
       "id": "401909863",
       "date": "2026-10-25T23:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "NYK",
       "awayCode": "ORL",
       "homeName": "New York Knicks",
@@ -3314,6 +3526,8 @@
     {
       "id": "401909864",
       "date": "2026-10-25T23:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "MIN",
       "awayCode": "TOR",
       "homeName": "Minnesota Timberwolves",
@@ -3345,6 +3559,8 @@
     {
       "id": "401909865",
       "date": "2026-10-25T23:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "OKC",
       "awayCode": "LAC",
       "homeName": "Oklahoma City Thunder",
@@ -3376,6 +3592,8 @@
     {
       "id": "401909866",
       "date": "2026-10-25T23:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "PHI",
       "awayCode": "DET",
       "homeName": "Philadelphia 76ers",
@@ -3407,6 +3625,8 @@
     {
       "id": "401909867",
       "date": "2026-10-26T01:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "SAC",
       "awayCode": "MEM",
       "homeName": "Sacramento Kings",
@@ -3438,6 +3658,8 @@
     {
       "id": "401909868",
       "date": "2026-10-26T23:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "CHA",
       "awayCode": "WAS",
       "homeName": "Charlotte Hornets",
@@ -3469,6 +3691,8 @@
     {
       "id": "401909869",
       "date": "2026-10-26T23:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "CLE",
       "awayCode": "MIN",
       "homeName": "Cleveland Cavaliers",
@@ -3500,6 +3724,8 @@
     {
       "id": "401909870",
       "date": "2026-10-26T23:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "BOS",
       "awayCode": "CHI",
       "homeName": "Boston Celtics",
@@ -3531,6 +3757,8 @@
     {
       "id": "401909871",
       "date": "2026-10-26T23:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "MIA",
       "awayCode": "DAL",
       "homeName": "Miami Heat",
@@ -3562,6 +3790,8 @@
     {
       "id": "401909872",
       "date": "2026-10-27T00:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "MIL",
       "awayCode": "IND",
       "homeName": "Milwaukee Bucks",
@@ -3593,6 +3823,8 @@
     {
       "id": "401909873",
       "date": "2026-10-27T00:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "OKC",
       "awayCode": "PHX",
       "homeName": "Oklahoma City Thunder",
@@ -3624,6 +3856,8 @@
     {
       "id": "401909874",
       "date": "2026-10-27T00:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "HOU",
       "awayCode": "ATL",
       "homeName": "Houston Rockets",
@@ -3655,6 +3889,8 @@
     {
       "id": "401909875",
       "date": "2026-10-27T01:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "UTA",
       "awayCode": "MEM",
       "homeName": "Utah Jazz",
@@ -3686,6 +3922,8 @@
     {
       "id": "401909876",
       "date": "2026-10-27T02:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "DEN",
       "awayCode": "GSW",
       "homeName": "Denver Nuggets",
@@ -3717,6 +3955,8 @@
     {
       "id": "401909877",
       "date": "2026-10-27T23:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "BOS",
       "awayCode": "BKN",
       "homeName": "Boston Celtics",
@@ -3748,6 +3988,8 @@
     {
       "id": "401909878",
       "date": "2026-10-28T00:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "NYK",
       "awayCode": "DET",
       "homeName": "New York Knicks",
@@ -3779,6 +4021,8 @@
     {
       "id": "401909879",
       "date": "2026-10-28T00:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "SAS",
       "awayCode": "SAC",
       "homeName": "San Antonio Spurs",
@@ -3810,6 +4054,8 @@
     {
       "id": "401909880",
       "date": "2026-10-28T03:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "LAL",
       "awayCode": "POR",
       "homeName": "Los Angeles Lakers",
@@ -3841,6 +4087,8 @@
     {
       "id": "401909881",
       "date": "2026-10-28T23:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "ATL",
       "awayCode": "MIA",
       "homeName": "Atlanta Hawks",
@@ -3872,6 +4120,8 @@
     {
       "id": "401909882",
       "date": "2026-10-28T23:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "CLE",
       "awayCode": "WAS",
       "homeName": "Cleveland Cavaliers",
@@ -3903,6 +4153,8 @@
     {
       "id": "401909883",
       "date": "2026-10-28T23:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "DET",
       "awayCode": "CHA",
       "homeName": "Detroit Pistons",
@@ -3934,6 +4186,8 @@
     {
       "id": "401909884",
       "date": "2026-10-28T23:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "IND",
       "awayCode": "PHI",
       "homeName": "Indiana Pacers",
@@ -3965,6 +4219,8 @@
     {
       "id": "401909885",
       "date": "2026-10-28T23:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "TOR",
       "awayCode": "ORL",
       "homeName": "Toronto Raptors",
@@ -3996,6 +4252,8 @@
     {
       "id": "401909886",
       "date": "2026-10-29T00:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "CHI",
       "awayCode": "NYK",
       "homeName": "Chicago Bulls",
@@ -4027,6 +4285,8 @@
     {
       "id": "401909887",
       "date": "2026-10-29T00:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "MIL",
       "awayCode": "HOU",
       "homeName": "Milwaukee Bucks",
@@ -4058,6 +4318,8 @@
     {
       "id": "401909888",
       "date": "2026-10-29T00:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "MIN",
       "awayCode": "GSW",
       "homeName": "Minnesota Timberwolves",
@@ -4089,6 +4351,8 @@
     {
       "id": "401909889",
       "date": "2026-10-29T00:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "NOP",
       "awayCode": "DEN",
       "homeName": "New Orleans Pelicans",
@@ -4120,6 +4384,8 @@
     {
       "id": "401909890",
       "date": "2026-10-29T01:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "UTA",
       "awayCode": "SAS",
       "homeName": "Utah Jazz",
@@ -4151,6 +4417,8 @@
     {
       "id": "401909891",
       "date": "2026-10-29T01:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "DAL",
       "awayCode": "OKC",
       "homeName": "Dallas Mavericks",
@@ -4182,6 +4450,8 @@
     {
       "id": "401909892",
       "date": "2026-10-29T02:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "LAC",
       "awayCode": "LAL",
       "homeName": "LA Clippers",
@@ -4213,6 +4483,8 @@
     {
       "id": "401909893",
       "date": "2026-10-30T00:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "ATL",
       "awayCode": "CLE",
       "homeName": "Atlanta Hawks",
@@ -4244,6 +4516,8 @@
     {
       "id": "401909894",
       "date": "2026-10-30T00:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "NOP",
       "awayCode": "SAC",
       "homeName": "New Orleans Pelicans",
@@ -4275,6 +4549,8 @@
     {
       "id": "401909895",
       "date": "2026-10-30T02:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "POR",
       "awayCode": "MEM",
       "homeName": "Portland Trail Blazers",
@@ -4306,6 +4582,8 @@
     {
       "id": "401909277",
       "date": "2026-10-30T23:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "WAS",
       "awayCode": "CHA",
       "homeName": "Washington Wizards",
@@ -4337,6 +4615,8 @@
     {
       "id": "401909278",
       "date": "2026-10-30T23:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "BOS",
       "awayCode": "CHI",
       "homeName": "Boston Celtics",
@@ -4368,6 +4648,8 @@
     {
       "id": "401909279",
       "date": "2026-10-30T23:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "BKN",
       "awayCode": "DET",
       "homeName": "Brooklyn Nets",
@@ -4399,6 +4681,8 @@
     {
       "id": "401909280",
       "date": "2026-10-30T23:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "PHI",
       "awayCode": "NYK",
       "homeName": "Philadelphia 76ers",
@@ -4430,6 +4714,8 @@
     {
       "id": "401909281",
       "date": "2026-10-30T23:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "TOR",
       "awayCode": "ORL",
       "homeName": "Toronto Raptors",
@@ -4461,6 +4747,8 @@
     {
       "id": "401909282",
       "date": "2026-10-31T00:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "MIA",
       "awayCode": "IND",
       "homeName": "Miami Heat",
@@ -4492,6 +4780,8 @@
     {
       "id": "401909283",
       "date": "2026-10-31T00:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "DAL",
       "awayCode": "HOU",
       "homeName": "Dallas Mavericks",
@@ -4523,6 +4813,8 @@
     {
       "id": "401909284",
       "date": "2026-10-31T00:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "MIN",
       "awayCode": "LAC",
       "homeName": "Minnesota Timberwolves",
@@ -4554,6 +4846,8 @@
     {
       "id": "401909285",
       "date": "2026-10-31T02:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "GSW",
       "awayCode": "LAL",
       "homeName": "Golden State Warriors",
@@ -4585,6 +4879,8 @@
     {
       "id": "401909286",
       "date": "2026-10-31T02:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "PHX",
       "awayCode": "DEN",
       "homeName": "Phoenix Suns",
@@ -4616,6 +4912,8 @@
     {
       "id": "401909896",
       "date": "2026-10-31T19:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "UTA",
       "awayCode": "POR",
       "homeName": "Utah Jazz",
@@ -4647,6 +4945,8 @@
     {
       "id": "401909897",
       "date": "2026-10-31T22:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "CHA",
       "awayCode": "PHI",
       "homeName": "Charlotte Hornets",
@@ -4678,6 +4978,8 @@
     {
       "id": "401909898",
       "date": "2026-10-31T23:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "NOP",
       "awayCode": "ATL",
       "homeName": "New Orleans Pelicans",
@@ -4709,6 +5011,8 @@
     {
       "id": "401909899",
       "date": "2026-11-01T00:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "MEM",
       "awayCode": "SAC",
       "homeName": "Memphis Grizzlies",
@@ -4740,6 +5044,8 @@
     {
       "id": "401909900",
       "date": "2026-11-01T00:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "MIL",
       "awayCode": "CLE",
       "homeName": "Milwaukee Bucks",
@@ -4771,6 +5077,8 @@
     {
       "id": "401909901",
       "date": "2026-11-01T00:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "SAS",
       "awayCode": "MIN",
       "homeName": "San Antonio Spurs",
@@ -4802,6 +5110,8 @@
     {
       "id": "401909902",
       "date": "2026-11-01T00:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "HOU",
       "awayCode": "OKC",
       "homeName": "Houston Rockets",
@@ -4833,6 +5143,8 @@
     {
       "id": "401909903",
       "date": "2026-11-01T20:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "ORL",
       "awayCode": "BOS",
       "homeName": "Orlando Magic",
@@ -4864,6 +5176,8 @@
     {
       "id": "401909904",
       "date": "2026-11-01T22:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "IND",
       "awayCode": "BKN",
       "homeName": "Indiana Pacers",
@@ -4895,6 +5209,8 @@
     {
       "id": "401909905",
       "date": "2026-11-02T01:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "GSW",
       "awayCode": "LAC",
       "homeName": "Golden State Warriors",
@@ -4926,6 +5242,8 @@
     {
       "id": "401909906",
       "date": "2026-11-02T02:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "LAL",
       "awayCode": "TOR",
       "homeName": "Los Angeles Lakers",
@@ -4957,6 +5275,8 @@
     {
       "id": "401909907",
       "date": "2026-11-03T00:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "CLE",
       "awayCode": "OKC",
       "homeName": "Cleveland Cavaliers",
@@ -4988,6 +5308,8 @@
     {
       "id": "401909908",
       "date": "2026-11-03T00:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "CHA",
       "awayCode": "DET",
       "homeName": "Charlotte Hornets",
@@ -5019,6 +5341,8 @@
     {
       "id": "401909909",
       "date": "2026-11-03T00:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "IND",
       "awayCode": "ATL",
       "homeName": "Indiana Pacers",
@@ -5050,6 +5374,8 @@
     {
       "id": "401909910",
       "date": "2026-11-03T00:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "NYK",
       "awayCode": "BKN",
       "homeName": "New York Knicks",
@@ -5081,6 +5407,8 @@
     {
       "id": "401909911",
       "date": "2026-11-03T00:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "ORL",
       "awayCode": "WAS",
       "homeName": "Orlando Magic",
@@ -5112,6 +5440,8 @@
     {
       "id": "401909912",
       "date": "2026-11-03T00:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "PHI",
       "awayCode": "CHI",
       "homeName": "Philadelphia 76ers",
@@ -5143,6 +5473,8 @@
     {
       "id": "401909913",
       "date": "2026-11-03T01:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "DAL",
       "awayCode": "SAC",
       "homeName": "Dallas Mavericks",
@@ -5174,6 +5506,8 @@
     {
       "id": "401909914",
       "date": "2026-11-03T01:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "MEM",
       "awayCode": "NOP",
       "homeName": "Memphis Grizzlies",
@@ -5205,6 +5539,8 @@
     {
       "id": "401909915",
       "date": "2026-11-03T01:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "MIN",
       "awayCode": "MIL",
       "homeName": "Minnesota Timberwolves",
@@ -5236,6 +5572,8 @@
     {
       "id": "401909916",
       "date": "2026-11-03T01:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "HOU",
       "awayCode": "BOS",
       "homeName": "Houston Rockets",
@@ -5267,6 +5605,8 @@
     {
       "id": "401909917",
       "date": "2026-11-03T01:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "SAS",
       "awayCode": "UTA",
       "homeName": "San Antonio Spurs",
@@ -5298,6 +5638,8 @@
     {
       "id": "401909918",
       "date": "2026-11-03T02:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "DEN",
       "awayCode": "POR",
       "homeName": "Denver Nuggets",
@@ -5329,6 +5671,8 @@
     {
       "id": "401909919",
       "date": "2026-11-03T03:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "GSW",
       "awayCode": "PHX",
       "homeName": "Golden State Warriors",
@@ -5341,12 +5685,12 @@
       "displayClock": "12:00",
       "completed": true,
       "inProgress": false,
-      "marketLine": 221.5,
-      "overProbability": 46.5,
-      "marketName": "Warriors vs. Suns: O/U 221.5",
-      "marketUrl": "https://polymarket.com/event/nba-gsw-phx-2026-12-28-total-221pt5",
-      "volume": 7056.992638,
-      "market_id": "8080264",
+      "marketLine": 219.5,
+      "overProbability": 51.5,
+      "marketName": "Warriors vs. Suns: O/U 219.5",
+      "marketUrl": "https://polymarket.com/event/nba-gsw-phx-2026-12-28-total-219pt5",
+      "volume": 12062.488818,
+      "market_id": "8080281",
       "marketMatched": true,
       "model": {
         "available": false,
@@ -5360,6 +5704,8 @@
     {
       "id": "401909920",
       "date": "2026-11-03T03:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "LAC",
       "awayCode": "TOR",
       "homeName": "LA Clippers",
@@ -5391,6 +5737,8 @@
     {
       "id": "401909921",
       "date": "2026-11-03T03:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "LAL",
       "awayCode": "MIA",
       "homeName": "Los Angeles Lakers",
@@ -5422,6 +5770,8 @@
     {
       "id": "401909922",
       "date": "2026-11-05T00:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "DET",
       "awayCode": "PHI",
       "homeName": "Detroit Pistons",
@@ -5453,6 +5803,8 @@
     {
       "id": "401909923",
       "date": "2026-11-05T00:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "WAS",
       "awayCode": "ATL",
       "homeName": "Washington Wizards",
@@ -5484,6 +5836,8 @@
     {
       "id": "401909924",
       "date": "2026-11-05T00:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "BOS",
       "awayCode": "MIL",
       "homeName": "Boston Celtics",
@@ -5515,6 +5869,8 @@
     {
       "id": "401909925",
       "date": "2026-11-05T00:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "BKN",
       "awayCode": "CHA",
       "homeName": "Brooklyn Nets",
@@ -5546,6 +5902,8 @@
     {
       "id": "401909926",
       "date": "2026-11-05T00:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "NYK",
       "awayCode": "CHI",
       "homeName": "New York Knicks",
@@ -5577,6 +5935,8 @@
     {
       "id": "401909927",
       "date": "2026-11-05T01:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "MEM",
       "awayCode": "IND",
       "homeName": "Memphis Grizzlies",
@@ -5608,6 +5968,8 @@
     {
       "id": "401909928",
       "date": "2026-11-05T01:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "NOP",
       "awayCode": "UTA",
       "homeName": "New Orleans Pelicans",
@@ -5639,6 +6001,8 @@
     {
       "id": "401909929",
       "date": "2026-11-05T01:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "OKC",
       "awayCode": "CLE",
       "homeName": "Oklahoma City Thunder",
@@ -5670,6 +6034,8 @@
     {
       "id": "401909930",
       "date": "2026-11-05T01:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "HOU",
       "awayCode": "MIN",
       "homeName": "Houston Rockets",
@@ -5701,6 +6067,8 @@
     {
       "id": "401909931",
       "date": "2026-11-05T02:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "DEN",
       "awayCode": "TOR",
       "homeName": "Denver Nuggets",
@@ -5732,6 +6100,8 @@
     {
       "id": "401909932",
       "date": "2026-11-05T02:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "PHX",
       "awayCode": "POR",
       "homeName": "Phoenix Suns",
@@ -5763,6 +6133,8 @@
     {
       "id": "401909933",
       "date": "2026-11-05T02:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "SAS",
       "awayCode": "DAL",
       "homeName": "San Antonio Spurs",
@@ -5794,6 +6166,8 @@
     {
       "id": "401909934",
       "date": "2026-11-05T03:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "SAC",
       "awayCode": "LAL",
       "homeName": "Sacramento Kings",
@@ -5825,6 +6199,8 @@
     {
       "id": "401909935",
       "date": "2026-11-05T03:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "LAC",
       "awayCode": "MIA",
       "homeName": "LA Clippers",
@@ -5856,6 +6232,8 @@
     {
       "id": "401909936",
       "date": "2026-11-06T02:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "PHX",
       "awayCode": "ORL",
       "homeName": "Phoenix Suns",
@@ -5887,6 +6265,8 @@
     {
       "id": "401909937",
       "date": "2026-11-06T03:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "GSW",
       "awayCode": "MIA",
       "homeName": "Golden State Warriors",
@@ -5918,6 +6298,8 @@
     {
       "id": "401909287",
       "date": "2026-11-07T00:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "ATL",
       "awayCode": "WAS",
       "homeName": "Atlanta Hawks",
@@ -5949,6 +6331,8 @@
     {
       "id": "401909288",
       "date": "2026-11-07T00:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "CHA",
       "awayCode": "BOS",
       "homeName": "Charlotte Hornets",
@@ -5980,6 +6364,8 @@
     {
       "id": "401909289",
       "date": "2026-11-07T00:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "CLE",
       "awayCode": "PHI",
       "homeName": "Cleveland Cavaliers",
@@ -6011,6 +6397,8 @@
     {
       "id": "401909290",
       "date": "2026-11-07T01:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "DAL",
       "awayCode": "UTA",
       "homeName": "Dallas Mavericks",
@@ -6042,6 +6430,8 @@
     {
       "id": "401909291",
       "date": "2026-11-07T01:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "MEM",
       "awayCode": "OKC",
       "homeName": "Memphis Grizzlies",
@@ -6073,6 +6463,8 @@
     {
       "id": "401909292",
       "date": "2026-11-07T01:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "MIL",
       "awayCode": "TOR",
       "homeName": "Milwaukee Bucks",
@@ -6104,6 +6496,8 @@
     {
       "id": "401909293",
       "date": "2026-11-07T01:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "NOP",
       "awayCode": "MIN",
       "homeName": "New Orleans Pelicans",
@@ -6135,6 +6529,8 @@
     {
       "id": "401909294",
       "date": "2026-11-07T03:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "LAL",
       "awayCode": "POR",
       "homeName": "Los Angeles Lakers",
@@ -6166,6 +6562,8 @@
     {
       "id": "401909295",
       "date": "2026-11-07T03:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "SAC",
       "awayCode": "SAS",
       "homeName": "Sacramento Kings",
@@ -6197,6 +6595,8 @@
     {
       "id": "401909938",
       "date": "2026-11-07T22:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "IND",
       "awayCode": "DEN",
       "homeName": "Indiana Pacers",
@@ -6228,6 +6628,8 @@
     {
       "id": "401909939",
       "date": "2026-11-08T00:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "ATL",
       "awayCode": "BKN",
       "homeName": "Atlanta Hawks",
@@ -6259,6 +6661,8 @@
     {
       "id": "401909940",
       "date": "2026-11-08T01:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "CLE",
       "awayCode": "NYK",
       "homeName": "Cleveland Cavaliers",
@@ -6290,6 +6694,8 @@
     {
       "id": "401909941",
       "date": "2026-11-08T01:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "OKC",
       "awayCode": "WAS",
       "homeName": "Oklahoma City Thunder",
@@ -6321,6 +6727,8 @@
     {
       "id": "401909942",
       "date": "2026-11-08T01:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "GSW",
       "awayCode": "ORL",
       "homeName": "Golden State Warriors",
@@ -6352,6 +6760,8 @@
     {
       "id": "401909943",
       "date": "2026-11-08T02:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "PHX",
       "awayCode": "HOU",
       "homeName": "Phoenix Suns",
@@ -6383,6 +6793,8 @@
     {
       "id": "401909944",
       "date": "2026-11-08T03:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "POR",
       "awayCode": "SAS",
       "homeName": "Portland Trail Blazers",
@@ -6414,6 +6826,8 @@
     {
       "id": "401909945",
       "date": "2026-11-08T20:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "CHI",
       "awayCode": "PHI",
       "homeName": "Chicago Bulls",
@@ -6445,6 +6859,8 @@
     {
       "id": "401909946",
       "date": "2026-11-08T23:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "DET",
       "awayCode": "LAL",
       "homeName": "Detroit Pistons",
@@ -6476,6 +6892,8 @@
     {
       "id": "401909947",
       "date": "2026-11-09T00:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "MIN",
       "awayCode": "UTA",
       "homeName": "Minnesota Timberwolves",
@@ -6507,6 +6925,8 @@
     {
       "id": "401909948",
       "date": "2026-11-09T00:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "DAL",
       "awayCode": "BKN",
       "homeName": "Dallas Mavericks",
@@ -6538,6 +6958,8 @@
     {
       "id": "401909949",
       "date": "2026-11-09T01:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "MIL",
       "awayCode": "BOS",
       "homeName": "Milwaukee Bucks",
@@ -6569,6 +6991,8 @@
     {
       "id": "401909950",
       "date": "2026-11-09T02:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "LAC",
       "awayCode": "NOP",
       "homeName": "LA Clippers",
@@ -6600,6 +7024,8 @@
     {
       "id": "401909951",
       "date": "2026-11-09T02:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "SAC",
       "awayCode": "MIA",
       "homeName": "Sacramento Kings",
@@ -6631,6 +7057,8 @@
     {
       "id": "401909952",
       "date": "2026-11-10T00:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "ATL",
       "awayCode": "LAL",
       "homeName": "Atlanta Hawks",
@@ -6662,6 +7090,8 @@
     {
       "id": "401909953",
       "date": "2026-11-10T00:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "CHA",
       "awayCode": "CLE",
       "homeName": "Charlotte Hornets",
@@ -6693,6 +7123,8 @@
     {
       "id": "401909954",
       "date": "2026-11-10T00:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "DET",
       "awayCode": "WAS",
       "homeName": "Detroit Pistons",
@@ -6724,6 +7156,8 @@
     {
       "id": "401909955",
       "date": "2026-11-10T00:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "TOR",
       "awayCode": "MEM",
       "homeName": "Toronto Raptors",
@@ -6755,6 +7189,8 @@
     {
       "id": "401909956",
       "date": "2026-11-10T01:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "DAL",
       "awayCode": "IND",
       "homeName": "Dallas Mavericks",
@@ -6786,6 +7222,8 @@
     {
       "id": "401909957",
       "date": "2026-11-10T01:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "HOU",
       "awayCode": "DEN",
       "homeName": "Houston Rockets",
@@ -6817,6 +7255,8 @@
     {
       "id": "401909958",
       "date": "2026-11-10T02:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "PHX",
       "awayCode": "SAS",
       "homeName": "Phoenix Suns",
@@ -6848,6 +7288,8 @@
     {
       "id": "401909959",
       "date": "2026-11-10T03:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "GSW",
       "awayCode": "NOP",
       "homeName": "Golden State Warriors",
@@ -6879,6 +7321,8 @@
     {
       "id": "401909960",
       "date": "2026-11-11T00:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "NYK",
       "awayCode": "MIL",
       "homeName": "New York Knicks",
@@ -6910,6 +7354,8 @@
     {
       "id": "401909961",
       "date": "2026-11-11T01:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "PHI",
       "awayCode": "BOS",
       "homeName": "Philadelphia 76ers",
@@ -6941,6 +7387,8 @@
     {
       "id": "401909962",
       "date": "2026-11-11T02:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "PHX",
       "awayCode": "LAC",
       "homeName": "Phoenix Suns",
@@ -6972,6 +7420,8 @@
     {
       "id": "401909963",
       "date": "2026-11-11T02:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "UTA",
       "awayCode": "MIA",
       "homeName": "Utah Jazz",
@@ -7003,6 +7453,8 @@
     {
       "id": "401909964",
       "date": "2026-11-11T03:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "SAC",
       "awayCode": "ORL",
       "homeName": "Sacramento Kings",
@@ -7034,6 +7486,8 @@
     {
       "id": "401909965",
       "date": "2026-11-11T04:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "POR",
       "awayCode": "OKC",
       "homeName": "Portland Trail Blazers",
@@ -7065,6 +7519,8 @@
     {
       "id": "401909966",
       "date": "2026-11-12T00:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "IND",
       "awayCode": "WAS",
       "homeName": "Indiana Pacers",
@@ -7096,6 +7552,8 @@
     {
       "id": "401909967",
       "date": "2026-11-12T00:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "NYK",
       "awayCode": "CLE",
       "homeName": "New York Knicks",
@@ -7127,6 +7585,8 @@
     {
       "id": "401909968",
       "date": "2026-11-12T00:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "TOR",
       "awayCode": "BOS",
       "homeName": "Toronto Raptors",
@@ -7158,6 +7618,8 @@
     {
       "id": "401909969",
       "date": "2026-11-12T01:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "CHI",
       "awayCode": "SAS",
       "homeName": "Chicago Bulls",
@@ -7189,6 +7651,8 @@
     {
       "id": "401909970",
       "date": "2026-11-12T01:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "MEM",
       "awayCode": "DEN",
       "homeName": "Memphis Grizzlies",
@@ -7220,6 +7684,8 @@
     {
       "id": "401909971",
       "date": "2026-11-12T01:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "MIL",
       "awayCode": "LAL",
       "homeName": "Milwaukee Bucks",
@@ -7251,6 +7717,8 @@
     {
       "id": "401909972",
       "date": "2026-11-12T01:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "NOP",
       "awayCode": "BKN",
       "homeName": "New Orleans Pelicans",
@@ -7282,6 +7750,8 @@
     {
       "id": "401909973",
       "date": "2026-11-12T02:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "UTA",
       "awayCode": "ORL",
       "homeName": "Utah Jazz",
@@ -7313,6 +7783,8 @@
     {
       "id": "401909974",
       "date": "2026-11-12T02:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "HOU",
       "awayCode": "GSW",
       "homeName": "Houston Rockets",
@@ -7344,6 +7816,8 @@
     {
       "id": "401909975",
       "date": "2026-11-12T03:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "POR",
       "awayCode": "OKC",
       "homeName": "Portland Trail Blazers",
@@ -7375,6 +7849,8 @@
     {
       "id": "401909976",
       "date": "2026-11-13T00:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "PHI",
       "awayCode": "TOR",
       "homeName": "Philadelphia 76ers",
@@ -7406,6 +7882,8 @@
     {
       "id": "401909977",
       "date": "2026-11-13T00:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "WAS",
       "awayCode": "DET",
       "homeName": "Washington Wizards",
@@ -7437,6 +7915,8 @@
     {
       "id": "401909978",
       "date": "2026-11-13T01:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "MIN",
       "awayCode": "DAL",
       "homeName": "Minnesota Timberwolves",
@@ -7468,6 +7948,8 @@
     {
       "id": "401909979",
       "date": "2026-11-13T02:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "PHX",
       "awayCode": "CHA",
       "homeName": "Phoenix Suns",
@@ -7499,6 +7981,8 @@
     {
       "id": "401909296",
       "date": "2026-11-14T00:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "IND",
       "awayCode": "NYK",
       "homeName": "Indiana Pacers",
@@ -7530,6 +8014,8 @@
     {
       "id": "401909297",
       "date": "2026-11-14T00:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "ORL",
       "awayCode": "MIL",
       "homeName": "Orlando Magic",
@@ -7561,6 +8047,8 @@
     {
       "id": "401909298",
       "date": "2026-11-14T01:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "MIA",
       "awayCode": "CLE",
       "homeName": "Miami Heat",
@@ -7592,6 +8080,8 @@
     {
       "id": "401909299",
       "date": "2026-11-14T01:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "CHI",
       "awayCode": "ATL",
       "homeName": "Chicago Bulls",
@@ -7623,6 +8113,8 @@
     {
       "id": "401909300",
       "date": "2026-11-14T01:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "NOP",
       "awayCode": "MEM",
       "homeName": "New Orleans Pelicans",
@@ -7654,6 +8146,8 @@
     {
       "id": "401909301",
       "date": "2026-11-14T01:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "HOU",
       "awayCode": "UTA",
       "homeName": "Houston Rockets",
@@ -7685,6 +8179,8 @@
     {
       "id": "401909302",
       "date": "2026-11-14T02:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "SAS",
       "awayCode": "GSW",
       "homeName": "San Antonio Spurs",
@@ -7716,6 +8212,8 @@
     {
       "id": "401909303",
       "date": "2026-11-14T03:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "SAC",
       "awayCode": "POR",
       "homeName": "Sacramento Kings",
@@ -7747,6 +8245,8 @@
     {
       "id": "401909304",
       "date": "2026-11-14T03:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "LAC",
       "awayCode": "OKC",
       "homeName": "LA Clippers",
@@ -7778,6 +8278,8 @@
     {
       "id": "401909980",
       "date": "2026-11-15T00:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "NOP",
       "awayCode": "DEN",
       "homeName": "New Orleans Pelicans",
@@ -7809,6 +8311,8 @@
     {
       "id": "401909981",
       "date": "2026-11-15T00:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "CLE",
       "awayCode": "DAL",
       "homeName": "Cleveland Cavaliers",
@@ -7840,6 +8344,8 @@
     {
       "id": "401909982",
       "date": "2026-11-15T01:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "MIA",
       "awayCode": "DET",
       "homeName": "Miami Heat",
@@ -7871,6 +8377,8 @@
     {
       "id": "401909983",
       "date": "2026-11-15T01:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "MEM",
       "awayCode": "BKN",
       "homeName": "Memphis Grizzlies",
@@ -7902,6 +8410,8 @@
     {
       "id": "401909984",
       "date": "2026-11-15T01:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "MIN",
       "awayCode": "CHI",
       "homeName": "Minnesota Timberwolves",
@@ -7933,6 +8443,8 @@
     {
       "id": "401909985",
       "date": "2026-11-15T18:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "PHI",
       "awayCode": "IND",
       "homeName": "Philadelphia 76ers",
@@ -7964,6 +8476,8 @@
     {
       "id": "401909986",
       "date": "2026-11-15T21:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "PHX",
       "awayCode": "LAL",
       "homeName": "Phoenix Suns",
@@ -7995,6 +8509,8 @@
     {
       "id": "401909987",
       "date": "2026-11-15T21:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "LAC",
       "awayCode": "CHA",
       "homeName": "LA Clippers",
@@ -8026,6 +8542,8 @@
     {
       "id": "401909988",
       "date": "2026-11-15T22:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "UTA",
       "awayCode": "SAS",
       "homeName": "Utah Jazz",
@@ -8057,6 +8575,8 @@
     {
       "id": "401909989",
       "date": "2026-11-15T23:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "BOS",
       "awayCode": "DAL",
       "homeName": "Boston Celtics",
@@ -8088,6 +8608,8 @@
     {
       "id": "401909990",
       "date": "2026-11-15T23:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "TOR",
       "awayCode": "NYK",
       "homeName": "Toronto Raptors",
@@ -8119,6 +8641,8 @@
     {
       "id": "401909991",
       "date": "2026-11-16T00:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "WAS",
       "awayCode": "HOU",
       "homeName": "Washington Wizards",
@@ -8150,6 +8674,8 @@
     {
       "id": "401909992",
       "date": "2026-11-16T01:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "MIL",
       "awayCode": "ATL",
       "homeName": "Milwaukee Bucks",
@@ -8181,6 +8707,8 @@
     {
       "id": "401909993",
       "date": "2026-11-16T02:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "SAC",
       "awayCode": "OKC",
       "homeName": "Sacramento Kings",
@@ -8212,6 +8740,8 @@
     {
       "id": "401909994",
       "date": "2026-11-17T00:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "BOS",
       "awayCode": "ORL",
       "homeName": "Boston Celtics",
@@ -8243,6 +8773,8 @@
     {
       "id": "401909995",
       "date": "2026-11-17T00:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "CLE",
       "awayCode": "CHI",
       "homeName": "Cleveland Cavaliers",
@@ -8274,6 +8806,8 @@
     {
       "id": "401909996",
       "date": "2026-11-17T00:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "WAS",
       "awayCode": "MEM",
       "homeName": "Washington Wizards",
@@ -8305,6 +8839,8 @@
     {
       "id": "401909997",
       "date": "2026-11-17T00:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "BKN",
       "awayCode": "PHI",
       "homeName": "Brooklyn Nets",
@@ -8336,6 +8872,8 @@
     {
       "id": "401909998",
       "date": "2026-11-17T00:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "MIA",
       "awayCode": "HOU",
       "homeName": "Miami Heat",
@@ -8367,6 +8905,8 @@
     {
       "id": "401909999",
       "date": "2026-11-17T01:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "MIN",
       "awayCode": "POR",
       "homeName": "Minnesota Timberwolves",
@@ -8398,6 +8938,8 @@
     {
       "id": "401910000",
       "date": "2026-11-17T01:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "NOP",
       "awayCode": "GSW",
       "homeName": "New Orleans Pelicans",
@@ -8429,6 +8971,8 @@
     {
       "id": "401910001",
       "date": "2026-11-17T02:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "DEN",
       "awayCode": "PHX",
       "homeName": "Denver Nuggets",
@@ -8460,6 +9004,8 @@
     {
       "id": "401910002",
       "date": "2026-11-18T00:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "TOR",
       "awayCode": "NYK",
       "homeName": "Toronto Raptors",
@@ -8491,6 +9037,8 @@
     {
       "id": "401910003",
       "date": "2026-11-18T01:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "MIN",
       "awayCode": "POR",
       "homeName": "Minnesota Timberwolves",
@@ -8522,6 +9070,8 @@
     {
       "id": "401910004",
       "date": "2026-11-18T01:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "SAS",
       "awayCode": "DET",
       "homeName": "San Antonio Spurs",
@@ -8553,6 +9103,8 @@
     {
       "id": "401910006",
       "date": "2026-11-18T03:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "LAC",
       "awayCode": "UTA",
       "homeName": "LA Clippers",
@@ -8584,6 +9136,8 @@
     {
       "id": "401910005",
       "date": "2026-11-18T04:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "LAL",
       "awayCode": "CHA",
       "homeName": "Los Angeles Lakers",
@@ -8615,6 +9169,8 @@
     {
       "id": "401910007",
       "date": "2026-11-19T00:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "CLE",
       "awayCode": "MEM",
       "homeName": "Cleveland Cavaliers",
@@ -8646,6 +9202,8 @@
     {
       "id": "401910008",
       "date": "2026-11-19T00:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "IND",
       "awayCode": "HOU",
       "homeName": "Indiana Pacers",
@@ -8677,6 +9235,8 @@
     {
       "id": "401910009",
       "date": "2026-11-19T00:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "MIA",
       "awayCode": "MIL",
       "homeName": "Miami Heat",
@@ -8708,6 +9268,8 @@
     {
       "id": "401910010",
       "date": "2026-11-19T00:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "ORL",
       "awayCode": "PHI",
       "homeName": "Orlando Magic",
@@ -8739,6 +9301,8 @@
     {
       "id": "401910011",
       "date": "2026-11-19T00:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "BKN",
       "awayCode": "CHI",
       "homeName": "Brooklyn Nets",
@@ -8770,6 +9334,8 @@
     {
       "id": "401910012",
       "date": "2026-11-19T00:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "TOR",
       "awayCode": "WAS",
       "homeName": "Toronto Raptors",
@@ -8801,6 +9367,8 @@
     {
       "id": "401910013",
       "date": "2026-11-19T01:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "NOP",
       "awayCode": "DET",
       "homeName": "New Orleans Pelicans",
@@ -8832,6 +9400,8 @@
     {
       "id": "401910014",
       "date": "2026-11-19T01:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "OKC",
       "awayCode": "ATL",
       "homeName": "Oklahoma City Thunder",
@@ -8863,6 +9433,8 @@
     {
       "id": "401910016",
       "date": "2026-11-19T01:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "DAL",
       "awayCode": "GSW",
       "homeName": "Dallas Mavericks",
@@ -8894,6 +9466,8 @@
     {
       "id": "401910015",
       "date": "2026-11-19T02:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "DEN",
       "awayCode": "BOS",
       "homeName": "Denver Nuggets",
@@ -8925,6 +9499,8 @@
     {
       "id": "401910017",
       "date": "2026-11-19T03:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "LAL",
       "awayCode": "UTA",
       "homeName": "Los Angeles Lakers",
@@ -8956,6 +9532,8 @@
     {
       "id": "401910018",
       "date": "2026-11-19T03:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "SAC",
       "awayCode": "PHX",
       "homeName": "Sacramento Kings",
@@ -8987,6 +9565,8 @@
     {
       "id": "401910019",
       "date": "2026-11-20T01:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "MEM",
       "awayCode": "GSW",
       "homeName": "Memphis Grizzlies",
@@ -9018,6 +9598,8 @@
     {
       "id": "401910020",
       "date": "2026-11-20T01:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "MIL",
       "awayCode": "POR",
       "homeName": "Milwaukee Bucks",
@@ -9049,6 +9631,8 @@
     {
       "id": "401910021",
       "date": "2026-11-20T01:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "MIN",
       "awayCode": "NYK",
       "homeName": "Minnesota Timberwolves",
@@ -9080,6 +9664,8 @@
     {
       "id": "401910022",
       "date": "2026-11-20T01:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "SAS",
       "awayCode": "LAC",
       "homeName": "San Antonio Spurs",
@@ -9111,6 +9697,8 @@
     {
       "id": "401909305",
       "date": "2026-11-21T00:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "ATL",
       "awayCode": "CHA",
       "homeName": "Atlanta Hawks",
@@ -9142,6 +9730,8 @@
     {
       "id": "401909306",
       "date": "2026-11-21T00:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "BKN",
       "awayCode": "ORL",
       "homeName": "Brooklyn Nets",
@@ -9173,6 +9763,8 @@
     {
       "id": "401909307",
       "date": "2026-11-21T00:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "CLE",
       "awayCode": "IND",
       "homeName": "Cleveland Cavaliers",
@@ -9204,6 +9796,8 @@
     {
       "id": "401909308",
       "date": "2026-11-21T00:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "DET",
       "awayCode": "TOR",
       "homeName": "Detroit Pistons",
@@ -9235,6 +9829,8 @@
     {
       "id": "401909309",
       "date": "2026-11-21T01:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "CHI",
       "awayCode": "WAS",
       "homeName": "Chicago Bulls",
@@ -9266,6 +9862,8 @@
     {
       "id": "401909310",
       "date": "2026-11-21T01:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "OKC",
       "awayCode": "NOP",
       "homeName": "Oklahoma City Thunder",
@@ -9297,6 +9895,8 @@
     {
       "id": "401909311",
       "date": "2026-11-21T02:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "UTA",
       "awayCode": "PHX",
       "homeName": "Utah Jazz",
@@ -9328,6 +9928,8 @@
     {
       "id": "401909312",
       "date": "2026-11-21T03:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "DEN",
       "awayCode": "HOU",
       "homeName": "Denver Nuggets",
@@ -9359,6 +9961,8 @@
     {
       "id": "401909313",
       "date": "2026-11-21T03:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "LAL",
       "awayCode": "SAC",
       "homeName": "Los Angeles Lakers",
@@ -9390,6 +9994,8 @@
     {
       "id": "401910023",
       "date": "2026-11-21T18:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "PHI",
       "awayCode": "MIL",
       "homeName": "Philadelphia 76ers",
@@ -9421,6 +10027,8 @@
     {
       "id": "401910024",
       "date": "2026-11-22T00:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "NYK",
       "awayCode": "POR",
       "homeName": "New York Knicks",
@@ -9452,6 +10060,8 @@
     {
       "id": "401910025",
       "date": "2026-11-22T01:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "DAL",
       "awayCode": "LAC",
       "homeName": "Dallas Mavericks",
@@ -9483,6 +10093,8 @@
     {
       "id": "401910026",
       "date": "2026-11-22T01:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "MIN",
       "awayCode": "MEM",
       "homeName": "Minnesota Timberwolves",
@@ -9514,6 +10126,8 @@
     {
       "id": "401910027",
       "date": "2026-11-22T01:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "SAS",
       "awayCode": "NOP",
       "homeName": "San Antonio Spurs",
@@ -9545,6 +10159,8 @@
     {
       "id": "401910028",
       "date": "2026-11-22T03:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "SAC",
       "awayCode": "BOS",
       "homeName": "Sacramento Kings",
@@ -9576,6 +10192,8 @@
     {
       "id": "401910029",
       "date": "2026-11-22T20:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "ATL",
       "awayCode": "DET",
       "homeName": "Atlanta Hawks",
@@ -9607,6 +10225,8 @@
     {
       "id": "401910030",
       "date": "2026-11-22T23:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "MIA",
       "awayCode": "OKC",
       "homeName": "Miami Heat",
@@ -9638,6 +10258,8 @@
     {
       "id": "401910031",
       "date": "2026-11-23T00:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "WAS",
       "awayCode": "ORL",
       "homeName": "Washington Wizards",
@@ -9669,6 +10291,8 @@
     {
       "id": "401910032",
       "date": "2026-11-23T00:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "CHI",
       "awayCode": "DEN",
       "homeName": "Chicago Bulls",
@@ -9700,6 +10324,8 @@
     {
       "id": "401910033",
       "date": "2026-11-23T00:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "UTA",
       "awayCode": "DAL",
       "homeName": "Utah Jazz",
@@ -9731,6 +10357,8 @@
     {
       "id": "401910034",
       "date": "2026-11-23T01:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "NYK",
       "awayCode": "IND",
       "homeName": "New York Knicks",
@@ -9762,6 +10390,8 @@
     {
       "id": "401910035",
       "date": "2026-11-23T01:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "GSW",
       "awayCode": "BOS",
       "homeName": "Golden State Warriors",
@@ -9793,6 +10423,8 @@
     {
       "id": "401910036",
       "date": "2026-11-24T00:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "CHA",
       "awayCode": "MEM",
       "homeName": "Charlotte Hornets",
@@ -9824,6 +10456,8 @@
     {
       "id": "401910037",
       "date": "2026-11-24T00:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "PHI",
       "awayCode": "POR",
       "homeName": "Philadelphia 76ers",
@@ -9855,6 +10489,8 @@
     {
       "id": "401910038",
       "date": "2026-11-24T00:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "IND",
       "awayCode": "OKC",
       "homeName": "Indiana Pacers",
@@ -9886,6 +10522,8 @@
     {
       "id": "401910039",
       "date": "2026-11-24T00:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "TOR",
       "awayCode": "MIL",
       "homeName": "Toronto Raptors",
@@ -9917,6 +10555,8 @@
     {
       "id": "401910040",
       "date": "2026-11-24T00:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "MIN",
       "awayCode": "BKN",
       "homeName": "Minnesota Timberwolves",
@@ -9948,6 +10588,8 @@
     {
       "id": "401910041",
       "date": "2026-11-24T01:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "CHI",
       "awayCode": "CLE",
       "homeName": "Chicago Bulls",
@@ -9979,6 +10621,8 @@
     {
       "id": "401910042",
       "date": "2026-11-24T01:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "NOP",
       "awayCode": "PHX",
       "homeName": "New Orleans Pelicans",
@@ -10010,6 +10654,8 @@
     {
       "id": "401910043",
       "date": "2026-11-24T01:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "HOU",
       "awayCode": "LAC",
       "homeName": "Houston Rockets",
@@ -10041,6 +10687,8 @@
     {
       "id": "401910044",
       "date": "2026-11-24T03:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "LAL",
       "awayCode": "UTA",
       "homeName": "Los Angeles Lakers",
@@ -10072,6 +10720,8 @@
     {
       "id": "401910045",
       "date": "2026-11-24T03:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "SAC",
       "awayCode": "SAS",
       "homeName": "Sacramento Kings",
@@ -10103,6 +10753,8 @@
     {
       "id": "401909314",
       "date": "2026-11-25T00:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "ORL",
       "awayCode": "DET",
       "homeName": "Orlando Magic",
@@ -10134,6 +10786,8 @@
     {
       "id": "401909315",
       "date": "2026-11-25T01:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "WAS",
       "awayCode": "BOS",
       "homeName": "Washington Wizards",
@@ -10165,6 +10819,8 @@
     {
       "id": "401909316",
       "date": "2026-11-25T03:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "DEN",
       "awayCode": "DAL",
       "homeName": "Denver Nuggets",
@@ -10196,6 +10852,8 @@
     {
       "id": "401909317",
       "date": "2026-11-25T22:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "PHI",
       "awayCode": "MIA",
       "homeName": "Philadelphia 76ers",
@@ -10227,6 +10885,8 @@
     {
       "id": "401909318",
       "date": "2026-11-26T00:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "CHA",
       "awayCode": "CHI",
       "homeName": "Charlotte Hornets",
@@ -10258,6 +10918,8 @@
     {
       "id": "401909319",
       "date": "2026-11-26T00:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "NYK",
       "awayCode": "CLE",
       "homeName": "New York Knicks",
@@ -10289,6 +10951,8 @@
     {
       "id": "401909320",
       "date": "2026-11-26T00:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "OKC",
       "awayCode": "MIN",
       "homeName": "Oklahoma City Thunder",
@@ -10320,6 +10984,8 @@
     {
       "id": "401909321",
       "date": "2026-11-26T01:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "MEM",
       "awayCode": "LAC",
       "homeName": "Memphis Grizzlies",
@@ -10351,6 +11017,8 @@
     {
       "id": "401909322",
       "date": "2026-11-26T01:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "MIL",
       "awayCode": "BKN",
       "homeName": "Milwaukee Bucks",
@@ -10382,6 +11050,8 @@
     {
       "id": "401909323",
       "date": "2026-11-26T01:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "HOU",
       "awayCode": "PHX",
       "homeName": "Houston Rockets",
@@ -10413,6 +11083,8 @@
     {
       "id": "401909324",
       "date": "2026-11-26T03:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "GSW",
       "awayCode": "SAC",
       "homeName": "Golden State Warriors",
@@ -10444,6 +11116,8 @@
     {
       "id": "401909325",
       "date": "2026-11-26T03:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "POR",
       "awayCode": "SAS",
       "homeName": "Portland Trail Blazers",
@@ -10475,6 +11149,8 @@
     {
       "id": "401909326",
       "date": "2026-11-28T00:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "NYK",
       "awayCode": "MIA",
       "homeName": "New York Knicks",
@@ -10506,6 +11182,8 @@
     {
       "id": "401909327",
       "date": "2026-11-28T00:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "DET",
       "awayCode": "MIL",
       "homeName": "Detroit Pistons",
@@ -10537,6 +11215,8 @@
     {
       "id": "401909328",
       "date": "2026-11-28T00:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "IND",
       "awayCode": "PHI",
       "homeName": "Indiana Pacers",
@@ -10568,6 +11248,8 @@
     {
       "id": "401909329",
       "date": "2026-11-28T00:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "TOR",
       "awayCode": "BKN",
       "homeName": "Toronto Raptors",
@@ -10599,6 +11281,8 @@
     {
       "id": "401909330",
       "date": "2026-11-28T01:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "BOS",
       "awayCode": "ATL",
       "homeName": "Boston Celtics",
@@ -10630,6 +11314,8 @@
     {
       "id": "401909331",
       "date": "2026-11-28T01:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "MIN",
       "awayCode": "MEM",
       "homeName": "Minnesota Timberwolves",
@@ -10661,6 +11347,8 @@
     {
       "id": "401909332",
       "date": "2026-11-28T02:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "PHX",
       "awayCode": "DAL",
       "homeName": "Phoenix Suns",
@@ -10692,6 +11380,8 @@
     {
       "id": "401909333",
       "date": "2026-11-28T02:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "SAS",
       "awayCode": "LAL",
       "homeName": "San Antonio Spurs",
@@ -10723,6 +11413,8 @@
     {
       "id": "401909334",
       "date": "2026-11-28T02:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "UTA",
       "awayCode": "DEN",
       "homeName": "Utah Jazz",
@@ -10754,6 +11446,8 @@
     {
       "id": "401909335",
       "date": "2026-11-28T02:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "LAC",
       "awayCode": "NOP",
       "homeName": "LA Clippers",
@@ -10785,6 +11479,8 @@
     {
       "id": "401909336",
       "date": "2026-11-28T02:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "POR",
       "awayCode": "GSW",
       "homeName": "Portland Trail Blazers",
@@ -10816,6 +11512,8 @@
     {
       "id": "401910046",
       "date": "2026-11-28T22:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "WAS",
       "awayCode": "ORL",
       "homeName": "Washington Wizards",
@@ -10847,6 +11545,8 @@
     {
       "id": "401910047",
       "date": "2026-11-28T23:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "CHA",
       "awayCode": "BKN",
       "homeName": "Charlotte Hornets",
@@ -10878,6 +11578,8 @@
     {
       "id": "401910048",
       "date": "2026-11-29T01:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "CHI",
       "awayCode": "IND",
       "homeName": "Chicago Bulls",
@@ -10909,6 +11611,8 @@
     {
       "id": "401910049",
       "date": "2026-11-29T01:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "MIL",
       "awayCode": "OKC",
       "homeName": "Milwaukee Bucks",
@@ -10940,6 +11644,8 @@
     {
       "id": "401910050",
       "date": "2026-11-29T01:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "HOU",
       "awayCode": "PHI",
       "homeName": "Houston Rockets",
@@ -10971,6 +11677,8 @@
     {
       "id": "401910054",
       "date": "2026-11-29T20:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "CLE",
       "awayCode": "MIA",
       "homeName": "Cleveland Cavaliers",
@@ -11002,6 +11710,8 @@
     {
       "id": "401910051",
       "date": "2026-11-29T21:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "MEM",
       "awayCode": "LAL",
       "homeName": "Memphis Grizzlies",
@@ -11033,6 +11743,8 @@
     {
       "id": "401910052",
       "date": "2026-11-29T21:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "SAS",
       "awayCode": "BOS",
       "homeName": "San Antonio Spurs",
@@ -11064,6 +11776,8 @@
     {
       "id": "401910053",
       "date": "2026-11-29T22:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "UTA",
       "awayCode": "PHX",
       "homeName": "Utah Jazz",
@@ -11095,6 +11809,8 @@
     {
       "id": "401910055",
       "date": "2026-11-29T23:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "DET",
       "awayCode": "ORL",
       "homeName": "Detroit Pistons",
@@ -11126,6 +11842,8 @@
     {
       "id": "401910056",
       "date": "2026-11-29T23:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "NYK",
       "awayCode": "ATL",
       "homeName": "New York Knicks",
@@ -11157,6 +11875,8 @@
     {
       "id": "401910057",
       "date": "2026-11-29T23:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "TOR",
       "awayCode": "DEN",
       "homeName": "Toronto Raptors",
@@ -11188,6 +11908,8 @@
     {
       "id": "401910058",
       "date": "2026-11-29T23:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "POR",
       "awayCode": "NOP",
       "homeName": "Portland Trail Blazers",
@@ -11219,6 +11941,8 @@
     {
       "id": "401910059",
       "date": "2026-11-30T01:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "GSW",
       "awayCode": "LAC",
       "homeName": "Golden State Warriors",
@@ -11250,6 +11974,8 @@
     {
       "id": "401910060",
       "date": "2026-11-30T02:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "SAC",
       "awayCode": "MIN",
       "homeName": "Sacramento Kings",
@@ -11281,6 +12007,8 @@
     {
       "id": "401910061",
       "date": "2026-12-01T00:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "CHA",
       "awayCode": "WAS",
       "homeName": "Charlotte Hornets",
@@ -11312,6 +12040,8 @@
     {
       "id": "401910062",
       "date": "2026-12-01T00:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "DET",
       "awayCode": "DEN",
       "homeName": "Detroit Pistons",
@@ -11343,6 +12073,8 @@
     {
       "id": "401910063",
       "date": "2026-12-01T00:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "BKN",
       "awayCode": "OKC",
       "homeName": "Brooklyn Nets",
@@ -11374,6 +12106,8 @@
     {
       "id": "401910064",
       "date": "2026-12-01T00:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "HOU",
       "awayCode": "LAL",
       "homeName": "Houston Rockets",
@@ -11405,6 +12139,8 @@
     {
       "id": "401910065",
       "date": "2026-12-01T01:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "DAL",
       "awayCode": "BOS",
       "homeName": "Dallas Mavericks",
@@ -11436,6 +12172,8 @@
     {
       "id": "401910066",
       "date": "2026-12-01T01:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "MIL",
       "awayCode": "SAS",
       "homeName": "Milwaukee Bucks",
@@ -11467,6 +12205,8 @@
     {
       "id": "401910067",
       "date": "2026-12-01T03:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "SAC",
       "awayCode": "NOP",
       "homeName": "Sacramento Kings",
@@ -11498,6 +12238,8 @@
     {
       "id": "401910068",
       "date": "2026-12-02T00:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "CLE",
       "awayCode": "IND",
       "homeName": "Cleveland Cavaliers",
@@ -11529,6 +12271,8 @@
     {
       "id": "401910069",
       "date": "2026-12-02T00:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "PHI",
       "awayCode": "MEM",
       "homeName": "Philadelphia 76ers",
@@ -11560,6 +12304,8 @@
     {
       "id": "401910070",
       "date": "2026-12-02T00:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "MIA",
       "awayCode": "ATL",
       "homeName": "Miami Heat",
@@ -11591,6 +12337,8 @@
     {
       "id": "401910071",
       "date": "2026-12-02T01:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "CHI",
       "awayCode": "NYK",
       "homeName": "Chicago Bulls",
@@ -11622,6 +12370,8 @@
     {
       "id": "401910072",
       "date": "2026-12-02T01:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "HOU",
       "awayCode": "TOR",
       "homeName": "Houston Rockets",
@@ -11653,6 +12403,8 @@
     {
       "id": "401910073",
       "date": "2026-12-02T02:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "PHX",
       "awayCode": "LAC",
       "homeName": "Phoenix Suns",
@@ -11684,6 +12436,8 @@
     {
       "id": "401910075",
       "date": "2026-12-02T03:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "GSW",
       "awayCode": "UTA",
       "homeName": "Golden State Warriors",
@@ -11715,6 +12469,8 @@
     {
       "id": "401910074",
       "date": "2026-12-02T04:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "POR",
       "awayCode": "MIN",
       "homeName": "Portland Trail Blazers",
@@ -11746,6 +12502,8 @@
     {
       "id": "401910076",
       "date": "2026-12-03T00:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "DET",
       "awayCode": "MEM",
       "homeName": "Detroit Pistons",
@@ -11777,6 +12535,8 @@
     {
       "id": "401910077",
       "date": "2026-12-03T00:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "PHI",
       "awayCode": "DEN",
       "homeName": "Philadelphia 76ers",
@@ -11808,6 +12568,8 @@
     {
       "id": "401910078",
       "date": "2026-12-03T00:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "BOS",
       "awayCode": "CHA",
       "homeName": "Boston Celtics",
@@ -11839,6 +12601,8 @@
     {
       "id": "401910079",
       "date": "2026-12-03T01:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "DAL",
       "awayCode": "ORL",
       "homeName": "Dallas Mavericks",
@@ -11870,6 +12634,8 @@
     {
       "id": "401910080",
       "date": "2026-12-03T01:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "MIL",
       "awayCode": "NYK",
       "homeName": "Milwaukee Bucks",
@@ -11901,6 +12667,8 @@
     {
       "id": "401910081",
       "date": "2026-12-03T01:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "NOP",
       "awayCode": "LAL",
       "homeName": "New Orleans Pelicans",
@@ -11932,6 +12700,8 @@
     {
       "id": "401910082",
       "date": "2026-12-03T01:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "OKC",
       "awayCode": "BKN",
       "homeName": "Oklahoma City Thunder",
@@ -11963,6 +12733,8 @@
     {
       "id": "401910085",
       "date": "2026-12-03T01:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "ATL",
       "awayCode": "IND",
       "homeName": "Atlanta Hawks",
@@ -11994,6 +12766,8 @@
     {
       "id": "401910088",
       "date": "2026-12-03T01:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "SAS",
       "awayCode": "TOR",
       "homeName": "San Antonio Spurs",
@@ -12025,6 +12799,8 @@
     {
       "id": "401910083",
       "date": "2026-12-03T02:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "PHX",
       "awayCode": "SAC",
       "homeName": "Phoenix Suns",
@@ -12056,6 +12832,8 @@
     {
       "id": "401910084",
       "date": "2026-12-03T03:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "LAC",
       "awayCode": "MIN",
       "homeName": "LA Clippers",
@@ -12087,6 +12865,8 @@
     {
       "id": "401910086",
       "date": "2026-12-04T00:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "MIA",
       "awayCode": "WAS",
       "homeName": "Miami Heat",
@@ -12118,6 +12898,8 @@
     {
       "id": "401910087",
       "date": "2026-12-04T01:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "CHI",
       "awayCode": "CLE",
       "homeName": "Chicago Bulls",
@@ -12149,6 +12931,8 @@
     {
       "id": "401910089",
       "date": "2026-12-04T03:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "POR",
       "awayCode": "UTA",
       "homeName": "Portland Trail Blazers",
@@ -12180,6 +12964,8 @@
     {
       "id": "401909450",
       "date": "2026-12-05T00:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "ATL",
       "awayCode": "PHI",
       "homeName": "Atlanta Hawks",
@@ -12211,6 +12997,8 @@
     {
       "id": "401909451",
       "date": "2026-12-05T02:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "DAL",
       "awayCode": "SAS",
       "homeName": "Dallas Mavericks",
@@ -12242,6 +13030,8 @@
     {
       "id": "401909452",
       "date": "2026-12-06T00:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "DET",
       "awayCode": "BOS",
       "homeName": "Detroit Pistons",
@@ -12273,6 +13063,8 @@
     {
       "id": "401909453",
       "date": "2026-12-06T03:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "POR",
       "awayCode": "MEM",
       "homeName": "Portland Trail Blazers",
@@ -12304,6 +13096,8 @@
     {
       "id": "401937096",
       "date": "2026-12-06T20:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "HOU",
       "awayCode": "PHX",
       "homeName": "Houston Rockets",
@@ -12335,6 +13129,8 @@
     {
       "id": "401937097",
       "date": "2026-12-06T22:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "UTA",
       "awayCode": "MIL",
       "homeName": "Utah Jazz",
@@ -12366,6 +13162,8 @@
     {
       "id": "401937098",
       "date": "2026-12-06T23:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "CLE",
       "awayCode": "ORL",
       "homeName": "Cleveland Cavaliers",
@@ -12397,6 +13195,8 @@
     {
       "id": "401937099",
       "date": "2026-12-06T23:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "NYK",
       "awayCode": "WAS",
       "homeName": "New York Knicks",
@@ -12428,6 +13228,8 @@
     {
       "id": "401937100",
       "date": "2026-12-07T00:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "MIN",
       "awayCode": "LAC",
       "homeName": "Minnesota Timberwolves",
@@ -12459,6 +13261,8 @@
     {
       "id": "401937101",
       "date": "2026-12-07T00:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "OKC",
       "awayCode": "LAL",
       "homeName": "Oklahoma City Thunder",
@@ -12490,6 +13294,8 @@
     {
       "id": "401937102",
       "date": "2026-12-07T02:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "DEN",
       "awayCode": "SAC",
       "homeName": "Denver Nuggets",
@@ -12521,6 +13327,8 @@
     {
       "id": "401937103",
       "date": "2026-12-08T00:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "IND",
       "awayCode": "MIA",
       "homeName": "Indiana Pacers",
@@ -12552,6 +13360,8 @@
     {
       "id": "401937104",
       "date": "2026-12-08T00:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "TOR",
       "awayCode": "CHA",
       "homeName": "Toronto Raptors",
@@ -12583,6 +13393,8 @@
     {
       "id": "401937105",
       "date": "2026-12-08T01:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "CHI",
       "awayCode": "BKN",
       "homeName": "Chicago Bulls",
@@ -12614,6 +13426,8 @@
     {
       "id": "401937106",
       "date": "2026-12-08T01:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "NOP",
       "awayCode": "GSW",
       "homeName": "New Orleans Pelicans",
@@ -12645,6 +13459,8 @@
     {
       "id": "401937079",
       "date": "2026-12-09T00:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "ATL",
       "awayCode": "BOS",
       "homeName": "Atlanta Hawks",
@@ -12676,6 +13492,8 @@
     {
       "id": "401937080",
       "date": "2026-12-09T02:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "MEM",
       "awayCode": "SAS",
       "homeName": "Memphis Grizzlies",
@@ -12707,6 +13525,8 @@
     {
       "id": "401937107",
       "date": "2026-12-11T00:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "CHA",
       "awayCode": "NYK",
       "homeName": "Charlotte Hornets",
@@ -12738,6 +13558,8 @@
     {
       "id": "401937108",
       "date": "2026-12-11T00:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "ORL",
       "awayCode": "CHI",
       "homeName": "Orlando Magic",
@@ -12769,6 +13591,8 @@
     {
       "id": "401937109",
       "date": "2026-12-11T00:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "WAS",
       "awayCode": "IND",
       "homeName": "Washington Wizards",
@@ -12800,6 +13624,8 @@
     {
       "id": "401938680",
       "date": "2026-12-11T00:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "PHI",
       "awayCode": "DET",
       "homeName": "Philadelphia 76ers",
@@ -12831,6 +13657,8 @@
     {
       "id": "401937110",
       "date": "2026-12-11T00:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "BKN",
       "awayCode": "NOP",
       "homeName": "Brooklyn Nets",
@@ -12862,6 +13690,8 @@
     {
       "id": "401937111",
       "date": "2026-12-11T00:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "MIA",
       "awayCode": "CLE",
       "homeName": "Miami Heat",
@@ -12893,6 +13723,8 @@
     {
       "id": "401937112",
       "date": "2026-12-11T01:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "MIL",
       "awayCode": "TOR",
       "homeName": "Milwaukee Bucks",
@@ -12924,6 +13756,8 @@
     {
       "id": "401938765",
       "date": "2026-12-11T01:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "DAL",
       "awayCode": "POR",
       "homeName": "Dallas Mavericks",
@@ -12955,6 +13789,8 @@
     {
       "id": "401937113",
       "date": "2026-12-11T02:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "PHX",
       "awayCode": "OKC",
       "homeName": "Phoenix Suns",
@@ -12986,6 +13822,8 @@
     {
       "id": "401937114",
       "date": "2026-12-11T03:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "GSW",
       "awayCode": "DEN",
       "homeName": "Golden State Warriors",
@@ -13017,6 +13855,8 @@
     {
       "id": "401937115",
       "date": "2026-12-11T03:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "LAL",
       "awayCode": "UTA",
       "homeName": "Los Angeles Lakers",
@@ -13048,6 +13888,8 @@
     {
       "id": "401937116",
       "date": "2026-12-11T03:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "SAC",
       "awayCode": "MIN",
       "homeName": "Sacramento Kings",
@@ -13079,6 +13921,8 @@
     {
       "id": "401937117",
       "date": "2026-12-11T03:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "LAC",
       "awayCode": "HOU",
       "homeName": "LA Clippers",
@@ -13110,6 +13954,8 @@
     {
       "id": "401909456",
       "date": "2026-12-12T01:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "BOS",
       "awayCode": "SAS",
       "homeName": "Boston Celtics",
@@ -13141,6 +13987,8 @@
     {
       "id": "401910090",
       "date": "2026-12-12T22:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "MEM",
       "awayCode": "MIL",
       "homeName": "Memphis Grizzlies",
@@ -13172,6 +14020,8 @@
     {
       "id": "401910091",
       "date": "2026-12-13T00:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "WAS",
       "awayCode": "CHA",
       "homeName": "Washington Wizards",
@@ -13203,6 +14053,8 @@
     {
       "id": "401910092",
       "date": "2026-12-13T00:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "PHI",
       "awayCode": "ORL",
       "homeName": "Philadelphia 76ers",
@@ -13234,6 +14086,8 @@
     {
       "id": "401910093",
       "date": "2026-12-13T01:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "CLE",
       "awayCode": "GSW",
       "homeName": "Cleveland Cavaliers",
@@ -13265,6 +14119,8 @@
     {
       "id": "401910094",
       "date": "2026-12-13T01:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "MIA",
       "awayCode": "NYK",
       "homeName": "Miami Heat",
@@ -13296,6 +14152,8 @@
     {
       "id": "401910095",
       "date": "2026-12-13T02:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "PHX",
       "awayCode": "MIN",
       "homeName": "Phoenix Suns",
@@ -13327,6 +14185,8 @@
     {
       "id": "401910096",
       "date": "2026-12-13T02:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "UTA",
       "awayCode": "DEN",
       "homeName": "Utah Jazz",
@@ -13358,6 +14218,8 @@
     {
       "id": "401910097",
       "date": "2026-12-13T03:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "POR",
       "awayCode": "ATL",
       "homeName": "Portland Trail Blazers",
@@ -13389,6 +14251,8 @@
     {
       "id": "401910098",
       "date": "2026-12-13T20:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "BKN",
       "awayCode": "BOS",
       "homeName": "Brooklyn Nets",
@@ -13420,6 +14284,8 @@
     {
       "id": "401910099",
       "date": "2026-12-13T20:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "OKC",
       "awayCode": "TOR",
       "homeName": "Oklahoma City Thunder",
@@ -13451,6 +14317,8 @@
     {
       "id": "401910100",
       "date": "2026-12-13T22:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "IND",
       "awayCode": "DET",
       "homeName": "Indiana Pacers",
@@ -13482,6 +14350,8 @@
     {
       "id": "401910101",
       "date": "2026-12-13T23:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "CHI",
       "awayCode": "HOU",
       "homeName": "Chicago Bulls",
@@ -13513,6 +14383,8 @@
     {
       "id": "401910102",
       "date": "2026-12-14T00:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "SAS",
       "awayCode": "LAC",
       "homeName": "San Antonio Spurs",
@@ -13544,6 +14416,8 @@
     {
       "id": "401910103",
       "date": "2026-12-14T02:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "SAC",
       "awayCode": "NOP",
       "homeName": "Sacramento Kings",
@@ -13575,6 +14449,8 @@
     {
       "id": "401910104",
       "date": "2026-12-15T00:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "CHA",
       "awayCode": "TOR",
       "homeName": "Charlotte Hornets",
@@ -13606,6 +14482,8 @@
     {
       "id": "401910105",
       "date": "2026-12-15T00:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "DET",
       "awayCode": "BKN",
       "homeName": "Detroit Pistons",
@@ -13637,6 +14515,8 @@
     {
       "id": "401910106",
       "date": "2026-12-15T00:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "ORL",
       "awayCode": "PHI",
       "homeName": "Orlando Magic",
@@ -13668,6 +14548,8 @@
     {
       "id": "401910107",
       "date": "2026-12-15T00:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "BOS",
       "awayCode": "WAS",
       "homeName": "Boston Celtics",
@@ -13699,6 +14581,8 @@
     {
       "id": "401910108",
       "date": "2026-12-15T01:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "CHI",
       "awayCode": "MIA",
       "homeName": "Chicago Bulls",
@@ -13730,6 +14614,8 @@
     {
       "id": "401910109",
       "date": "2026-12-15T01:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "DAL",
       "awayCode": "MIL",
       "homeName": "Dallas Mavericks",
@@ -13761,6 +14647,8 @@
     {
       "id": "401910110",
       "date": "2026-12-15T01:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "MEM",
       "awayCode": "GSW",
       "homeName": "Memphis Grizzlies",
@@ -13792,6 +14680,8 @@
     {
       "id": "401910111",
       "date": "2026-12-15T01:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "HOU",
       "awayCode": "NYK",
       "homeName": "Houston Rockets",
@@ -13823,6 +14713,8 @@
     {
       "id": "401910112",
       "date": "2026-12-15T02:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "PHX",
       "awayCode": "ATL",
       "homeName": "Phoenix Suns",
@@ -13854,6 +14746,8 @@
     {
       "id": "401910113",
       "date": "2026-12-15T02:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "UTA",
       "awayCode": "MIN",
       "homeName": "Utah Jazz",
@@ -13885,6 +14779,8 @@
     {
       "id": "401910114",
       "date": "2026-12-15T03:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "LAL",
       "awayCode": "NOP",
       "homeName": "Los Angeles Lakers",
@@ -13916,6 +14812,8 @@
     {
       "id": "401910115",
       "date": "2026-12-16T01:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "CLE",
       "awayCode": "SAS",
       "homeName": "Cleveland Cavaliers",
@@ -13947,6 +14845,8 @@
     {
       "id": "401910116",
       "date": "2026-12-16T04:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "POR",
       "awayCode": "DEN",
       "homeName": "Portland Trail Blazers",
@@ -13978,6 +14878,8 @@
     {
       "id": "401910117",
       "date": "2026-12-17T00:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "BOS",
       "awayCode": "WAS",
       "homeName": "Boston Celtics",
@@ -14009,6 +14911,8 @@
     {
       "id": "401910118",
       "date": "2026-12-17T00:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "CHA",
       "awayCode": "LAC",
       "homeName": "Charlotte Hornets",
@@ -14040,6 +14944,8 @@
     {
       "id": "401910119",
       "date": "2026-12-17T00:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "DET",
       "awayCode": "PHX",
       "homeName": "Detroit Pistons",
@@ -14071,6 +14977,8 @@
     {
       "id": "401910120",
       "date": "2026-12-17T00:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "IND",
       "awayCode": "GSW",
       "homeName": "Indiana Pacers",
@@ -14102,6 +15010,8 @@
     {
       "id": "401910121",
       "date": "2026-12-17T00:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "ORL",
       "awayCode": "CLE",
       "homeName": "Orlando Magic",
@@ -14133,6 +15043,8 @@
     {
       "id": "401910122",
       "date": "2026-12-17T00:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "BKN",
       "awayCode": "DAL",
       "homeName": "Brooklyn Nets",
@@ -14164,6 +15076,8 @@
     {
       "id": "401910123",
       "date": "2026-12-17T00:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "TOR",
       "awayCode": "SAS",
       "homeName": "Toronto Raptors",
@@ -14195,6 +15109,8 @@
     {
       "id": "401910124",
       "date": "2026-12-17T01:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "CHI",
       "awayCode": "UTA",
       "homeName": "Chicago Bulls",
@@ -14226,6 +15142,8 @@
     {
       "id": "401910125",
       "date": "2026-12-17T01:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "MEM",
       "awayCode": "MIA",
       "homeName": "Memphis Grizzlies",
@@ -14257,6 +15175,8 @@
     {
       "id": "401910126",
       "date": "2026-12-17T01:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "NOP",
       "awayCode": "NYK",
       "homeName": "New Orleans Pelicans",
@@ -14288,6 +15208,8 @@
     {
       "id": "401910127",
       "date": "2026-12-17T01:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "OKC",
       "awayCode": "SAC",
       "homeName": "Oklahoma City Thunder",
@@ -14319,6 +15241,8 @@
     {
       "id": "401910128",
       "date": "2026-12-17T01:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "HOU",
       "awayCode": "MIL",
       "homeName": "Houston Rockets",
@@ -14350,6 +15274,8 @@
     {
       "id": "401910129",
       "date": "2026-12-17T02:47Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "MIN",
       "awayCode": "LAL",
       "homeName": "Minnesota Timberwolves",
@@ -14381,6 +15307,8 @@
     {
       "id": "401910130",
       "date": "2026-12-18T00:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "IND",
       "awayCode": "POR",
       "homeName": "Indiana Pacers",
@@ -14412,6 +15340,8 @@
     {
       "id": "401910131",
       "date": "2026-12-18T00:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "PHI",
       "awayCode": "DAL",
       "homeName": "Philadelphia 76ers",
@@ -14443,6 +15373,8 @@
     {
       "id": "401910132",
       "date": "2026-12-18T02:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "DEN",
       "awayCode": "ATL",
       "homeName": "Denver Nuggets",
@@ -14474,6 +15406,8 @@
     {
       "id": "401910133",
       "date": "2026-12-19T00:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "CHA",
       "awayCode": "OKC",
       "homeName": "Charlotte Hornets",
@@ -14505,6 +15439,8 @@
     {
       "id": "401910135",
       "date": "2026-12-19T00:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "WAS",
       "awayCode": "NYK",
       "homeName": "Washington Wizards",
@@ -14536,6 +15472,8 @@
     {
       "id": "401910139",
       "date": "2026-12-19T00:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "TOR",
       "awayCode": "GSW",
       "homeName": "Toronto Raptors",
@@ -14567,6 +15505,8 @@
     {
       "id": "401910136",
       "date": "2026-12-19T00:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "BOS",
       "awayCode": "UTA",
       "homeName": "Boston Celtics",
@@ -14598,6 +15538,8 @@
     {
       "id": "401910137",
       "date": "2026-12-19T00:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "BKN",
       "awayCode": "ORL",
       "homeName": "Brooklyn Nets",
@@ -14629,6 +15571,8 @@
     {
       "id": "401910138",
       "date": "2026-12-19T00:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "DET",
       "awayCode": "CLE",
       "homeName": "Detroit Pistons",
@@ -14660,6 +15604,8 @@
     {
       "id": "401910134",
       "date": "2026-12-19T01:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "MIA",
       "awayCode": "LAC",
       "homeName": "Miami Heat",
@@ -14691,6 +15637,8 @@
     {
       "id": "401910140",
       "date": "2026-12-19T01:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "MEM",
       "awayCode": "HOU",
       "homeName": "Memphis Grizzlies",
@@ -14722,6 +15670,8 @@
     {
       "id": "401910141",
       "date": "2026-12-19T01:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "MIL",
       "awayCode": "PHX",
       "homeName": "Milwaukee Bucks",
@@ -14753,6 +15703,8 @@
     {
       "id": "401910142",
       "date": "2026-12-19T01:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "MIN",
       "awayCode": "LAL",
       "homeName": "Minnesota Timberwolves",
@@ -14784,6 +15736,8 @@
     {
       "id": "401910143",
       "date": "2026-12-19T01:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "NOP",
       "awayCode": "SAC",
       "homeName": "New Orleans Pelicans",
@@ -14815,6 +15769,8 @@
     {
       "id": "401910144",
       "date": "2026-12-19T01:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "SAS",
       "awayCode": "CHI",
       "homeName": "San Antonio Spurs",
@@ -14846,6 +15802,8 @@
     {
       "id": "401910145",
       "date": "2026-12-19T23:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "CHA",
       "awayCode": "POR",
       "homeName": "Charlotte Hornets",
@@ -14877,6 +15835,8 @@
     {
       "id": "401910146",
       "date": "2026-12-20T00:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "ATL",
       "awayCode": "ORL",
       "homeName": "Atlanta Hawks",
@@ -14908,6 +15868,8 @@
     {
       "id": "401910147",
       "date": "2026-12-20T01:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "DAL",
       "awayCode": "CHI",
       "homeName": "Dallas Mavericks",
@@ -14939,6 +15901,8 @@
     {
       "id": "401910148",
       "date": "2026-12-20T02:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "DEN",
       "awayCode": "LAL",
       "homeName": "Denver Nuggets",
@@ -14970,6 +15934,8 @@
     {
       "id": "401910149",
       "date": "2026-12-20T20:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "BKN",
       "awayCode": "WAS",
       "homeName": "Brooklyn Nets",
@@ -15001,6 +15967,8 @@
     {
       "id": "401910150",
       "date": "2026-12-20T20:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "TOR",
       "awayCode": "HOU",
       "homeName": "Toronto Raptors",
@@ -15032,6 +16000,8 @@
     {
       "id": "401910151",
       "date": "2026-12-20T21:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "MEM",
       "awayCode": "PHX",
       "homeName": "Memphis Grizzlies",
@@ -15063,6 +16033,8 @@
     {
       "id": "401910152",
       "date": "2026-12-20T23:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "CLE",
       "awayCode": "UTA",
       "homeName": "Cleveland Cavaliers",
@@ -15094,6 +16066,8 @@
     {
       "id": "401910153",
       "date": "2026-12-20T23:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "MIA",
       "awayCode": "SAC",
       "homeName": "Miami Heat",
@@ -15125,6 +16099,8 @@
     {
       "id": "401910154",
       "date": "2026-12-21T00:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "ATL",
       "awayCode": "OKC",
       "homeName": "Atlanta Hawks",
@@ -15156,6 +16132,8 @@
     {
       "id": "401910155",
       "date": "2026-12-21T00:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "NOP",
       "awayCode": "SAS",
       "homeName": "New Orleans Pelicans",
@@ -15187,6 +16165,8 @@
     {
       "id": "401910156",
       "date": "2026-12-21T01:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "BOS",
       "awayCode": "DET",
       "homeName": "Boston Celtics",
@@ -15218,6 +16198,8 @@
     {
       "id": "401910157",
       "date": "2026-12-21T01:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "MIL",
       "awayCode": "GSW",
       "homeName": "Milwaukee Bucks",
@@ -15249,6 +16231,8 @@
     {
       "id": "401910158",
       "date": "2026-12-21T03:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "LAC",
       "awayCode": "IND",
       "homeName": "LA Clippers",
@@ -15280,6 +16264,8 @@
     {
       "id": "401910159",
       "date": "2026-12-22T00:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "CHA",
       "awayCode": "PHI",
       "homeName": "Charlotte Hornets",
@@ -15311,6 +16297,8 @@
     {
       "id": "401910160",
       "date": "2026-12-22T00:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "CLE",
       "awayCode": "NYK",
       "homeName": "Cleveland Cavaliers",
@@ -15342,6 +16330,8 @@
     {
       "id": "401910161",
       "date": "2026-12-22T00:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "ORL",
       "awayCode": "SAC",
       "homeName": "Orlando Magic",
@@ -15373,6 +16363,8 @@
     {
       "id": "401910162",
       "date": "2026-12-22T00:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "BKN",
       "awayCode": "POR",
       "homeName": "Brooklyn Nets",
@@ -15404,6 +16396,8 @@
     {
       "id": "401910163",
       "date": "2026-12-22T00:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "MIA",
       "awayCode": "CHI",
       "homeName": "Miami Heat",
@@ -15435,6 +16429,8 @@
     {
       "id": "401910164",
       "date": "2026-12-22T01:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "MIN",
       "awayCode": "PHX",
       "homeName": "Minnesota Timberwolves",
@@ -15466,6 +16462,8 @@
     {
       "id": "401910165",
       "date": "2026-12-22T01:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "NOP",
       "awayCode": "MEM",
       "homeName": "New Orleans Pelicans",
@@ -15497,6 +16495,8 @@
     {
       "id": "401910166",
       "date": "2026-12-22T01:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "SAS",
       "awayCode": "MIL",
       "homeName": "San Antonio Spurs",
@@ -15528,6 +16528,8 @@
     {
       "id": "401910167",
       "date": "2026-12-22T03:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "LAL",
       "awayCode": "IND",
       "homeName": "Los Angeles Lakers",
@@ -15559,6 +16561,8 @@
     {
       "id": "401910168",
       "date": "2026-12-22T03:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "LAC",
       "awayCode": "DEN",
       "homeName": "LA Clippers",
@@ -15590,6 +16594,8 @@
     {
       "id": "401910169",
       "date": "2026-12-23T00:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "WAS",
       "awayCode": "TOR",
       "homeName": "Washington Wizards",
@@ -15621,6 +16627,8 @@
     {
       "id": "401910170",
       "date": "2026-12-23T01:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "OKC",
       "awayCode": "DET",
       "homeName": "Oklahoma City Thunder",
@@ -15652,6 +16660,8 @@
     {
       "id": "401910171",
       "date": "2026-12-23T03:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "GSW",
       "awayCode": "DAL",
       "homeName": "Golden State Warriors",
@@ -15683,6 +16693,8 @@
     {
       "id": "401910172",
       "date": "2026-12-24T00:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "ATL",
       "awayCode": "DET",
       "homeName": "Atlanta Hawks",
@@ -15714,6 +16726,8 @@
     {
       "id": "401910173",
       "date": "2026-12-24T00:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "ORL",
       "awayCode": "CHA",
       "homeName": "Orlando Magic",
@@ -15745,6 +16759,8 @@
     {
       "id": "401910174",
       "date": "2026-12-24T00:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "WAS",
       "awayCode": "CLE",
       "homeName": "Washington Wizards",
@@ -15776,6 +16792,8 @@
     {
       "id": "401910175",
       "date": "2026-12-24T00:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "BOS",
       "awayCode": "POR",
       "homeName": "Boston Celtics",
@@ -15807,6 +16825,8 @@
     {
       "id": "401910176",
       "date": "2026-12-24T00:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "BKN",
       "awayCode": "SAS",
       "homeName": "Brooklyn Nets",
@@ -15838,6 +16858,8 @@
     {
       "id": "401910177",
       "date": "2026-12-24T00:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "MIA",
       "awayCode": "CHI",
       "homeName": "Miami Heat",
@@ -15869,6 +16891,8 @@
     {
       "id": "401910178",
       "date": "2026-12-24T00:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "NYK",
       "awayCode": "UTA",
       "homeName": "New York Knicks",
@@ -15900,6 +16924,8 @@
     {
       "id": "401910179",
       "date": "2026-12-24T00:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "PHI",
       "awayCode": "HOU",
       "homeName": "Philadelphia 76ers",
@@ -15931,6 +16957,8 @@
     {
       "id": "401910180",
       "date": "2026-12-24T01:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "MEM",
       "awayCode": "TOR",
       "homeName": "Memphis Grizzlies",
@@ -15962,6 +16990,8 @@
     {
       "id": "401910181",
       "date": "2026-12-24T01:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "MIL",
       "awayCode": "MIN",
       "homeName": "Milwaukee Bucks",
@@ -15993,6 +17023,8 @@
     {
       "id": "401910182",
       "date": "2026-12-24T01:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "NOP",
       "awayCode": "OKC",
       "homeName": "New Orleans Pelicans",
@@ -16024,6 +17056,8 @@
     {
       "id": "401910183",
       "date": "2026-12-24T02:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "PHX",
       "awayCode": "IND",
       "homeName": "Phoenix Suns",
@@ -16055,6 +17089,8 @@
     {
       "id": "401910184",
       "date": "2026-12-24T03:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "LAL",
       "awayCode": "DEN",
       "homeName": "Los Angeles Lakers",
@@ -16086,6 +17122,8 @@
     {
       "id": "401910185",
       "date": "2026-12-24T03:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "SAC",
       "awayCode": "DAL",
       "homeName": "Sacramento Kings",
@@ -16117,6 +17155,8 @@
     {
       "id": "401910186",
       "date": "2026-12-24T03:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "LAC",
       "awayCode": "GSW",
       "homeName": "LA Clippers",
@@ -16148,6 +17188,8 @@
     {
       "id": "401909097",
       "date": "2026-12-25T17:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "NYK",
       "awayCode": "SAS",
       "homeName": "New York Knicks",
@@ -16179,6 +17221,8 @@
     {
       "id": "401909098",
       "date": "2026-12-25T19:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "BOS",
       "awayCode": "MIA",
       "homeName": "Boston Celtics",
@@ -16210,6 +17254,8 @@
     {
       "id": "401909099",
       "date": "2026-12-25T22:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "LAL",
       "awayCode": "PHI",
       "homeName": "Los Angeles Lakers",
@@ -16241,6 +17287,8 @@
     {
       "id": "401909100",
       "date": "2026-12-26T01:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "MIN",
       "awayCode": "OKC",
       "homeName": "Minnesota Timberwolves",
@@ -16272,6 +17320,8 @@
     {
       "id": "401909101",
       "date": "2026-12-26T03:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "GSW",
       "awayCode": "DEN",
       "homeName": "Golden State Warriors",
@@ -16303,6 +17353,8 @@
     {
       "id": "401910187",
       "date": "2026-12-26T18:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "WAS",
       "awayCode": "POR",
       "homeName": "Washington Wizards",
@@ -16334,6 +17386,8 @@
     {
       "id": "401910188",
       "date": "2026-12-26T20:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "ATL",
       "awayCode": "CHA",
       "homeName": "Atlanta Hawks",
@@ -16365,6 +17419,8 @@
     {
       "id": "401910189",
       "date": "2026-12-26T22:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "UTA",
       "awayCode": "IND",
       "homeName": "Utah Jazz",
@@ -16396,6 +17452,8 @@
     {
       "id": "401910190",
       "date": "2026-12-26T23:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "BKN",
       "awayCode": "NOP",
       "homeName": "Brooklyn Nets",
@@ -16427,6 +17485,8 @@
     {
       "id": "401910191",
       "date": "2026-12-27T00:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "ORL",
       "awayCode": "TOR",
       "homeName": "Orlando Magic",
@@ -16458,6 +17518,8 @@
     {
       "id": "401910192",
       "date": "2026-12-27T01:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "CHI",
       "awayCode": "DET",
       "homeName": "Chicago Bulls",
@@ -16489,6 +17551,8 @@
     {
       "id": "401910193",
       "date": "2026-12-27T01:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "DAL",
       "awayCode": "PHX",
       "homeName": "Dallas Mavericks",
@@ -16520,6 +17584,8 @@
     {
       "id": "401910194",
       "date": "2026-12-27T03:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "LAC",
       "awayCode": "MEM",
       "homeName": "LA Clippers",
@@ -16551,6 +17617,8 @@
     {
       "id": "401910195",
       "date": "2026-12-27T20:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "HOU",
       "awayCode": "OKC",
       "homeName": "Houston Rockets",
@@ -16582,6 +17650,8 @@
     {
       "id": "401910196",
       "date": "2026-12-27T23:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "CLE",
       "awayCode": "WAS",
       "homeName": "Cleveland Cavaliers",
@@ -16613,6 +17683,8 @@
     {
       "id": "401910197",
       "date": "2026-12-27T23:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "MIA",
       "awayCode": "CHA",
       "homeName": "Miami Heat",
@@ -16644,6 +17716,8 @@
     {
       "id": "401910198",
       "date": "2026-12-27T23:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "NYK",
       "awayCode": "BKN",
       "homeName": "New York Knicks",
@@ -16675,6 +17749,8 @@
     {
       "id": "401910199",
       "date": "2026-12-27T23:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "ORL",
       "awayCode": "MIL",
       "homeName": "Orlando Magic",
@@ -16706,6 +17782,8 @@
     {
       "id": "401910200",
       "date": "2026-12-27T23:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "SAC",
       "awayCode": "UTA",
       "homeName": "Sacramento Kings",
@@ -16737,6 +17815,8 @@
     {
       "id": "401910201",
       "date": "2026-12-28T00:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "DET",
       "awayCode": "POR",
       "homeName": "Detroit Pistons",
@@ -16768,6 +17848,8 @@
     {
       "id": "401910202",
       "date": "2026-12-28T00:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "SAS",
       "awayCode": "ATL",
       "homeName": "San Antonio Spurs",
@@ -16799,6 +17881,8 @@
     {
       "id": "401910203",
       "date": "2026-12-28T01:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "DEN",
       "awayCode": "IND",
       "homeName": "Denver Nuggets",
@@ -16830,6 +17914,8 @@
     {
       "id": "401910204",
       "date": "2026-12-28T01:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "GSW",
       "awayCode": "MIN",
       "homeName": "Golden State Warriors",
@@ -16861,6 +17947,8 @@
     {
       "id": "401910205",
       "date": "2026-12-28T02:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "LAC",
       "awayCode": "PHI",
       "homeName": "LA Clippers",
@@ -16892,6 +17980,8 @@
     {
       "id": "401910206",
       "date": "2026-12-28T02:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "LAL",
       "awayCode": "MEM",
       "homeName": "Los Angeles Lakers",
@@ -16923,6 +18013,8 @@
     {
       "id": "401910207",
       "date": "2026-12-29T00:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "TOR",
       "awayCode": "NOP",
       "homeName": "Toronto Raptors",
@@ -16936,10 +18028,10 @@
       "completed": false,
       "inProgress": false,
       "marketLine": 223.5,
-      "overProbability": 48.5,
+      "overProbability": 46.5,
       "marketName": "Pelicans vs. Raptors: O/U 223.5",
       "marketUrl": "https://polymarket.com/event/nba-nop-tor-2026-12-28-total-223pt5",
-      "volume": 2550.340242,
+      "volume": 5489.478979,
       "market_id": "8082870",
       "marketMatched": true,
       "model": {
@@ -16971,6 +18063,8 @@
     {
       "id": "401910208",
       "date": "2026-12-29T01:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "BOS",
       "awayCode": "CLE",
       "homeName": "Boston Celtics",
@@ -16983,12 +18077,12 @@
       "displayClock": "0.0",
       "completed": false,
       "inProgress": false,
-      "marketLine": 223.5,
-      "overProbability": 48.5,
-      "marketName": "Cavaliers vs. Celtics: O/U 223.5",
-      "marketUrl": "https://polymarket.com/event/nba-cle-bos-2026-12-28-total-223pt5",
-      "volume": 2537.329993,
-      "market_id": "8081169",
+      "marketLine": 222.5,
+      "overProbability": 50.5,
+      "marketName": "Cavaliers vs. Celtics: O/U 222.5",
+      "marketUrl": "https://polymarket.com/event/nba-cle-bos-2026-12-28-total-222pt5",
+      "volume": 14188.281775,
+      "market_id": "8080280",
       "marketMatched": true,
       "model": {
         "available": true,
@@ -17006,11 +18100,11 @@
         "away_rest_days": 2,
         "rest_adjustment_points": 0.0,
         "rest_note": "Repos mesuré; effet points non appliqué sans estimation historique validée.",
-        "over_probability_normal_pct": 56.45183,
-        "under_probability_pct": 43.548170000000006,
+        "over_probability_normal_pct": 58.544478,
+        "under_probability_pct": 41.455522,
         "probability_status": "OT_MIXTURE_PRIOR_NOT_EMPIRICALLY_CALIBRATED",
-        "under_probability_normal_pct": 43.55,
-        "edge_points": 2.28,
+        "under_probability_normal_pct": 41.46,
+        "edge_points": 3.28,
         "tier": "MODE CALIBRATION"
       },
       "homeBackToBack": false,
@@ -17019,6 +18113,8 @@
     {
       "id": "401910209",
       "date": "2026-12-29T02:00Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "PHX",
       "awayCode": "GSW",
       "homeName": "Phoenix Suns",
@@ -17031,12 +18127,12 @@
       "displayClock": "0.0",
       "completed": false,
       "inProgress": false,
-      "marketLine": 221.5,
-      "overProbability": 46.5,
-      "marketName": "Warriors vs. Suns: O/U 221.5",
-      "marketUrl": "https://polymarket.com/event/nba-gsw-phx-2026-12-28-total-221pt5",
-      "volume": 7056.992638,
-      "market_id": "8080264",
+      "marketLine": 219.5,
+      "overProbability": 51.5,
+      "marketName": "Warriors vs. Suns: O/U 219.5",
+      "marketUrl": "https://polymarket.com/event/nba-gsw-phx-2026-12-28-total-219pt5",
+      "volume": 12062.488818,
+      "market_id": "8080281",
       "marketMatched": true,
       "model": {
         "available": true,
@@ -17054,11 +18150,11 @@
         "away_rest_days": 1,
         "rest_adjustment_points": 0.0,
         "rest_note": "Repos mesuré; effet points non appliqué sans estimation historique validée.",
-        "over_probability_normal_pct": 68.577985,
-        "under_probability_pct": 31.422015,
+        "over_probability_normal_pct": 72.258471,
+        "under_probability_pct": 27.741529,
         "probability_status": "OT_MIXTURE_PRIOR_NOT_EMPIRICALLY_CALIBRATED",
-        "under_probability_normal_pct": 31.42,
-        "edge_points": 8.05,
+        "under_probability_normal_pct": 27.74,
+        "edge_points": 10.05,
         "tier": "MODE CALIBRATION"
       },
       "homeBackToBack": false,
@@ -17067,6 +18163,8 @@
     {
       "id": "401910210",
       "date": "2026-12-29T03:30Z",
+      "seasonYear": 2027,
+      "seasonType": 2,
       "homeCode": "DEN",
       "awayCode": "MIN",
       "homeName": "Denver Nuggets",
@@ -17080,10 +18178,10 @@
       "completed": false,
       "inProgress": false,
       "marketLine": 231.5,
-      "overProbability": 48.5,
+      "overProbability": 46.5,
       "marketName": "Timberwolves vs. Nuggets: O/U 231.5",
       "marketUrl": "https://polymarket.com/event/nba-min-den-2026-12-28-total-231pt5",
-      "volume": 6096.023981,
+      "volume": 6682.193829,
       "market_id": "8080294",
       "marketMatched": true,
       "model": {
@@ -22456,7 +23554,7 @@
     }
   },
   "backtest": {
-    "generated_at": "2026-12-28T15:45:52.992252+00:00",
+    "generated_at": "2026-12-28T17:59:20.353865+00:00",
     "status": "calibration",
     "sample_size": 0,
     "edge_thresholds": {
@@ -22465,11 +23563,11 @@
       "b": null
     },
     "settled_matches": 0,
-    "prediction_count": 20,
+    "prediction_count": 24,
     "prediction_match_count": 4,
-    "snapshot_count": 2203,
+    "snapshot_count": 2752,
     "snapshot_match_count": 549,
-    "market_observation_count": 35,
+    "market_observation_count": 42,
     "model_mae": null,
     "model_rmse": null,
     "mean_bias": null,
@@ -22543,16 +23641,16 @@
       "warning": "Segments descriptifs; petits échantillons instables et aucune causalité démontrée. Aucune correction automatique n'est appliquée."
     },
     "observatory": {
-      "prediction_events": 20,
+      "prediction_events": 24,
       "prediction_matches": 4,
       "settled_matches": 0,
-      "snapshot_events": 2203,
+      "snapshot_events": 2752,
       "snapshot_matches": 549,
-      "market_observations": 35,
+      "market_observations": 42,
       "predictions_without_market": 0,
       "predictions_without_probability": 0,
-      "last_prediction_at": "2026-12-28T15:45:43.599419+00:00",
-      "last_snapshot_at": "2026-12-28T15:45:43.599419+00:00",
+      "last_prediction_at": "2026-12-28T17:59:08.371058+00:00",
+      "last_snapshot_at": "2026-12-28T17:59:08.371058+00:00",
       "last_settlement_at": null,
       "data_policy": "append_only; prediction-time values immutable; missing values remain null"
     },
