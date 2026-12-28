@@ -362,6 +362,7 @@ def _sum_player_stat(rows: list[dict[str, Any]], game_field: str, team_field: st
     excluded_nonparticipation = 0
     unknown_participation = 0
     participation_conflicts = 0
+    unknown_rows = []
     for row in selected:
         minutes = _minutes_seconds(row.get(minutes_field))
         if source_kind == "espn":
@@ -370,6 +371,7 @@ def _sum_player_stat(rows: list[dict[str, Any]], game_field: str, team_field: st
                 if minutes is not None and minutes > 0:
                     participation_conflicts += 1
                     unknown_participation += 1
+                    unknown_rows.append(row)
                 else:
                     excluded_nonparticipation += 1
                 continue
@@ -378,6 +380,7 @@ def _sum_player_stat(rows: list[dict[str, Any]], game_field: str, team_field: st
                 continue
             if minutes is None:
                 unknown_participation += 1
+                unknown_rows.append(row)
                 continue
         else:
             nonparticipation = _is_nonparticipation_comment(row.get("comment"))
@@ -385,6 +388,7 @@ def _sum_player_stat(rows: list[dict[str, Any]], game_field: str, team_field: st
                 if minutes is not None and minutes > 0:
                     participation_conflicts += 1
                     unknown_participation += 1
+                    unknown_rows.append(row)
                 else:
                     excluded_nonparticipation += 1
                 continue
@@ -409,12 +413,25 @@ def _sum_player_stat(rows: list[dict[str, Any]], game_field: str, team_field: st
         and duplicate_key_count == 0
         and missing_value_count == 0
     )
+    unknown_samples = [
+        {
+            "player_id": _key(row.get(player_field)),
+            "minutes": row.get(minutes_field),
+            "participation_status": (
+                row.get("did_not_play") if source_kind == "espn"
+                else row.get("comment")
+            ),
+            "stat_value": row.get(stat_field),
+        }
+        for row in unknown_rows[:20]
+    ]
     return {
         "row_count": len(selected),
         "played_row_count": len(played_rows),
         "excluded_nonparticipation_count": excluded_nonparticipation,
         "unknown_participation_count": unknown_participation,
         "participation_conflict_count": participation_conflicts,
+        "unknown_participation_samples": unknown_samples,
         "missing_player_id_count": missing_id_count,
         "duplicate_player_key_count": duplicate_key_count,
         "missing_value_count": missing_value_count,
@@ -532,6 +549,8 @@ def audit_team_steals_for_m60_games(
                     "espn_unknown_participation_rows": espn_player_sum["unknown_participation_count"],
                     "nba_participation_conflicts": nba_player_sum["participation_conflict_count"],
                     "espn_participation_conflicts": espn_player_sum["participation_conflict_count"],
+                    "nba_unknown_participation_samples": nba_player_sum["unknown_participation_samples"],
+                    "espn_unknown_participation_samples": espn_player_sum["unknown_participation_samples"],
                     "nba_player_rows_missing_steals": nba_player_sum["missing_value_count"],
                     "espn_player_rows_missing_steals": espn_player_sum["missing_value_count"],
                     "nba_player_rows_missing_ids": nba_player_sum["missing_player_id_count"],
