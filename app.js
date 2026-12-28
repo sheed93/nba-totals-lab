@@ -172,7 +172,9 @@ function render(){
  $('#statLive').textContent=live.length;$('#statMarkets').textContent=matched.length;$('#statTracked').textContent=positions.length;
  const settled=positions.filter(p=>p.result==='won'||p.result==='lost'),wins=settled.filter(p=>p.result==='won').length;
  const roi=settled.reduce((s,p)=>s+(Number(p.pnl)||0),0);$('#statRoi').textContent=settled.length?fmt(roi)+' CHF':'—';
- const top=[...games].filter(g=>g.marketMatched).sort((a,b)=>(b.volume||0)-(a.volume||0)).slice(0,4);
+ const upcoming=games.filter(g=>status(g)==='upcoming').sort((a,b)=>new Date(a.date)-new Date(b.date));
+ const top=upcoming.filter(g=>g.marketMatched&&g.model?.available&&g.marketLine!==null).sort((a,b)=>Math.abs(Number(b.model.edge_points)||0)-Math.abs(Number(a.model.edge_points)||0)).slice(0,6);
+ const session=$('#sessionDate');if(session)session.textContent=new Date().toLocaleDateString('fr-CH',{timeZone:'Europe/Zurich',weekday:'long',day:'numeric',month:'long'});
  $('#topMarkets').innerHTML=top.length?top.map(marketCard).join(''):'<div class="empty">Aucun marché de total vérifié n’a été apparié. Aucun prix ou edge n’est inventé.</div>';
  $('#overviewLive').innerHTML=live.length?live.map(liveCard).join(''):'<div class="empty">Aucun match en cours à cet instant.</div>';
  $('#liveGames').innerHTML=live.length?live.map(liveCard).join(''):'<div class="empty">Aucun match en cours. Le radar se met à jour automatiquement toutes les 30 secondes lorsque cette page reste active.</div>';
@@ -194,10 +196,10 @@ function renderOmegaAudit(bt){
 }
 
 function renderBoard(){
- let list=[...games],q=$('#search').value.toLowerCase(),f=$('#marketFilter').value,sort=$('#marketSort').value;
+ let list=games.filter(g=>status(g)==='upcoming'),q=$('#search').value.toLowerCase(),f=$('#marketFilter').value,sort=$('#marketSort').value;
  if(q)list=list.filter(g=>(g.homeName+' '+g.awayName+' '+g.homeCode+' '+g.awayCode).toLowerCase().includes(q));
- if(f==='market')list=list.filter(g=>g.marketMatched);if(f==='live')list=list.filter(g=>status(g)==='live');if(f==='upcoming')list=list.filter(g=>status(g)==='upcoming');if(f==='final')list=list.filter(g=>status(g)==='final');
- list.sort((a,b)=>sort==='volume'?(b.volume||0)-(a.volume||0):sort==='pace'?(liveCalc(b)?.projected||0)-(liveCalc(a)?.projected||0):new Date(a.date)-new Date(b.date));
+ if(f==='market')list=list.filter(g=>g.marketMatched);
+ list.sort((a,b)=>sort==='edge'?Math.abs(Number(b.model?.edge_points)||0)-Math.abs(Number(a.model?.edge_points)||0):sort==='volume'?(b.volume||0)-(a.volume||0):new Date(a.date)-new Date(b.date));
  $('#boardCount').textContent=list.length+' matchs';$('#marketBoard').innerHTML=list.length?list.map(marketCard).join(''):'<div class="empty">Aucun match pour ces filtres.</div>';bindTrack($('#marketBoard'));bindTrack($('#topMarkets'));
 }
 function bindTrack(root){
