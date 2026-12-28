@@ -1,27 +1,19 @@
-# JUPITER 1.0 — Descriptive player statistics
+# JUPITER 1.0 — Player and advanced statistics
 
-## Role in the architecture
-This layer consumes normalized, identity-resolved player-game facts. It does not read provider payloads directly and does not modify raw records. It sits after ingestion/validation and before predictive feature engineering.
+## Descriptive player statistics
+The base reader computes per-game totals, per-36 rates, aggregate FG%, 3P%, FT%, eFG%, TS%, attempt rates, assist-to-turnover ratio, volatility and 5/10/20/30-game windows. Aggregate percentages use summed makes/attempts. Null inputs remain missing; per-36 rates and shooting efficiencies require complete observations in the requested window.
 
-## Current calculations
-- Per-game counts, total counts, per-36 rates, total minutes and minutes per game.
-- Field-goal, three-point and free-throw percentages.
-- Effective field-goal percentage: (FGM + 0.5 × 3PM) / FGA.
-- True-shooting percentage: PTS / (2 × (FGA + 0.44 × FTA)).
-- Three-point attempt rate: 3PA / FGA; free-throw attempt rate: FTA / FGA.
-- Assist-to-turnover ratio.
-- Population volatility across observed game values, with sample count.
-- 5/10/20/30 most-recent game windows and recent-10 versus prior-20 per-36 descriptive deltas.
+## Context-dependent advanced metrics
+`engine/jupiter_advanced.py` adds usage percentage, assist percentage, total/offensive/defensive rebound percentages, team pace per 48 minutes, and estimated team offensive/defensive ratings. These require same-scope player, team and (for rebound rates/defensive rating) opponent totals. Team minutes and game duration must reflect the same sample and overtime exposure. If the player or team stat coverage is incomplete, the corresponding metric is withheld.
 
-All aggregate percentages are calculated from summed numerators and denominators, not by averaging game percentages. Per-36 rates use total observed stat divided by total minutes. If any stat observation is missing in a window, per-36 is withheld rather than treating unknown as zero.
+## Definitions and caveats
+- Usage% is a boxscore-based estimate using FGA + 0.44×FTA + TOV and team-minute scaling.
+- AST% uses team field goals made, player field goals made, player assists and minute share.
+- Rebound percentages require both team and opponent rebound opportunities.
+- Pace is estimated possessions normalized to 48 minutes.
+- Team ORtg/DRtg are estimates using the supplied estimated possession denominator.
 
-## Point-in-time rules
-A fact is eligible only if game time, source publication/update time and ingestion time are known and no later than the requested cutoff. Future games, late-ingested rows and duplicate game IDs are excluded. Season filtering is explicit.
+These are transparent boxscore-derived estimates, not certified official NBA advanced metrics. No lineup-based on/off, defensive impact, opponent-adjusted value or player offensive rating is claimed. Such metrics require richer possession/lineup data.
 
-## Quality and limits
-The reader validates required identity/date/minutes fields and flags impossible shooting arithmetic. Warnings are retained in the profile; values are not silently corrected. Null denominators yield null percentages.
-
-Usage percentage, offensive/defensive rating, rebound/assist percentage, pace-adjusted and opponent-adjusted metrics are intentionally not calculated until the required team/opponent possessions, minutes, rebound opportunities and lineup context are sourced. This is safer than approximate labels.
-
-## Version
-Part of JUPITER 1.0 candidate. Descriptive statistics only; no market probability or betting recommendation is generated here.
+## Prediction use
+Advanced metrics are feature candidates only. Every unavailable feature is represented as null with a status. No default zero, synthetic replacement or calibrated prediction is created.
