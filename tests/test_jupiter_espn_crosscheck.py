@@ -142,10 +142,10 @@ class ESPNMinuteCrosscheckTests(unittest.TestCase):
     def test_team_steals_and_player_sums_reconcile(self):
         result = audit_team_steals_for_m60_games(
             self.nba,
-            [{"game_id": "0022400001", "team_id": "1610612747", "steals": 2},
-             {"game_id": "0022400001", "team_id": "1610612747", "steals": 1}],
-            [{"season": 2025, "game_id": 401000001, "team_id": 10, "steals": 1},
-             {"season": 2025, "game_id": 401000001, "team_id": 10, "steals": 2}],
+            [{"game_id": "0022400001", "team_id": "1610612747", "person_id": "123", "steals": 2},
+             {"game_id": "0022400001", "team_id": "1610612747", "person_id": "124", "steals": 1}],
+            [{"season": 2025, "game_id": 401000001, "team_id": 10, "athlete_id": 999, "steals": 1},
+             {"season": 2025, "game_id": 401000001, "team_id": 10, "athlete_id": 998, "steals": 2}],
             [{"game_id": "0022400001", "team_id": "1610612747", "steals": 3}],
             [{"season": 2025, "game_id": 401000001, "team_id": 10, "steals": 3}],
             self.schedule,
@@ -159,8 +159,8 @@ class ESPNMinuteCrosscheckTests(unittest.TestCase):
     def test_team_steals_disagreement_is_not_resolved_automatically(self):
         result = audit_team_steals_for_m60_games(
             self.nba,
-            [{"game_id": "0022400001", "team_id": "1610612747", "steals": 2}],
-            [{"season": 2025, "game_id": 401000001, "team_id": 10, "steals": 1}],
+            [{"game_id": "0022400001", "team_id": "1610612747", "person_id": "123", "steals": 2}],
+            [{"season": 2025, "game_id": 401000001, "team_id": 10, "athlete_id": 999, "steals": 1}],
             [{"game_id": "0022400001", "team_id": "1610612747", "steals": 2}],
             [{"season": 2025, "game_id": 401000001, "team_id": 10, "steals": 1}],
             self.schedule,
