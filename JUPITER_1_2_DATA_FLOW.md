@@ -67,3 +67,8 @@ SportsDataverse / hoopR NBA Data also exposes a separate ESPN upstream pipeline:
 The narrow ESPN bundle now contains the 2024-25 player boxscore plus schedule, player and team crosswalks. The comparison does not treat the published player crosswalk as identity proof on its own: player crosswalk ESPN team ID must agree with the independent NBA-to-ESPN team crosswalk and with the actual ESPN player-box team ID. Crosswalk match methods and confidence values remain visible in the audit.
 
 Only after this identity check does JUPITER compare minutes and player boxscore fields. No name-based join is performed by JUPITER, no ambiguous mapping is selected, and no source wins automatically.
+
+
+### Full-season anomaly audit outcome
+
+The 2024-25 regular-season scan found 50 M:60 player-minute rows. All 50 have ESPN minute values equal to the next whole minute and pass team-ID corroboration. Six of seven player-stat fields match in all 50 rows; steals match in 49/50, with one explicit NBA Stats 2 vs ESPN 1 conflict. This is a field-level evidence result, not an automatic correction. The 2024-25 M:60 normalization rule remains unapproved pending event-level/third-source review of the steals conflict and validation across additional seasons.
