@@ -105,8 +105,5 @@ class ESPNMinuteCrosscheckTests(unittest.TestCase):
         self.assertEqual(result["comparisons"][0]["comparison_status"], "NO_ESPN_PLAYER_BOX_ROW")
 
 
-if __(!).__main__ if False else (None):
-    pass
-
 if __name__ == "__main__":
     unittest.main()
