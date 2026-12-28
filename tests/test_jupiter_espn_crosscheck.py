@@ -121,7 +121,7 @@ class ESPNMinuteCrosscheckTests(unittest.TestCase):
 
     def test_duplicate_espn_player_box_rows_are_not_selected(self):
         result = audit_m60_minute_crosscheck(
-            self.nba, self.espn + self.espn, self.schedule, self.players
+            self.nba, self.espn + self.espn, self.schedule, self.players, self.teams
         )
         self.assertEqual(
             result["comparisons"][0]["comparison_status"],
