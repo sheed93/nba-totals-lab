@@ -75,5 +75,9 @@ class JupiterArchiveTests(unittest.TestCase):
         self.assertEqual(card["combined_final_points"],210)
         self.assertEqual(card["home_minus_away_margin"],10)
         self.assertEqual(self.archive.audit()["counts"]["quarantined_rows"],1)
+        coverage=self.archive.coverage_audit(as_of_utc="2026-12-28T00:00:00Z")
+        self.assertEqual(coverage["scorecard_game_count"],1)
+        self.assertEqual(coverage["complete_scorecards"],1)
+        self.assertIsNone(coverage["expected_game_denominator"])
 
 if __name__=="__main__": unittest.main()
