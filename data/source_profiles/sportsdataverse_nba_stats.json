@@ -132,5 +132,20 @@
       "only then normalize and append to archive"
     ],
     "no_bulk_backfill": true
-  }
+  },
+  "future_resources_to_assess": [
+    "nba_stats_game_rosters",
+    "nba_stats_game_lineups",
+    "nba_stats_rosters",
+    "nba_stats_injury_report",
+    "nba_stats_shots",
+    "nba_stats_hustle",
+    "nba_stats_matchups",
+    "nba_stats_officials",
+    "nba_stats_player_game_logs",
+    "nba_stats_player_season_stats",
+    "nba_stats_team_season_stats",
+    "nba_stats_standings"
+  ],
+  "future_resource_policy": "Inventory only. Do not enable or import these resources until per-resource schema, season coverage, update cadence, source terms, identifiers and point-in-time semantics are audited."
 }
