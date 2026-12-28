@@ -1,11 +1,20 @@
 """JUPITER 1.1: sourced team-period scores and match totals."""
 from __future__ import annotations
-from typing import Any, Iterable, Mapping
+from typing import Any, Iterable, Mapping\nfrom datetime import datetime, timezone
 
 def validate_team_game_score(row: Mapping[str, Any]) -> dict[str, Any]:
-    required=("game_id","team_id","source_provider","source_record_id","ingested_at_utc","raw_payload_hash")
+    required=("game_id","team_id","game_date_utc","source_provider","source_record_id","ingested_at_utc","raw_payload_hash")
     missing=[k for k in required if row.get(k) in (None,"")]
     if missing: raise ValueError("missing_required_fields:"+",".join(missing))
+    for key in ("game_date_utc","ingested_at_utc"):
+        try:
+            parsed=datetime.fromisoformat(str(row[key]).replace("Z","+00:00"))
+            if parsed.tzinfo is None: raise ValueError()
+        except (ValueError,TypeError):
+            raise ValueError("invalid_timestamp:"+key)
+    digest=str(row["raw_payload_hash"])
+    if len(digest)!=64 or any(c not in "0123456789abcdefABCDEF" for c in digest):
+        raise ValueError("invalid_raw_payload_hash")
     periods=row.get("period_points")
     if not isinstance(periods,list) or not periods: raise ValueError("period_points_must_be_nonempty_list")
     normalized=[]; seen=set()
@@ -26,6 +35,25 @@ def _sum_periods(periods, numbers):
     values={p["period_number"]:p["points"] for p in periods}
     return sum(values[n] for n in numbers) if all(n in values for n in numbers) else None
 
+def point_in_time_team_game_scores(records: Iterable[Mapping[str,Any]], *, as_of_utc: str) -> list[dict[str,Any]]:
+    try:
+        cutoff=datetime.fromisoformat(as_of_utc.replace("Z","+00:00"))
+        if cutoff.tzinfo is None: cutoff=cutoff.replace(tzinfo=timezone.utc)
+    except (ValueError,AttributeError):
+        raise ValueError("invalid_as_of_utc")
+    selected=[]
+    for raw in records:
+        row=validate_team_game_score(raw)
+        game=datetime.fromisoformat(row["game_date_utc"].replace("Z","+00:00"))
+        ingested=datetime.fromisoformat(row["ingested_at_utc"].replace("Z","+00:00"))
+        published=row.get("source_published_at") or row["ingested_at_utc"]
+        published_at=datetime.fromisoformat(str(published).replace("Z","+00:00"))
+        if game.tzinfo is None: game=game.replace(tzinfo=timezone.utc)
+        if ingested.tzinfo is None: ingested=ingested.replace(tzinfo=timezone.utc)
+        if published_at.tzinfo is None: published_at=published_at.replace(tzinfo=timezone.utc)
+        if game < cutoff and ingested <= cutoff and published_at <= cutoff: selected.append(row)
+    return selected
+
 def build_game_scorecards(records: Iterable[Mapping[str,Any]]) -> dict[str,Any]:
     grouped={}; rejected=[]
     for i,raw in enumerate(records):
@@ -40,6 +68,8 @@ def build_game_scorecards(records: Iterable[Mapping[str,Any]]) -> dict[str,Any]:
             tid=str(r["team_id"])
             if tid in seen: warnings.append("DUPLICATE_TEAM_GAME_SCORE"); continue
             seen.add(tid); periods=r["period_points"]
+            if r.get("final_points") is not None and r["final_points"] < sum(p["points"] for p in periods):
+                warnings.append("FINAL_SCORE_BELOW_RECORDED_PERIOD_SUM")
             first=_sum_periods(periods,(1,2)); second=_sum_periods(periods,(3,4))
             teams.append({"team_id":tid,"opponent_team_id":r.get("opponent_team_id"),
                 "is_home":r.get("is_home"),"first_half_points":first,"second_half_points":second,
