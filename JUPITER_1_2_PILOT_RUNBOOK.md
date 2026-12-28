@@ -18,7 +18,7 @@ The downloader accepts only these three reviewed public files. Player and team b
 
 | Asset | Resource | Pinned Git blob SHA-1 |
 |---|---|---|
-| nba_stats_schedule_master.parquet | Schedule denominator candidate | 773e70166b30a8685eb7464662b4b454ee482d6e |
+| nba_stats_schedule_master.parquet | Schedule denominator candidate — commit 344a1e8391a12f2acb446c8f56f4197f8f840226 | 8a65d70bb02ff46643868515eff2659dbc97e1a1 |
 | player_boxscores_2025.parquet | Player game boxscores — release tag nba_stats_player_boxscores | Repository-file reference only: f4039f9c172d8052dc250552c3a51aeedecde78a |
 | team_boxscores_2025.parquet | Team game boxscores — release tag nba_stats_team_boxscores | Repository-file reference only: f100e08ff6f050aa2fb51afbe6246c90c0711ede |
 
@@ -211,3 +211,10 @@ Integer statistics compare by numeric value, so 18 and 18.0 are equivalent. Miss
 The ESPN Phase 2 bundle also includes the 2024-25 team boxscore asset. For every NBA Stats game containing an M:60 player row, JUPITER uses the NBA Stats schedule's home and away team IDs to require both expected team-game rows. It then compares team steals across NBA Stats and ESPN and checks each provider's player-level steals sum against its own team boxscore. Missing player values, missing team rows, duplicate team rows, missing schedule pairings and source disagreements remain separate outcomes. Partial player sums cannot pass as reconciled.
 
 Steals are selected as the first team-level control because the ESPN team-box documentation identifies historical turnover and rebound anomalies, including season-specific repairs. Those fields are deliberately not the first cross-source reconciliation target. The pilot window is 2024-25; the documented 2002-2012 turnover and 2007-08 rebound issues are retained as future historical mapping constraints.
+
+
+### Schedule-master pin refresh — 2026-12-28
+
+The first pilot's schedule master was an older compiled snapshot. The upstream repository subsequently rebuilt it from the raw `scheduleleaguev2` store, replacing a frozen/incomplete R-era schedule family. The rebuild documents 42,291 games across 31 seasons, including previously missing 2023-24 and 2024-25 schedules and 90 omitted 2022-23 playoff/play-in games, with no duplicate game IDs.
+
+JUPITER now pins the rebuilt master to upstream commit `344a1e8391a12f2acb446c8f56f4197f8f840226` and Git blob SHA-1 `8a65d70bb02ff46643868515eff2659dbc97e1a1`. The old pin `773e70166b30a8685eb7464662b4b454ee482d6e` is retired. The 2024-25 pilot must be rerun against this corrected schedule denominator before any coverage conclusion is reused.
