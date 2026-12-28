@@ -257,52 +257,74 @@ def calculate_clv_points(entry_line, closing_line, projected_total):
     return (close-entry)*direction if direction else None
 
 def capture_ledger(games, now):
-    """Append-only intraday snapshots, pregame predictions and settlement events."""
+    """Append-only capture of every eligible pregame forecast, market snapshot and final result."""
     hour=now.hour
     window="opening" if 13<=hour<=16 else ("closing" if 20<=hour<=23 else ("settlement" if 4<=hour<=8 else "manual"))
     day=now.strftime("%Y-%m-%d")
-    # Snapshot every matched game. A day/window key makes scheduled reruns idempotent.
+    # Capture market observations independently from model predictions.
     for g in games:
         if g.get("marketLine") is not None:
             snap={"match_id":g["id"],"window":window,"capture_date":day,"captured_at":now.isoformat(),
+                  "game_date":g.get("date"),"home":g.get("homeCode"),"away":g.get("awayCode"),
                   "market_line":g["marketLine"],"over_price":(g.get("overProbability")/100 if g.get("overProbability") is not None else None),
-                  "market_id":g.get("market_id"),"market_url":g.get("marketUrl")}
+                  "market_id":g.get("market_id"),"market_url":g.get("marketUrl"),"volume":g.get("volume")}
             append_once(SNAPSHOTS,snap,["match_id","window","capture_date"])
-        if window in ("opening","closing") and not g.get("completed") and g.get("model",{}).get("available") and g.get("marketLine") is not None:
+        # Only genuinely pregame forecasts are eligible: never snapshot an in-progress match.
+        is_pregame=(str(g.get("state") or "").lower()=="pre" and not g.get("completed")
+                    and g.get("date") and datetime.fromisoformat(g["date"].replace("Z","+00:00"))>now)
+        if window in ("opening","closing") and is_pregame and g.get("model",{}).get("available"):
             model=g["model"]
-            row={"event_type":"prediction","match_id":g["id"],"window":window,"capture_date":day,"captured_at":now.isoformat(),
-                 "game_date":g.get("date"),"home":g.get("homeCode"),"away":g.get("awayCode"),
-                 "projected_total":model.get("projected_total"),"market_line":g.get("marketLine"),
-                 "edge_points":model.get("edge_points"),"probability_over":(model.get("over_probability_normal_pct")/100 if model.get("over_probability_normal_pct") is not None else None),
+            row={"event_type":"prediction","schema_version":2,"match_id":g["id"],"window":window,
+                 "capture_date":day,"captured_at":now.isoformat(),"game_date":g.get("date"),
+                 "home":g.get("homeCode"),"away":g.get("awayCode"),
+                 "projected_total":model.get("projected_total"),"predictive_mean":model.get("predictive_mean"),
+                 "predictive_std":model.get("predictive_std"),"market_line":g.get("marketLine"),
+                 "edge_points":model.get("edge_points"),
+                 "probability_over":(model.get("over_probability_normal_pct")/100 if model.get("over_probability_normal_pct") is not None else None),
+                 "probability_under":(model.get("under_probability_normal_pct")/100 if model.get("under_probability_normal_pct") is not None else None),
                  "entry_price_over":(g.get("overProbability")/100 if g.get("overProbability") is not None else None),
-                 "home_rest_days":model.get("home_rest_days"),"away_rest_days":model.get("away_rest_days")}
+                 "market_id":g.get("market_id"),"market_volume":g.get("volume"),
+                 "model_version":model.get("model_version") or "venus-baseline",
+                 "expected_pace":model.get("expected_pace"),"expected_margin":model.get("expected_margin"),
+                 "home_adjusted_ortg":model.get("home_adjusted_ortg"),"away_adjusted_ortg":model.get("away_adjusted_ortg"),
+                 "home_rest_days":model.get("home_rest_days"),"away_rest_days":model.get("away_rest_days"),
+                 "home_back_to_back":g.get("homeBackToBack"),"away_back_to_back":g.get("awayBackToBack"),
+                 "data_freshness_utc":model.get("data_freshness_utc"),
+                 "probability_status":model.get("probability_status")}
             append_once(LEDGER,row,["match_id","window","capture_date","event_type"])
     if window=="settlement":
         ledger=read_jsonl(LEDGER); predictions={}
         for r in ledger:
             if r.get("event_type")=="prediction":
-                # Prefer closing prediction for evaluation; opening is fallback.
                 old=predictions.get(r["match_id"])
-                if old is None or r.get("window")=="closing": predictions[r["match_id"]]=r
+                if old is None or (r.get("window")=="closing" and old.get("window")!="closing"):
+                    predictions[r["match_id"]]=r
         completed={g["id"]:g for g in games if g.get("completed")}
         snaps=read_jsonl(SNAPSHOTS)
         for mid,pred in predictions.items():
             g=completed.get(mid)
             if not g: continue
             actual=int(g.get("homeScore",0))+int(g.get("awayScore",0))
-            line=float(pred["market_line"]); projected=float(pred["projected_total"])
-            result="PUSH" if actual==line else ("WIN" if (actual>line)==(projected>line) else "LOSS")
-            # CLV is measured relative to opening/entry line, using captured closing line.
-            close=[x for x in snaps if x.get("match_id")==mid and x.get("window")=="closing"]
-            closing_line=close[-1].get("market_line") if close else None
-            clv=calculate_clv_points(line,closing_line,projected)
-            probability=pred.get("probability_over")
-            outcome=1 if actual>line else 0 if actual<line else None
-            row={"event_type":"settlement","match_id":mid,"window":"settlement","capture_date":day,"settled_at":now.isoformat(),
-                 "projected_total":projected,"market_line":line,"edge_points":pred.get("edge_points"),"home":pred.get("home"),"away":pred.get("away"),"closing_line":closing_line,"actual_total":actual,
-                 "absolute_error":abs(actual-projected),"signed_error":actual-projected,"result":result,
-                 "probability_over":probability,"outcome_over":outcome,"entry_price_over":pred.get("entry_price_over"),
-                 "clv_points":clv,"home_back_to_back":g.get("homeBackToBack"),"away_back_to_back":g.get("awayBackToBack")}
+            projected=float(pred["projected_total"])
+            line=float(pred["market_line"]) if pred.get("market_line") is not None else None
+            result=None; outcome=None; clv=None; closing_line=None
+            if line is not None:
+                result="PUSH" if actual==line else ("WIN" if (actual>line)==(projected>line) else "LOSS")
+                close=[x for x in snaps if x.get("match_id")==mid and x.get("window")=="closing" and x.get("market_line") is not None]
+                closing_line=close[-1].get("market_line") if close else None
+                clv=calculate_clv_points(line,closing_line,projected) if closing_line is not None else None
+                outcome=1 if actual>line else 0 if actual<line else None
+            row={"event_type":"settlement","schema_version":2,"match_id":mid,"window":"settlement",
+                 "capture_date":day,"settled_at":now.isoformat(),"game_date":pred.get("game_date"),
+                 "projected_total":projected,"market_line":line,"edge_points":pred.get("edge_points"),
+                 "home":pred.get("home"),"away":pred.get("away"),"closing_line":closing_line,
+                 "actual_total":actual,"absolute_error":abs(actual-projected),"signed_error":actual-projected,
+                 "result":result,"probability_over":pred.get("probability_over"),"outcome_over":outcome,
+                 "entry_price_over":pred.get("entry_price_over"),"clv_points":clv,
+                 "model_version":pred.get("model_version"),"predictive_std":pred.get("predictive_std"),
+                 "expected_pace":pred.get("expected_pace"),"expected_margin":pred.get("expected_margin"),
+                 "home_rest_days":pred.get("home_rest_days"),"away_rest_days":pred.get("away_rest_days"),
+                 "home_back_to_back":pred.get("home_back_to_back"),"away_back_to_back":pred.get("away_back_to_back")}
             append_once(LEDGER,row,["match_id","window","event_type"])
     return build_report()
 
