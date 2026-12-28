@@ -1,0 +1,56 @@
+import unittest
+
+from engine.jupiter_dataset_audit import (
+    audit_sportsdataverse_player_boxscores,
+    audit_sportsdataverse_schedule,
+    audit_sportsdataverse_team_boxscores,
+)
+
+
+class SportsDataverseRawAuditTests(unittest.TestCase):
+    def player(self, **overrides):
+        row = {
+            "team_id": 1, "person_id": 10, "comment": "", "minutes": "32:15",
+            "points": 18, "rebounds_total": 5, "assists": 4, "steals": 1,
+            "blocks": 0, "three_pointers_made": 2, "three_pointers_attempted": 6,
+            "game_id": "0022400001", "season": 2025, "season_type_id": "Regular Season",
+        }
+        row.update(overrides)
+        return row
+
+    def test_player_schema_audit_and_dnp_semantics(self):
+        rows = [self.player(), self.player(person_id=11, comment="DNP - Coach's Decision",
+                                           minutes="", points=0)]
+        result = audit_sportsdataverse_player_boxscores(rows)
+        self.assertEqual(result["row_count"], 2)
+        self.assertEqual(result["explicit_dnp_row_count"], 1)
+        self.assertEqual(result["status"], "RAW_SCHEMA_AUDIT_PASSED")
+        self.assertFalse(result["normalization_performed"])
+
+    def test_blank_minutes_without_status_blocks_clean_pass(self):
+        result = audit_sportsdataverse_player_boxscores([self.player(minutes="")])
+        self.assertEqual(result["status"], "PARTIAL_SEMANTIC_REVIEW_REQUIRED")
+
+    def test_duplicate_player_game_key_is_reported(self):
+        result = audit_sportsdataverse_player_boxscores([self.player(), self.player()])
+        self.assertEqual(len(result["duplicate_keys"]), 1)
+
+    def test_team_boxscore_requires_two_distinct_teams_per_game(self):
+        base = {"team_id": 1, "team_tricode": "BOS", "game_id": "g1", "season": 2025,
+                "season_type_id": "Regular Season", "points": 110, "field_goals_made": 40,
+                "field_goals_attempted": 85, "three_pointers_made": 12,
+                "three_pointers_attempted": 30, "rebounds_total": 40, "assists": 25,
+                "steals": 7, "blocks": 4, "turnovers": 12}
+        result = audit_sportsdataverse_team_boxscores([base])
+        self.assertEqual(result["status"], "TEAM_PAIRING_REVIEW_REQUIRED")
+
+    def test_schedule_missing_status_is_visible(self):
+        row = {"game_id": "g1", "season": 2025, "game_date": "2024-10-22",
+               "home_team_id": 1, "away_team_id": 2, "game_status": "Final"}
+        result = audit_sportsdataverse_schedule([row])
+        self.assertEqual(result["status_counts"]["FINAL"], 1)
+        self.assertEqual(result["status"], "RAW_SCHEMA_AUDIT_PASSED")
+
+
+if __name__ == "__main__":
+    unittest.main()
