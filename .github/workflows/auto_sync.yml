@@ -1,0 +1,53 @@
+name: NBA Totals Lab NEPTUNE — Intraday Ledger & Calibration
+on:
+  schedule:
+    - cron: "0 14 * * *" # Opening capture
+    - cron: "0 21 * * *" # Pre-tipoff / closing capture
+    - cron: "0 5 * * *"  # Settlement capture
+  workflow_dispatch:
+  push:
+    paths:
+      - "engine/**"
+      - ".github/workflows/auto_sync.yml"
+permissions:
+  contents: write
+concurrency:
+  group: neptune-quant-ledger
+  cancel-in-progress: false
+jobs:
+  update-feed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run quantitative unit tests
+        run: python -m unittest discover -s tests -v
+      - name: Validate browser JavaScript and Live Bridge
+        run: |
+          node --check app.js
+          node --check sw.js
+          node --check bridge_core.js
+          node tests/test_bridge_core.js
+      - name: Collect ESPN, Polymarket, ledger and calibration
+        run: python engine/quant_pipeline.py
+      - name: Validate generated data
+        run: |
+          python -m json.tool data/market_feed.json > /dev/null
+          python -m json.tool data/backtest_report.json > /dev/null
+          python -c "import json; [json.loads(x) for x in open('data/predictions_ledger.jsonl') if x.strip()]"
+          python -c "import json; [json.loads(x) for x in open('data/market_snapshots.jsonl') if x.strip()]"
+      - name: Commit data ledger and snapshots
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/
+          if git diff --cached --quiet; then
+            echo "No changes to publish."
+          else
+            git commit -m "chore: update quant ledger"
+            git pull --rebase origin main || true
+            git push
+          fi
