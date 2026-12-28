@@ -56,6 +56,19 @@ python scripts/jupiter_vault.py restore --backup /private-storage/jupiter-archiv
 
 The tool prompts for a passphrase. For unattended local jobs, set `JUPITER_BACKUP_PASSPHRASE` in the process environment from a secure secret manager. Never add it to `.env` tracked by Git or to workflow logs.
 
+## Six workstreams — current status
+
+| Workstream | Implemented | Still required before closure |
+|---|---|---|
+| 1. Source reconciliation | Exact-ID cross-check, team corroboration, conflict ledger and PBP review | One steals disagreement remains unresolved; three team-game pairs remain incomplete due unknown ESPN participation |
+| 2. Persistent storage | Append-only SQLite archive and encrypted backup/restore utility; vault regression tests pass | Connect private remote storage, upload the first encrypted copy, then test remote restore |
+| 3. Identity | Provider-namespaced ID contracts, strict crosswalk rules and quarantine behavior | Populate reviewed internal player/team UUID registries; both registries are currently empty |
+| 4. Historical backfill | Deterministic offline task planner and raw-file ingestion path | Obtain/verify source coverage, then execute season/resource imports into the persistent archive; no full multi-season backfill is claimed |
+| 5. Feature computation | Player/team/game history, longitudinal analytics and feature-candidate builders exist | Populate accepted canonical facts and verify feature coverage/quality before production use |
+| 6. Backtesting | Walk-forward evaluator, rolling windows, comparison methods and calibration gates exist; same-UTC-date leakage guard added and regression-tested | Rebuild the 544-game research report under the corrected evaluator; grow point-in-time sample and obtain timestamped market history before calibration/ROI claims |
+
+The latest successful regression run executed 276 tests. This verifies the code paths covered by the suite; it does not establish archive completeness or predictive profitability.
+
 ## JUPITER 1.3 operational gates
 
 1. Finish exact-ID source reconciliation and keep unresolved conflicts visible.
