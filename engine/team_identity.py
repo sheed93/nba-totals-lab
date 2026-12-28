@@ -81,6 +81,31 @@ def validate_registry(registry: Mapping[str, Any]) -> None:
                 raise TeamIdentityError("alias_validity_range_reversed")
 
 
+def resolve_team_id_as_of(
+    registry: Mapping[str, Any], *, provider: str, external_id: str,
+    effective_date: str,
+) -> str | None:
+    """Resolve a provider ID only when its crosswalk is valid on the event date."""
+    validate_registry(registry)
+    provider, external_id = _clean(provider).lower(), _clean(external_id)
+    try:
+        when = date.fromisoformat(_clean(effective_date))
+    except ValueError as exc:
+        raise TeamIdentityError("effective_date_must_be_iso_date") from exc
+    matches = []
+    for team in registry["teams"]:
+        for mapping in team.get("provider_ids", []):
+            if _clean(mapping.get("provider")).lower() != provider or _clean(mapping.get("external_id")) != external_id:
+                continue
+            start = date.fromisoformat(mapping["valid_from"]) if mapping.get("valid_from") else None
+            end = date.fromisoformat(mapping["valid_to"]) if mapping.get("valid_to") else None
+            if (start is None or start <= when) and (end is None or when <= end):
+                matches.append(team["team_id"])
+    if len(matches) > 1:
+        raise TeamIdentityError("ambiguous_provider_crosswalk_as_of")
+    return matches[0] if matches else None
+
+
 def register_team(
     registry: dict[str, Any], *, franchise_name: str,
     provider: str | None = None, external_id: str | None = None,
