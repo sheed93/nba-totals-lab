@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "generated_at": "2026-12-28T15:13:58.723737+00:00",
+  "generated_at": "2026-12-28T15:32:37.575099+00:00",
   "timezone": "UTC",
   "sources": {
     "espn": {
@@ -16935,12 +16935,12 @@
       "displayClock": "0.0",
       "completed": false,
       "inProgress": false,
-      "marketLine": 226.5,
-      "overProbability": 42.5,
-      "marketName": "Pelicans vs. Raptors: O/U 226.5",
-      "marketUrl": "https://polymarket.com/event/nba-nop-tor-2026-12-28-total-226pt5",
-      "volume": 2243.929156,
-      "market_id": "8080315",
+      "marketLine": 223.5,
+      "overProbability": 48.5,
+      "marketName": "Pelicans vs. Raptors: O/U 223.5",
+      "marketUrl": "https://polymarket.com/event/nba-nop-tor-2026-12-28-total-223pt5",
+      "volume": 2550.340242,
+      "market_id": "8082870",
       "marketMatched": true,
       "model": {
         "available": true,
@@ -16958,11 +16958,11 @@
         "away_rest_days": 3,
         "rest_adjustment_points": 0.0,
         "rest_note": "Repos mesuré; effet points non appliqué sans estimation historique validée.",
-        "over_probability_normal_pct": 41.409977999999995,
-        "under_probability_pct": 58.590022,
+        "over_probability_normal_pct": 47.684679,
+        "under_probability_pct": 52.315321000000004,
         "probability_status": "OT_MIXTURE_PRIOR_NOT_EMPIRICALLY_CALIBRATED",
-        "under_probability_normal_pct": 58.59,
-        "edge_points": -5.22,
+        "under_probability_normal_pct": 52.32,
+        "edge_points": -2.22,
         "tier": "MODE CALIBRATION"
       },
       "homeBackToBack": false,
@@ -17083,7 +17083,7 @@
       "overProbability": 57.5,
       "marketName": "Timberwolves vs. Nuggets: O/U 227.5",
       "marketUrl": "https://polymarket.com/event/nba-min-den-2026-12-28-total-227pt5",
-      "volume": 4972.907407,
+      "volume": 4995.512059,
       "market_id": "8080282",
       "marketMatched": true,
       "model": {
@@ -22456,7 +22456,7 @@
     }
   },
   "backtest": {
-    "generated_at": "2026-12-28T15:14:05.692441+00:00",
+    "generated_at": "2026-12-28T15:32:45.633276+00:00",
     "status": "calibration",
     "sample_size": 0,
     "edge_thresholds": {
@@ -22465,11 +22465,11 @@
       "b": null
     },
     "settled_matches": 0,
-    "prediction_count": 12,
+    "prediction_count": 16,
     "prediction_match_count": 4,
-    "snapshot_count": 1105,
+    "snapshot_count": 1654,
     "snapshot_match_count": 549,
-    "market_observation_count": 21,
+    "market_observation_count": 28,
     "model_mae": null,
     "model_rmse": null,
     "mean_bias": null,
@@ -22543,16 +22543,16 @@
       "warning": "Segments descriptifs; petits échantillons instables et aucune causalité démontrée. Aucune correction automatique n'est appliquée."
     },
     "observatory": {
-      "prediction_events": 12,
+      "prediction_events": 16,
       "prediction_matches": 4,
       "settled_matches": 0,
-      "snapshot_events": 1105,
+      "snapshot_events": 1654,
       "snapshot_matches": 549,
-      "market_observations": 21,
+      "market_observations": 28,
       "predictions_without_market": 0,
       "predictions_without_probability": 0,
-      "last_prediction_at": "2026-12-28T15:00:38.804467+00:00",
-      "last_snapshot_at": "2026-12-28T15:00:38.804467+00:00",
+      "last_prediction_at": "2026-12-28T15:32:37.575099+00:00",
+      "last_snapshot_at": "2026-12-28T15:32:37.575099+00:00",
       "last_settlement_at": null,
       "data_policy": "append_only; prediction-time values immutable; missing values remain null"
     },
