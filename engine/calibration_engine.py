@@ -54,6 +54,9 @@ def build_report():
     readiness=evaluate_model_readiness(settled)
     prior_sigma=18.5; prior_weight=10.0
     residuals=[x["actual_total"]-x["projected_total"] for x in settled if isinstance(x.get("projected_total"),(int,float))]
+    rmse=(sum(x*x for x in residuals)/len(residuals))**0.5 if residuals else None
+    predictions=[x for x in rows if x.get("event_type")=="prediction"]
+    snapshots=read_jsonl(SNAPSHOTS)
     empirical_sigma=(sum((x-sum(residuals)/len(residuals))**2 for x in residuals)/max(1,len(residuals)-1))**0.5 if len(residuals)>=2 else None
     sigma=((prior_weight*prior_sigma**2+len(residuals)*(empirical_sigma or prior_sigma)**2)/(prior_weight+len(residuals)))**0.5
     bins=[]
@@ -89,7 +92,7 @@ def build_report():
     rest_res=[x["signed_error"] for x in residual_rows if x.get("home_back_to_back") is False and x.get("away_back_to_back") is False]
     rest_impact=(sum(b2b_res)/len(b2b_res)-sum(rest_res)/len(rest_res)) if b2b_res and rest_res else None
     report={"generated_at":datetime.now(timezone.utc).isoformat(),"status":readiness["status"],"sample_size":len(settled),"edge_thresholds":edge_thresholds,
-      "settled_matches":len(settled),"model_mae":readiness["mae"],"mean_bias":readiness["mean_bias"],
+      "settled_matches":len(settled),"prediction_count":len(predictions),"snapshot_count":len(snapshots),"model_mae":readiness["mae"],"model_rmse":round(rmse,3) if rmse is not None else None,"mean_bias":readiness["mean_bias"],
       "clv_mean":readiness["clv_mean"],"brier_score":readiness["brier_score"],
       "market_win_rate":round(wins/nbet*100,2) if nbet else None,
       "flat_roi_pct":round(pnl/nbet*100,2) if nbet else None,"theoretical_roi":round(pnl/nbet*100,2) if nbet else None,
