@@ -168,6 +168,15 @@ def fetch_game(ev):
                 result[canonical_code(code)]=normalize_team_stats(stats)
         return ev,result
     except Exception:return ev,{}
+def shrink_split(split_value, overall_value, split_games, prior_games=5.0):
+    """Shrink small venue splits toward the team's overall rate."""
+    if overall_value is None:
+        return split_value
+    if split_value is None or not isinstance(split_games,(int,float)) or split_games<=0:
+        return overall_value
+    weight=float(split_games)/(float(split_games)+float(prior_games))
+    return weight*float(split_value)+(1.0-weight)*float(overall_value)
+
 def build_team_cache(events,old):
     # Pull latest 10 completed games per team; deduplicate summaries across teams.
     completed=[e for e in events if e["completed"] and e.get("date")]
@@ -199,8 +208,10 @@ def build_team_cache(events,old):
             vals=[r[key] for r in (subset if subset is not None else rows) if r.get(key) is not None]
             return sum(vals)/len(vals) if vals else None
         home=[r for r in rows if r["home"]]; away=[r for r in rows if not r["home"]]
-        teams[code]={"games_sampled":len(rows),"sample_window":"last_10_completed","points_for":avg("points"),"points_against":avg("opp_points"),"pace":avg("possessions"),"ortg":avg("ortg"),"drtg":avg("drtg"),"home":{"ortg":avg("ortg",home),"drtg":avg("drtg",home),"pace":avg("possessions",home),"games":len(home)},"away":{"ortg":avg("ortg",away),"drtg":avg("drtg",away),"pace":avg("possessions",away),"games":len(away)},"last_game_date":rows[0]["date"] if rows else None,"data_quality":"boxscore_derived" if rows and any(r["ortg"] is not None for r in rows) else "points_only"}
-    return {"generated_at":datetime.now(timezone.utc).isoformat(),"source":"ESPN game summaries/boxscores","stats_parser_version":3,"season_start":SEASON_START,"teams":teams}
+        valid=[r for r in rows if r.get("possessions") is not None and r.get("opp_possessions") is not None and r.get("ortg") is not None and r.get("drtg") is not None]
+        valid_home=[r for r in valid if r["home"]]; valid_away=[r for r in valid if not r["home"]]
+        teams[code]={"games_sampled":len(rows),"boxscore_games_sampled":len(valid),"sample_window":"last_10_completed","points_for":avg("points"),"points_against":avg("opp_points"),"pace":avg("possessions"),"ortg":avg("ortg"),"drtg":avg("drtg"),"home":{"ortg":avg("ortg",valid_home),"drtg":avg("drtg",valid_home),"pace":avg("possessions",valid_home),"games":len(home),"boxscore_games":len(valid_home)},"away":{"ortg":avg("ortg",valid_away),"drtg":avg("drtg",valid_away),"pace":avg("possessions",valid_away),"games":len(away),"boxscore_games":len(valid_away)},"last_game_date":rows[0]["date"] if rows else None,"data_quality":"boxscore_derived" if valid else "points_only"}
+    return {"generated_at":datetime.now(timezone.utc).isoformat(),"source":"ESPN game summaries/boxscores","stats_parser_version":4,"season_start":SEASON_START,"teams":teams}
 def rest_days(team,date,completed):
     prior=[e for e in completed if team in (e["homeCode"],e["awayCode"]) and e["date"]<date]
     if not prior:return None
@@ -209,16 +220,20 @@ def rest_days(team,date,completed):
     return (d2-d1).days
 def project(g,ratings,events):
     h=ratings.get(g["homeCode"]); a=ratings.get(g["awayCode"])
-    if not h or not a or min(h.get("games_sampled",0),a.get("games_sampled",0))<5:return {"available":False,"reason":"Échantillon ESPN insuffisant (<5 matchs par équipe)."}
+    if not h or not a or min(h.get("boxscore_games_sampled",0),a.get("boxscore_games_sampled",0))<5:return {"available":False,"reason":"Échantillon ESPN insuffisant : moins de 5 box-scores complets par équipe."}
     # Use measured pace; fallback to average points only if possession data absent.
-    pace_h=h.get("home",{}).get("pace") or h.get("pace"); pace_a=a.get("away",{}).get("pace") or a.get("pace")
+    hh=h.get("home",{}); aa=a.get("away",{})
+    pace_h=shrink_split(hh.get("pace"),h.get("pace"),hh.get("boxscore_games",0))
+    pace_a=shrink_split(aa.get("pace"),a.get("pace"),aa.get("boxscore_games",0))
     if not pace_h or not pace_a:return {"available":False,"reason":"Possessions indisponibles dans les box-scores ESPN."}
     pace=(pace_h+pace_a)/2
     hor=h.get("home",{}); aaw=a.get("away",{})
     league_ortg=114.0 # fallback reference is not treated as observed team data; do not enable model without both team ratings.
     if h.get("ortg") is None or a.get("ortg") is None or h.get("drtg") is None or a.get("drtg") is None:return {"available":False,"reason":"ORtg/DRtg incomplets dans les données ESPN."}
-    ho=hor.get("ortg") or h["ortg"]; hd=hor.get("drtg") or h["drtg"]
-    ao=aaw.get("ortg") or a["ortg"]; ad=aaw.get("drtg") or a["drtg"]
+    ho=shrink_split(hor.get("ortg"),h["ortg"],hor.get("boxscore_games",0))
+    hd=shrink_split(hor.get("drtg"),h["drtg"],hor.get("boxscore_games",0))
+    ao=shrink_split(aaw.get("ortg"),a["ortg"],aaw.get("boxscore_games",0))
+    ad=shrink_split(aaw.get("drtg"),a["drtg"],aaw.get("boxscore_games",0))
     # Opponent-adjusted efficiencies are blended with team offence and opponent defence.
     home_eff=(ho+ad)/2; away_eff=(ao+hd)/2
     base_total=pace*(home_eff+away_eff)/100
@@ -311,7 +326,7 @@ def build():
     try:
         age=(now-datetime.fromisoformat(cache.get("generated_at","1970-01-01T00:00:00+00:00"))).total_seconds()/3600
     except Exception:age=999
-    if not cache.get("teams") or cache.get("stats_parser_version")!=3 or age>CACHE_HOURS:
+    if not cache.get("teams") or cache.get("stats_parser_version")!=4 or age>CACHE_HOURS:
         try:cache=build_team_cache(events,cache);CACHE.write_text(json.dumps(cache,indent=2)+"\n");fresh=True
         except Exception as ex:src["team_stats"]={"status":"error","error":str(ex)[:200]}
     src["team_stats"]={"status":"connected" if cache.get("teams") else "unavailable","teams":len(cache.get("teams",{})),"cache_refreshed":fresh}
