@@ -14,36 +14,68 @@
     "upstream_rights": "NOT_GRANTED_BY_SPORTSDATAVERSE_LICENSE"
   },
   "coverage_claims_from_repository_readme": {
-    "player_boxscores": "1994_to_current",
-    "team_boxscores": "1994_to_current",
-    "schedules": "1997_to_current",
-    "play_by_play": "1997_to_current",
-    "possessions": "1997_to_current"
+    "player_boxscores": "1997-2027 as of repository documentation published 2026-12-12",
+    "team_boxscores": "1997-2027 as of repository documentation published 2026-12-12",
+    "schedules": "schedule master includes the schedule-known games; per-season coverage must be audited",
+    "play_by_play": "1997-to-current per repository overview",
+    "possessions": "1997-to-current per repository overview"
   },
   "available_resources": {
     "nba_stats_schedules": {
-      "resource": "schedule",
-      "coverage": "1997_to_current",
-      "format": "Parquet_and_CSV_where_published",
-      "role": "schedule_denominator_candidate"
+      "resource": "schedule_observation",
+      "file": "nba_stats/nba_stats_schedule_master.parquet",
+      "format": "Parquet",
+      "role": "schedule_denominator_candidate",
+      "key_fields": [
+        "game_id",
+        "season",
+        "season_type_id"
+      ],
+      "time_fields": [
+        "game_date_time_utc",
+        "game_date_utc",
+        "game_date_time_est"
+      ],
+      "status_fields": [
+        "game_status",
+        "game_status_text"
+      ],
+      "coverage_flags": [
+        "in_player_boxscores",
+        "in_team_boxscores",
+        "in_pbp"
+      ],
+      "important_note": "game_date is calendar date US Eastern; game_date_time_utc is the UTC datetime. Preserve game_id as zero-padded 10-character string."
     },
     "nba_stats_player_boxscores": {
       "resource": "player_game_boxscore",
-      "coverage": "1994_to_current",
+      "coverage": "1997-2027",
       "format": "Parquet_and_CSV_where_published",
-      "role": "primary_player_fact_candidate"
+      "role": "primary_player_fact_candidate",
+      "files": [
+        "player_boxscores_{season}.parquet",
+        "player_boxscores_{season}.csv",
+        "player_boxscores_{season}.rds"
+      ]
     },
     "nba_stats_team_boxscores": {
       "resource": "team_game_score",
-      "coverage": "1994_to_current",
-      "format": "Parquet_and_CSV_where_published",
-      "role": "team_boxscore_candidate"
+      "coverage": "1997-2027",
+      "files": [
+        "team_boxscores_{season}.parquet",
+        "team_boxscores_{season}.csv",
+        "team_boxscores_{season}.rds"
+      ],
+      "format": "Parquet_and_CSV_and_RDS",
+      "role": "team_boxscore_candidate",
+      "important_note": "game_id is a zero-padded 10-character string; never round-trip through integer."
     },
     "nba_stats_pbp": {
       "resource": "play_by_play",
-      "coverage": "1997_to_current",
-      "format": "Parquet_and_CSV_where_published",
-      "role": "period_score_reconstruction_and_game_event_audit_candidate"
+      "coverage": "1997-to-current",
+      "file_pattern": "nba_stats/pbp/parquet/nba_play_by_play_{season}.parquet",
+      "role": "period_score_reconstruction_and_game_event_audit_candidate",
+      "important_note": "period_number and running home_score/away_score are available; reconstruct quarter boundaries and validate final score against scorecards."
     },
     "nba_stats_possessions": {
       "resource": "possessions",
@@ -66,11 +98,12 @@
     "Repository's CC BY 4.0 covers SportsDataverse's compilation work; upstream provider terms and rights remain separate.",
     "Release assets can be replaced when a season is rebuilt; capture release tag, asset URL, update time and SHA-256 for each downloaded file.",
     "Historical source publication and correction timestamps must be inspected per resource; do not assume release timestamp equals original publication timestamp.",
-    "CSV availability is resource-dependent; Parquet is also published. Local Parquet support must be verified before using a Parquet asset."
+    "CSV availability is resource-dependent; Parquet is also published. Local Parquet support must be verified before using a Parquet asset.",
+    "The repository player-boxscore documentation reports 1,321 games built versus 1,400 games known for season 2025, so source completeness must be measured game by game; do not assume the release is complete."
   ],
   "pilot_plan": {
     "season": "2024-25",
-    "scope": "one regular-season month, fixed date range, or one team-week after asset inventory",
+    "scope": "2024-25 season (ending-year label 2025), filtered to a small fixed October/November 2024 date window using the schedule master; use the full season only for denominator context",
     "first_resources": [
       "nba_stats_schedules",
       "nba_stats_player_boxscores",
