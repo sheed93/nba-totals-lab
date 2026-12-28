@@ -1,7 +1,8 @@
 """Exact-ID ESPN cross-checks for anomalous NBA Stats player rows.
 
-This module never joins by names, never chooses a winning provider, and never
-rewrites source values. Crosswalk method/confidence are retained per comparison.
+No name-based joins are performed here. Provider-published crosswalks are
+treated as candidate mappings and independently checked against team IDs.
+No source wins automatically and no source values are rewritten.
 """
 from __future__ import annotations
 
@@ -22,8 +23,7 @@ def _season_rows(rows: Iterable[Mapping[str, Any]], season: int) -> list[dict[st
 def _mapping(rows: list[dict[str, Any]], source_field: str, target_field: str):
     grouped: dict[str, list[dict[str, Any]]] = defaultdict(list)
     for row in rows:
-        source = _key(row.get(source_field))
-        target = _key(row.get(target_field))
+        source, target = _key(row.get(source_field)), _key(row.get(target_field))
         if source is not None and target is not None:
             grouped[source].append(row)
     result = {}
@@ -49,17 +49,20 @@ def audit_m60_minute_crosscheck(
     espn_rows: Iterable[Mapping[str, Any]],
     schedule_crosswalk: Iterable[Mapping[str, Any]],
     player_crosswalk: Iterable[Mapping[str, Any]],
+    team_crosswalk: Iterable[Mapping[str, Any]],
     *,
     season: int = 2025,
 ) -> dict[str, Any]:
-    """Compare only M:60 NBA Stats rows against ESPN using exact ID crosswalks."""
+    """Compare M:60 rows using game/player crosswalks plus team-ID corroboration."""
     nba = [dict(r) for r in nba_rows if str(r.get("minutes") or "").strip().endswith(":60")]
     espn = _season_rows(espn_rows, season)
     schedules = _season_rows(schedule_crosswalk, season)
     players = _season_rows(player_crosswalk, season)
+    teams = _season_rows(team_crosswalk, season)
 
     game_map = _mapping(schedules, "nba_game_id", "espn_game_id")
     player_map = _mapping(players, "nba_player_id", "espn_athlete_id")
+    team_map = _mapping(teams, "nba_team_id", "espn_team_id")
 
     espn_index: dict[tuple[str, str], list[dict[str, Any]]] = defaultdict(list)
     for row in espn:
@@ -69,15 +72,18 @@ def audit_m60_minute_crosscheck(
 
     comparisons = []
     outcome_counts = Counter()
+    identity_counts = Counter()
     for row in nba:
         nba_game_id = _key(row.get("game_id"))
         nba_player_id = _key(row.get("person_id"))
+        nba_team_id = _key(row.get("team_id"))
         game_mapping = game_map.get(nba_game_id or "")
         player_mapping = player_map.get(nba_player_id or "")
+        team_mapping = team_map.get(nba_team_id or "")
         item: dict[str, Any] = {
             "nba_game_id": nba_game_id,
             "nba_player_id": nba_player_id,
-            "nba_team_id": _key(row.get("team_id")),
+            "nba_team_id": nba_team_id,
             "nba_minutes_raw": row.get("minutes"),
             "nba_points": row.get("points"),
             "nba_rebounds": row.get("rebounds_total"),
@@ -98,71 +104,97 @@ def audit_m60_minute_crosscheck(
         elif "target_id" not in player_mapping:
             item["comparison_status"] = "AMBIGUOUS_PLAYER_CROSSWALK"
             item["ambiguous_espn_athlete_ids"] = player_mapping.get("ambiguous_target_ids")
+        elif not team_mapping:
+            item["comparison_status"] = "NO_TEAM_CROSSWALK"
+        elif "target_id" not in team_mapping:
+            item["comparison_status"] = "AMBIGUOUS_TEAM_CROSSWALK"
+            item["ambiguous_espn_team_ids"] = team_mapping.get("ambiguous_target_ids")
         else:
             espn_game_id = game_mapping["target_id"]
             espn_athlete_id = player_mapping["target_id"]
+            expected_espn_team_id = team_mapping["target_id"]
+            player_crosswalk_team_ids = sorted({
+                _key(r.get("espn_team_id")) for r in player_mapping["crosswalk_rows"]
+                if _key(r.get("espn_team_id")) is not None
+            })
             item.update({
                 "espn_game_id": espn_game_id,
                 "espn_athlete_id": espn_athlete_id,
+                "expected_espn_team_id_from_team_crosswalk": expected_espn_team_id,
+                "player_crosswalk_espn_team_ids": player_crosswalk_team_ids,
                 "schedule_crosswalk_match_methods": game_mapping["match_methods"],
                 "schedule_crosswalk_match_confidences": game_mapping["match_confidences"],
                 "player_crosswalk_match_methods": player_mapping["match_methods"],
                 "player_crosswalk_match_confidences": player_mapping["match_confidences"],
+                "team_crosswalk_match_methods": team_mapping["match_methods"],
+                "team_crosswalk_match_confidences": team_mapping["match_confidences"],
             })
-            candidates = espn_index.get((espn_game_id, espn_athlete_id), [])
-            if not candidates:
-                item["comparison_status"] = "NO_ESPN_PLAYER_BOX_ROW"
-            elif len(candidates) > 1:
-                item["comparison_status"] = "DUPLICATE_ESPN_PLAYER_BOX_ROWS"
-                item["espn_candidate_row_count"] = len(candidates)
+            if player_crosswalk_team_ids != [expected_espn_team_id]:
+                item["identity_crosscheck_status"] = "PLAYER_VS_TEAM_CROSSWALK_DISAGREEMENT"
+                item["comparison_status"] = "PLAYER_TEAM_CROSSWALK_DISAGREEMENT"
             else:
-                source = candidates[0]
-                try:
-                    espn_minutes = float(source.get("minutes"))
-                except (TypeError, ValueError):
-                    espn_minutes = None
-                item.update({
-                    "espn_minutes": espn_minutes,
-                    "espn_did_not_play": source.get("did_not_play"),
-                    "espn_reason": source.get("reason"),
-                    "espn_points": source.get("points"),
-                    "espn_rebounds": source.get("rebounds"),
-                    "espn_assists": source.get("assists"),
-                    "espn_steals": source.get("steals"),
-                    "espn_blocks": source.get("blocks"),
-                    "espn_3pm": source.get("three_point_field_goals_made"),
-                    "espn_3pa": source.get("three_point_field_goals_attempted"),
-                })
-                try:
-                    raw_minutes = str(row.get("minutes")).strip()
-                    minute_part, second_part = raw_minutes.split(":", 1)
-                    nba_rounded_candidate = float(minute_part) + 1.0 if second_part == "60" else None
-                except (TypeError, ValueError):
-                    nba_rounded_candidate = None
-                item["nba_minutes_if_rounded_up_candidate"] = nba_rounded_candidate
-                if espn_minutes is None:
-                    item["comparison_status"] = "ESPN_MINUTES_MISSING_OR_INVALID"
-                elif nba_rounded_candidate is not None and abs(espn_minutes - nba_rounded_candidate) <= 0.01:
-                    item["comparison_status"] = "ESPN_MATCHES_ROUNDED_UP_CANDIDATE"
+                candidates = espn_index.get((espn_game_id, espn_athlete_id), [])
+                if not candidates:
+                    item["comparison_status"] = "NO_ESPN_PLAYER_BOX_ROW"
+                elif len(candidates) > 1:
+                    item["comparison_status"] = "DUPLICATE_ESPN_PLAYER_BOX_ROWS"
+                    item["espn_candidate_row_count"] = len(candidates)
                 else:
-                    item["comparison_status"] = "MINUTES_DISAGREEMENT_REQUIRES_REVIEW"
+                    source = candidates[0]
+                    espn_team_id = _key(source.get("team_id"))
+                    item["espn_team_id"] = espn_team_id
+                    if espn_team_id != expected_espn_team_id:
+                        item["identity_crosscheck_status"] = "ESPN_BOX_TEAM_ID_DISAGREES"
+                        item["comparison_status"] = "ESPN_BOX_TEAM_ID_DISAGREEMENT"
+                    else:
+                        item["identity_crosscheck_status"] = "TEAM_ID_CROSSCHECK_PASSED"
+                        try:
+                            espn_minutes = float(source.get("minutes"))
+                        except (TypeError, ValueError):
+                            espn_minutes = None
+                        item.update({
+                            "espn_minutes": espn_minutes,
+                            "espn_did_not_play": source.get("did_not_play"),
+                            "espn_reason": source.get("reason"),
+                            "espn_points": source.get("points"),
+                            "espn_rebounds": source.get("rebounds"),
+                            "espn_assists": source.get("assists"),
+                            "espn_steals": source.get("steals"),
+                            "espn_blocks": source.get("blocks"),
+                            "espn_3pm": source.get("three_point_field_goals_made"),
+                            "espn_3pa": source.get("three_point_field_goals_attempted"),
+                        })
+                        try:
+                            minute_part, second_part = str(row.get("minutes")).strip().split(":", 1)
+                            rounded_candidate = float(minute_part) + 1.0 if second_part == "60" else None
+                        except (TypeError, ValueError):
+                            rounded_candidate = None
+                        item["nba_minutes_if_rounded_up_candidate"] = rounded_candidate
+                        if espn_minutes is None:
+                            item["comparison_status"] = "ESPN_MINUTES_MISSING_OR_INVALID"
+                        elif rounded_candidate is not None and abs(espn_minutes - rounded_candidate) <= 0.01:
+                            item["comparison_status"] = "ESPN_MATCHES_ROUNDED_UP_CANDIDATE"
+                        else:
+                            item["comparison_status"] = "MINUTES_DISAGREEMENT_REQUIRES_REVIEW"
 
-                for nba_field, espn_field, label in (
-                    ("points", "points", "points"),
-                    ("rebounds_total", "rebounds", "rebounds"),
-                    ("assists", "assists", "assists"),
-                    ("steals", "steals", "steals"),
-                    ("blocks", "blocks", "blocks"),
-                    ("three_pointers_made", "three_point_field_goals_made", "3pm"),
-                    ("three_pointers_attempted", "three_point_field_goals_attempted", "3pa"),
-                ):
-                    left, right = row.get(nba_field), source.get(espn_field)
-                    item[label + "_match"] = (
-                        None if left in (None, "") or right in (None, "")
-                        else str(left) == str(right)
-                    )
+                        for nba_field, espn_field, label in (
+                            ("points", "points", "points"),
+                            ("rebounds_total", "rebounds", "rebounds"),
+                            ("assists", "assists", "assists"),
+                            ("steals", "steals", "steals"),
+                            ("blocks", "blocks", "blocks"),
+                            ("three_pointers_made", "three_point_field_goals_made", "3pm"),
+                            ("three_pointers_attempted", "three_point_field_goals_attempted", "3pa"),
+                        ):
+                            left, right = row.get(nba_field), source.get(espn_field)
+                            item[label + "_match"] = (
+                                None if left in (None, "") or right in (None, "")
+                                else str(left) == str(right)
+                            )
 
         outcome_counts[item["comparison_status"]] += 1
+        if item.get("identity_crosscheck_status"):
+            identity_counts[item["identity_crosscheck_status"]] += 1
         comparisons.append(item)
 
     return {
@@ -172,11 +204,14 @@ def audit_m60_minute_crosscheck(
         "espn_season_rows_loaded": len(espn),
         "schedule_crosswalk_rows": len(schedules),
         "player_crosswalk_rows": len(players),
+        "team_crosswalk_rows": len(teams),
         "unique_game_crosswalk_keys": len(game_map),
         "unique_player_crosswalk_keys": len(player_map),
+        "unique_team_crosswalk_keys": len(team_map),
         "espn_player_game_keys": len(espn_index),
+        "identity_crosscheck_counts": dict(sorted(identity_counts.items())),
         "outcome_counts": dict(sorted(outcome_counts.items())),
         "comparisons": comparisons,
-        "join_policy": "EXACT_NBA_ID_TO_ESPN_ID_CROSSWALKS_ONLY_NO_NAME_MATCHING",
+        "join_policy": "EXACT_NBA_ID_TO_ESPN_ID_CROSSWALKS_WITH_TEAM_ID_CORROBORATION_NO_NAME_JOIN",
         "source_policy": "PRESERVE_BOTH_SOURCES_NO_AUTOMATIC_WINNER_NO_VALUE_REWRITE",
     }
