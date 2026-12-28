@@ -117,6 +117,20 @@ class FullSeasonPlayerReconciliationTests(unittest.TestCase):
         )
         self.assertEqual(len(result["minute_precision_diagnostics"]["mismatch_samples"]), 1)
 
+    def test_name_order_player_crosswalk_is_explicitly_flagged_for_review(self):
+        players = [dict(self.players[0], match_method="name_order")]
+        result = self.audit(players=players)
+        self.assertEqual(result["matched_exact_id_and_team_rows"], 1)
+        self.assertEqual(result["player_crosswalk_audit"]["ambiguous_source_key_count"], 0)
+        self.assertEqual(result["player_crosswalk_review_samples"][0]["match_method"], "name_order")
+
+    def test_invalid_crosswalk_confidence_is_reported_without_crashing(self):
+        players = [dict(self.players[0], match_confidence="not-a-number")]
+        result = self.audit(players=players)
+        self.assertEqual(result["player_crosswalk_audit"]["invalid_match_confidence_rows"], [0])
+        self.assertEqual(result["player_crosswalk_confidence_counts"]["INVALID"], 1)
+        self.assertEqual(result["player_crosswalk_review_samples"][0]["match_confidence"], "not-a-number")
+
     def test_missing_player_crosswalk_is_not_replaced_by_name_join(self):
         result = self.audit(players=[])
         self.assertEqual(result["unmatched_or_ambiguous_counts"]["NO_PLAYER_CROSSWALK"], 1)
