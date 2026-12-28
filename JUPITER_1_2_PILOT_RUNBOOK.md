@@ -268,7 +268,7 @@ The Q4 03:29 event is represented in both feeds. NBA Stats contains one addition
 The conflict is now registered in `data/jupiter_1_2_source_conflicts.json`, with schema `schemas/jupiter_source_conflict.schema.json`. Both source values remain intact; no canonical value or normalization override is applied.
 
 Latest PBP run: https://github.com/sheed93/nba-totals-lab/actions/runs/52351424927
-Regression tests: 256 passed in run https://github.com/sheed93/nba-totals-lab/actions/runs/52351708252
+Regression tests: 260 passed in run https://github.com/sheed93/nba-totals-lab/actions/runs/52352783562
 
 Raw PBP and boxscore archives are still ephemeral CI-only. The committed conflict ledger stores evidence metadata, not the bulk Parquet payloads.
 
