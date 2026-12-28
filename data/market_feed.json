@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "generated_at": "2026-12-28T13:24:54.726919+00:00",
+  "generated_at": "2026-12-28T13:26:07.371202+00:00",
   "timezone": "UTC",
   "sources": {
     "espn": {
@@ -17,7 +17,7 @@
     "team_stats": {
       "status": "connected",
       "teams": 30,
-      "cache_refreshed": true
+      "cache_refreshed": false
     }
   },
   "games": [
@@ -17892,7 +17892,7 @@
     }
   },
   "backtest": {
-    "generated_at": "2026-12-28T13:25:04.864001+00:00",
+    "generated_at": "2026-12-28T13:26:09.118749+00:00",
     "status": "calibration",
     "sample_size": 0,
     "edge_thresholds": {
