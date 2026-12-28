@@ -145,14 +145,14 @@ class ESPNTeamStealsCrosscheckTests(unittest.TestCase):
     def setUp(self):
         self.m60 = [{"game_id": "g1", "team_id": "1", "minutes": "13:60"}]
         self.nba_players = [
-            {"game_id": "g1", "team_id": "1", "person_id": "p1", "steals": 2},
-            {"game_id": "g1", "team_id": "1", "person_id": "p2", "steals": 3},
-            {"game_id": "g1", "team_id": "2", "person_id": "p3", "steals": 1},
+            {"game_id": "g1", "team_id": "1", "person_id": "p1", "minutes": "10:00", "comment": "", "steals": 2},
+            {"game_id": "g1", "team_id": "1", "person_id": "p2", "minutes": "20:00", "comment": "", "steals": 3},
+            {"game_id": "g1", "team_id": "2", "person_id": "p3", "minutes": "15:00", "comment": "", "steals": 1},
         ]
         self.espn_players = [
-            {"season": 2025, "game_id": "e1", "team_id": "101", "athlete_id": "a1", "steals": 2},
-            {"season": 2025, "game_id": "e1", "team_id": "101", "athlete_id": "a2", "steals": 3},
-            {"season": 2025, "game_id": "e1", "team_id": "202", "athlete_id": "a3", "steals": 1},
+            {"season": 2025, "game_id": "e1", "team_id": "101", "athlete_id": "a1", "minutes": 10.0, "did_not_play": false, "steals": 2},
+            {"season": 2025, "game_id": "e1", "team_id": "101", "athlete_id": "a2", "minutes": 20.0, "did_not_play": false, "steals": 3},
+            {"season": 2025, "game_id": "e1", "team_id": "202", "athlete_id": "a3", "minutes": 15.0, "did_not_play": false, "steals": 1},
         ]
         self.nba_teams = [
             {"game_id": "g1", "team_id": "1", "steals": 5},
@@ -251,6 +251,39 @@ class ESPNTeamStealsCrosscheckTests(unittest.TestCase):
         first = next(row for row in result["comparisons"] if row["nba_team_id"] == "1")
         self.assertIsNone(first["espn_player_sum_steals"])
         self.assertEqual(first["espn_player_rows_missing_steals"], 1)
+        self.assertEqual(first["status"], "PLAYER_STEALS_SUM_INCOMPLETE")
+
+    def test_explicit_dnp_rows_with_null_steals_are_excluded(self):
+        nba_rows = self.nba_players + [{
+            "game_id": "g1", "team_id": "1", "person_id": "dnp",
+            "minutes": "", "comment": "DNP - Coach's Decision", "steals": None,
+        }]
+        espn_rows = self.espn_players + [{
+            "season": 2025, "game_id": "e1", "team_id": "101", "athlete_id": "dnp",
+            "minutes": 0.0, "did_not_play": True, "steals": None,
+        }]
+        result = self.audit(nba_player_rows=nba_rows, espn_player_rows=espn_rows)
+        first = next(row for row in result["comparisons"] if row["nba_team_id"] == "1")
+        self.assertEqual(first["nba_excluded_nonparticipation_rows"], 1)
+        self.assertEqual(first["espn_excluded_nonparticipation_rows"], 1)
+        self.assertEqual(first["status"], "TEAM_STEALS_AND_PLAYER_SUMS_RECONCILED")
+
+    def test_unknown_participation_blocks_team_sum(self):
+        rows = [dict(row) for row in self.espn_players]
+        rows[0]["minutes"] = None
+        rows[0]["did_not_play"] = None
+        result = self.audit(espn_player_rows=rows)
+        first = next(row for row in result["comparisons"] if row["nba_team_id"] == "1")
+        self.assertIsNone(first["espn_player_sum_steals"])
+        self.assertEqual(first["espn_unknown_participation_rows"], 1)
+        self.assertEqual(first["status"], "PLAYER_STEALS_SUM_INCOMPLETE")
+
+    def test_dnp_with_positive_minutes_is_a_participation_conflict(self):
+        rows = [dict(row) for row in self.espn_players]
+        rows[0]["did_not_play"] = True
+        result = self.audit(espn_player_rows=rows)
+        first = next(row for row in result["comparisons"] if row["nba_team_id"] == "1")
+        self.assertEqual(first["espn_participation_conflicts"], 1)
         self.assertEqual(first["status"], "PLAYER_STEALS_SUM_INCOMPLETE")
 
     def test_team_steals_source_conflict_is_preserved(self):
