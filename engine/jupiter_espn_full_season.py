@@ -132,12 +132,13 @@ def audit_full_season_player_boxscores(
     m60_round_up_mismatch = 0
     matched_rows = 0
     duplicate_nba_keys = Counter()
-    nba_seen = Counter()
 
     for row in nba:
         game, player, team = _id(row.get("game_id")), _id(row.get("person_id")), _id(row.get("team_id"))
         key = (game, player, team)
-        nba_seen[key] += 1
+        if not game or not player or not team:
+            counts["NBA_PLAYER_ROW_MISSING_ID"] += 1
+            continue
         if nba_key_counts[key] > 1:
             duplicate_nba_keys[key] += 1
             counts["DUPLICATE_NBA_PLAYER_GAME_TEAM_KEY"] += 1
