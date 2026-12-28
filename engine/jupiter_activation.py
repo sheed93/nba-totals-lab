@@ -35,8 +35,9 @@ def build_data_readiness_report(*, archive_audit: Mapping[str, Any], source_cove
         "immutable_raw_payloads_present": raw_count > 0, "ingestion_batches_present": batch_count > 0,
         "player_game_facts_present": player_count > 0, "team_game_scores_present": score_count > 0,
         "schedule_observations_present": schedule_count > 0,
-        "schedule_denominator_verified": bool(schedule_coverage and schedule_coverage.get("expected_game_count") is not None
-            and schedule_coverage.get("denominator_basis") == "VERIFIED_PROVIDER_SCHEDULE"),
+        "schedule_denominator_verified": bool(schedule_coverage and schedule_coverage.get("expected_games") is not None
+            and schedule_coverage.get("denominator_basis") == "LATEST_POINT_IN_TIME_OBSERVATION_FROM_EXPLICIT_SCHEDULE_PROVIDER"
+            and schedule_coverage.get("status") == "MEASURED"),
         "required_resources_observed": all(r in observed_resources for r in REQUIRED_HISTORICAL_RESOURCES),
         "archive_integrity_ok": archive_audit.get("integrity") == "OK",
         "provider_conflicts_resolved": conflict_count == 0 if conflict_count is not None else False}
