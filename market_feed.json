@@ -1,0 +1,34 @@
+{
+  "schema_version": 3,
+  "generated_at": null,
+  "timezone": "UTC",
+  "sources": {
+    "espn": {
+      "status": "not_fetched"
+    },
+    "polymarket": {
+      "status": "not_fetched"
+    },
+    "team_stats": {
+      "status": "not_fetched"
+    }
+  },
+  "games": [],
+  "team_ratings": {},
+  "backtest": {
+    "status": "insufficient_historical_market_archive",
+    "sample_size": 0,
+    "model_mae": null,
+    "model_rmse": null,
+    "market_win_rate": null,
+    "theoretical_roi": null,
+    "calibration_curve": [],
+    "note": "ROI et win rate indisponibles sans archive historique des prix et des prédictions horodatées."
+  },
+  "model": {
+    "pregame_projection": "ESPN_boxscore_derived_last10",
+    "probability": "regulation_overtime_mixture_prior_not_empirically_calibrated",
+    "tier_status": "disabled_until_walk_forward_validation",
+    "note": "NEPTUNE starts with no synthetic games or team ratings. Model probabilities remain prior-based until sufficient chronological settlement data validates calibration."
+  }
+}

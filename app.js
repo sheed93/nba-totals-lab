@@ -1,0 +1,250 @@
+'use strict';
+const ESPN='https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard';
+const GAMMA='https://gamma-api.polymarket.com/markets?active=true&closed=false&limit=500&order=volume_24hr&ascending=false';
+const TRACK_KEY='ntl_apex_positions_v1', BANK_KEY='ntl_apex_bankroll_v1', BRIDGE_KEY='ntl_neptune_live_overrides_v1';
+let feed={games:[],sources:{}},games=[],positions=loadPositions(),deferredInstall=null,refreshBusy=false;
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>Number.isFinite(Number(n))?Number(n).toFixed(1):'—';
+function toast(s){const el=$('#toast');el.textContent=s;el.classList.remove('hidden');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.add('hidden'),2400)}
+function loadPositions(){try{return JSON.parse(localStorage.getItem(TRACK_KEY)||'[]')}catch{return []}}
+function persistPositions(){localStorage.setItem(TRACK_KEY,JSON.stringify(positions))}
+function status(g){return g.completed||g.state==='post'?'final':g.inProgress||g.state==='in'?'live':'upcoming'}
+function periodDuration(p){return p<=4?12:5}
+function clockSeconds(s){if(!s)return null;const m=String(s).match(/(\d+):(\d{2})/);return m?Number(m[1])*60+Number(m[2]):null}
+function liveCalc(g){
+ const total=Number(g.homeScore||0)+Number(g.awayScore||0),p=Number(g.period||0),remain=clockSeconds(g.displayClock);
+ if(!p||remain===null||status(g)!=='live')return null;
+ let elapsed=0;for(let i=1;i<p;i++)elapsed+=periodDuration(i)*60;
+ elapsed+=Math.max(0,periodDuration(p)*60-remain);
+ const regulation=48*60, overtime=p>4;
+ const totalDuration=regulation+(overtime?(p-4)*5*60:0);
+ if(elapsed<90)return {total,elapsed,projected:null,pace:null,signal:'Échantillon trop court'};
+ const projected=total/elapsed*totalDuration;
+ return {total,elapsed,projected,pace:total/elapsed*60,signal:overtime?'Overtime':'Rythme brut'};
+}
+function normalizeESPN(data){
+ return (data.events||[]).map(ev=>{
+  const c=ev.competitions?.[0],cs=c?.competitors||[],h=cs.find(x=>x.homeAway==='home'),a=cs.find(x=>x.homeAway==='away');
+  if(!h||!a)return null;const st=ev.status||{},typ=st.type||{};
+  return{id:String(ev.id),date:ev.date,homeCode:h.team?.abbreviation||'?',awayCode:a.team?.abbreviation||'?',homeName:h.team?.displayName||h.team?.name||'Home',awayName:a.team?.displayName||a.team?.name||'Away',homeScore:Number(h.score)||0,awayScore:Number(a.score)||0,state:typ.state||'pre',status:typ.shortDetail||typ.description||'À venir',period:st.period||st.periods?.current||0,displayClock:st.displayClock||null,completed:typ.state==='post',inProgress:typ.state==='in',marketLine:null,overProbability:null,marketName:null,marketUrl:null,volume:null,marketMatched:false};
+ }).filter(Boolean);
+}
+const ALIASES={ATL:['atlanta hawks','hawks'],BOS:['boston celtics','celtics'],BKN:['brooklyn nets','nets'],CHA:['charlotte hornets','hornets'],CHI:['chicago bulls','bulls'],CLE:['cleveland cavaliers','cavaliers'],DAL:['dallas mavericks','mavericks'],DEN:['denver nuggets','nuggets'],DET:['detroit pistons','pistons'],GSW:['golden state warriors','warriors'],HOU:['houston rockets','rockets'],IND:['indiana pacers','pacers'],LAC:['la clippers','los angeles clippers','clippers'],LAL:['los angeles lakers','lakers'],MEM:['memphis grizzlies','grizzlies'],MIA:['miami heat'],MIL:['milwaukee bucks','bucks'],MIN:['minnesota timberwolves','timberwolves'],NOP:['new orleans pelicans','pelicans'],NYK:['new york knicks','knicks'],OKC:['oklahoma city thunder','thunder'],ORL:['orlando magic'],PHI:['philadelphia 76ers','76ers'],PHX:['phoenix suns','suns'],POR:['portland trail blazers','trail blazers'],SAC:['sacramento kings','kings'],SAS:['san antonio spurs','spurs'],TOR:['toronto raptors','raptors'],UTA:['utah jazz'],WAS:['washington wizards','wizards']};
+function hasTeam(text,code){return (ALIASES[code]||[]).some(a=>text.toLowerCase().includes(a))}
+function parseArray(v){if(Array.isArray(v))return v;try{return JSON.parse(v||'[]')}catch{return []}}
+function attachMarkets(markets){
+ for(const g of games){
+  const matches=markets.filter(m=>{const q=(m.question||'')+' '+(m.slug||'');const l=q.toLowerCase();return hasTeam(l,g.homeCode)&&hasTeam(l,g.awayCode)&&/\b(total|over|under|points|o\/u)\b/.test(l)&&/(1\d{2}|2\d{2}|3\d{2})/.test(m.question||'')});
+  if(!matches.length)continue;
+  const m=matches.sort((a,b)=>Number(b.volume24hr||b.volume||0)-Number(a.volume24hr||a.volume||0))[0];
+  const q=m.question||'',lineMatch=q.match(/(?<!\d)(1\d{2}|2\d{2}|3\d{2}(?:\.5)?)(?!\d)/);
+  if(!lineMatch)continue;
+  g.marketLine=Number(lineMatch[1]);g.marketName=q;g.marketUrl=m.slug?'https://polymarket.com/event/'+m.slug:null;g.volume=Number(m.volume24hr||m.volume||0)||null;g.marketMatched=true;
+  const outs=parseArray(m.outcomes),prices=parseArray(m.outcomePrices);
+  if(outs.length===prices.length){const i=outs.findIndex(x=>String(x).toLowerCase()==='over');if(i>=0&&Number.isFinite(Number(prices[i])))g.overProbability=Number(prices[i])*100;}
+ }
+}
+async function fetchJSON(url,timeout=8000){const c=new AbortController(),t=setTimeout(()=>c.abort(),timeout);try{const r=await fetch(url,{cache:'no-store',signal:c.signal});if(!r.ok)throw Error('HTTP '+r.status);return await r.json()}finally{clearTimeout(t)}}
+
+async function refreshAudit(){
+ try{
+  const r=await fetchJSON('data/backtest_report.json?t='+Date.now(),8000);
+  const ready=r.readiness||{};
+  const set=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value};
+  set('btSample',r.sample_size??0);set('btWin',r.market_win_rate==null?'—':fmt(r.market_win_rate)+'%');set('btRoi',r.theoretical_roi==null?'—':fmt(r.theoretical_roi)+'%');
+  set('btNote',r.note||'Rapport de calibration disponible.');
+  set('ledgerProgress',`${ready.settled_matches??r.settled_matches??0} / ${ready.required_matches??20} matchs réglés`);
+  set('ledgerStatus',ready.ready?'VALIDATION STATISTIQUE':'MODE CALIBRATION');
+  const bar=document.getElementById('ledgerProgressBar');if(bar)bar.style.width=`${Math.max(0,Math.min(100,Number(ready.progress_pct)||0))}%`;
+  set('ledgerMae',r.model_mae==null?'—':fmt(r.model_mae));set('ledgerBias',r.mean_bias==null?'—':fmt(r.mean_bias));set('ledgerClv',r.clv_mean==null?'—':fmt(r.clv_mean));
+  set('ledgerBrier',r.brier_score==null?'—':fmt(r.brier_score));set('ledgerRoi',r.flat_roi_pct==null?'—':fmt(r.flat_roi_pct)+'%');
+  set('ledgerQuarterRoi',r.quarter_kelly_roi_pct==null?'—':fmt(r.quarter_kelly_roi_pct)+'%');set('ledgerSigma',r.sigma_shrunk==null?'—':fmt(r.sigma_shrunk));
+  const body=document.getElementById('ledgerRows');
+  if(body){const rows=Array.isArray(r.recent_ledger)?r.recent_ledger:[];body.innerHTML=rows.length?rows.map(x=>`<tr><td>${esc((x.home||'')+' – '+(x.away||''))}</td><td>${fmt(x.projected_total)}</td><td>${fmt(x.market_line)}</td><td>${fmt(x.actual_total)}</td><td>${fmt(x.absolute_error)}</td><td>${x.clv_points==null?'—':fmt(x.clv_points)}</td><td>${esc(x.result||'—')}</td></tr>`).join(''):'<tr><td colspan="7">Aucun règlement archivé.</td></tr>'}
+  set('ledgerNote',r.note||'Ledger append-only synchronisé depuis le dépôt.');
+ }catch(err){console.warn('Audit report unavailable',err)}
+}
+async function refresh(){
+ if(refreshBusy)return;refreshBusy=true;let eOK=false,pOK=false;
+ try{const j=await fetchJSON('data/market_feed.json');if(Array.isArray(j.games)){feed=j;games=j.games.map(g=>({...g}));pOK=feed.sources?.polymarket?.status==='connected';eOK=feed.sources?.espn?.status==='connected';}}
+ catch(err){console.warn('Snapshot unavailable',err)}
+ try{const j=await fetchJSON(ESPN);const fresh=normalizeESPN(j);if(fresh.length){const old=new Map(games.map(g=>[g.id,g]));games=fresh.map(g=>({...g,...(old.get(g.id)||{}),...g,marketLine:old.get(g.id)?.marketLine??null,overProbability:old.get(g.id)?.overProbability??null,marketName:old.get(g.id)?.marketName??null,marketUrl:old.get(g.id)?.marketUrl??null,volume:old.get(g.id)?.volume??null,marketMatched:old.get(g.id)?.marketMatched??false}));eOK=true;}}
+ catch(err){console.warn('ESPN direct refresh failed; keeping snapshot',err)}
+ try{const j=await fetchJSON(GAMMA,7000);if(Array.isArray(j)){attachMarkets(j);pOK=true;}}
+ catch(err){
+  // CORS/network fallback: fetch a fresh same-origin snapshot without blocking the UI.
+  try{
+   const snap=await fetchJSON('data/market_feed.json?t='+Date.now(),8000);
+   if(Array.isArray(snap.games)){
+    feed=snap;
+    const byId=new Map(snap.games.map(x=>[String(x.id),x]));
+    games=games.map(g=>{const cached=byId.get(String(g.id));return cached?{...g,marketLine:cached.marketLine??g.marketLine,overProbability:cached.overProbability??g.overProbability,marketName:cached.marketName??g.marketName,marketUrl:cached.marketUrl??g.marketUrl,volume:cached.volume??g.volume,marketMatched:cached.marketMatched??g.marketMatched}:g});
+   }
+  }catch(fallbackError){console.warn('Market snapshot fallback unavailable',fallbackError)}
+  console.info('Polymarket direct feed unavailable; same-origin snapshot retained.');
+ }
+ await refreshAudit();
+ settlePositions();render();
+ const dot=$('#connectionDot'),label=$('#connectionLabel');dot.className=eOK?'live':(pOK?'':'down');label.textContent=eOK?(pOK?'ESPN + POLYMARKET':'ESPN LIVE · MARKET FALLBACK'):(pOK?'POLYMARKET · ESPN FALLBACK':'OFFLINE / SNAPSHOT');
+ $('#lastUpdate').textContent='LAST SYNC '+new Date().toLocaleTimeString('fr-CH',{timeZone:'Europe/Zurich'});
+ $('#espnStatus').textContent=eOK?'Connected / fallback':'Unavailable';$('#polyStatus').textContent=pOK?'Connected / fallback':'Unavailable';
+ $('#feedTimestamp').textContent=feed.generated_at?new Date(feed.generated_at).toLocaleString('fr-CH',{timeZone:'Europe/Zurich'}):'Client refresh '+new Date().toLocaleTimeString('fr-CH',{timeZone:'Europe/Zurich'});
+ refreshBusy=false;
+}
+
+// LIVE_INTEL_BRIDGE: external context is local-only and never treated as verified source data.
+function loadBridge(){try{const v=JSON.parse(localStorage.getItem(BRIDGE_KEY)||'{}');return v&&typeof v==='object'?v:{}}catch{return {}}}
+let bridgeOverrides=loadBridge();
+function finiteOrNull(v){if(v===null||v===undefined||v==='')return null;const n=Number(v);return Number.isFinite(n)?n:null}
+function parseBridgePayload(raw){
+ if(String(raw).length>8000)throw Error('Le contexte dépasse 8 Ko.');
+ if(!window.NTLBridgeCore)throw Error('Module Live Bridge indisponible.');
+ const checked=window.NTLBridgeCore.validate(raw,games.map(g=>g.id),Date.now());
+ return {...checked.payload,stale:checked.stale,age_minutes:checked.age_minutes,
+  timestamp_utc:checked.payload.timestamp_utc||new Date().toISOString(),
+  source_note:checked.payload.source_note||'Source externe non précisée',
+  origin:'EXTERNAL_AI_UNVERIFIED'};
+}
+function normalCdf(z){const x=Math.abs(z),t=1/(1+0.2316419*x),d=0.3989422804014327*Math.exp(-x*x/2),p=1-d*t*(0.319381530+t*(-0.356563782+t*(1.781477937+t*(-1.821255978+t*1.330274429))));return z>=0?p:1-p}
+function effectiveGame(g){
+ const o=bridgeOverrides[g.id];if(!o)return g;
+ const out={...g,marketLine:o.live_market_line??g.marketLine,liveOverAsk:o.live_over_ask??null,bridgeOverride:o};
+ if(g.model?.available&&Number.isFinite(Number(g.model.projected_total))){
+  const projected=Number(g.model.projected_total)+(o.injury_impact_pts||0);
+  const line=out.marketLine;
+  const sigma=Number(g.model.predictive_std)||18.5;
+  out.baseModel={...g.model};
+  const pOt=Number.isFinite(Number(g.model.p_ot))?Number(g.model.p_ot):0.06;
+  out.model={...g.model,projected_total:projected,edge_points:line===null?null:projected-line,
+   over_probability_normal_pct:line===null?null:window.NTLBridgeCore.mixtureOverProbability(projected,line,sigma,pOt)*100,
+   probability_status:'EXTERNAL_OVERRIDE_OT_MIXTURE_PRIOR_NOT_EMPIRICALLY_CALIBRATED'};
+ }
+ return out;
+}
+function renderBridgeOverrides(){
+ const root=$('#bridgeOverrides');if(!root)return;
+ const vals=Object.values(bridgeOverrides);
+ root.innerHTML=vals.length?vals.map(o=>`<article class="bridge-item"><b>${esc(o.game_id)} · ${esc(o.source_note)}</b><small>${esc(o.timestamp_utc)} · Impact ${o.injury_impact_pts??'—'} pts · Ligne ${o.live_market_line??'—'} · OVER ask ${o.live_over_ask??'—'}</small><span class="bridge-tag">EXTERNAL / UNVERIFIED</span></article>`).join(''):'<div class="empty">Aucun override actif.</div>';
+}
+function applyBridge(){
+ try{
+  const o=parseBridgePayload($('#bridgeInput').value);
+  const game=games.find(g=>g.id===o.game_id);
+  if(!game)throw Error('game_id inconnu dans le flux actuel. Vérifie le scoreboard et réessaie.');
+  bridgeOverrides[o.game_id]=o;localStorage.setItem(BRIDGE_KEY,JSON.stringify(bridgeOverrides));
+  $('#bridgeStatus').textContent=`Contexte appliqué à ${game.awayName} @ ${game.homeName}. ${o.stale?'ATTENTION : horodatage ancien ou futur. ':''}Ajustements locaux, non vérifiés et non calibrés.`;
+  renderBridgeOverrides();render();toast('Contexte externe appliqué localement.');
+ }catch(e){$('#bridgeStatus').textContent='Erreur : '+e.message;toast('Contexte non appliqué.')}
+}
+async function copyLiveState(){
+ const payload={schema:'ntl.live-bridge.export.v1',exported_at_utc:new Date().toISOString(),timezone:'Europe/Zurich',data_status:'OBSERVED_FEED_PLUS_UNVERIFIED_EXTERNAL_OVERRIDES',games:games.map(g=>{const x=effectiveGame(g);return{game_id:x.id,away:x.awayName,home:x.homeName,start_utc:x.date,state:status(x),score:{away:x.awayScore,home:x.homeScore},market:{line:x.marketLine,over_price:x.overProbability===null?null:x.overProbability/100,matched:x.marketMatched===true},model:{projected_total:x.model?.projected_total??null,over_probability_pct:x.model?.over_probability_normal_pct??null,edge_points:x.model?.edge_points??null,status:x.model?.probability_status??'unavailable'},external_override:x.bridgeOverride??null}}),open_positions:positions.filter(p=>p.result==='open').map(p=>({game_id:p.id,selection:p.selection,stake:p.stake??null,entry_price:p.entryPrice??null}))};
+ const text=JSON.stringify(payload,null,2);
+ try{if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(text)}else{const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove()}toast('État copié pour Live Cockpit AI.')}catch{download('nba-totals-live-bridge.json',text,'application/json');toast('Clipboard indisponible : export JSON téléchargé.')}
+}
+const applyBridgeBtn=$('#bridgeApply');if(applyBridgeBtn)applyBridgeBtn.addEventListener('click',applyBridge);
+const clearBridgeBtn=$('#bridgeClear');if(clearBridgeBtn)clearBridgeBtn.addEventListener('click',()=>{if(!confirm('Effacer tous les contextes externes locaux ?'))return;bridgeOverrides={};localStorage.removeItem(BRIDGE_KEY);renderBridgeOverrides();render();$('#bridgeStatus').textContent='Overrides effacés.'});
+const copyStateBtn=$('#copyLiveState');if(copyStateBtn)copyStateBtn.addEventListener('click',copyLiveState);
+function marketCard(g){
+ g=effectiveGame(g);
+ const s=status(g),live=liveCalc(g),p=g.overProbability,tracked=positions.some(x=>x.id===g.id);
+ return `<article class="market-card"><div class="market-top"><span>${esc(new Date(g.date).toLocaleString('fr-CH',{timeZone:'Europe/Zurich',day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}))}</span><span class="status ${s}">${s==='live'?'🔴 LIVE':s==='final'?'FINAL':'SCHEDULED'}</span></div>
+ <div class="teams"><div class="team"><div class="team-logo">${esc(g.awayCode)}</div><div class="team-name">${esc(g.awayName)}</div></div><span class="versus">@</span><div class="team"><div class="team-logo">${esc(g.homeCode)}</div><div class="team-name">${esc(g.homeName)}</div></div></div>
+ <div class="metrics"><div class="metric"><span>SCORE</span><b>${s==='upcoming'?'—':`${g.awayScore} : ${g.homeScore}`}</b></div><div class="metric"><span>MARKET TOTAL</span><b>${g.marketLine??'—'}</b></div><div class="metric"><span>LIVE PACE PROJ.</span><b class="${live?.projected?'mint':'muted'}">${live?.projected?fmt(live.projected):'—'}</b></div></div>
+ <div class="metrics model-metrics"><div class="metric"><span>${g.bridgeOverride?'BASE MODEL':'MODEL TOTAL'}</span><b>${(g.baseModel||g.model)?.available?fmt((g.baseModel||g.model).projected_total):'—'}</b></div><div class="metric"><span>${g.bridgeOverride?'LIVE-ADJUSTED':'MODEL P(OVER)'}</span><b>${g.bridgeOverride?fmt(g.model.projected_total):g.model?.over_probability_normal_pct!=null?fmt(g.model.over_probability_normal_pct)+'%':'—'}</b></div><div class="metric"><span>${g.bridgeOverride?'ADJUSTED P(OVER)':'MARKET P(OVER)'}</span><b>${g.bridgeOverride&&g.model?.over_probability_normal_pct!=null?fmt(g.model.over_probability_normal_pct)+'%':p==null?'—':fmt(p)+'%'}</b></div></div>
+ <div class="model-note">${g.bridgeOverride?`<span class="bridge-tag">LIVE BRIDGE · NON VÉRIFIÉ${g.liveOverAsk!=null?' · ASK '+fmt(g.liveOverAsk*100)+'%':''}</span> `:''}${g.model?.available?`Expected pace ${fmt(g.model.expected_pace)} · P(OT) ${g.model.p_ot!=null?fmt(g.model.p_ot*100)+'%':'6.0% prior'} · Edge ${g.model.edge_points>0?'+':''}${fmt(g.model.edge_points)} pts · <span class="tag">${esc(g.model.tier||"MODE CALIBRATION")}</span>`:'Projection indisponible : '+esc(g.model?.reason||'stats insuffisantes')}</div>
+ <div class="binary"><div class="binary-side over"><b class="mint">OVER · ${p===null||p===undefined?'—':Math.round(p)+'%'}</b><span>${p===null||p===undefined?'Prix non disponible':'Prix implicite Gamma'}</span><div class="prob-bar"><i style="width:${p??0}%"></i></div></div><div class="binary-side under"><b class="coral">UNDER · ${p===null||p===undefined?'—':Math.round(100-p)+'%'}</b><span>${p===null||p===undefined?'Prix non disponible':'Prix implicite complémentaire'}</span><div class="prob-bar"><i style="width:${p===null||p===undefined?0:100-p}%"></i></div></div></div>
+ <div class="market-actions"><button class="track-btn ${tracked?'on':''}" data-track="${esc(g.id)}">${tracked?'✓ Suivi actif':'＋ Suivre le match'}</button>${g.marketUrl?`<a class="market-link" href="${esc(g.marketUrl)}" target="_blank" rel="noopener">Open market ↗</a>`:'<span class="market-link">No verified market match</span>'}${g.bridgeOverride&&g.model?.over_probability_normal_pct!=null?`<button class="market-link" data-bridge-kelly="${esc(g.id)}">Simuler Kelly* ↗</button>`:''}</div></article>`;
+}
+function liveCard(g){
+ const l=liveCalc(g),diff=l?.projected!==null&&g.marketLine!==null?l.projected-g.marketLine:null,alert=diff===null?'Rythme disponible, marché total non identifié':Math.abs(diff)>8?(diff>0?'Rythme nettement au-dessus de la ligne':'Rythme nettement sous la ligne'):'Rythme proche de la ligne';
+ return `<article class="live-card"><div class="live-head"><span>${esc(g.awayCode)} @ ${esc(g.homeCode)}</span><span class="live-badge">● LIVE ${esc(g.status||'IN PLAY')}</span></div><div class="live-main"><div class="live-team">${esc(g.awayName)}<b>${g.awayScore}</b></div><div class="live-score">${g.awayScore} : ${g.homeScore}</div><div class="live-team right">${esc(g.homeName)}<b>${g.homeScore}</b></div></div><div class="live-metrics"><div class="live-metric"><span>PERIOD / CLOCK</span><b>${g.period?`Q${g.period} ${esc(g.displayClock||'')}`:'—'}</b></div><div class="live-metric"><span>RAW FINAL PACE</span><b>${l?.projected?fmt(l.projected):'Calcul indisponible'}</b></div><div class="live-metric"><span>MARKET LINE</span><b>${g.marketLine??'—'}</b></div></div><div class="pace-alert ${diff!==null&&Math.abs(diff)>8?'hot':''}">${esc(alert)}${diff!==null?' · '+(diff>0?'+':'')+fmt(diff)+' pts':''}</div></article>`;
+}
+function render(){
+ const live=games.filter(g=>status(g)==='live'),matched=games.filter(g=>g.marketMatched);
+ $('#liveCount').textContent=live.length;$('#marketCount').textContent=matched.length;$('#trackCount').textContent=positions.length;
+ $('#statLive').textContent=live.length;$('#statMarkets').textContent=matched.length;$('#statTracked').textContent=positions.length;
+ const settled=positions.filter(p=>p.result==='won'||p.result==='lost'),wins=settled.filter(p=>p.result==='won').length;
+ const roi=settled.reduce((s,p)=>s+(Number(p.pnl)||0),0);$('#statRoi').textContent=settled.length?fmt(roi)+' CHF':'—';
+ const top=[...games].filter(g=>g.marketMatched).sort((a,b)=>(b.volume||0)-(a.volume||0)).slice(0,4);
+ $('#topMarkets').innerHTML=top.length?top.map(marketCard).join(''):'<div class="empty">Aucun marché de total vérifié n’a été apparié. Aucun prix ou edge n’est inventé.</div>';
+ $('#overviewLive').innerHTML=live.length?live.map(liveCard).join(''):'<div class="empty">Aucun match en cours à cet instant.</div>';
+ $('#liveGames').innerHTML=live.length?live.map(liveCard).join(''):'<div class="empty">Aucun match en cours. Le radar se met à jour automatiquement toutes les 30 secondes lorsque cette page reste active.</div>';
+ const bt=feed.backtest||{};if($('#btSample')){$('#btSample').textContent=bt.sample_size??0;$('#btWin').textContent=bt.market_win_rate==null?'—':fmt(bt.market_win_rate)+'%';$('#btRoi').textContent=bt.theoretical_roi==null?'—':fmt(bt.theoretical_roi)+'%';$('#btNote').textContent=bt.note||'Rapport de backtest indisponible.';}
+ renderBoard();renderPortfolio();renderOmegaAudit(bt);renderBridgeOverrides();
+}
+
+function renderOmegaAudit(bt){
+ const r=bt.readiness||{},n=Number(bt.settled_matches??bt.sample_size??0),pct=Math.min(100,n/20*100);
+ const put=(id,v)=>{const el=$(id);if(el)el.textContent=v};
+ put('#ledgerProgress',`${n} / 20 matchs réglés`);put('#ledgerStatus',r.ready?'VALIDATION ACTIVE':'MODE CALIBRATION');
+ const bar=$('#ledgerProgressBar');if(bar)bar.style.width=pct+'%';
+ put('#ledgerMae',bt.model_mae==null?'—':fmt(bt.model_mae));put('#ledgerBias',bt.mean_bias==null?'—':fmt(bt.mean_bias));
+ put('#ledgerClv',bt.clv_mean==null?'—':fmt(bt.clv_mean));put('#ledgerBrier',bt.brier_score==null?'—':fmt(bt.brier_score));
+ put('#ledgerRoi',bt.flat_roi_pct==null?'—':fmt(bt.flat_roi_pct)+'%');put('#ledgerQuarterRoi',bt.quarter_kelly_roi_pct==null?'—':fmt(bt.quarter_kelly_roi_pct)+'%');put('#ledgerSigma',bt.sigma_shrunk==null?'18.5':fmt(bt.sigma_shrunk));
+ put('#ledgerNote',bt.note||'Les captures sont archivées dans GitHub.');
+ const rows=bt.recent_ledger||[],body=$('#ledgerRows');
+ if(body)body.innerHTML=rows.length?rows.map(x=>`<tr><td>${esc(x.away||'—')} @ ${esc(x.home||'—')}</td><td>${fmt(x.projected_total)}</td><td>${fmt(x.market_line)}</td><td>${fmt(x.actual_total)}</td><td>${fmt(x.absolute_error)}</td><td>${x.clv_points==null?'—':fmt(x.clv_points)}</td><td>${esc(x.result||'—')}</td></tr>`).join(''):'<tr><td colspan="7">Aucun match réglé dans le ledger.</td></tr>';
+}
+
+function renderBoard(){
+ let list=[...games],q=$('#search').value.toLowerCase(),f=$('#marketFilter').value,sort=$('#marketSort').value;
+ if(q)list=list.filter(g=>(g.homeName+' '+g.awayName+' '+g.homeCode+' '+g.awayCode).toLowerCase().includes(q));
+ if(f==='market')list=list.filter(g=>g.marketMatched);if(f==='live')list=list.filter(g=>status(g)==='live');if(f==='upcoming')list=list.filter(g=>status(g)==='upcoming');if(f==='final')list=list.filter(g=>status(g)==='final');
+ list.sort((a,b)=>sort==='volume'?(b.volume||0)-(a.volume||0):sort==='pace'?(liveCalc(b)?.projected||0)-(liveCalc(a)?.projected||0):new Date(a.date)-new Date(b.date));
+ $('#boardCount').textContent=list.length+' matchs';$('#marketBoard').innerHTML=list.length?list.map(marketCard).join(''):'<div class="empty">Aucun match pour ces filtres.</div>';bindTrack($('#marketBoard'));bindTrack($('#topMarkets'));
+}
+function bindTrack(root){
+ root.querySelectorAll('[data-track]').forEach(b=>b.addEventListener('click',()=>{const g=games.find(x=>x.id===b.dataset.track);if(g)prefillKelly(g);toggleTrack(b.dataset.track)}));
+ root.querySelectorAll('[data-bridge-kelly]').forEach(b=>b.addEventListener('click',()=>{const raw=games.find(x=>x.id===b.dataset.bridgeKelly);if(!raw)return;const g=effectiveGame(raw);$('#userProbability').value=Number(g.model.over_probability_normal_pct).toFixed(1);const ask=g.bridgeOverride.live_over_ask;$('#marketPrice').value=ask!==null?Number(ask).toFixed(3):'';kelly();switchTab('portfolio');toast('Simulation indicative uniquement — contexte externe non vérifié.');}));
+}
+function prefillKelly(g){
+ if(g?.model?.probability_status!=='empirically_calibrated'||g?.model?.over_probability_normal_pct==null||g?.overProbability==null){toast('Kelly auto-prérempli indisponible : calibration empirique non validée.');return;}
+ $('#userProbability').value=Number(g.model.over_probability_normal_pct).toFixed(1);
+ $('#marketPrice').value=Number(g.overProbability/100).toFixed(3);
+ kelly();switchTab('portfolio');toast('Simulateur prérempli avec probabilité calibrée.');
+}
+function toggleTrack(id){
+ const g=games.find(x=>x.id===String(id));if(!g)return;
+ const ix=positions.findIndex(x=>x.id===g.id);
+ if(ix>=0){positions.splice(ix,1);toast('Suivi retiré.')}
+ else{positions.unshift({id:g.id,home:g.homeName,away:g.awayName,selection:null,marketLine:g.marketLine,price:g.overProbability===null?null:g.overProbability/100,createdAt:new Date().toISOString(),result:'open',pnl:0});toast('Match ajouté au portfolio.')}
+ persistPositions();render();
+}
+function settlePositions(){
+ for(const p of positions){const g=games.find(x=>x.id===p.id);if(!g||status(g)!=='final'||p.result!=='open'||!p.selection||!Number.isFinite(Number(p.marketLine)))continue;
+  const final=Number(g.homeScore)+Number(g.awayScore),won=p.selection==='OVER'?final>p.marketLine:final<p.marketLine;
+  p.result=final===p.marketLine?'push':won?'won':'lost';
+  if(p.stake&&p.entryPrice){p.pnl=p.result==='won'?p.stake*(1/p.entryPrice-1):p.result==='lost'?-p.stake:0;}
+ }persistPositions();
+}
+function renderPortfolio(){
+ const open=positions.filter(p=>p.result==='open'),won=positions.filter(p=>p.result==='won'),lost=positions.filter(p=>p.result==='lost'),closed=won.length+lost.length;
+ $('#portOpen').textContent=open.length;$('#portRecord').textContent=won.length+' / '+lost.length;$('#portWinRate').textContent=closed?Math.round(won.length/closed*100)+'%':'—';
+ $('#portfolioList').innerHTML=positions.length?[...positions].map(p=>`<article class="position"><div class="position-head"><b>${esc(p.away)} @ ${esc(p.home)}</b><small>${new Date(p.createdAt).toLocaleDateString('fr-CH')}</small></div><div class="position-meta"><span>STATUS <b>${p.result.toUpperCase()}</b></span><span>LINE <b>${p.marketLine??'—'}</b></span><span>P&L <b>${fmt(p.pnl||0)} CHF</b></span></div><div class="position-actions"><button data-select="${esc(p.id)}">Settle / pick side</button><button data-remove="${esc(p.id)}">Remove</button></div></article>`).join(''):'<div class="empty">Aucun match suivi pour le moment.</div>';
+ $('#portfolioList').querySelectorAll('[data-select]').forEach(b=>b.onclick=()=>pickPosition(b.dataset.select));$('#portfolioList').querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{positions=positions.filter(p=>p.id!==b.dataset.remove);persistPositions();render()});
+}
+function pickPosition(id){const p=positions.find(x=>x.id===id);if(!p)return;const side=prompt('Choisis OVER ou UNDER pour ce suivi :','OVER');if(!side)return;const s=side.toUpperCase();if(!['OVER','UNDER'].includes(s)){toast('Choix invalide.');return}p.selection=s;const stake=Number(prompt('Mise simulée en CHF (facultatif) :','0'));p.stake=Number.isFinite(stake)&&stake>0?stake:0;const price=p.price;if(price&&price>0&&price<1)p.entryPrice=s==='OVER'?price:1-price;persistPositions();settlePositions();render();toast('Position mise à jour.')}
+function kelly(){
+ const bankroll=Math.max(0,Number($('#bankroll').value)||0),p=(Number($('#userProbability').value)||0)/100,price=Number($('#marketPrice').value);
+ if(!(price>0&&price<1)||!Number.isFinite(p)||p<0||p>1){['#kellyFull','#kellyQuarter','#kellyEv'].forEach(s=>$(s).textContent='—');return}
+ const k=window.NTLBridgeCore.binaryKelly(p,price,bankroll);
+ $('#kellyFull').textContent=k.full_kelly_fraction==null?'—':fmt(k.full_kelly_fraction*100)+'%';
+ $('#kellyQuarter').textContent=fmt(k.stake_amount)+' CHF';
+ $('#kellyEv').textContent=(k.expected_value_per_staked>=0?'+':'')+fmt(k.expected_value_per_staked*100)+'% · '+k.status;
+}
+['#bankroll','#userProbability','#marketPrice'].forEach(s=>$(s).addEventListener('input',kelly));
+$('#saveBankroll').onclick=()=>{localStorage.setItem(BANK_KEY,JSON.stringify({bankroll:Number($('#bankroll').value)||0}));toast('Bankroll sauvegardée localement.')};
+$('#exportPortfolio').onclick=()=>download('nba-totals-apex-portfolio.json',JSON.stringify({exportedAt:new Date().toISOString(),positions},null,2),'application/json');
+$('#clearPortfolio').onclick=()=>{if(confirm('Effacer tous les suivis ?')){positions=[];persistPositions();render()}};
+function download(name,content,type){const a=document.createElement('a'),url=URL.createObjectURL(new Blob([content],{type}));a.href=url;a.download=name;a.click();URL.revokeObjectURL(url)}
+$$('.nav-btn').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));$$('[data-goto]').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.goto)));
+function switchTab(t){$$('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));$$('.tab-panel').forEach(p=>p.classList.toggle('active',p.id==='tab-'+t));window.scrollTo({top:0,behavior:'smooth'})}
+['#search','#marketFilter','#marketSort'].forEach(s=>$(s).addEventListener(s==='#search'?'input':'change',renderBoard));
+const syncBtn=$('#syncNow');if(syncBtn)syncBtn.addEventListener('click',async()=>{syncBtn.disabled=true;syncBtn.textContent='Synchronisation…';try{await refresh();toast('Synchronisation terminée.')}finally{syncBtn.disabled=false;syncBtn.textContent='Synchroniser maintenant'}});
+window.addEventListener('online',refresh);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;$('#installBtn').classList.remove('hidden')});
+$('#installBtn').onclick=async()=>{if(!deferredInstall){toast('Sur iPhone : Partager → Sur l’écran d’accueil.');return}deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;$('#installBtn').classList.add('hidden')};
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(console.warn);
+try{const b=JSON.parse(localStorage.getItem(BANK_KEY)||'{}');if(b.bankroll)$('#bankroll').value=b.bankroll}catch{}
+kelly();refresh();setInterval(()=>{if(!document.hidden)refresh()},30000);

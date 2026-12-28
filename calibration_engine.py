@@ -1,0 +1,102 @@
+#!/usr/bin/env python3
+"""Append-only ledger analytics and conservative readiness governance."""
+from __future__ import annotations
+import json, math
+from pathlib import Path
+from datetime import datetime, timezone
+
+ROOT=Path(__file__).resolve().parents[1]
+DATA=ROOT/"data"
+LEDGER=DATA/"predictions_ledger.jsonl"
+SNAPSHOTS=DATA/"market_snapshots.jsonl"
+REPORT=DATA/"backtest_report.json"
+
+def read_jsonl(path):
+    rows=[]
+    if path.exists():
+        with path.open(encoding="utf-8") as f:
+            for line in f:
+                try: rows.append(json.loads(line))
+                except (ValueError,TypeError): continue
+    return rows
+
+def append_once(path, row, key_fields):
+    existing=read_jsonl(path)
+    key=tuple(row.get(k) for k in key_fields)
+    if any(tuple(x.get(k) for k in key_fields)==key for x in existing): return False
+    path.parent.mkdir(parents=True,exist_ok=True)
+    with path.open("a",encoding="utf-8") as f:
+        f.write(json.dumps(row,ensure_ascii=False,separators=(",",":"))+"\n")
+    return True
+
+def evaluate_model_readiness(settled):
+    n=len(settled)
+    clvs=[x["clv_points"] for x in settled if isinstance(x.get("clv_points"),(int,float))]
+    briers=[(x["probability_over"]-x["outcome_over"])**2 for x in settled if isinstance(x.get("probability_over"),(int,float)) and x.get("outcome_over") in (0,1)]
+    errors=[abs(x["actual_total"]-x["projected_total"]) for x in settled if isinstance(x.get("actual_total"),(int,float)) and isinstance(x.get("projected_total"),(int,float))]
+    mae=sum(errors)/len(errors) if errors else None
+    brier=sum(briers)/len(briers) if briers else None
+    clv=sum(clvs)/len(clvs) if clvs else None
+    ready=n>=20 and clv is not None and clv>0 and mae is not None and mae<15 and brier is not None and brier<0.25
+    return {"ready":ready,"settled_matches":n,"required_matches":20,"progress_pct":min(100,round(n/20*100,1)),
+            "mae":round(mae,3) if mae is not None else None,"mean_bias":round(sum(x["actual_total"]-x["projected_total"] for x in settled if isinstance(x.get("actual_total"),(int,float)) and isinstance(x.get("projected_total"),(int,float)))/len(errors),3) if errors else None,
+            "clv_mean":round(clv,3) if clv is not None else None,"brier_score":round(brier,4) if brier is not None else None,
+            "gating":{"min_matches":n>=20,"positive_clv":clv is not None and clv>0,"mae_below_15":mae is not None and mae<15,"brier_below_0_25":brier is not None and brier<0.25},
+            "status":"validated" if ready else "calibration"}
+
+def build_report():
+    rows=read_jsonl(LEDGER)
+    settled=[r for r in rows if r.get("event_type")=="settlement" and r.get("actual_total") is not None]
+    # One settled record per match; latest append-only settlement event wins.
+    by_match={}
+    for r in settled: by_match[r["match_id"]]=r
+    settled=list(by_match.values())
+    readiness=evaluate_model_readiness(settled)
+    prior_sigma=18.5; prior_weight=10.0
+    residuals=[x["actual_total"]-x["projected_total"] for x in settled if isinstance(x.get("projected_total"),(int,float))]
+    empirical_sigma=(sum((x-sum(residuals)/len(residuals))**2 for x in residuals)/max(1,len(residuals)-1))**0.5 if len(residuals)>=2 else None
+    sigma=((prior_weight*prior_sigma**2+len(residuals)*(empirical_sigma or prior_sigma)**2)/(prior_weight+len(residuals)))**0.5
+    bins=[]
+    for lo,hi in [(0.50,0.55),(0.55,0.60),(0.60,0.65),(0.65,1.001)]:
+        group=[x for x in settled if isinstance(x.get("probability_over"),(int,float)) and lo<=x["probability_over"]<hi and x.get("outcome_over") in (0,1)]
+        bins.append({"range":f"{int(lo*100)}-{int(min(hi,1)*100)}%","count":len(group),"predicted_mean":round(sum(x["probability_over"] for x in group)/len(group),4) if group else None,"observed_rate":round(sum(x["outcome_over"] for x in group)/len(group),4) if group else None})
+    wins=losses=pushes=0; pnl=0.0; q_pnl=0.0; q_stakes=0.0
+    for x in settled:
+        if x.get("result")=="WIN": wins+=1
+        elif x.get("result")=="LOSS": losses+=1
+        elif x.get("result")=="PUSH": pushes+=1
+        p=x.get("entry_price_over"); y=x.get("outcome_over")
+        direction=1 if x.get("projected_total",0)>x.get("market_line",0) else -1
+        chosen_price=p if direction==1 else (1-p if isinstance(p,(int,float)) else None)
+        chosen_win=(y==1) if direction==1 else (y==0)
+        if isinstance(chosen_price,(int,float)) and 0<chosen_price<1 and y in (0,1):
+            pnl += (1/chosen_price-1) if chosen_win else -1
+            prob_over=x.get("probability_over")
+            chosen_prob=prob_over if direction==1 else (1-prob_over if isinstance(prob_over,(int,float)) else None)
+            if isinstance(chosen_prob,(int,float)):
+                kelly=max(0.0,min(1.0,(chosen_prob-chosen_price)/(1-chosen_price)))
+                stake=kelly*0.25
+                q_stakes+=stake
+                q_pnl+=stake*((1/chosen_price-1) if chosen_win else -1)
+    nbet=wins+losses
+    edges=sorted(abs(x["edge_points"]) for x in settled if isinstance(x.get("edge_points"),(int,float)))
+    def quantile(q):
+        if not edges:return None
+        return round(edges[min(len(edges)-1,max(0,math.ceil(q*len(edges))-1))],3)
+    edge_thresholds={"s":quantile(.90),"a":quantile(.75),"b":quantile(.50)}
+    residual_rows=[x for x in settled if isinstance(x.get("signed_error"),(int,float))]
+    b2b_res=[x["signed_error"] for x in residual_rows if x.get("home_back_to_back") is True or x.get("away_back_to_back") is True]
+    rest_res=[x["signed_error"] for x in residual_rows if x.get("home_back_to_back") is False and x.get("away_back_to_back") is False]
+    rest_impact=(sum(b2b_res)/len(b2b_res)-sum(rest_res)/len(rest_res)) if b2b_res and rest_res else None
+    report={"generated_at":datetime.now(timezone.utc).isoformat(),"status":readiness["status"],"sample_size":len(settled),"edge_thresholds":edge_thresholds,
+      "settled_matches":len(settled),"model_mae":readiness["mae"],"mean_bias":readiness["mean_bias"],
+      "clv_mean":readiness["clv_mean"],"brier_score":readiness["brier_score"],
+      "market_win_rate":round(wins/nbet*100,2) if nbet else None,
+      "flat_roi_pct":round(pnl/nbet*100,2) if nbet else None,"theoretical_roi":round(pnl/nbet*100,2) if nbet else None,
+      "quarter_kelly_roi_pct":round(q_pnl/q_stakes*100,2) if q_stakes>0 else None,"calibration_curve":bins,"sigma_empirical":round(empirical_sigma,3) if empirical_sigma is not None else None,
+      "sigma_shrunk":round(sigma,3),"b2b_sample_size":len(b2b_res),"rested_sample_size":len(rest_res),"b2b_mean_residual":round(sum(b2b_res)/len(b2b_res),3) if b2b_res else None,"rested_mean_residual":round(sum(rest_res)/len(rest_res),3) if rest_res else None,"b2b_residual_difference":round(rest_impact,3) if rest_impact is not None else None,"readiness":readiness,"recent_ledger":settled[-15:][::-1],
+      "note":"Mesures prospectives issues des enregistrements append-only. ROI calculé sur un pari OVER à prix capturé uniquement lorsque le prix est disponible; quarter Kelly non publié sans bankroll et politique de mise figées."}
+    REPORT.write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+    return report
+
+if __name__=="__main__": print(json.dumps(build_report(),indent=2))

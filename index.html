@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#070b10"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="NBA Totals Lab Apex — live basketball market intelligence">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css"><title>NBA TOTALS LAB — NEPTUNE</title>
+</head>
+<body>
+<div class="ambient a1"></div><div class="ambient a2"></div>
+<div class="app">
+<header class="topbar">
+ <a class="brand" href="#"><span class="brand-icon">N</span><span><b>NBA TOTALS LAB</b><small>NEPTUNE · OVERTIME MIXTURE QUANT TERMINAL</small></span></a>
+ <div class="top-actions"><button id="syncNow" class="install">↻ Synchroniser maintenant</button><div class="connection"><i id="connectionDot"></i><span id="connectionLabel">INITIALISATION</span></div><button id="installBtn" class="install hidden">＋ Installer</button></div>
+</header>
+<section class="hero">
+ <div class="eyebrow">LIVE SPORTS INTELLIGENCE <span class="pulse"></span></div>
+ <h1>Read the game.<br><em>Price the edge.</em></h1>
+ <p>Un terminal d'analyse des totaux NBA : données live, rythme de match, marchés binaires et discipline de bankroll.</p>
+ <div class="hero-meta"><span id="lastUpdate">SYNC EN ATTENTE</span><span>·</span><span>REFRESH 30 SEC</span><span>·</span><span>LOCAL TRACKER</span></div>
+</section>
+<nav class="nav">
+ <button class="nav-btn active" data-tab="overview">Terminal</button><button class="nav-btn" data-tab="live">Live radar <b id="liveCount">0</b></button><button class="nav-btn" data-tab="markets">Marchés <b id="marketCount">0</b></button><button class="nav-btn" data-tab="portfolio">Portfolio <b id="trackCount">0</b></button><button class="nav-btn" data-tab="bridge">Live Bridge</button><button class="nav-btn" data-tab="engine">Quant engine</button>
+</nav>
+<main>
+<section id="tab-overview" class="tab-panel active">
+ <div class="section-head"><div><div class="eyebrow">MARKET OVERVIEW</div><h2>Session dashboard</h2></div><span class="small-mono" id="sessionDate">—</span></div>
+ <div class="stat-grid">
+  <article class="stat"><span>LIVE GAMES</span><b id="statLive">—</b><small>ESPN scoreboard</small></article>
+  <article class="stat"><span>MARKETS MATCHED</span><b id="statMarkets">—</b><small>Polymarket Gamma</small></article>
+  <article class="stat"><span>TRACKED POSITIONS</span><b id="statTracked">0</b><small>Local storage</small></article>
+  <article class="stat"><span>REALIZED ROI</span><b id="statRoi">—</b><small>Settled tracked picks</small></article>
+ </div>
+ <div class="section-head"><div><div class="eyebrow">TOP OF BOOK</div><h2>Market opportunities</h2></div><button class="ghost" data-goto="markets">All markets ↗</button></div>
+ <div id="topMarkets" class="market-grid"><div class="empty">En attente des sources live…</div></div>
+ <div class="section-head"><div><div class="eyebrow">LIVE PULSE</div><h2>Games in progress</h2></div><button class="ghost" data-goto="live">Open live radar ↗</button></div>
+ <div id="overviewLive" class="live-list"><div class="empty">Aucun match live détecté.</div></div>
+</section>
+<section id="tab-live" class="tab-panel">
+ <div class="section-head"><div><div class="eyebrow">IN-PLAY MONITOR</div><h2>Live radar</h2></div><span class="small-mono">AUTO REFRESH 30S</span></div>
+ <div class="notice"><b>LIVE PACE</b><span>Projection de rythme brute = score actuel extrapolé sur 48 minutes réglementaires (ou durée d'OT). Elle n'est pas une projection statistique ajustée et peut être instable en début de match.</span></div>
+ <div id="liveGames" class="live-list"><div class="empty">Aucun match en cours pour le moment.</div></div>
+</section>
+<section id="tab-markets" class="tab-panel">
+ <div class="section-head"><div><div class="eyebrow">PREDICTION MARKETS</div><h2>NBA totals board</h2></div><span class="small-mono" id="boardCount">0 marchés</span></div>
+ <div class="toolbar"><input id="search" placeholder="Rechercher une équipe…" type="search"><select id="marketFilter"><option value="all">Tous les matchs</option><option value="market">Marché Polymarket reconnu</option><option value="live">En direct</option><option value="upcoming">À venir</option><option value="final">Terminés</option></select><select id="marketSort"><option value="time">Horaire</option><option value="volume">Volume marché</option><option value="pace">Live pace</option></select></div>
+ <div id="marketBoard" class="market-grid"><div class="empty">Aucun marché disponible. Les données se chargent automatiquement.</div></div>
+</section>
+<section id="tab-portfolio" class="tab-panel">
+ <div class="section-head"><div><div class="eyebrow">RISK & PERFORMANCE</div><h2>My portfolio</h2></div><span class="small-mono">THIS DEVICE ONLY</span></div>
+ <div class="stat-grid three"><article class="stat"><span>OPEN TRACKS</span><b id="portOpen">0</b></article><article class="stat"><span>WON / LOST</span><b id="portRecord">0 / 0</b></article><article class="stat"><span>WIN RATE</span><b id="portWinRate">—</b></article></div>
+ <div class="bankroll panel">
+  <div class="panel-title"><div><div class="eyebrow">BANKROLL LAB</div><h3>Kelly & stake simulator</h3></div><span class="tag">SIMULATION</span></div>
+  <div class="bankroll-inputs"><label>Bankroll<input id="bankroll" type="number" min="0" step="10" value="100" inputmode="decimal"></label><label>Probabilité estimée (%)<input id="userProbability" type="number" min="1" max="99" step="1" value="55" inputmode="decimal"></label><label>Prix YES / cote décimale<input id="marketPrice" type="number" min="0.01" max="0.99" step="0.01" value="0.50" inputmode="decimal"></label></div>
+  <div class="kelly-result"><div><span>FULL KELLY</span><b id="kellyFull">—</b></div><div><span>¼ KELLY</span><b id="kellyQuarter">—</b></div><div><span>EXPECTED VALUE / 1 CHF</span><b id="kellyEv">—</b></div></div>
+  <p class="microcopy">Probabilité saisie manuellement. Quarter Kelly = 25% du Kelly exact, plafonné à 5% de bankroll et désactivé si l'edge exécutable ne dépasse pas 1,5 point. Simulation uniquement, pas une recommandation.</p>
+  <button class="primary-btn" id="saveBankroll">Enregistrer bankroll locale</button>
+ </div>
+ <div class="section-head"><div><div class="eyebrow">TRACK RECORD</div><h2>Tracked picks</h2></div><div class="action-row"><button id="exportPortfolio" class="secondary-btn">Export JSON</button><button id="clearPortfolio" class="secondary-btn danger">Effacer</button></div></div>
+ <div id="portfolioList" class="portfolio-list"><div class="empty">Aucun suivi enregistré.</div></div>
+</section>
+<section id="tab-bridge" class="tab-panel">
+ <div class="section-head"><div><div class="eyebrow">DUAL-AI CONTEXT CHANNEL</div><h2>Live Intel Bridge</h2></div><span class="small-mono">LOCAL · INSTANT</span></div>
+ <div class="notice"><b>CONTROLLED OVERRIDES</b><span>Colle ici un contexte externe vérifié (blessure, ligne ou prix). Les valeurs sont locales à cet appareil, horodatées et clairement distinguées des données ESPN/Polymarket. Elles ne sont pas envoyées au ledger ni considérées comme des faits vérifiés.</span></div>
+ <div class="panel bridge-panel">
+  <label for="bridgeInput">JSON du Live Cockpit AI</label>
+  <textarea id="bridgeInput" rows="8" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder='{"timestamp_utc":"2026-12-28T18:30:00Z","game_id":"401810000","injury_impact_pts":-2.5,"live_market_line":224.5,"live_over_ask":0.53,"source_note":"Source officielle — 18:30 CET"}'></textarea>
+  <div class="bridge-actions"><button class="primary" id="bridgeApply">Appliquer le contexte</button><button class="ghost" id="bridgeClear">Effacer les overrides</button></div>
+  <p id="bridgeStatus" class="microcopy" aria-live="polite">Aucun contexte externe appliqué.</p>
+ </div>
+ <div class="panel bridge-panel">
+  <div class="section-head"><div><div class="eyebrow">OUTBOUND CONTEXT</div><h3>Partager l'état avec l'autre IA</h3></div></div>
+  <p class="microcopy">Copie les matchs du jour, les lignes reconnues, les projections disponibles et les suivis locaux. Les informations non disponibles restent nulles.</p>
+  <button class="primary" id="copyLiveState">Copier l'état pour Live Cockpit AI</button>
+ </div>
+ <div class="panel bridge-panel"><div class="eyebrow">ACTIVE LOCAL OVERRIDES</div><div id="bridgeOverrides" class="live-list"><div class="empty">Aucun override actif.</div></div></div>
+</section>
+<section id="tab-engine" class="tab-panel">
+ <div class="section-head"><div><div class="eyebrow">MODEL TRANSPARENCY</div><h2>Quant engine</h2></div><span class="tag">DATA INTEGRITY FIRST</span></div>
+ <div class="notice"><b>Statistiques ESPN observées</b><span>Le pipeline construit des ratings à partir des 10 derniers box-scores disponibles par équipe. Les métriques manquantes restent nulles. La probabilité actuelle est une approximation normale (σ=18,5), non calibrée empiriquement. Les badges S/A/B restent désactivés tant qu'un backtest chronologique ne les valide pas.</span></div>
+ <div class="engine-grid">
+  <article class="panel"><div class="eyebrow">01 / PACE-ADJUSTED MODEL</div><h3>Pré-match projection</h3><p>La projection avancée doit intégrer ratings offensifs/défensifs par possession, pace, contexte domicile, repos, blessures et forme récente, tous calculés strictement avant le coup d'envoi.</p><div class="engine-state"><i class="warn-dot"></i><b>ESPN LAST-10</b><span>ORtg / DRtg / pace calculés si box-score complet</span></div></article>
+  <article class="panel"><div class="eyebrow">02 / FATIGUE & REST</div><h3>Back-to-back detection</h3><p>Les jours de repos sont calculés depuis les matchs antérieurs du calendrier ESPN. Aucun ajustement de points n'est appliqué sans estimation historique validée.</p><div class="engine-state"><i class="ok-dot"></i><b>REST MEASURED</b><span>Jours de repos et B2B détectés; aucun bonus/malus arbitraire</span></div></article>
+  <article class="panel"><div class="eyebrow">03 / LIVE PACE TRACKER</div><h3>Projection in-play brute</h3><p>Le score courant et l'horloge de jeu permettent une extrapolation du rythme de scoring. Elle est distincte d'une estimation de total final ajustée et ne tient pas compte des fautes, lineups ou changements tactiques.</p><div class="engine-state"><i class="ok-dot"></i><b>LIVE CALCULATION</b><span>Basée sur score + période + horloge ESPN</span></div></article>
+  <article class="panel"><div class="eyebrow">04 / KELLY & EDGE</div><h3>Gestion du risque</h3><p>Le critère de Kelly est calculé uniquement à partir de la probabilité utilisateur et du prix saisi. Les badges S-TIER/A-TIER sont volontairement désactivés tant qu'un modèle probabiliste n'est pas calibré.</p><div class="engine-state"><i class="warn-dot"></i><b>¼ KELLY INPUT</b><span>Préremplissage avec estimation normale indicative</span></div></article>
+ </div>
+ <div class="panel"><div class="eyebrow">05 / WALK-FORWARD EVIDENCE</div><h3>Backtest & calibration</h3><div class="stat-grid three"><article class="stat"><span>ÉCHANTILLON</span><b id="btSample">0</b></article><article class="stat"><span>WIN RATE</span><b id="btWin">—</b></article><article class="stat"><span>ROI THÉORIQUE</span><b id="btRoi">—</b></article></div><p id="btNote" class="microcopy">Aucune archive historique des prix Polymarket disponible : ROI non calculable.</p></div>
+ <div class="panel omega-audit"><div class="eyebrow">06 / OMEGA · APPEND-ONLY EVIDENCE</div><h3>Audit & preuve statistique — Ledger</h3>
+  <div class="progress-wrap"><div class="progress-label"><b id="ledgerProgress">0 / 20 matchs réglés</b><span id="ledgerStatus">MODE CALIBRATION</span></div><div class="progress-track"><i id="ledgerProgressBar" style="width:0%"></i></div></div>
+  <div class="stat-grid three"><article class="stat"><span>MAE</span><b id="ledgerMae">—</b></article><article class="stat"><span>BIAIS MOYEN</span><b id="ledgerBias">—</b></article><article class="stat"><span>CLV MOYEN</span><b id="ledgerClv">—</b></article><article class="stat"><span>BRIER SCORE</span><b id="ledgerBrier">—</b></article><article class="stat"><span>ROI FLAT</span><b id="ledgerRoi">—</b></article><article class="stat"><span>ROI ¼ KELLY</span><b id="ledgerQuarterRoi">—</b></article><article class="stat"><span>σ SHRUNK</span><b id="ledgerSigma">18.5</b></article></div>
+  <div class="ledger-table-wrap"><table class="ledger-table"><thead><tr><th>Match</th><th>Projection</th><th>Ligne</th><th>Réel</th><th>Erreur</th><th>CLV</th><th>Résultat</th></tr></thead><tbody id="ledgerRows"><tr><td colspan="7">Aucun règlement archivé.</td></tr></tbody></table></div>
+  <p class="microcopy" id="ledgerNote">Les enregistrements sont append-only et conservés dans le dépôt GitHub.</p>
+ </div>
+ <div class="panel"><div class="eyebrow">SOURCE STATUS</div><h3>Connectivité</h3><div class="source-status"><span>ESPN Scoreboard</span><b id="espnStatus">En attente</b></div><div class="source-status"><span>Polymarket Gamma</span><b id="polyStatus">En attente</b></div><div class="source-status"><span>Daily pipeline</span><b>GitHub Actions · 10:00 UTC</b></div><div class="source-status"><span>Data timestamp</span><b id="feedTimestamp">—</b></div><p class="microcopy">Les endpoints publics ne sont pas contractuels. Les rafraîchissements navigateur peuvent être suspendus par iOS en arrière-plan. GitHub Actions met à jour le snapshot quotidiennement, pas à la seconde.</p></div>
+</section>
+</main>
+<footer>NBA TOTALS LAB · NEPTUNE EDITION · EXPERIMENTAL SPORTS ANALYTICS<br>Public endpoints · No automated betting · No calibrated prediction without validated data</footer>
+</div>
+<div id="toast" class="toast hidden"></div>
+<script src="bridge_core.js"></script><script src="app.js"></script>
+</body></html>

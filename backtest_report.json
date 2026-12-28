@@ -1,0 +1,71 @@
+{
+  "generated_at": "2026-12-28T03:57:44.180744+00:00",
+  "status": "calibration",
+  "sample_size": 0,
+  "edge_thresholds": {
+    "s": null,
+    "a": null,
+    "b": null
+  },
+  "settled_matches": 0,
+  "model_mae": null,
+  "mean_bias": null,
+  "clv_mean": null,
+  "brier_score": null,
+  "market_win_rate": null,
+  "flat_roi_pct": null,
+  "theoretical_roi": null,
+  "quarter_kelly_roi_pct": null,
+  "calibration_curve": [
+    {
+      "range": "50-55%",
+      "count": 0,
+      "predicted_mean": null,
+      "observed_rate": null
+    },
+    {
+      "range": "55-60%",
+      "count": 0,
+      "predicted_mean": null,
+      "observed_rate": null
+    },
+    {
+      "range": "60-65%",
+      "count": 0,
+      "predicted_mean": null,
+      "observed_rate": null
+    },
+    {
+      "range": "65-100%",
+      "count": 0,
+      "predicted_mean": null,
+      "observed_rate": null
+    }
+  ],
+  "sigma_empirical": null,
+  "sigma_shrunk": 18.5,
+  "b2b_sample_size": 0,
+  "rested_sample_size": 0,
+  "b2b_mean_residual": null,
+  "rested_mean_residual": null,
+  "b2b_residual_difference": null,
+  "readiness": {
+    "ready": false,
+    "settled_matches": 0,
+    "required_matches": 20,
+    "progress_pct": 0.0,
+    "mae": null,
+    "mean_bias": null,
+    "clv_mean": null,
+    "brier_score": null,
+    "gating": {
+      "min_matches": false,
+      "positive_clv": false,
+      "mae_below_15": false,
+      "brier_below_0_25": false
+    },
+    "status": "calibration"
+  },
+  "recent_ledger": [],
+  "note": "Mesures prospectives issues des enregistrements append-only. ROI calculé sur un pari OVER à prix capturé uniquement lorsque le prix est disponible; quarter Kelly non publié sans bankroll et politique de mise figées."
+}

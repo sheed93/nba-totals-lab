@@ -1,0 +1,286 @@
+#!/usr/bin/env python3
+"""NBA Totals Lab VÉNUS — ESPN-backed pipeline with regulation/OT mixture probabilities.
+Only observed ESPN box-score fields are used. Missing metrics stay null.
+"""
+from __future__ import annotations
+import json, re, time, urllib.request, concurrent.futures
+from datetime import datetime, timezone, timedelta
+from pathlib import Path
+from calibration_engine import append_once, build_report, read_jsonl
+from model_factory import probabilities as mixture_probabilities, overtime_probability
+
+ROOT=Path(__file__).resolve().parents[1]
+DATA=ROOT/"data"; OUT=DATA/"market_feed.json"; CACHE=DATA/"team_ratings_cache.json"; BACKTEST=DATA/"backtest_report.json"; LEDGER=DATA/"predictions_ledger.jsonl"; SNAPSHOTS=DATA/"market_snapshots.jsonl"
+ESPN="https://site.api.espn.com/apis/site/v2/sports/basketball/nba"
+GAMMA="https://gamma-api.polymarket.com/markets?active=true&closed=false&limit=500&order=volume24hr&ascending=false"
+SEASON_START="20261001"; CACHE_HOURS=12; SIGMA=18.5
+ALIASES={"ATL":["atlanta hawks","hawks"],"BOS":["boston celtics","celtics"],"BKN":["brooklyn nets","nets"],"CHA":["charlotte hornets","hornets"],"CHI":["chicago bulls","bulls"],"CLE":["cleveland cavaliers","cavaliers"],"DAL":["dallas mavericks","mavericks"],"DEN":["denver nuggets","nuggets"],"DET":["detroit pistons","pistons"],"GSW":["golden state warriors","warriors"],"HOU":["houston rockets","rockets"],"IND":["indiana pacers","pacers"],"LAC":["la clippers","los angeles clippers","clippers"],"LAL":["los angeles lakers","lakers"],"MEM":["memphis grizzlies","grizzlies"],"MIA":["miami heat"],"MIL":["milwaukee bucks","bucks"],"MIN":["minnesota timberwolves","timberwolves"],"NOP":["new orleans pelicans","pelicans"],"NYK":["new york knicks","knicks"],"OKC":["oklahoma city thunder","thunder"],"ORL":["orlando magic"],"PHI":["philadelphia 76ers","76ers"],"PHX":["phoenix suns","suns"],"POR":["portland trail blazers","trail blazers"],"SAC":["sacramento kings","kings"],"SAS":["san antonio spurs","spurs"],"TOR":["toronto raptors","raptors"],"UTA":["utah jazz"],"WAS":["washington wizards","wizards"]}
+def get_json(url,timeout=18):
+    req=urllib.request.Request(url,headers={"Accept":"application/json","User-Agent":"Mozilla/5.0 NBA-Totals-Lab/1.0"})
+    with urllib.request.urlopen(req,timeout=timeout) as r:return json.loads(r.read().decode())
+def parse_array(v):
+    if isinstance(v,list):return v
+    try:return json.loads(v or "[]")
+    except Exception:return []
+def scoreboard(date_range=None):
+    return get_json(ESPN+"/scoreboard"+("?dates="+date_range if date_range else ""))
+def market_for(markets,home,away):
+    found=[]
+    for m in markets:
+        q=str(m.get("question") or ""); txt=(q+" "+str(m.get("slug") or "")).lower()
+        if not any(a in txt for a in ALIASES.get(home,[])) or not any(a in txt for a in ALIASES.get(away,[])):continue
+        if not re.search(r"\b(total|over|under|points|o/u)\b",txt):continue
+        mt=re.search(r"(?<!\d)(1\d{2}|2\d{2}|3\d{2}(?:\.5)?)(?!\d)",q)
+        if mt:found.append((float(m.get("volume24hr") or m.get("volume") or 0),m,float(mt.group(1))))
+    if not found:return None
+    _,m,line=max(found,key=lambda x:x[0]); outcomes,prices=parse_array(m.get("outcomes")),parse_array(m.get("outcomePrices"))
+    over=None
+    if len(outcomes)==len(prices):
+        ix=next((i for i,x in enumerate(outcomes) if str(x).lower()=="over"),None)
+        if ix is not None:
+            try:over=float(prices[ix])*100
+            except (ValueError,TypeError):pass
+    return {"line":line,"question":m.get("question"),"url":"https://polymarket.com/event/"+m["slug"] if m.get("slug") else None,"over_probability":round(over,2) if over is not None else None,"volume":float(m.get("volume24hr") or m.get("volume") or 0),"market_id":m.get("id")}
+def extract_events(board):
+    out=[]
+    for ev in board.get("events",[]):
+        try:
+            comp=(ev.get("competitions") or [{}])[0]; cs=comp.get("competitors",[])
+            h=next((x for x in cs if x.get("homeAway")=="home"),None); a=next((x for x in cs if x.get("homeAway")=="away"),None)
+            if not h or not a:continue
+            typ=(ev.get("status") or {}).get("type") or {}; ht,at=h.get("team",{}),a.get("team",{})
+            out.append({"id":str(ev.get("id")),"date":ev.get("date"),"homeCode":ht.get("abbreviation","?"),"awayCode":at.get("abbreviation","?"),"homeName":ht.get("displayName") or ht.get("name","Home"),"awayName":at.get("displayName") or at.get("name","Away"),"homeScore":int(float(h.get("score") or 0)),"awayScore":int(float(a.get("score") or 0)),"state":typ.get("state","pre"),"status":typ.get("shortDetail") or typ.get("description") or "Scheduled","period":(ev.get("status") or {}).get("period") or 0,"displayClock":(ev.get("status") or {}).get("displayClock"),"completed":typ.get("state")=="post","inProgress":typ.get("state")=="in"})
+        except Exception as ex:
+            print("Skipping malformed ESPN event:",str(ex)[:160])
+    return out
+def stat_map(summary,team_id):
+    """Find a team's ESPN box-score stats; return only explicitly supplied values."""
+    candidates=[]
+    box=summary.get("boxscore") or {}
+    for team in box.get("teams",[]) or []:
+        tid=str((team.get("team") or {}).get("id") or team.get("teamId") or "")
+        if tid and tid!=str(team_id):continue
+        vals={}
+        for s in team.get("statistics",[]) or []:
+            name=str(s.get("name") or s.get("abbreviation") or "").lower().replace(" ","")
+            try: vals[name]=float(s.get("displayValue",s.get("value")))
+            except (TypeError,ValueError):pass
+        if vals:candidates.append(vals)
+    return candidates[0] if candidates else {}
+def pick(d,*keys):
+    for k in keys:
+        if k in d:return d[k]
+    return None
+def possessions(stats):
+    fga=pick(stats,"fieldgoalsattempted","fieldgoalattempts","fga")
+    oreb=pick(stats,"offensiverebounds","offensiverebound","oreb")
+    tov=pick(stats,"turnovers","totalturnovers","to")
+    fta=pick(stats,"freethrowsattempted","freethrowattempts","fta")
+    if None in (fga,oreb,tov,fta):return None
+    return max(1.0,fga-oreb+tov+0.44*fta)
+def fetch_game(ev):
+    try:
+        s=get_json(ESPN+"/summary?event="+str(ev["id"]))
+        box=s.get("boxscore") or {}; teams=box.get("teams") or []
+        result={}
+        for t in teams:
+            team=t.get("team") or {}; code=team.get("abbreviation")
+            if code:
+                stats={}
+                for x in t.get("statistics",[]) or []:
+                    k=str(x.get("name") or x.get("abbreviation") or "").lower().replace(" ","")
+                    try:stats[k]=float(x.get("displayValue",x.get("value")))
+                    except (TypeError,ValueError):pass
+                result[code]=stats
+        return ev,result
+    except Exception:return ev,{}
+def build_team_cache(events,old):
+    # Pull latest 10 completed games per team; deduplicate summaries across teams.
+    completed=[e for e in events if e["completed"] and e.get("date")]
+    completed.sort(key=lambda e:e["date"],reverse=True)
+    per={}
+    for e in completed:
+        for code in (e["homeCode"],e["awayCode"]):
+            per.setdefault(code,[])
+            if len(per[code])<10:per[code].append(e)
+    chosen={e["id"]:e for arr in per.values() for e in arr}
+    results={}
+    with concurrent.futures.ThreadPoolExecutor(max_workers=5) as pool:
+        for ev,stats in pool.map(fetch_game,chosen.values()):results[ev["id"]]=(ev,stats)
+    teams={}
+    for code,arr in per.items():
+        rows=[]
+        for ev in arr:
+            got=results.get(ev["id"])
+            if not got:continue
+            _,st=got; home=code==ev["homeCode"]; own=st.get(code,{})
+            opp=st.get(ev["awayCode"] if home else ev["homeCode"],{})
+            pts=ev["homeScore"] if home else ev["awayScore"]; opppts=ev["awayScore"] if home else ev["homeScore"]
+            poss=possessions(own); oppposs=possessions(opp)
+            rows.append({"date":ev["date"],"home":home,"points":pts,"opp_points":opppts,"possessions":poss,"opp_possessions":oppposs,
+              "ortg":pts/poss*100 if poss else None,"drtg":opppts/oppposs*100 if oppposs else None})
+        def avg(key,subset=None):
+            vals=[r[key] for r in (subset if subset is not None else rows) if r.get(key) is not None]
+            return sum(vals)/len(vals) if vals else None
+        home=[r for r in rows if r["home"]]; away=[r for r in rows if not r["home"]]
+        teams[code]={"games_sampled":len(rows),"sample_window":"last_10_completed","points_for":avg("points"),"points_against":avg("opp_points"),"pace":avg("possessions"),"ortg":avg("ortg"),"drtg":avg("drtg"),"home":{"ortg":avg("ortg",home),"drtg":avg("drtg",home),"pace":avg("possessions",home),"games":len(home)},"away":{"ortg":avg("ortg",away),"drtg":avg("drtg",away),"pace":avg("possessions",away),"games":len(away)},"last_game_date":rows[0]["date"] if rows else None,"data_quality":"boxscore_derived" if rows and any(r["ortg"] is not None for r in rows) else "points_only"}
+    return {"generated_at":datetime.now(timezone.utc).isoformat(),"source":"ESPN game summaries/boxscores","season_start":SEASON_START,"teams":teams}
+def rest_days(team,date,completed):
+    prior=[e for e in completed if team in (e["homeCode"],e["awayCode"]) and e["date"]<date]
+    if not prior:return None
+    d1=datetime.fromisoformat(max(prior,key=lambda e:e["date"])["date"].replace("Z","+00:00")).date()
+    d2=datetime.fromisoformat(date.replace("Z","+00:00")).date()
+    return (d2-d1).days
+def project(g,ratings,events):
+    h=ratings.get(g["homeCode"]); a=ratings.get(g["awayCode"])
+    if not h or not a or min(h.get("games_sampled",0),a.get("games_sampled",0))<5:return {"available":False,"reason":"Échantillon ESPN insuffisant (<5 matchs par équipe)."}
+    # Use measured pace; fallback to average points only if possession data absent.
+    pace_h=h.get("home",{}).get("pace") or h.get("pace"); pace_a=a.get("away",{}).get("pace") or a.get("pace")
+    if not pace_h or not pace_a:return {"available":False,"reason":"Possessions indisponibles dans les box-scores ESPN."}
+    pace=(pace_h+pace_a)/2
+    hor=h.get("home",{}); aaw=a.get("away",{})
+    league_ortg=114.0 # fallback reference is not treated as observed team data; do not enable model without both team ratings.
+    if h.get("ortg") is None or a.get("ortg") is None or h.get("drtg") is None or a.get("drtg") is None:return {"available":False,"reason":"ORtg/DRtg incomplets dans les données ESPN."}
+    ho=hor.get("ortg") or h["ortg"]; hd=hor.get("drtg") or h["drtg"]
+    ao=aaw.get("ortg") or a["ortg"]; ad=aaw.get("drtg") or a["drtg"]
+    # Opponent-adjusted efficiencies are blended with team offence and opponent defence.
+    home_eff=(ho+ad)/2; away_eff=(ao+hd)/2
+    base_total=pace*(home_eff+away_eff)/100
+    expected_margin=pace*(home_eff-away_eff)/100
+    p_ot=overtime_probability(expected_margin)
+    return {"available":True,"expected_pace":round(pace,2),"home_adjusted_ortg":round(home_eff,2),"away_adjusted_ortg":round(away_eff,2),"projected_total":round(base_total,2),"predictive_mean":round(base_total,2),"predictive_std":SIGMA,"expected_margin":round(expected_margin,2),"p_ot":round(p_ot,6),"ot_points_mean":10.5,"ot_points_std":5.5,"home_rest_days":rest_days(g["homeCode"],g["date"],[e for e in events if e["completed"]]),"away_rest_days":rest_days(g["awayCode"],g["date"],[e for e in events if e["completed"]]),"rest_adjustment_points":0.0,"rest_note":"Repos mesuré; effet points non appliqué sans estimation historique validée."}
+def backtest_report():
+    # No historical Polymarket closing-line archive is included in the source project.
+    # Therefore ROI and market-side win rate are deliberately null.
+    return {"generated_at":datetime.now(timezone.utc).isoformat(),"status":"insufficient_historical_market_archive","sample_size":0,"model_mae":None,"model_rmse":None,"market_win_rate":None,"theoretical_roi":None,"calibration_curve":[],"note":"Aucune archive historique des lignes/prix Polymarket ni ledger de prédictions pré-match horodatées. ROI et win rate de paris non calculables sans inventer des lignes ou prix. À partir de cette version, les snapshots futurs permettront de constituer un ledger prospectif."}
+
+def capture_ledger(games, now):
+    """Append-only intraday snapshots, pregame predictions and settlement events."""
+    hour=now.hour
+    window="opening" if 13<=hour<=16 else ("closing" if 20<=hour<=23 else ("settlement" if 4<=hour<=8 else "manual"))
+    day=now.strftime("%Y-%m-%d")
+    # Snapshot every matched game. A day/window key makes scheduled reruns idempotent.
+    for g in games:
+        if g.get("marketLine") is not None:
+            snap={"match_id":g["id"],"window":window,"capture_date":day,"captured_at":now.isoformat(),
+                  "market_line":g["marketLine"],"over_price":(g.get("overProbability")/100 if g.get("overProbability") is not None else None),
+                  "market_id":g.get("market_id"),"market_url":g.get("marketUrl")}
+            append_once(SNAPSHOTS,snap,["match_id","window","capture_date"])
+        if window in ("opening","closing") and not g.get("completed") and g.get("model",{}).get("available") and g.get("marketLine") is not None:
+            model=g["model"]
+            row={"event_type":"prediction","match_id":g["id"],"window":window,"capture_date":day,"captured_at":now.isoformat(),
+                 "game_date":g.get("date"),"home":g.get("homeCode"),"away":g.get("awayCode"),
+                 "projected_total":model.get("projected_total"),"market_line":g.get("marketLine"),
+                 "edge_points":model.get("edge_points"),"probability_over":(model.get("over_probability_normal_pct")/100 if model.get("over_probability_normal_pct") is not None else None),
+                 "entry_price_over":(g.get("overProbability")/100 if g.get("overProbability") is not None else None),
+                 "home_rest_days":model.get("home_rest_days"),"away_rest_days":model.get("away_rest_days")}
+            append_once(LEDGER,row,["match_id","window","capture_date","event_type"])
+    if window=="settlement":
+        ledger=read_jsonl(LEDGER); predictions={}
+        for r in ledger:
+            if r.get("event_type")=="prediction":
+                # Prefer closing prediction for evaluation; opening is fallback.
+                old=predictions.get(r["match_id"])
+                if old is None or r.get("window")=="closing": predictions[r["match_id"]]=r
+        completed={g["id"]:g for g in games if g.get("completed")}
+        snaps=read_jsonl(SNAPSHOTS)
+        for mid,pred in predictions.items():
+            g=completed.get(mid)
+            if not g: continue
+            actual=int(g.get("homeScore",0))+int(g.get("awayScore",0))
+            line=float(pred["market_line"]); projected=float(pred["projected_total"])
+            result="PUSH" if actual==line else ("WIN" if (actual>line)==(projected>line) else "LOSS")
+            # CLV is measured relative to opening/entry line, using captured closing line.
+            close=[x for x in snaps if x.get("match_id")==mid and x.get("window")=="closing"]
+            closing_line=close[-1].get("market_line") if close else None
+            direction=1 if projected>line else -1 if projected<line else 0
+            clv=(line-float(closing_line))*direction if closing_line is not None else None
+            probability=pred.get("probability_over")
+            outcome=1 if actual>line else 0 if actual<line else None
+            row={"event_type":"settlement","match_id":mid,"window":"settlement","capture_date":day,"settled_at":now.isoformat(),
+                 "projected_total":projected,"market_line":line,"edge_points":pred.get("edge_points"),"home":pred.get("home"),"away":pred.get("away"),"closing_line":closing_line,"actual_total":actual,
+                 "absolute_error":abs(actual-projected),"signed_error":actual-projected,"result":result,
+                 "probability_over":probability,"outcome_over":outcome,"entry_price_over":pred.get("entry_price_over"),
+                 "clv_points":clv,"home_back_to_back":g.get("homeBackToBack"),"away_back_to_back":g.get("awayBackToBack")}
+            append_once(LEDGER,row,["match_id","window","event_type"])
+    return build_report()
+
+def build():
+    global SIGMA
+    # Use only previously settled observations; shrinkage is computed by calibration_engine.
+    try:
+        prior=json.loads(BACKTEST.read_text()) if BACKTEST.exists() else {}
+        SIGMA=float(prior.get("sigma_shrunk") or 18.5)
+        bias=float(prior.get("mean_bias") or 0.0)
+        b2b_adjustment=float(prior.get("b2b_residual_difference") or 0.0) if prior.get("b2b_sample_size",0)>=10 and prior.get("rested_sample_size",0)>=10 else 0.0
+        readiness=bool((prior.get("readiness") or {}).get("ready"))
+        calibration_curve=prior.get("calibration_curve") or []
+    except Exception:
+        SIGMA=18.5; bias=0.0; b2b_adjustment=0.0; readiness=False; calibration_curve=[]
+    now=datetime.now(timezone.utc); start=SEASON_START; end=now.strftime("%Y%m%d")
+    src={"espn":{"status":"unavailable"},"polymarket":{"status":"unavailable"}}
+    try:
+        board=scoreboard(start+"-"+end); events=extract_events(board); src["espn"]={"status":"connected","events":len(events),"endpoint":ESPN+"/scoreboard"}
+    except Exception as ex:
+        events=[];src["espn"]={"status":"error","error":str(ex)[:200]}
+    cache={}
+    try:
+        if CACHE.exists():cache=json.loads(CACHE.read_text())
+    except Exception:cache={}
+    fresh=False
+    try:
+        age=(now-datetime.fromisoformat(cache.get("generated_at","1970-01-01T00:00:00+00:00"))).total_seconds()/3600
+    except Exception:age=999
+    if not cache.get("teams") or age>CACHE_HOURS:
+        try:cache=build_team_cache(events,cache);CACHE.write_text(json.dumps(cache,indent=2)+"\n");fresh=True
+        except Exception as ex:src["team_stats"]={"status":"error","error":str(ex)[:200]}
+    src["team_stats"]={"status":"connected" if cache.get("teams") else "unavailable","teams":len(cache.get("teams",{})),"cache_refreshed":fresh}
+    markets=[]
+    try:
+        raw=get_json(GAMMA);markets=raw if isinstance(raw,list) else raw.get("markets",[]);src["polymarket"]={"status":"connected","markets_scanned":len(markets)}
+    except Exception as ex:src["polymarket"]={"status":"error","error":str(ex)[:200]}
+    games=[]
+    for raw_game in events:
+        # A malformed or postponed event must not abort the rest of the daily run.
+        try:
+            g=dict(raw_game)
+            g.setdefault("marketLine",None); g.setdefault("overProbability",None)
+            g.setdefault("marketName",None); g.setdefault("marketUrl",None)
+            g.setdefault("volume",None); g.setdefault("market_id",None); g.setdefault("marketMatched",False)
+            m=market_for(markets,g["homeCode"],g["awayCode"]) if markets else None
+            if m:g.update({"marketLine":m.get("line"),"overProbability":m.get("over_probability"),"marketName":m.get("question"),"marketUrl":m.get("url"),"volume":m.get("volume"),"market_id":m.get("market_id"),"marketMatched":True})
+            model=project(g,cache.get("teams",{}),events) if not g.get("completed") else {"available":False,"reason":"Match déjà terminé."}
+            if model.get("available") and g.get("marketLine") is not None:
+                probs=mixture_probabilities(model, g["marketLine"])
+                raw_probability=(probs["over_prob"]*100 if probs.get("over_prob") is not None else None)
+                model["over_probability_normal_pct"]=raw_probability
+                model["under_probability_pct"]=(probs["under_prob"]*100 if probs.get("under_prob") is not None else None)
+                model["probability_status"]=probs.get("probability_status","UNAVAILABLE")
+                if readiness and raw_probability is not None:
+                    band=next((b for b in calibration_curve if b.get("observed_rate") is not None and b.get("count",0)>=5 and int(b["range"].split("-")[0])<=raw_probability<int(b["range"].split("-")[1].replace("%",""))),None)
+                    if band:
+                        model["over_probability_normal_pct"]=round(float(band["observed_rate"])*100,2)
+                        model["probability_status"]="empirically_calibrated"
+                model["under_probability_normal_pct"]=round(100-model["over_probability_normal_pct"],2)
+                model["edge_points"]=round(model["projected_total"]-g["marketLine"],2)
+            else:model["probability_status"]="unavailable"
+            g["model"]=model
+            g["homeBackToBack"]=model.get("home_rest_days")==1 if model.get("home_rest_days") is not None else None
+            g["awayBackToBack"]=model.get("away_rest_days")==1 if model.get("away_rest_days") is not None else None
+            games.append(g)
+        except Exception as ex:
+            print("Skipping malformed game",raw_game.get("id","unknown"),str(ex)[:160])
+            continue
+    report=capture_ledger(games,now)
+    thresholds=report.get("edge_thresholds") or {}
+    for g in games:
+        model=g.get("model",{})
+        edge=model.get("edge_points")
+        if report.get("readiness",{}).get("ready") and isinstance(edge,(int,float)):
+            ae=abs(edge)
+            model["tier"]="S-TIER" if ae>=(thresholds.get("s") or 1e9) else ("A-TIER" if ae>=(thresholds.get("a") or 1e9) else ("B-TIER" if ae>=(thresholds.get("b") or 1e9) else None))
+        else:model["tier"]="MODE CALIBRATION"
+    snapshot={"schema_version":3,"generated_at":now.isoformat(),"timezone":"UTC","sources":src,"games":games,"team_ratings":cache.get("teams",{}),"backtest":report,"model":{"pregame_projection":"ESPN_boxscore_derived_last10","probability":"regulation_overtime_mixture_prior_not_empirically_calibrated","live_pace":"score_extrapolation_only","tier_status":"disabled_until_walk_forward_validation","note":"Probabilité issue du mélange réglementation/OT, prior non calibré empiriquement. Rest days mesurés; effet de fatigue nul tant qu'il n'est pas estimé hors échantillon. Aucun ROI historique sans archive de prix Polymarket."}}
+    DATA.mkdir(exist_ok=True);OUT.write_text(json.dumps(snapshot,ensure_ascii=False,indent=2)+"\n")
+    print("Feed:",len(games),"games; team cache:",len(cache.get("teams",{})),"teams; model projections:",sum(bool(g.get("model",{}).get("available")) for g in games))
+if __name__=="__main__":build()
