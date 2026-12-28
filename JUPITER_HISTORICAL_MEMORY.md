@@ -77,3 +77,12 @@ C. Verify identities and coverage before expanding seasons.
 D. Add transaction, injury snapshot, role/rotation and coach/system sources.
 E. Learn player trajectories and age/form effects with walk-forward splits.
 F. Activate joint simulations and calibration only after those gates pass.
+
+
+## Persistent archive implementation (JUPITER 1.0)
+
+`engine/jupiter_archive.py` provides a local SQLite append-only reference archive. It stores exact raw payload bytes by SHA-256, provider batch manifests, normalized player-game observations and sourced timeline event versions. Database triggers reject updates and deletes. The ingestion pipeline can write directly to this archive when the caller supplies an archive instance; raw provider row counts remain distinct from accepted normalized facts.
+
+`engine/jupiter_memory.py` validates sourced events, enforces effective/publication/ingestion-time cutoffs, reports conflicting event versions without choosing a winner, and creates reproducible snapshots with content hashes and a deterministic fingerprint. Events without a known ingestion timestamp are not exposed in historical replay.
+
+The archive is persistent software infrastructure, but it is not populated automatically. Provider rights, a source adapter, verified identity crosswalks and a real data import remain required. SQLite is the local reference backend, not a configured multi-user production service.
