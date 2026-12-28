@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "generated_at": "2026-12-28T13:51:53.850409+00:00",
+  "generated_at": "2026-12-28T13:58:34.531114+00:00",
   "timezone": "UTC",
   "sources": {
     "espn": {
@@ -571,7 +571,7 @@
       "overProbability": 48.5,
       "marketName": "Cavaliers vs. Celtics: O/U 223.5",
       "marketUrl": "https://polymarket.com/event/nba-cle-bos-2026-12-28-total-223pt5",
-      "volume": 2450.279757,
+      "volume": 2460.483839,
       "market_id": "8081169",
       "marketMatched": true,
       "model": {
@@ -16987,7 +16987,7 @@
       "overProbability": 48.5,
       "marketName": "Cavaliers vs. Celtics: O/U 223.5",
       "marketUrl": "https://polymarket.com/event/nba-cle-bos-2026-12-28-total-223pt5",
-      "volume": 2450.279757,
+      "volume": 2460.483839,
       "market_id": "8081169",
       "marketMatched": true,
       "model": {
@@ -17080,7 +17080,7 @@
       "completed": false,
       "inProgress": false,
       "marketLine": 227.5,
-      "overProbability": 58.0,
+      "overProbability": 58.5,
       "marketName": "Timberwolves vs. Nuggets: O/U 227.5",
       "marketUrl": "https://polymarket.com/event/nba-min-den-2026-12-28-total-227pt5",
       "volume": 4927.701425,
@@ -22456,7 +22456,7 @@
     }
   },
   "backtest": {
-    "generated_at": "2026-12-28T13:51:57.391552+00:00",
+    "generated_at": "2026-12-28T13:58:37.308129+00:00",
     "status": "calibration",
     "sample_size": 0,
     "edge_thresholds": {
