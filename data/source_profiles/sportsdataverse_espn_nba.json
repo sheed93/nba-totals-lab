@@ -192,7 +192,7 @@
     "no_bulk_backfill": true
   },
   "phase2_minute_validation": {
-    "status": "IMPLEMENTED_TEAM_ID_CORROBORATION_CI_RERUN_PENDING",
+    "status": "TEAM_ID_CORROBORATION_IMPLEMENTED_CI_RERUN_PENDING",
     "exact_match_keys": [
       "schedule_crosswalk.nba_game_id_to_espn_game_id",
       "player_crosswalk.nba_player_id_to_espn_athlete_id"
@@ -219,6 +219,11 @@
     ],
     "identity_policy": "Player crosswalk match_method is preserved (including exact_name); it is a candidate mapping, not standalone identity proof. Require NBA team ID -> ESPN team ID crosswalk to agree with player crosswalk espn_team_id and the ESPN player_box team_id before considering a player row matched.",
     "no_name_join": true,
-    "no_automatic_winner": true
+    "no_automatic_winner": true,
+    "last_verified_result": {
+      "prior_player_only_crosscheck": "16_OF_16_ROUNDED_UP_CANDIDATES",
+      "prior_player_stat_fields": "7_OF_7_MATCHED_FOR_ALL_16",
+      "identity_caveat": "player_crosswalk_match_method_exact_name; team corroboration not yet run"
+    }
   }
 }
