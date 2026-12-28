@@ -129,10 +129,11 @@ def audit_m60_minute_crosscheck(
                 "team_crosswalk_match_methods": team_mapping["match_methods"],
                 "team_crosswalk_match_confidences": team_mapping["match_confidences"],
             })
-            if player_crosswalk_team_ids != [expected_espn_team_id]:
+            if expected_espn_team_id not in player_crosswalk_team_ids:
                 item["identity_crosscheck_status"] = "PLAYER_VS_TEAM_CROSSWALK_DISAGREEMENT"
                 item["comparison_status"] = "PLAYER_TEAM_CROSSWALK_DISAGREEMENT"
             else:
+                item["player_crosswalk_team_id_match"] = True
                 candidates = espn_index.get((espn_game_id, espn_athlete_id), [])
                 if not candidates:
                     item["comparison_status"] = "NO_ESPN_PLAYER_BOX_ROW"
