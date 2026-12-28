@@ -1,0 +1,223 @@
+{
+  "generated_at": "2026-12-28T13:48:10.577730+00:00",
+  "status": "evaluated",
+  "methodology": "Walk-forward: each game is forecast using only strictly earlier completed games; at least the full selected window of prior games per team (5, 10 or 15). Pace and efficiency use exactly that rolling window. League ORtg is calculated from prior observations only.",
+  "windows": [
+    5,
+    10,
+    15
+  ],
+  "minimum_prior_games_per_team": "equal_to_each_tested_window",
+  "adjustments": [
+    "blend",
+    "additive",
+    "multiplicative"
+  ],
+  "games_archived": 544,
+  "comparisons": {
+    "last_5_blend": {
+      "sample_size": 463,
+      "mae": 14.782024087292802,
+      "rmse": 18.872168993710744,
+      "mean_bias": 1.0592010163686032,
+      "window": 5,
+      "adjustment": "blend",
+      "first_target": "2026-10-21T01:50Z",
+      "last_target": "2026-12-28T02:00Z"
+    },
+    "last_5_additive": {
+      "sample_size": 463,
+      "mae": 16.538264408546915,
+      "rmse": 21.023337630460293,
+      "mean_bias": 3.1602938754341454,
+      "window": 5,
+      "adjustment": "additive",
+      "first_target": "2026-10-21T01:50Z",
+      "last_target": "2026-12-28T02:00Z"
+    },
+    "last_5_multiplicative": {
+      "sample_size": 463,
+      "mae": 16.57626977415029,
+      "rmse": 21.083952124144165,
+      "mean_bias": 3.23261552288032,
+      "window": 5,
+      "adjustment": "multiplicative",
+      "first_target": "2026-10-21T01:50Z",
+      "last_target": "2026-12-28T02:00Z"
+    },
+    "last_10_blend": {
+      "sample_size": 386,
+      "mae": 14.541483812841985,
+      "rmse": 18.42236617905013,
+      "mean_bias": 1.0914451201095134,
+      "window": 10,
+      "adjustment": "blend",
+      "first_target": "2026-10-29T00:00Z",
+      "last_target": "2026-12-28T02:00Z"
+    },
+    "last_10_additive": {
+      "sample_size": 386,
+      "mae": 15.665586140893964,
+      "rmse": 19.661693418660697,
+      "mean_bias": 2.7520369612014632,
+      "window": 10,
+      "adjustment": "additive",
+      "first_target": "2026-10-29T00:00Z",
+      "last_target": "2026-12-28T02:00Z"
+    },
+    "last_10_multiplicative": {
+      "sample_size": 386,
+      "mae": 15.670141812345703,
+      "rmse": 19.667330699885714,
+      "mean_bias": 2.782256531074803,
+      "window": 10,
+      "adjustment": "multiplicative",
+      "first_target": "2026-10-29T00:00Z",
+      "last_target": "2026-12-28T02:00Z"
+    },
+    "last_15_blend": {
+      "sample_size": 308,
+      "mae": 14.628920622586795,
+      "rmse": 18.310620073287165,
+      "mean_bias": 1.7058805276686175,
+      "window": 15,
+      "adjustment": "blend",
+      "first_target": "2026-11-10T00:00Z",
+      "last_target": "2026-12-28T02:00Z"
+    },
+    "last_15_additive": {
+      "sample_size": 308,
+      "mae": 15.416281882993385,
+      "rmse": 19.113475158458588,
+      "mean_bias": 3.2631323192575468,
+      "window": 15,
+      "adjustment": "additive",
+      "first_target": "2026-11-10T00:00Z",
+      "last_target": "2026-12-28T02:00Z"
+    },
+    "last_15_multiplicative": {
+      "sample_size": 308,
+      "mae": 15.420715660184543,
+      "rmse": 19.102678474734056,
+      "mean_bias": 3.281024567427532,
+      "window": 15,
+      "adjustment": "multiplicative",
+      "first_target": "2026-11-10T00:00Z",
+      "last_target": "2026-12-28T02:00Z"
+    }
+  },
+  "common_cohort": {
+    "definition": "All nine window/adjustment combinations are evaluated on the same targets, each with at least 15 prior games per team.",
+    "sample_size": 308,
+    "first_target": "2026-11-10T00:00Z",
+    "last_target": "2026-12-28T02:00Z",
+    "comparable": true,
+    "comparisons": {
+      "last_5_blend": {
+        "sample_size": 308,
+        "mae": 14.581138225506516,
+        "rmse": 18.498444250232602,
+        "mean_bias": 0.960397409989109,
+        "window": 5,
+        "adjustment": "blend",
+        "first_target": "2026-11-10T00:00Z",
+        "last_target": "2026-12-28T02:00Z"
+      },
+      "last_5_additive": {
+        "sample_size": 308,
+        "mae": 16.3572371292256,
+        "rmse": 20.788656546939333,
+        "mean_bias": 3.293113684335315,
+        "window": 5,
+        "adjustment": "additive",
+        "first_target": "2026-11-10T00:00Z",
+        "last_target": "2026-12-28T02:00Z"
+      },
+      "last_5_multiplicative": {
+        "sample_size": 308,
+        "mae": 16.415848652780895,
+        "rmse": 20.870090503770133,
+        "mean_bias": 3.3591022134987703,
+        "window": 5,
+        "adjustment": "multiplicative",
+        "first_target": "2026-11-10T00:00Z",
+        "last_target": "2026-12-28T02:00Z"
+      },
+      "last_10_blend": {
+        "sample_size": 308,
+        "mae": 14.8004144849628,
+        "rmse": 18.561785295397154,
+        "mean_bias": 1.02047264735442,
+        "window": 10,
+        "adjustment": "blend",
+        "first_target": "2026-11-10T00:00Z",
+        "last_target": "2026-12-28T02:00Z"
+      },
+      "last_10_additive": {
+        "sample_size": 308,
+        "mae": 15.96650751719195,
+        "rmse": 19.871706731691628,
+        "mean_bias": 2.9749392947687663,
+        "window": 10,
+        "adjustment": "additive",
+        "first_target": "2026-11-10T00:00Z",
+        "last_target": "2026-12-28T02:00Z"
+      },
+      "last_10_multiplicative": {
+        "sample_size": 308,
+        "mae": 15.97580470140969,
+        "rmse": 19.880365591182603,
+        "mean_bias": 3.0109300163469372,
+        "window": 10,
+        "adjustment": "multiplicative",
+        "first_target": "2026-11-10T00:00Z",
+        "last_target": "2026-12-28T02:00Z"
+      },
+      "last_15_blend": {
+        "sample_size": 308,
+        "mae": 14.628920622586795,
+        "rmse": 18.310620073287165,
+        "mean_bias": 1.7058805276686175,
+        "window": 15,
+        "adjustment": "blend",
+        "first_target": "2026-11-10T00:00Z",
+        "last_target": "2026-12-28T02:00Z"
+      },
+      "last_15_additive": {
+        "sample_size": 308,
+        "mae": 15.416281882993385,
+        "rmse": 19.113475158458588,
+        "mean_bias": 3.2631323192575468,
+        "window": 15,
+        "adjustment": "additive",
+        "first_target": "2026-11-10T00:00Z",
+        "last_target": "2026-12-28T02:00Z"
+      },
+      "last_15_multiplicative": {
+        "sample_size": 308,
+        "mae": 15.420715660184543,
+        "rmse": 19.102678474734056,
+        "mean_bias": 3.281024567427532,
+        "window": 15,
+        "adjustment": "multiplicative",
+        "first_target": "2026-11-10T00:00Z",
+        "last_target": "2026-12-28T02:00Z"
+      }
+    }
+  },
+  "best_by_mae": {
+    "sample_size": 308,
+    "mae": 14.581138225506516,
+    "rmse": 18.498444250232602,
+    "mean_bias": 0.960397409989109,
+    "window": 5,
+    "adjustment": "blend",
+    "first_target": "2026-11-10T00:00Z",
+    "last_target": "2026-12-28T02:00Z"
+  },
+  "limitations": [
+    "No historical Polymarket lines or prices are reconstructed; ROI, win rate and CLV are not evaluated.",
+    "No venue split, rest adjustment, injury or lineup data in this research baseline.",
+    "This is an initial ESPN-boxscore research comparison, not proof of betting profitability."
+  ]
+}

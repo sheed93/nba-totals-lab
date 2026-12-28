@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "generated_at": "2026-12-28T13:31:42.556189+00:00",
+  "generated_at": "2026-12-28T13:47:52.735465+00:00",
   "timezone": "UTC",
   "sources": {
     "espn": {
@@ -14,10 +14,14 @@
       "status": "connected",
       "markets_scanned": 100
     },
+    "walk_forward": {
+      "status": "evaluated",
+      "games_archived": 544
+    },
     "team_stats": {
       "status": "connected",
       "teams": 30,
-      "cache_refreshed": true
+      "cache_refreshed": false
     }
   },
   "games": [
@@ -564,7 +568,7 @@
       "completed": true,
       "inProgress": false,
       "marketLine": 223.5,
-      "overProbability": 48.0,
+      "overProbability": 47.5,
       "marketName": "Cavaliers vs. Celtics: O/U 223.5",
       "marketUrl": "https://polymarket.com/event/nba-cle-bos-2026-12-28-total-223pt5",
       "volume": 2450.279757,
@@ -3199,10 +3203,10 @@
       "completed": true,
       "inProgress": false,
       "marketLine": 219.5,
-      "overProbability": 49.5,
+      "overProbability": 50.5,
       "marketName": "Warriors vs. Suns: O/U 219.5",
       "marketUrl": "https://polymarket.com/event/nba-gsw-phx-2026-12-28-total-219pt5",
-      "volume": 5038.867052,
+      "volume": 5079.867052,
       "market_id": "8080281",
       "marketMatched": true,
       "model": {
@@ -5338,10 +5342,10 @@
       "completed": true,
       "inProgress": false,
       "marketLine": 219.5,
-      "overProbability": 49.5,
+      "overProbability": 50.5,
       "marketName": "Warriors vs. Suns: O/U 219.5",
       "marketUrl": "https://polymarket.com/event/nba-gsw-phx-2026-12-28-total-219pt5",
-      "volume": 5038.867052,
+      "volume": 5079.867052,
       "market_id": "8080281",
       "marketMatched": true,
       "model": {
@@ -16980,7 +16984,7 @@
       "completed": false,
       "inProgress": false,
       "marketLine": 223.5,
-      "overProbability": 48.0,
+      "overProbability": 47.5,
       "marketName": "Cavaliers vs. Celtics: O/U 223.5",
       "marketUrl": "https://polymarket.com/event/nba-cle-bos-2026-12-28-total-223pt5",
       "volume": 2450.279757,
@@ -17028,10 +17032,10 @@
       "completed": false,
       "inProgress": false,
       "marketLine": 219.5,
-      "overProbability": 49.5,
+      "overProbability": 50.5,
       "marketName": "Warriors vs. Suns: O/U 219.5",
       "marketUrl": "https://polymarket.com/event/nba-gsw-phx-2026-12-28-total-219pt5",
-      "volume": 5038.867052,
+      "volume": 5079.867052,
       "market_id": "8080281",
       "marketMatched": true,
       "model": {
@@ -17076,7 +17080,7 @@
       "completed": false,
       "inProgress": false,
       "marketLine": 227.5,
-      "overProbability": 57.5,
+      "overProbability": 58.5,
       "marketName": "Timberwolves vs. Nuggets: O/U 227.5",
       "marketUrl": "https://polymarket.com/event/nba-min-den-2026-12-28-total-227pt5",
       "volume": 4927.701425,
@@ -22452,7 +22456,7 @@
     }
   },
   "backtest": {
-    "generated_at": "2026-12-28T13:31:49.098029+00:00",
+    "generated_at": "2026-12-28T13:48:11.011108+00:00",
     "status": "calibration",
     "sample_size": 0,
     "edge_thresholds": {
