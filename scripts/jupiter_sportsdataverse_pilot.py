@@ -137,7 +137,7 @@ def run_pilot(*, input_dir: Path, archive_path: Path, ingested_at_utc: str,
             "team_rows_where_schedule_flag_false",
         )
     )
-    if consistency_problems or any(status in {"QUARANTINE_OR_REVIEW_REQUIRED", "TEAM_PAIRING_REVIEW_REQUIRED"} for status in audit_statuses):
+    if consistency_problems or any(status != "RAW_SCHEMA_AUDIT_PASSED" for status in audit_statuses):
         overall = "RAW_PILOT_REVIEW_REQUIRED"
     elif any(presence_check[key] for key in ("schedule_games_without_player_boxscore_flag", "schedule_games_without_team_boxscore_flag")):
         overall = "RAW_PILOT_AUDITED_WITH_MEASURED_SOURCE_GAPS"
@@ -197,7 +197,7 @@ def main() -> int:
         end_date=args.end_date,
     )
     args.report.parent.mkdir(parents=True, exist_ok=True)
-    args.report.write_text(json.dumps(result, indent=2, sort_keys=True) + "\\n", encoding="utf-8")
+    args.report.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(json.dumps({"overall_status": result["overall_status"], "report": str(args.report),
                       "window_counts": result["window_counts"]}, indent=2))
     return 0
