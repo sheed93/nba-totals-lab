@@ -304,7 +304,9 @@ class ESPNTeamStealsCrosscheckTests(unittest.TestCase):
         nba_rows = [dict(row) for row in self.nba_players]
         nba_rows[0]["minutes"] = ""
         nba_rows[0]["comment"] = "DNP - Coach's Decision"
-        result = self.audit(nba_player_rows=nba_rows)
+        espn_rows = [dict(row) for row in self.espn_players]
+        espn_rows[0]["minutes"] = None
+        result = self.audit(nba_player_rows=nba_rows, espn_player_rows=espn_rows)
         first = next(row for row in result["comparisons"] if row["nba_team_id"] == "1")
         self.assertEqual(
             first["espn_unknown_participation_crosschecks"][0]["status"],
