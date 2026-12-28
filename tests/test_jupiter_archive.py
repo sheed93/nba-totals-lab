@@ -1,0 +1,55 @@
+import hashlib, tempfile, unittest
+from pathlib import Path
+from engine.jupiter_archive import JupiterArchive
+
+def setup_batch(batch="b1"):
+    raw=b'{"rows":[{"player":"p1"}]}'
+    digest=hashlib.sha256(raw).hexdigest()
+    manifest={"batch_id":batch,"provider":"test","resource":"player_game_logs",
+      "request_fingerprint":"b"*64,"fetched_at_utc":"2026-12-03T00:00:00Z",
+      "raw_payload_sha256":digest,"record_count":1,"schema_version":"1",
+      "adapter_version":"test-1","status":"FETCHED"}
+    fact={"player_id":"p1","game_id":"g1","game_date_utc":"2026-12-01T00:00:00Z",
+      "team_id":"t1","minutes_seconds":1800,"source_provider":"test",
+      "source_record_id":"row-1","ingested_at_utc":"2026-12-03T00:00:00Z",
+      "raw_payload_hash":digest,"stats":{"points":20}}
+    return manifest,raw,[fact]
+
+class JupiterArchiveTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp=tempfile.TemporaryDirectory()
+        self.archive=JupiterArchive(Path(self.tmp.name)/"jupiter.sqlite")
+    def tearDown(self): self.tmp.cleanup()
+    def test_archive_raw_batch_and_reconstruct_snapshot(self):
+        m,raw,facts=setup_batch()
+        result=self.archive.ingest_batch(manifest=m,raw_payload=raw,facts=facts)
+        self.assertEqual(result["status"],"ARCHIVED_IMMUTABLY")
+        snap=self.archive.read_snapshot(as_of_utc="2026-12-28T00:00:00Z")
+        self.assertEqual(snap["fact_count"],1)
+        self.assertEqual(snap["source_manifest_ids"],["b1"])
+        self.assertEqual(self.archive.audit()["integrity"],"OK")
+    def test_same_batch_cannot_be_overwritten(self):
+        m,raw,facts=setup_batch()
+        self.archive.ingest_batch(manifest=m,raw_payload=raw,facts=facts)
+        with self.assertRaises(Exception):
+            self.archive.ingest_batch(manifest=m,raw_payload=raw,facts=facts)
+    def test_raw_hash_mismatch_rejected(self):
+        m,raw,facts=setup_batch()
+        with self.assertRaisesRegex(ValueError,"hash_mismatch"):
+            self.archive.ingest_batch(manifest=m,raw_payload=b"changed",facts=facts)
+    def test_late_ingested_fact_not_visible_in_old_snapshot(self):
+        m,raw,facts=setup_batch()
+        self.archive.ingest_batch(manifest=m,raw_payload=raw,facts=facts)
+        old=self.archive.read_snapshot(as_of_utc="2026-12-02T00:00:00Z")
+        new=self.archive.read_snapshot(as_of_utc="2026-12-28T00:00:00Z")
+        self.assertEqual(old["fact_count"],0)
+        self.assertEqual(new["fact_count"],1)
+    def test_archive_is_append_only(self):
+        m,raw,facts=setup_batch()
+        self.archive.ingest_batch(manifest=m,raw_payload=raw,facts=facts)
+        import sqlite3
+        with sqlite3.connect(self.archive.path) as db:
+            with self.assertRaisesRegex(sqlite3.IntegrityError,"APPEND_ONLY"):
+                db.execute("DELETE FROM player_game_facts")
+
+if __name__=="__main__": unittest.main()
