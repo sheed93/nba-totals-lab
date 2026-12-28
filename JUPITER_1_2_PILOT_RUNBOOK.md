@@ -77,7 +77,7 @@ The SportsDataverse player-boxscore dataset documentation reports 1,321 games bu
 Only after the raw audit is reviewed:
 1. resolve any schema, ID, DNP and team-pairing issues;
 2. compare player aggregates against team boxscores for matched games;
-3. compare a small exact-match sample against NocturneBear as a secondary source;
+3. after the NBA Stats pilot passes, compare the same canonical games against ESPN NBA as the independent Phase 2 source;
 4. test PBP period-score reconstruction against final team scores;
 5. then design explicit field mappings and canonical identity crosswalks.
 
