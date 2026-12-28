@@ -36,6 +36,13 @@ class JupiterScheduleTests(unittest.TestCase):
         self.assertEqual(report["partial_score_games"],1)
         self.assertEqual(report["missing_score_games"],0)
         self.assertEqual(report["coverage_rate"],0.5)
+    def test_future_games_are_not_in_historical_coverage_denominator(self):
+        future=schedule("future")
+        future["game_date_utc"]="2026-12-10T00:00:00Z"
+        report=schedule_coverage([future],[],as_of_utc="2026-12-05T00:00:00Z",provider="schedule_ref")
+        self.assertEqual(report["expected_games"],0)
+        self.assertEqual(report["coverage_rate"],None)
+
     def test_late_score_not_counted(self):
         expected=[schedule("g1")]
         scores=[score("g1","home","2026-12-06T00:00:00Z"),score("g1","away")]
