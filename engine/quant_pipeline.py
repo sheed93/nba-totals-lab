@@ -14,7 +14,7 @@ DATA=ROOT/"data"; OUT=DATA/"market_feed.json"; CACHE=DATA/"team_ratings_cache.js
 ESPN="https://site.api.espn.com/apis/site/v2/sports/basketball/nba"
 # NBA tag (745) limits the scan to basketball markets instead of global volume leaders.
 GAMMA="https://gamma-api.polymarket.com/markets?tag_id=745&active=true&closed=false&limit=500&order=volume24hr&ascending=false"
-SEASON_START="20261001"; CACHE_HOURS=12; SIGMA=18.5
+SEASON_START="20261001"; REGULAR_SEASON_START="20261021"; CACHE_HOURS=12; SIGMA=18.5
 ALIASES={"ATL":["atlanta hawks","hawks"],"BOS":["boston celtics","celtics"],"BKN":["brooklyn nets","nets"],"CHA":["charlotte hornets","hornets"],"CHI":["chicago bulls","bulls"],"CLE":["cleveland cavaliers","cavaliers"],"DAL":["dallas mavericks","mavericks"],"DEN":["denver nuggets","nuggets"],"DET":["detroit pistons","pistons"],"GSW":["golden state warriors","warriors"],"HOU":["houston rockets","rockets"],"IND":["indiana pacers","pacers"],"LAC":["la clippers","los angeles clippers","clippers"],"LAL":["los angeles lakers","lakers"],"MEM":["memphis grizzlies","grizzlies"],"MIA":["miami heat"],"MIL":["milwaukee bucks","bucks"],"MIN":["minnesota timberwolves","timberwolves"],"NOP":["new orleans pelicans","pelicans"],"NYK":["new york knicks","knicks"],"OKC":["oklahoma city thunder","thunder"],"ORL":["orlando magic"],"PHI":["philadelphia 76ers","76ers"],"PHX":["phoenix suns","suns"],"POR":["portland trail blazers","trail blazers"],"SAC":["sacramento kings","kings"],"SAS":["san antonio spurs","spurs"],"TOR":["toronto raptors","raptors"],"UTA":["utah jazz"],"WAS":["washington wizards","wizards"]}
 def get_json(url,timeout=18):
     req=urllib.request.Request(url,headers={"Accept":"application/json","User-Agent":"Mozilla/5.0 NBA-Totals-Lab/1.0"})
@@ -66,6 +66,20 @@ def canonical_code(code):
     """Normalize ESPN abbreviations to the 30-franchise NBA reference codes."""
     return ESPN_TO_NBA.get(str(code or "").upper(),str(code or "").upper())
 
+
+def is_regular_season_event(event):
+    """Accept regular-season games; reject known preseason and postseason games."""
+    season_type = event.get("seasonType")
+    if season_type is not None:
+        try:
+            return int(season_type) == 2
+        except (TypeError, ValueError):
+            return str(season_type).strip().lower() in ("regular", "regular season")
+    # Historical ESPN scoreboard events may omit season metadata.
+    date_value = str(event.get("date") or "")[:10]
+    fallback = f"{REGULAR_SEASON_START[:4]}-{REGULAR_SEASON_START[4:6]}-{REGULAR_SEASON_START[6:]}"
+    return bool(date_value and date_value >= fallback)
+
 def market_for(markets,home,away):
     home_aliases=ALIASES.get(canonical_code(home),[])
     away_aliases=ALIASES.get(canonical_code(away),[])
@@ -104,7 +118,7 @@ def extract_events(board):
             h=next((x for x in cs if x.get("homeAway")=="home"),None); a=next((x for x in cs if x.get("homeAway")=="away"),None)
             if not h or not a:continue
             typ=(ev.get("status") or {}).get("type") or {}; ht,at=h.get("team",{}),a.get("team",{})
-            out.append({"id":str(ev.get("id")),"date":ev.get("date"),"homeCode":canonical_code(ht.get("abbreviation","?")),"awayCode":canonical_code(at.get("abbreviation","?")),"homeName":ht.get("displayName") or ht.get("name","Home"),"awayName":at.get("displayName") or at.get("name","Away"),"homeScore":int(float(h.get("score") or 0)),"awayScore":int(float(a.get("score") or 0)),"state":typ.get("state","pre"),"status":typ.get("shortDetail") or typ.get("description") or "Scheduled","period":(ev.get("status") or {}).get("period") or 0,"displayClock":(ev.get("status") or {}).get("displayClock"),"completed":typ.get("state")=="post","inProgress":typ.get("state")=="in"})
+            season=ev.get("season") or {}; out.append({"id":str(ev.get("id")),"date":ev.get("date"),"seasonYear":season.get("year"),"seasonType":season.get("type"),"homeCode":canonical_code(ht.get("abbreviation","?")),"awayCode":canonical_code(at.get("abbreviation","?")),"homeName":ht.get("displayName") or ht.get("name","Home"),"awayName":at.get("displayName") or at.get("name","Away"),"homeScore":int(float(h.get("score") or 0)),"awayScore":int(float(a.get("score") or 0)),"state":typ.get("state","pre"),"status":typ.get("shortDetail") or typ.get("description") or "Scheduled","period":(ev.get("status") or {}).get("period") or 0,"displayClock":(ev.get("status") or {}).get("displayClock"),"completed":typ.get("state")=="post","inProgress":typ.get("state")=="in"})
         except Exception as ex:
             print("Skipping malformed ESPN event:",str(ex)[:160])
     return out
@@ -146,7 +160,7 @@ def possessions(stats):
     stats=normalize_team_stats(stats)
     fga=pick(stats,"fieldgoalsattempted","fieldgoalattempts","fga")
     oreb=pick(stats,"offensiverebounds","offensiverebound","oreb")
-    tov=pick(stats,"turnovers","totalturnovers","to","teamturnovers")
+    tov=pick(stats,"totalturnovers","turnovers","to","teamturnovers")
     fta=pick(stats,"freethrowsattempted","freethrowattempts","fta")
     if None in (fga,oreb,tov,fta):return None
     return max(1.0,fga-oreb+tov+0.44*fta)
@@ -179,7 +193,7 @@ def shrink_split(split_value, overall_value, split_games, prior_games=5.0):
 
 def build_team_cache(events,old):
     # Pull latest 10 completed games per team; deduplicate summaries across teams.
-    completed=[e for e in events if e["completed"] and e.get("date")]
+    completed=[e for e in events if e["completed"] and e.get("date") and is_regular_season_event(e)]
     completed.sort(key=lambda e:e["date"],reverse=True)
     per={}
     for e in completed:
