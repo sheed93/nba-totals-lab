@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "generated_at": "2026-12-28T13:17:54.799733+00:00",
+  "generated_at": "2026-12-28T13:19:27.373341+00:00",
   "timezone": "UTC",
   "sources": {
     "espn": {
@@ -16,8 +16,8 @@
     },
     "team_stats": {
       "status": "connected",
-      "teams": 31,
-      "cache_refreshed": false
+      "teams": 30,
+      "cache_refreshed": true
     }
   },
   "games": [
@@ -16939,13 +16939,30 @@
       "market_id": "8080315",
       "marketMatched": true,
       "model": {
-        "available": false,
-        "reason": "Échantillon ESPN insuffisant (<5 matchs par équipe).",
-        "probability_status": "unavailable",
+        "available": true,
+        "expected_pace": 100.38,
+        "home_adjusted_ortg": 110.2,
+        "away_adjusted_ortg": 110.74,
+        "projected_total": 221.78,
+        "predictive_mean": 221.78,
+        "predictive_std": 18.5,
+        "expected_margin": -0.54,
+        "p_ot": 0.11705,
+        "ot_points_mean": 10.5,
+        "ot_points_std": 5.5,
+        "home_rest_days": 2,
+        "away_rest_days": 3,
+        "rest_adjustment_points": 0.0,
+        "rest_note": "Repos mesuré; effet points non appliqué sans estimation historique validée.",
+        "over_probability_normal_pct": 42.487342,
+        "under_probability_pct": 57.512658,
+        "probability_status": "OT_MIXTURE_PRIOR_NOT_EMPIRICALLY_CALIBRATED",
+        "under_probability_normal_pct": 57.51,
+        "edge_points": -4.72,
         "tier": "MODE CALIBRATION"
       },
-      "homeBackToBack": null,
-      "awayBackToBack": null
+      "homeBackToBack": false,
+      "awayBackToBack": false
     },
     {
       "id": "401910208",
@@ -17018,13 +17035,30 @@
       "market_id": "8080281",
       "marketMatched": true,
       "model": {
-        "available": false,
-        "reason": "Échantillon ESPN insuffisant (<5 matchs par équipe).",
-        "probability_status": "unavailable",
+        "available": true,
+        "expected_pace": 99.01,
+        "home_adjusted_ortg": 113.57,
+        "away_adjusted_ortg": 118.47,
+        "projected_total": 229.73,
+        "predictive_mean": 229.73,
+        "predictive_std": 18.5,
+        "expected_margin": -4.85,
+        "p_ot": 0.09639,
+        "ot_points_mean": 10.5,
+        "ot_points_std": 5.5,
+        "home_rest_days": 2,
+        "away_rest_days": 1,
+        "rest_adjustment_points": 0.0,
+        "rest_note": "Repos mesuré; effet points non appliqué sans estimation historique validée.",
+        "over_probability_normal_pct": 72.419679,
+        "under_probability_pct": 27.580321,
+        "probability_status": "OT_MIXTURE_PRIOR_NOT_EMPIRICALLY_CALIBRATED",
+        "under_probability_normal_pct": 27.58,
+        "edge_points": 10.23,
         "tier": "MODE CALIBRATION"
       },
-      "homeBackToBack": null,
-      "awayBackToBack": null
+      "homeBackToBack": false,
+      "awayBackToBack": true
     },
     {
       "id": "401910210",
@@ -17168,7 +17202,7 @@
       "last_game_date": "2026-12-28T02:00Z",
       "data_quality": "boxscore_derived"
     },
-    "GS": {
+    "GSW": {
       "games_sampled": 10,
       "sample_window": "last_10_completed",
       "points_for": 116.1,
@@ -17306,7 +17340,7 @@
       "last_game_date": "2026-12-28T00:00Z",
       "data_quality": "boxscore_derived"
     },
-    "SA": {
+    "SAS": {
       "games_sampled": 10,
       "sample_window": "last_10_completed",
       "points_for": 107.1,
@@ -17375,7 +17409,7 @@
       "last_game_date": "2026-12-27T23:00Z",
       "data_quality": "boxscore_derived"
     },
-    "WSH": {
+    "WAS": {
       "games_sampled": 10,
       "sample_window": "last_10_completed",
       "points_for": 107.1,
@@ -17444,7 +17478,7 @@
       "last_game_date": "2026-12-27T23:00Z",
       "data_quality": "boxscore_derived"
     },
-    "NY": {
+    "NYK": {
       "games_sampled": 10,
       "sample_window": "last_10_completed",
       "points_for": 107.6,
@@ -17559,7 +17593,7 @@
       "last_game_date": "2026-12-27T23:00Z",
       "data_quality": "boxscore_derived"
     },
-    "UTAH": {
+    "UTA": {
       "games_sampled": 10,
       "sample_window": "last_10_completed",
       "points_for": 119.7,
@@ -17720,7 +17754,7 @@
       "last_game_date": "2026-12-27T00:00Z",
       "data_quality": "boxscore_derived"
     },
-    "NO": {
+    "NOP": {
       "games_sampled": 10,
       "sample_window": "last_10_completed",
       "points_for": 107.9,
@@ -17765,33 +17799,10 @@
       },
       "last_game_date": "2026-12-25T19:30Z",
       "data_quality": "boxscore_derived"
-    },
-    "LON": {
-      "games_sampled": 1,
-      "sample_window": "last_10_completed",
-      "points_for": 66.0,
-      "points_against": 119.0,
-      "pace": 97.92,
-      "ortg": 67.40196078431372,
-      "drtg": 123.90670553935858,
-      "home": {
-        "ortg": null,
-        "drtg": null,
-        "pace": null,
-        "games": 0
-      },
-      "away": {
-        "ortg": 67.40196078431372,
-        "drtg": 123.90670553935858,
-        "pace": 97.92,
-        "games": 1
-      },
-      "last_game_date": "2026-10-12T20:00Z",
-      "data_quality": "boxscore_derived"
     }
   },
   "backtest": {
-    "generated_at": "2026-12-28T13:17:57.197278+00:00",
+    "generated_at": "2026-12-28T13:19:32.688146+00:00",
     "status": "calibration",
     "sample_size": 0,
     "edge_thresholds": {
