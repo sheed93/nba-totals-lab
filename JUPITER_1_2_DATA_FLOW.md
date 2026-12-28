@@ -60,3 +60,10 @@ The pilot commands and gates are documented in `JUPITER_1_2_PILOT_RUNBOOK.md`. A
 
 ## Independent comparison source
 SportsDataverse / hoopR NBA Data also exposes a separate ESPN upstream pipeline: schedules, player/team boxscores and game rosters from 1994-current, plus play-by-play from 2002-current. ESPN game/player/team crosswalks map to NBA Stats identifiers. It is registered as Phase 2 independent cross-check only; it is not part of the first narrow import. Upstream ESPN terms remain separate from SportsDataverse's CC BY 4.0 compilation license.
+
+
+## Phase 2 targeted ESPN cross-check — team identity corroboration
+
+The narrow ESPN bundle now contains the 2024-25 player boxscore plus schedule, player and team crosswalks. The comparison does not treat the published player crosswalk as identity proof on its own: player crosswalk ESPN team ID must agree with the independent NBA-to-ESPN team crosswalk and with the actual ESPN player-box team ID. Crosswalk match methods and confidence values remain visible in the audit.
+
+Only after this identity check does JUPITER compare minutes and player boxscore fields. No name-based join is performed by JUPITER, no ambiguous mapping is selected, and no source wins automatically.
