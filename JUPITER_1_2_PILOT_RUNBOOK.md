@@ -292,3 +292,8 @@ The three remaining incomplete team sums are each caused by an ESPN player row w
 
 
 The exact-ID participation diagnostic is now wired to the ESPN→NBA player crosswalk. For each ESPN row with unknown participation, JUPITER checks the corresponding NBA Stats player-game row and reports explicit nonparticipation, positive NBA minutes, missing/duplicate row or ambiguous crosswalk. This is a diagnostic only; the ESPN sum remains incomplete until the ESPN-side participation evidence is resolved. The regression suite now contains 267 tests covering this logic.
+
+
+### Whole-minute versus MM:SS precision
+
+ESPN player-box minutes are exposed as Float64 but originate from integer display-minute values in the raw ESPN payload. NBA Stats stores MM:SS. JUPITER therefore no longer counts a raw-format difference as a minute mismatch. The full-season report separately measures exact decimal matches and candidate matches under floor, nearest-half-up and ceiling whole-minute interpretations. It does not select a rounding convention until the observed distribution and provider semantics support one. The M:60 cases remain a separate, explicit rounding-overflow diagnostic.
