@@ -40,6 +40,7 @@ jobs:
           python -c "import json; [json.loads(x) for x in open('data/predictions_ledger.jsonl') if x.strip()]"
           python -c "import json; [json.loads(x) for x in open('data/market_snapshots.jsonl') if x.strip()]"
       - name: Commit data ledger and snapshots
+        if: github.ref == 'refs/heads/main'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -48,6 +49,6 @@ jobs:
             echo "No changes to publish."
           else
             git commit -m "chore: update quant ledger"
-            git pull --rebase origin main || true
-            git push
+            git pull --rebase origin main
+            git push origin HEAD:main
           fi
