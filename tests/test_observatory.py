@@ -1,0 +1,77 @@
+import json
+import sys
+import tempfile
+import unittest
+from datetime import datetime, timezone
+from pathlib import Path
+from unittest.mock import patch
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "engine"))
+
+import calibration_engine as calibration
+import quant_pipeline as pipeline
+import settlement_monitor as monitor
+
+
+class ObservatoryGovernanceTests(unittest.TestCase):
+    def test_readiness_requires_independent_market_and_probability_samples(self):
+        settled = []
+        for i in range(25):
+            settled.append({
+                "actual_total": 220, "projected_total": 219,
+                "clv_points": 0.5 if i < 2 else None,
+                "probability_over": 0.55 if i < 3 else None,
+                "outcome_over": 1 if i < 3 else None
+            })
+        result = calibration.evaluate_model_readiness(settled)
+        self.assertFalse(result["ready"])
+        self.assertTrue(result["gating"]["min_forecast_matches"])
+        self.assertFalse(result["gating"]["min_clv_observations"])
+        self.assertFalse(result["gating"]["min_probability_observations"])
+
+    def test_monitor_settles_only_existing_pregame_forecast_and_is_idempotent(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            old = (pipeline.LEDGER, pipeline.SNAPSHOTS,
+                   calibration.LEDGER, calibration.SNAPSHOTS, calibration.REPORT)
+            pipeline.LEDGER = calibration.LEDGER = root / "ledger.jsonl"
+            pipeline.SNAPSHOTS = calibration.SNAPSHOTS = root / "snapshots.jsonl"
+            calibration.REPORT = root / "report.json"
+
+            tipoff = datetime(2026, 12, 28, 1, 0, tzinfo=timezone.utc)
+            captured = datetime(2026, 12, 28, 0, 0, tzinfo=timezone.utc)
+            row = {
+                "event_type": "prediction", "match_id": "fixture-42",
+                "captured_at": captured.isoformat(), "game_date": tipoff.isoformat(),
+                "projected_total": 221.5, "market_line": None,
+                "market_available": False, "probability_over": None,
+                "model_version": "neptune-test"
+            }
+            pipeline.LEDGER.write_text(json.dumps(row) + "\n", encoding="utf-8")
+            game = {
+                "id": "fixture-42", "date": tipoff.isoformat(),
+                "homeCode": "BOS", "awayCode": "NYK",
+                "homeScore": 112, "awayScore": 108,
+                "completed": True, "state": "post"
+            }
+            try:
+                with patch.object(monitor, "scoreboard", return_value={"events": [{"id": "fixture-42"}]}), \
+                     patch.object(monitor, "extract_events", return_value=[game]):
+                    monitor.monitor(datetime(2026, 12, 28, 3, 0, tzinfo=timezone.utc))
+                    monitor.monitor(datetime(2026, 12, 28, 3, 15, tzinfo=timezone.utc))
+                rows = [json.loads(x) for x in pipeline.LEDGER.read_text().splitlines()]
+                settlements = [x for x in rows if x.get("event_type") == "settlement"]
+                self.assertEqual(len(settlements), 1)
+                self.assertEqual(settlements[0]["actual_total"], 220)
+                self.assertIsNone(settlements[0]["market_line"])
+                report = json.loads(calibration.REPORT.read_text())
+                self.assertEqual(report["observatory"]["settled_matches"], 1)
+                self.assertEqual(report["observatory"]["predictions_without_market"], 1)
+            finally:
+                (pipeline.LEDGER, pipeline.SNAPSHOTS,
+                 calibration.LEDGER, calibration.SNAPSHOTS, calibration.REPORT) = old
+
+
+if __name__ == "__main__":
+    unittest.main()
