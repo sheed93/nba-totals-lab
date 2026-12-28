@@ -314,3 +314,6 @@ The published player crosswalk method counts are 32,497 exact_name, 19 espn_id_c
 
 
 The player crosswalk audit now distinguishes a true repeated mapping within the same ESPN team context from the same NBA↔ESPN player identity appearing across multiple team contexts (for example, a trade). Only the former counts as a duplicate exact pair; the latter is retained as a separate context-repetition diagnostic. The report also preserves unmatched crosswalk rows and missing/invalid confidence rather than silently dropping them.
+
+
+A reverse-direction coverage audit is now included in the full-season player comparison. In addition to starting from NBA Stats player-game rows, it starts from every ESPN player-game row and requires an NBA game/player/team crosswalk plus a unique NBA counterpart. This makes ESPN-only rows, missing crosswalks, team disagreements and duplicate ESPN player-game-team keys visible instead of allowing the NBA-led join to hide them.
