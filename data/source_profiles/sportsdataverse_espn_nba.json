@@ -192,7 +192,7 @@
     "no_bulk_backfill": true
   },
   "phase2_minute_validation": {
-    "status": "TEAM_LEVEL_STEALS_RECONCILIATION_CI_PENDING",
+    "status": "FULL_SEASON_2024_25_AUDIT_COMPLETE_ONE_STEALS_CONFLICT_OPEN",
     "exact_match_keys": [
       "schedule_crosswalk.nba_game_id_to_espn_game_id",
       "player_crosswalk.nba_player_id_to_espn_athlete_id"
@@ -296,7 +296,33 @@
       "unresolved_conflict_resolution": "PENDING_THIRD_SOURCE_OR_PLAY_BY_PLAY_REVIEW"
     },
     "policy_after_scan": "M:60 -> next whole minute is strongly corroborated for this 2024-25 season sample, but no global parser rule or source override is approved until conflict and other seasons are audited.",
-    "next_check": "TEAM_LEVEL_STEALS_AND_PLAYER_SUM_RECONCILIATION",
-    "next_check_scope": "All 50 affected game-team pairs, comparing NBA Stats team steals, ESPN team steals, NBA player steals sums and ESPN player steals sums."
+    "next_check": "TARGETED_PBP_REVIEW_FOR_GAME_0022400802",
+    "next_check_scope": "All 50 affected game-team pairs, comparing NBA Stats team steals, ESPN team steals, NBA player steals sums and ESPN player steals sums.",
+    "team_steals_audit": {
+      "workflow_run_id": 52349486336,
+      "workflow_run_url": "https://github.com/sheed93/nba-totals-lab/actions/runs/52349486336",
+      "affected_game_team_pairs": 50,
+      "team_steals_and_player_sums_reconciled": 49,
+      "team_steals_source_conflicts": 1,
+      "all_49_matched_pairs_have_both_player_sums_equal_their_own_team_box": true,
+      "conflict": {
+        "nba_game_id": "0022400802",
+        "nba_team_id": "1610612759",
+        "espn_game_id": "401705368",
+        "espn_team_id": "24",
+        "nba_team_box_steals": 12,
+        "espn_team_box_steals": 11,
+        "nba_player_sum_steals": 12,
+        "espn_player_sum_steals": 11,
+        "player_conflict": {
+          "nba_player_id": "1630572",
+          "espn_athlete_id": "4278580",
+          "nba_steals": 2,
+          "espn_steals": 1
+        }
+      },
+      "decision": "KEEP_STEALS_CONFLICT_OPEN_NO_SOURCE_WINNER"
+    },
+    "normalization_policy": "No M:60 canonicalization or steals source selection until the single full-season field conflict is resolved or formally quarantined."
   }
 }
