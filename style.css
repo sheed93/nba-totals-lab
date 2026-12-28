@@ -315,3 +315,57 @@ button{font-size:12px}
  .clean-metrics b{font-size:10px}
  .clean-metrics>div:last-child b{font-size:8px}
 }
+
+
+/* NEPTUNE — ORBITAL IDENTITY / balanced contrast refresh */
+:root{
+ --bg:#f1f4f7;--text:#182538;--muted:#718096;--mint:#087f78;
+ --line:#dfe6ed;--panel:#fff;
+}
+body{
+ background:
+  radial-gradient(ellipse at 12% 0%,rgba(79,196,174,.12),transparent 32%),
+  radial-gradient(ellipse at 95% 10%,rgba(82,139,220,.10),transparent 28%),
+  #f1f4f7;
+}
+.topbar{
+ position:relative;isolation:isolate;overflow:hidden;
+ min-height:88px;padding:17px 20px;margin-bottom:38px;
+ border:1px solid #26394c;border-radius:18px;
+ background:linear-gradient(112deg,#101c2b 0%,#172b3c 58%,#102d3a 100%);
+ box-shadow:0 12px 30px rgba(24,43,62,.13);
+}
+.topbar:after{
+ content:"";position:absolute;z-index:-1;right:-52px;top:-155px;
+ width:390px;height:300px;border:1px solid rgba(77,205,199,.16);
+ border-radius:50%;transform:rotate(-24deg);
+ box-shadow:0 0 0 18px rgba(77,205,199,.025),0 0 0 42px rgba(77,205,199,.018);
+ pointer-events:none;
+}
+.brand{gap:13px;color:#f4f8fb;position:relative;z-index:1}
+.brand-icon{
+ width:48px;height:48px;flex:0 0 48px;display:grid;place-items:center;
+ border-radius:14px;background:linear-gradient(145deg,#1d3c4a,#172c40);
+ border:1px solid rgba(99,218,205,.26);box-shadow:0 5px 18px rgba(0,0,0,.15);
+}
+.brand-icon svg{width:42px;height:42px;display:block}
+.brand-copy b{display:block;color:#f5f9fc;font-size:19px;font-weight:700;letter-spacing:4px}
+.brand-copy small{display:block;margin-top:4px;color:#9eb3c2;font:9px var(--mono);letter-spacing:2px}
+.top-actions{position:relative;z-index:1}
+.connection{background:rgba(7,18,29,.48);border-color:#405465;color:#c5d4df}
+.connection i.live{background:#55dfb5}
+.topbar .install{background:rgba(77,211,184,.12);border-color:rgba(77,211,184,.38);color:#75e4ca}
+.topbar .install:hover{background:rgba(77,211,184,.2)}
+.hero{margin-bottom:30px}
+.nav{background:rgba(255,255,255,.88);border-color:#dce4eb;box-shadow:0 8px 26px rgba(29,48,69,.07)}
+.nav-btn{color:#64748b}
+.nav-btn.active{background:#e3f4f0;color:#087f78;box-shadow:inset 0 0 0 1px #c9e9e2}
+.stat,.market-card,.panel,.live-card{box-shadow:0 6px 22px rgba(28,46,66,.055)}
+@media(max-width:700px){
+ .topbar{padding:14px;gap:12px}
+ .brand-icon{width:43px;height:43px;flex-basis:43px}
+ .brand-icon svg{width:38px;height:38px}
+ .brand-copy b{font-size:17px;letter-spacing:3.4px}
+ .brand-copy small{font-size:8px;letter-spacing:1.6px}
+ .topbar:after{right:-190px}
+}
