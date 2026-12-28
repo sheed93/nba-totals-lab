@@ -52,6 +52,36 @@ async function refreshAudit(){
   set('ledgerNote',r.note||'Ledger append-only synchronisé depuis le dépôt.');
  }catch(err){console.warn('Audit report unavailable',err)}
 }
+
+async function refreshStatistics(){
+ const set=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value};
+ const cell=n=>n==null?'—':fmt(n);
+ try{
+  const [audit,walk,history]=await Promise.all([
+   fetchJSON('data/backtest_report.json?t='+Date.now(),8000),
+   fetchJSON('data/walk_forward_report.json?t='+Date.now(),8000),
+   fetchJSON('data/market_feed.json?t='+Date.now(),8000)
+  ]);
+  set('slArchived',walk.games_archived??history.games?.length??'—');
+  set('slPredictions',audit.prediction_count??'—');
+  set('slSettled',audit.settled_matches??0);
+  set('slSnapshots',audit.snapshot_count??'—');
+  set('slMae',cell(audit.model_mae));
+  set('slRmse',cell(audit.model_rmse));
+  set('slBias',cell(audit.mean_bias));
+  set('slBrier',cell(audit.brier_score));
+  set('statsUpdated',audit.generated_at?'RAPPORT '+new Date(audit.generated_at).toLocaleString('fr-CH',{timeZone:'Europe/Zurich'}):'RAPPORT DISPONIBLE');
+  const comparisons=walk.common_cohort?.comparisons||walk.comparisons||{};
+  const rows=Object.entries(comparisons).map(([name,x])=>({name,sample:x.sample_size,mae:x.mae,rmse:x.rmse,bias:x.mean_bias})).sort((x,y)=>(x.mae??Infinity)-(y.mae??Infinity));
+  const wb=document.getElementById('slWalkRows');
+  if(wb)wb.innerHTML=rows.length?rows.map(x=>'<tr><td>'+esc(x.name.replaceAll('_',' '))+'</td><td>'+cell(x.sample)+'</td><td>'+cell(x.mae)+'</td><td>'+cell(x.rmse)+'</td><td>'+cell(x.bias)+'</td></tr>').join(''):'<tr><td colspan="5">Aucune comparaison historique disponible.</td></tr>';
+  const rb=document.getElementById('slRecentRows'),recent=Array.isArray(audit.recent_ledger)?audit.recent_ledger:[];
+  if(rb)rb.innerHTML=recent.length?recent.map(x=>'<tr><td>'+esc((x.away||'')+' @ '+(x.home||''))+'</td><td>'+cell(x.projected_total)+'</td><td>'+cell(x.actual_total)+'</td><td>'+cell(x.absolute_error)+'</td><td>'+cell(x.market_line)+'</td><td>'+esc(x.result||'Sans marché')+'</td></tr>').join(''):'<tr><td colspan="6">Les premiers résultats prospectifs apparaîtront après les captures pré-match et le règlement des matchs.</td></tr>';
+  set('slWalkNote','Échantillon walk-forward : '+(walk.common_cohort?.sample_size??walk.best_by_mae?.sample_size??0)+' matchs comparables. Les résultats historiques sont distincts du registre prospectif.');
+  set('slDataNote',(audit.prediction_count??0)+' prédictions · '+(audit.snapshot_count??0)+' observations de marché · '+(audit.settled_matches??0)+' règlements. Les projections sans marché sont conservées, mais ne produisent ni CLV ni résultat de pari.');
+ }catch(err){console.warn('Statistics Lab unavailable',err);set('statsUpdated','DONNÉES INDISPONIBLES')}
+}
+
 async function refresh(){
  if(refreshBusy)return;refreshBusy=true;let eOK=false,pOK=false;
  try{
@@ -89,6 +119,7 @@ async function refresh(){
   }
  }catch(err){console.warn('ESPN direct refresh failed; verified snapshot retained',err)}
  await refreshAudit();
+ await refreshStatistics();
  settlePositions();render();
  const dot=$('#connectionDot'),label=$('#connectionLabel');
  dot.className=eOK?'live':(pOK?'':'down');
