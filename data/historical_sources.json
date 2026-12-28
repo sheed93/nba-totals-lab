@@ -24,7 +24,7 @@
       ],
       "coverage_claims": "Player/team boxscores 1997-2027 per resource docs; schedule master committed; PBP/possessions available 1997-current per overview. Season 2025 player boxscores report 1,321 games built of 1,400 known.",
       "license": "CC-BY-4.0 for SportsDataverse compilation; upstream provider terms remain separate.",
-      "notes": "Publisher states private/personal/academic research is free. Attribution required. No local assets, hashes, mappings, identity crosswalks or coverage audits yet. Commercial/public-display use is not cleared. Player/team game IDs are zero-padded 10-char strings; schedule master contains per-game presence flags. Candidate only; no assets downloaded."
+      "notes": "Publisher states private/personal/academic research is free. Attribution required. No local assets, hashes, mappings, identity crosswalks or coverage audits yet. Commercial/public-display use is not cleared. Player/team game IDs are zero-padded 10-char strings; schedule master contains per-game presence flags. Candidate only; no assets downloaded. Top-level README claims 1994-current for player/team boxscores, while resource-specific docs list 1997-2027; discrepancy unresolved. These NBA Stats-derived resources share upstream stats.nba.com lineage and are not independent providers."
     },
     {
       "provider": "nocturnebear_nba_data_2010_2024",
