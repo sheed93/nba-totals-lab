@@ -81,3 +81,13 @@ Do not issue a probability or betting edge from descriptive statistics alone. A 
 5. Build player minutes/rate distributions and team pace/efficiency features.
 6. Implement joint game simulation with regulation/overtime structure.
 7. Run rolling-origin backtests and ablations; publish calibration only when earned.
+
+## Archive-level source coverage report
+
+The append-only SQLite archive exposes `source_coverage_report(as_of_utc=...)`.
+It groups observed batches by provider and resource and reports manifest row counts,
+accepted player-game facts, team score observations, quarantined rows, fetch-time
+range and observed game-date range. It applies the supplied point-in-time cutoff
+and deliberately leaves the expected game denominator null until a verified
+schedule archive exists. This is an observed coverage inventory, not a completeness
+certificate or provider reliability score.
