@@ -16,6 +16,7 @@ from model_comparison import rolling_mean, adjusted_efficiency, forecast_metrics
 ARCHIVE = ROOT / "data" / "game_history.json"
 REPORT = ROOT / "data" / "walk_forward_report.json"
 WINDOWS = (5, 10, 15)
+MIN_HISTORY_GAMES = 5
 METHODS = ("blend", "additive", "multiplicative")
 
 
@@ -67,9 +68,9 @@ def evaluate_archive(archive):
         actual = float(event["homeScore"]) + float(event["awayScore"])
         prior_h, prior_a = histories[home], histories[away]
         for window in WINDOWS:
-            if len(prior_h) < 5 or len(prior_a) < 5:
+            if len(prior_h) < MIN_HISTORY_GAMES or len(prior_a) < MIN_HISTORY_GAMES:
                 continue
-            h = {k: rolling_mean(prior_h, k, window, minimum=5)
+            h = {k: rolling_mean(prior_h, k, window, minimum=MIN_HISTORY_GAMES)
                  for k in ("pace", "ortg", "drtg")}
             a = {k: rolling_mean(prior_a, k, window, minimum=5)
                  for k in ("pace", "ortg", "drtg")}
@@ -112,7 +113,7 @@ def evaluate_archive(archive):
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "status": "evaluated" if ranked else "insufficient_sample",
         "methodology": "Walk-forward: each game is forecast using only strictly earlier completed games; minimum 5 prior games per team. Pace and efficiency use the selected rolling window. League ORtg is calculated from prior observations only.",
-        "windows": list(WINDOWS), "adjustments": list(METHODS),
+        "windows": list(WINDOWS), "minimum_prior_games_per_team": MIN_HISTORY_GAMES, "adjustments": list(METHODS),
         "games_archived": len(ordered), "comparisons": comparisons,
         "best_by_mae": ranked[0] if ranked else None,
         "limitations": [
