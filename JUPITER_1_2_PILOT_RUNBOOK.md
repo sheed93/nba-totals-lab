@@ -274,3 +274,6 @@ Raw PBP and boxscore archives are still ephemeral CI-only. The committed conflic
 
 
 The latest diagnostic pass adds representative rows for the three unresolved ESPN participation cases and clock-aligned play-by-play context for both 4th-quarter candidate times (9:50 and 3:29). The NBA Stats and ESPN PBP event counts are retained as source observations; no player-credit attribution is inferred from generic event text. The PBP report remains raw evidence only.
+
+
+The play-by-play follow-up uses a five-second clock tolerance around the two candidate 4th-quarter events. This is a context window only, not an event match rule: every nearby row is retained with its source-native event fields and the target clock(s) it falls near. Exact event equivalence still requires event semantics and player-credit evidence, not clock proximity alone.
