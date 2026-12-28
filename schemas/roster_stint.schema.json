@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nba-totals-lab.local/schemas/roster_stint.schema.json",
+  "title": "JUPITER Player Roster Stint",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "player_id",
+    "team_id",
+    "effective_from",
+    "effective_to",
+    "transaction_type",
+    "source_provider",
+    "source_record_id",
+    "source_published_at",
+    "ingested_at_utc"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "player_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "team_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "effective_from": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "effective_to": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "transaction_type": {
+      "enum": [
+        "draft",
+        "signed",
+        "trade",
+        "waived",
+        "released",
+        "retired",
+        "two_way",
+        "converted",
+        "unknown"
+      ]
+    },
+    "role": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "source_provider": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_record_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_published_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "ingested_at_utc": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}
