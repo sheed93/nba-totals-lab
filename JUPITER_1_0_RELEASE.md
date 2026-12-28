@@ -20,6 +20,7 @@
 | 0.8 Team regime | Minute-share roster continuity; longitudinal team rotation shares; team-game boxscore reconstruction | No sourced coach/system timeline yet |
 | 0.9 Joint simulation | Reproducible correlated team-total research simulation | Illustrative normal assumptions only; no player-minute/usage joint scenario generator yet |
 | 0.9 Advanced metrics | Context-dependent usage%, assist%, rebound%, pace and estimated team ratings | Same-scope team/opponent denominators required; missing inputs remain null |
+| 0.96 Persistent memory | Append-only SQLite archive for raw payloads, manifests, normalized fact versions and timeline events; deterministic point-in-time memory fingerprints | Local single-file reference backend only; no configured provider feed, cloud storage or populated archive |
 | 0.95 Analytics flow | Point-in-time snapshots connect player profiles, career/team/game histories and prediction feature candidates | Supplied validated facts only; no production provider feed or populated archive |
 | 1.0 Validation | Brier, log-loss and reliability-bin diagnostics | Not calibrated until chronological out-of-sample predictions and outcomes exist |
 
