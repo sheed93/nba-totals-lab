@@ -51,7 +51,7 @@ class JupiterArchive:
               fact_json TEXT NOT NULL,
               FOREIGN KEY(batch_id) REFERENCES ingestion_batches(batch_id));
             CREATE TABLE IF NOT EXISTS timeline_events(
-              event_hash TEXT PRIMARY KEY, batch_id TEXT NOT NULL,
+              event_hash TEXT NOT NULL, batch_id TEXT NOT NULL,
               event_id TEXT NOT NULL, source_provider TEXT NOT NULL,
               source_record_id TEXT NOT NULL, event_json TEXT NOT NULL,
               FOREIGN KEY(batch_id) REFERENCES ingestion_batches(batch_id));
