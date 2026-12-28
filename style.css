@@ -42,3 +42,7 @@ input,select,textarea{max-width:100%;min-height:44px}
  .top-actions{flex-wrap:wrap}
  .market-grid{grid-template-columns:minmax(0,1fr)}
 }
+
+
+/* NEPTUNE daily board simplification */
+.daily-pick{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:15px 0 4px;padding:12px;border:1px solid #304454;border-radius:11px;background:#0c1721}.daily-pick>div{display:grid;gap:5px}.daily-label{font:8px var(--mono);letter-spacing:1px;color:var(--muted)}.daily-pick b{font-size:14px}.edge-chip{font:700 12px var(--mono);white-space:nowrap;padding:7px 9px;border-radius:8px;background:#1b2a35;color:var(--text)}.notice-mini{margin-top:10px;color:#a9b5c0;font-size:9px;line-height:1.5;padding:8px 10px;border-left:2px solid var(--amber);background:#efbd690b}.status.upcoming{color:var(--mint);border-color:#4be0a955}
