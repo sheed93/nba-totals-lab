@@ -25,20 +25,18 @@ def parse_array(v):
 def scoreboard(date_range=None):
     return get_json(ESPN+"/scoreboard"+("?dates="+date_range if date_range else ""))
 
-def scoreboard_season(start, end, chunk_days=7):
-    """Fetch the season calendar in short date windows to avoid ESPN range limits."""
+def scoreboard_season(start, end, chunk_days=1):
+    """Fetch the season calendar one ESPN date at a time; ESPN rejects date ranges."""
     first = datetime.strptime(start, "%Y%m%d").date()
     last = datetime.strptime(end, "%Y%m%d").date()
-    windows = []
+    days = []
     cursor = first
     while cursor <= last:
-        stop = min(cursor + timedelta(days=chunk_days - 1), last)
-        windows.append((cursor, stop))
-        cursor = stop + timedelta(days=1)
+        days.append(cursor)
+        cursor += timedelta(days=1)
 
-    def fetch_window(window):
-        a, b = window
-        label = f"{a:%Y%m%d}-{b:%Y%m%d}"
+    def fetch_day(day):
+        label = f"{day:%Y%m%d}"
         try:
             board = scoreboard(label)
             return label, board.get("events", []) or [], None
@@ -48,9 +46,9 @@ def scoreboard_season(start, end, chunk_days=7):
     events_by_id = {}
     failures = []
     with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
-        for label, events, error in pool.map(fetch_window, windows):
+        for label, events, error in pool.map(fetch_day, days):
             if error:
-                failures.append({"range": label, "error": error})
+                failures.append({"date": label, "error": error})
                 continue
             for event in events:
                 event_id = str(event.get("id") or "")
@@ -58,9 +56,10 @@ def scoreboard_season(start, end, chunk_days=7):
                     events_by_id[event_id] = event
     events = sorted(events_by_id.values(), key=lambda event: event.get("date") or "")
     if not events:
-        detail = "; ".join(f"{item['range']}: {item['error']}" for item in failures[:3])
-        raise RuntimeError("ESPN scoreboard returned no events across chunked season ranges. " + detail)
+        detail = "; ".join(f"{item['date']}: {item['error']}" for item in failures[:3])
+        raise RuntimeError("ESPN scoreboard returned no events across daily requests. " + detail)
     return events, failures
+
 def market_for(markets,home,away):
     found=[]
     for m in markets:
@@ -260,7 +259,7 @@ def build():
         raw_events, failed_ranges = scoreboard_season(start, end)
         events=extract_events({"events":raw_events})
         src["espn"]={"status":"connected" if not failed_ranges else "partial","events":len(events),
-                     "ranges_requested":((datetime.strptime(end,"%Y%m%d").date()-datetime.strptime(start,"%Y%m%d").date()).days//7)+1,
+                     "days_requested":(datetime.strptime(end,"%Y%m%d").date()-datetime.strptime(start,"%Y%m%d").date()).days+1,
                      "failed_ranges":failed_ranges,"endpoint":ESPN+"/scoreboard"}
     except Exception as ex:
         events=[];src["espn"]={"status":"error","error":str(ex)[:200]}
