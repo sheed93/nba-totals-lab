@@ -77,3 +77,10 @@ The 2024-25 regular-season scan found 50 M:60 player-minute rows. All 50 have ES
 ### Team steals reconciliation
 
 Across the 50 affected game-team pairs, 49 reconcile between NBA Stats and ESPN, including player-level sums against each provider's own team box. One game remains a genuine one-steal source conflict: NBA Stats 12 vs ESPN 11, with each provider's player sum matching its own team total. This is retained as an open field-level evidence conflict for play-by-play review. No source winner or normalization rule is applied.
+
+
+### Conflict review and data-quality ledger
+
+The full 2024-25 M:60 audit now checks both teams in each affected game: 96 game-team pairs, with 92 fully reconciled, 3 incomplete due unknown ESPN participation, and 1 open steals source conflict. Targeted PBP confirms that NBA Stats credits two steals to the player (Q4 09:50 and Q4 03:29) while ESPN credits one (Q4 03:29). Each feed agrees with its own boxscore; no cross-provider winner can be established from this evidence alone.
+
+The conflict is preserved in `data/jupiter_1_2_source_conflicts.json` and validated by a regression test. The data-quality ledger preserves provider values, event provenance, identity crosswalk evidence, and the unresolved status. No source value is rewritten.
