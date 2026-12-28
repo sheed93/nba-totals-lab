@@ -68,14 +68,18 @@ class JupiterArchive:
                 """)
 
     def ingest_batch(self, *, manifest: Mapping[str,Any], raw_payload: bytes,
-        facts: Iterable[Mapping[str,Any]], events: Iterable[Mapping[str,Any]]=(),\n        source_record_count: int | None=None) -> dict[str,Any]:
+        facts: Iterable[Mapping[str,Any]], events: Iterable[Mapping[str,Any]]=(),
+        source_record_count: int | None=None) -> dict[str,Any]:
         checked=validate_ingestion_manifest(manifest)
         if not isinstance(raw_payload,bytes): raise TypeError("raw_payload_must_be_bytes")
         digest=_sha(raw_payload)
         if digest!=checked["raw_payload_sha256"].lower(): raise ValueError("raw_payload_hash_mismatch")
         fact_rows=[validate_player_game_fact(f) for f in facts]
         event_rows=[validate_timeline_event(e) for e in events]
-        if checked["record_count"]!=len(fact_rows):
+        observed_count=len(fact_rows) if source_record_count is None else source_record_count
+        if isinstance(observed_count,bool) or not isinstance(observed_count,int) or observed_count<len(fact_rows):
+            raise ValueError("invalid_source_record_count")
+        if checked["record_count"]!=observed_count:
             raise ValueError("manifest_record_count_mismatch")
         if checked["status"] not in {"FETCHED","EMPTY"}:
             raise ValueError("batch_status_not_ingestable")
