@@ -170,7 +170,7 @@ def run(*, ingested_at_utc: str, start_date: str, end_date: str) -> dict[str, An
 
     full_season_reconciliation = audit_full_season_player_boxscores(
         [row for row in nba_player_rows if str(row.get("game_id")) in season_game_ids],
-        espn_players_window,
+        espn_players_season,
         selected_game_crosswalk,
         player_crosswalk,
         team_crosswalk,
