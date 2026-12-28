@@ -31,11 +31,20 @@ class ESPNMinuteCrosscheckTests(unittest.TestCase):
             "espn_athlete_id": "999",
             "match_method": "EXACT_CROSSWALK",
             "match_confidence": 1.0,
+            "espn_team_id": 10,
+        }]
+        self.teams = [{
+            "season": 2025,
+            "nba_team_id": "1610612747",
+            "espn_team_id": "10",
+            "match_method": "team_id_crosswalk",
+            "match_confidence": 1.0,
         }]
         self.espn = [{
             "season": 2025,
             "game_id": 401000001,
             "athlete_id": 999,
+            "team_id": 10,
             "minutes": 14.0,
             "did_not_play": False,
             "reason": "COACH'S DECISION",
@@ -50,7 +59,7 @@ class ESPNMinuteCrosscheckTests(unittest.TestCase):
 
     def test_exact_id_match_flags_rounded_up_candidate_without_rewriting(self):
         result = audit_m60_minute_crosscheck(
-            self.nba, self.espn, self.schedule, self.players
+            self.nba, self.espn, self.schedule, self.players, self.teams
         )
         row = result["comparisons"][0]
         self.assertEqual(row["comparison_status"], "ESPN_MATCHES_ROUNDED_UP_CANDIDATE")
@@ -61,7 +70,7 @@ class ESPNMinuteCrosscheckTests(unittest.TestCase):
         self.assertEqual(result["status"], "COMPARISON_ONLY_NO_SOURCE_WINNER_NO_NORMALIZATION")
 
     def test_missing_crosswalk_is_not_replaced_by_name_matching(self):
-        result = audit_m60_minute_crosscheck(self.nba, self.espn, [], self.players)
+        result = audit_m60_minute_crosscheck(self.nba, self.espn, [], self.players, self.teams)
         self.assertEqual(result["comparisons"][0]["comparison_status"], "NO_GAME_CROSSWALK")
 
     def test_ambiguous_player_crosswalk_is_held(self):
@@ -73,7 +82,7 @@ class ESPNMinuteCrosscheckTests(unittest.TestCase):
             "match_confidence": 0.5,
         }]
         result = audit_m60_minute_crosscheck(
-            self.nba, self.espn, self.schedule, ambiguous
+            self.nba, self.espn, self.schedule, ambiguous, self.teams
         )
         self.assertEqual(
             result["comparisons"][0]["comparison_status"],
@@ -83,11 +92,31 @@ class ESPNMinuteCrosscheckTests(unittest.TestCase):
     def test_minutes_disagreement_is_preserved(self):
         self.espn[0]["minutes"] = 13.5
         result = audit_m60_minute_crosscheck(
-            self.nba, self.espn, self.schedule, self.players
+            self.nba, self.espn, self.schedule, self.players, self.teams
         )
         self.assertEqual(
             result["comparisons"][0]["comparison_status"],
             "MINUTES_DISAGREEMENT_REQUIRES_REVIEW",
+        )
+
+    def test_team_crosswalk_disagreement_blocks_player_match(self):
+        wrong_team = [dict(self.teams[0], espn_team_id="11")]
+        result = audit_m60_minute_crosscheck(
+            self.nba, self.espn, self.schedule, self.players, wrong_team
+        )
+        self.assertEqual(
+            result["comparisons"][0]["comparison_status"],
+            "PLAYER_TEAM_CROSSWALK_DISAGREEMENT",
+        )
+
+    def test_espn_boxscore_team_id_must_match_team_crosswalk(self):
+        self.espn[0]["team_id"] = 11
+        result = audit_m60_minute_crosscheck(
+            self.nba, self.espn, self.schedule, self.players, self.teams
+        )
+        self.assertEqual(
+            result["comparisons"][0]["comparison_status"],
+            "ESPN_BOX_TEAM_ID_DISAGREEMENT",
         )
 
     def test_duplicate_espn_player_box_rows_are_not_selected(self):
