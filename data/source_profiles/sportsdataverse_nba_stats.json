@@ -150,7 +150,6 @@
   "future_resource_policy": "Inventory only. Do not enable or import these resources until per-resource schema, season coverage, update cadence, source terms, identifiers and point-in-time semantics are audited.",
   "pilot_execution": {
     "status": "RAW_PILOT_EXECUTED_EPHEMERAL_CI_NOT_NORMALIZED",
-    "executed_at_utc": "2026-12-28T17:08:29Z",
     "workflow_run_id": 52344043935,
     "workflow_run_url": "https://github.com/sheed93/nba-totals-lab/actions/runs/52344043935",
     "report_artifact_id": 18070456646,
@@ -197,6 +196,7 @@
     },
     "persistence": "EPHEMERAL_CI_SQLITE_ONLY; NO_PERSISTENT_LOCAL_ARCHIVE",
     "normalized_facts_written": 0,
-    "forecasts_released": false
+    "forecasts_released": false,
+    "first_asset_downloaded_at_utc": "2026-12-28T17:08:28.735849+00:00"
   }
 }
