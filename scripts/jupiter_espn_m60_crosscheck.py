@@ -33,7 +33,7 @@ def _rows(path: Path) -> list[dict[str, Any]]:
 
 
 def _is_m60(row: dict[str, Any]) -> bool:
-    return re.fullmatch(r"\\d+:60", str(row.get("minutes") or "").strip()) is not None
+    return re.fullmatch(r"\d+:60", str(row.get("minutes") or "").strip()) is not None
 
 
 def _archive_raw(archive: JupiterArchive, path: Path, provider: str,
