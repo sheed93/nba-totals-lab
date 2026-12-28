@@ -1,6 +1,9 @@
 import unittest
 
-from engine.jupiter_espn_crosscheck import audit_m60_minute_crosscheck
+from engine.jupiter_espn_crosscheck import (
+    audit_m60_minute_crosscheck,
+    audit_team_steals_for_m60_games,
+)
 
 
 class ESPNMinuteCrosscheckTests(unittest.TestCase):
@@ -134,6 +137,38 @@ class ESPNMinuteCrosscheckTests(unittest.TestCase):
         self.assertEqual(
             result["comparisons"][0]["comparison_status"],
             "ESPN_BOX_TEAM_ID_DISAGREEMENT",
+        )
+
+    def test_team_steals_and_player_sums_reconcile(self):
+        result = audit_team_steals_for_m60_games(
+            self.nba,
+            [{"game_id": "0022400001", "team_id": "1610612747", "steals": 2},
+             {"game_id": "0022400001", "team_id": "1610612747", "steals": 1}],
+            [{"season": 2025, "game_id": 401000001, "team_id": 10, "steals": 1},
+             {"season": 2025, "game_id": 401000001, "team_id": 10, "steals": 2}],
+            [{"game_id": "0022400001", "team_id": "1610612747", "steals": 3}],
+            [{"season": 2025, "game_id": 401000001, "team_id": 10, "steals": 3}],
+            self.schedule,
+            self.teams,
+        )
+        self.assertEqual(
+            result["comparisons"][0]["status"],
+            "TEAM_STEALS_AND_PLAYER_SUMS_RECONCILED",
+        )
+
+    def test_team_steals_disagreement_is_not_resolved_automatically(self):
+        result = audit_team_steals_for_m60_games(
+            self.nba,
+            [{"game_id": "0022400001", "team_id": "1610612747", "steals": 2}],
+            [{"season": 2025, "game_id": 401000001, "team_id": 10, "steals": 1}],
+            [{"game_id": "0022400001", "team_id": "1610612747", "steals": 2}],
+            [{"season": 2025, "game_id": 401000001, "team_id": 10, "steals": 1}],
+            self.schedule,
+            self.teams,
+        )
+        self.assertEqual(
+            result["comparisons"][0]["status"],
+            "TEAM_STEALS_SOURCE_CONFLICT",
         )
 
     def test_minutes_match_does_not_hide_player_stat_conflict(self):
