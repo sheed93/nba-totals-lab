@@ -23,7 +23,8 @@ def build_operational_report(archive: Any, *, as_of_utc: str,
         conflict_count=evidence_conflict_count)
     facts = snapshot.get("facts", [])
     distinct_players = {str(row.get("player_id")) for row in facts if row.get("player_id") is not None}
-    distinct_games = {str(row.get("game_id")) for row in facts if row.get("game_id") is not None}
+    distinct_player_games = {(str(row.get("player_id")), str(row.get("game_id"))) for row in facts
+        if row.get("player_id") is not None and row.get("game_id") is not None}
     return {
         "report_version": "jupiter-operational-report-1.2",
         "as_of_utc": as_of_utc,
@@ -35,10 +36,10 @@ def build_operational_report(archive: Any, *, as_of_utc: str,
         "observed_entities": {
             "player_game_facts": len(facts),
             "distinct_players": len(distinct_players),
-            "distinct_player_games": len(distinct_games),
+            "distinct_player_game_pairs": len(distinct_player_games),
             "team_score_observations": archive_coverage.get("team_score_observations", 0),
             "reconstructed_scorecard_games": scorecards.get("game_count", 0),
-            "schedule_observations": len(archive.read_schedule_observations()),
+            "schedule_observations_stored_all_cutoffs": len(archive.read_schedule_observations()),
         },
         "calculation_status": "DESCRIPTIVE_ONLY_NO_FORECAST_RELEASE",
         "forecast_release_gate": readiness["prediction_release_gate"],
