@@ -96,5 +96,13 @@
       "normalization_effect": "PRESERVE_BOTH_VALUES_NO_AUTOMATIC_CORRECTION",
       "persistence": "METADATA_LEDGER_COMMITTED; RAW_SOURCE_ARCHIVES_EPHEMERAL_CI_ONLY"
     }
-  ]
+  ],
+  "evidence_workflow_run_id": 52351424927,
+  "evidence_workflow_url": "https://github.com/sheed93/nba-totals-lab/actions/runs/52351424927",
+  "evidence_artifact": {
+    "id": 18073577545,
+    "name": "jupiter-sportsdataverse-pilot-report",
+    "sha256": "346ad04a489abbe98741b4cac6cceda6625ae8524370f10a7164ff38f41d5ebb",
+    "expires_at_utc": "2027-01-11T17:50:56Z"
+  }
 }
