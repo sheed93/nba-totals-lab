@@ -63,11 +63,40 @@ function renderDiagnostics(){
  if(note)note.textContent='Lecture descriptive uniquement. '+(statisticsDiagnostics.warning||'Aucune correction automatique; vérifier les segments sur une période indépendante.');
 }
 document.addEventListener('change',event=>{if(event.target?.id==='slDiagFilter')renderDiagnostics()});
+function renderStatsBars(targetId,items,emptyText){
+ const target=document.getElementById(targetId);if(!target)return;
+ if(!items.length){target.innerHTML='<div class="stats-chart-empty">'+(emptyText||'Aucune donnée disponible.')+'</div>';return}
+ const max=Math.max(1,...items.map(x=>Number(x.value)||0));
+ target.innerHTML='<div class="stats-bars">'+items.map(x=>'<div class="stats-bar-row"><div class="stats-bar-label" title="'+esc(x.label)+'">'+esc(x.label)+'</div><div class="stats-bar-track"><span style="width:'+Math.max(2,Math.min(100,(Number(x.value)||0)/max*100))+'%"></span></div><div class="stats-bar-value">'+fmt(x.value)+'</div></div>').join('')+'</div>';
+}
+function renderWalkChart(comparisons){
+ const items=Object.entries(comparisons||{}).map(([name,x])=>({label:name.replaceAll('_',' ').replace('last ','fenêtre ').replace(' blend',' · blend').replace(' additive',' · additive').replace(' multiplicative',' · multiplicatif'),value:x.mae})).filter(x=>Number.isFinite(Number(x.value))).sort((a,b)=>a.value-b.value);
+ renderStatsBars('slWalkChart',items,'Aucune comparaison walk-forward disponible.');
+ const note=document.getElementById('slWalkChartNote');if(note)note.textContent=items.length?'Comparaison historique · '+(Object.values(comparisons)[0]?.sample_size??'—')+' matchs dans le groupe commun. Barres basées sur la MAE du rapport.':'Les comparaisons apparaîtront avec le rapport historique.';
+}
+function renderSlateChart(records){
+ const latest=new Map();
+ for(const x of records){if(x.event_type!=='prediction'||!x.match_id||!Number.isFinite(Number(x.projected_total)))continue;const old=latest.get(String(x.match_id));if(!old||String(x.captured_at||'')>String(old.captured_at||''))latest.set(String(x.match_id),x)}
+ const items=[...latest.values()].filter(x=>x.market_line!=null&&Number.isFinite(Number(x.market_line))).sort((a,b)=>String(a.game_date||'').localeCompare(String(b.game_date||'')));
+ const target=document.getElementById('slSlateChart');if(!target)return;
+ if(!items.length){target.innerHTML='<div class="stats-chart-empty">Pas encore de match avec projection et ligne de marché disponibles. Le graphique se remplira à la prochaine capture.</div>';return}
+ const min=Math.min(...items.flatMap(x=>[Number(x.projected_total),Number(x.market_line)]))-3,max=Math.max(...items.flatMap(x=>[Number(x.projected_total),Number(x.market_line)]))+3;
+ target.innerHTML='<div class="stats-legend"><span><i class="legend-model"></i>Projection NEPTUNE</span><span><i class="legend-market"></i>Ligne de marché</span></div><div class="stats-slate-rows">'+items.map(x=>{const a=(Number(x.projected_total)-min)/(max-min)*100,b=(Number(x.market_line)-min)/(max-min)*100;return '<div class="stats-slate-row"><div class="stats-slate-match">'+esc((x.away||'')+' @ '+(x.home||''))+'</div><div class="stats-slate-track"><i class="stats-slate-link" style="left:'+Math.min(a,b)+'%;width:'+Math.abs(a-b)+'%"></i><i class="stats-slate-dot model" style="left:'+a+'%"></i><i class="stats-slate-dot market" style="left:'+b+'%"></i></div><div class="stats-slate-values"><b>'+fmt(x.projected_total)+'</b><span>'+fmt(x.market_line)+'</span></div></div>'}).join('')+'</div>';
+ const note=document.getElementById('slSlateChartNote');if(note)note.textContent=items.length+' matchs · dernière capture pré-match par rencontre · échelle '+fmt(min)+'–'+fmt(max)+' points.';
+}
+function renderErrorChart(recent){
+ const items=(recent||[]).filter(x=>x.absolute_error!=null&&Number.isFinite(Number(x.absolute_error))).slice(0,12).reverse().map(x=>({label:(x.away||'?')+' @ '+(x.home||'?'),value:Number(x.absolute_error)}));
+ renderStatsBars('slErrorChart',items,'En attente des premiers matchs réglés. Les premières barres apparaîtront automatiquement après les résultats.');
+ const note=document.getElementById('slErrorChartNote');if(note)note.textContent=items.length?items.length+' matchs réglés · erreur absolue en points.':'Aucun règlement prospectif disponible : aucune erreur calculée artificiellement.';
+}
+async function loadPredictionEvents(){
+ try{const r=await fetch('data/predictions_ledger.jsonl?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);const raw=await r.text();return raw.split(/\\r?\\n/).filter(Boolean).map(line=>{try{return JSON.parse(line)}catch{return null}}).filter(Boolean)}catch(err){console.warn('Prediction ledger chart unavailable',err);return []}
+}
 async function refreshStatistics(){
  const set=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value};
  const cell=n=>n==null?'—':fmt(n);
  try{
-  const [audit,walk,history]=await Promise.all([
+  const [audit,walk,history,ledgerEvents]=await Promise.all([
    fetchJSON('data/backtest_report.json?t='+Date.now(),8000),
    fetchJSON('data/walk_forward_report.json?t='+Date.now(),8000),
    fetchJSON('data/market_feed.json?t='+Date.now(),8000)
@@ -82,7 +111,7 @@ async function refreshStatistics(){
   set('slBrier',cell(audit.brier_score));
   statisticsDiagnostics=audit.diagnostics||{};renderDiagnostics();
   set('statsUpdated',audit.generated_at?'RAPPORT '+new Date(audit.generated_at).toLocaleString('fr-CH',{timeZone:'Europe/Zurich'}):'RAPPORT DISPONIBLE');
-  const comparisons=walk.common_cohort?.comparisons||walk.comparisons||{};
+  const comparisons=walk.common_cohort?.comparisons||walk.comparisons||{};\n  renderWalkChart(walk.common_cohort?.comparisons||walk.comparisons||{});\n  renderSlateChart(ledgerEvents);
   const rows=Object.entries(comparisons).map(([name,x])=>({name,sample:x.sample_size,mae:x.mae,rmse:x.rmse,bias:x.mean_bias})).sort((x,y)=>(x.mae??Infinity)-(y.mae??Infinity));
   const wb=document.getElementById('slWalkRows');
   if(wb)wb.innerHTML=rows.length?rows.map(x=>'<tr><td>'+esc(x.name.replaceAll('_',' '))+'</td><td>'+cell(x.sample)+'</td><td>'+cell(x.mae)+'</td><td>'+cell(x.rmse)+'</td><td>'+cell(x.bias)+'</td></tr>').join(''):'<tr><td colspan="5">Aucune comparaison historique disponible.</td></tr>';
