@@ -406,8 +406,8 @@
   },
   "source_conflict_ledger": "data/jupiter_1_2_source_conflicts.json",
   "full_season_player_reconciliation": {
-    "status": "IMPLEMENTED_CI_VALIDATION_PENDING",
-    "scope": "All 2024-25 regular-season player-game rows matched via exact game/player/team IDs and published crosswalks.",
+    "status": "READY_FOR_CI_FULL_SEASON_EXECUTION",
+    "scope": "All regular-season 2024-25 NBA Stats player-game rows, exact crosswalk joins and team-ID corroboration; aggregate field-level match/mismatch/missing counts. No normalization.",
     "fields": [
       "minutes",
       "points",
