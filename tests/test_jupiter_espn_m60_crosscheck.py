@@ -268,6 +268,14 @@ class ESPNTeamStealsCrosscheckTests(unittest.TestCase):
         self.assertEqual(first["espn_excluded_nonparticipation_rows"], 1)
         self.assertEqual(first["status"], "TEAM_STEALS_AND_PLAYER_SUMS_RECONCILED")
 
+    def test_iso_duration_minutes_are_recognized_as_played(self):
+        rows = [dict(row) for row in self.nba_players]
+        rows[0]["minutes"] = "PT10M0S"
+        result = self.audit(nba_player_rows=rows)
+        first = next(row for row in result["comparisons"] if row["nba_team_id"] == "1")
+        self.assertEqual(first["nba_unknown_participation_rows"], 0)
+        self.assertEqual(first["status"], "TEAM_STEALS_AND_PLAYER_SUMS_RECONCILED")
+
     def test_unknown_participation_blocks_team_sum(self):
         rows = [dict(row) for row in self.espn_players]
         rows[0]["minutes"] = None
@@ -276,6 +284,7 @@ class ESPNTeamStealsCrosscheckTests(unittest.TestCase):
         first = next(row for row in result["comparisons"] if row["nba_team_id"] == "1")
         self.assertIsNone(first["espn_player_sum_steals"])
         self.assertEqual(first["espn_unknown_participation_rows"], 1)
+        self.assertEqual(first["espn_unknown_participation_samples"][0]["player_id"], "a1")
         self.assertEqual(first["status"], "PLAYER_STEALS_SUM_INCOMPLETE")
 
     def test_dnp_with_positive_minutes_is_a_participation_conflict(self):
