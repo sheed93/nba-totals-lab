@@ -61,8 +61,8 @@ def point_in_time_events(events: Iterable[Mapping[str,Any]], *, as_of_utc: str,
         if entity_id is not None and str(e.get("player_id") or e.get("team_id"))!=str(entity_id):
             continue
         effective=_dt(e["effective_at"]); published=_dt(e["published_at"])
-        ingested=_dt(e.get("ingested_at")) if e.get("ingested_at") else published
-        if effective>cutoff or published>cutoff or ingested>cutoff: continue
+        ingested=_dt(e.get("ingested_at"))
+        if ingested is None or effective>cutoff or published>cutoff or ingested>cutoff: continue
         key=(str(e["source_provider"]),str(e["source_record_id"]),e["event_hash"])
         seen.setdefault(key,e)
     selected=list(seen.values())
