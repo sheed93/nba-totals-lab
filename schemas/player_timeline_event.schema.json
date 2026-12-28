@@ -1,0 +1,18 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "$id":"https://nba-totals-lab.local/schemas/player_timeline_event.schema.json",
+  "title":"JUPITER timestamped player timeline event","type":"object",
+  "required":["event_id","event_type","effective_at","published_at","source_provider","source_record_id"],
+  "properties":{
+    "event_id":{"type":"string","minLength":1},
+    "event_type":{"enum":["roster_join","roster_exit","trade","waiver","signing","role_change","starter_change","injury_report","availability_change","return_from_absence","minutes_restriction","suspension","retirement","coach_change","system_change","other"]},
+    "player_id":{"type":["string","null"]},"team_id":{"type":["string","null"]},"previous_team_id":{"type":["string","null"]},
+    "effective_at":{"type":"string","format":"date-time"},"published_at":{"type":"string","format":"date-time"},
+    "ingested_at":{"type":["string","null"],"format":"date-time"},"valid_to":{"type":["string","null"],"format":"date-time"},
+    "status":{"type":["string","null"]},"role":{"type":["string","null"]},
+    "minutes_limit":{"type":["number","null"],"minimum":0,"maximum":48},
+    "source_provider":{"type":"string"},"source_record_id":{"type":"string"},
+    "source_url":{"type":["string","null"],"format":"uri"},"confidence":{"type":["number","null"],"minimum":0,"maximum":1},
+    "raw_payload_hash":{"type":["string","null"]}
+  },"additionalProperties":false
+}
