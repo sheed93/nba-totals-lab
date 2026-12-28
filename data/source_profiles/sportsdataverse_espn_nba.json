@@ -27,28 +27,28 @@
       "resource": "schedule_observation",
       "coverage": "1994-to-current",
       "documented_fields": [
-        "game_id",
-        "season",
-        "season_type",
-        "game_date",
+        "id",
+        "date",
         "game_date_time",
+        "status_type_state",
+        "status_type_completed",
         "home_id",
         "away_id",
         "home_score",
         "away_score",
         "home_linescores",
         "away_linescores",
-        "PBP",
-        "team_box",
-        "player_box"
+        "play_by_play_available"
       ],
       "role": "independent_schedule_and_final_score_crosscheck",
-      "time_semantics": "game_date_time uses America/New_York timezone"
+      "time_semantics": "game_date_time uses America/New_York timezone",
+      "file_stem": "nba_schedule_{season}.{parquet,csv,rds}",
+      "release_assets_last_published": "2026-11-13"
     },
     "espn_nba_player_boxscores": {
       "release_tag": "espn_nba_player_boxscores",
       "resource": "player_game_boxscore",
-      "file_stem": "player_box_{season}",
+      "file_stem": "player_box_{season}.{parquet,csv,rds}",
       "coverage": "1994-to-current",
       "documented_fields": [
         "game_id",
@@ -59,7 +59,7 @@
         "athlete_id",
         "team_id",
         "opponent_team_id",
-        "minutes",
+        "minutes_float64",
         "field_goals_made",
         "field_goals_attempted",
         "three_point_field_goals_made",
@@ -73,6 +73,7 @@
         "steals",
         "blocks",
         "turnovers",
+        "fouls",
         "points",
         "starter",
         "ejected",
@@ -82,30 +83,42 @@
         "team_score",
         "opponent_team_score"
       ],
-      "role": "independent_player_fact_crosscheck"
+      "role": "independent_player_fact_crosscheck",
+      "release_assets_last_published": "2026-11-13"
     },
     "espn_nba_team_boxscores": {
       "release_tag": "espn_nba_team_boxscores",
       "resource": "team_game_score",
-      "file_stem": "team_box_{season}",
+      "file_stem": "team_box_{season}.{parquet,csv,rds}",
       "coverage": "1994-to-current",
-      "role": "independent_team_boxscore_crosscheck"
+      "role": "independent_team_boxscore_crosscheck",
+      "release_assets_last_published": "2026-11-13",
+      "known_historical_caveats": [
+        "ESPN team turnovers have documented historical inconsistencies: total_turnovers was double-counted in 2002-2012; team_turnovers semantics differ before/after 2013.",
+        "Rebounds have a documented column-shift issue in 2007-08 and inconsistent team rebound inclusion around 2019-20 to 2020-21. Do not treat these fields as stable without season-specific mapping."
+      ]
     },
     "espn_nba_pbp": {
       "release_tag": "espn_nba_pbp",
       "resource": "play_by_play",
-      "file_stem": "play_by_play_{season}",
+      "file_stem": "play_by_play_{season}.{parquet,csv,rds}",
       "coverage": "2002-to-current",
       "documented_fields": [
         "game_id",
-        "period",
-        "clock",
+        "period_number",
+        "period_display_value",
+        "clock_display_value",
         "home_score",
         "away_score",
+        "score_value",
+        "scoring_play",
         "team_id",
-        "play_text"
+        "athlete_id_1",
+        "athlete_id_2",
+        "athlete_id_3"
       ],
-      "role": "independent_period_score_and_event_crosscheck"
+      "role": "independent_period_score_and_event_crosscheck",
+      "release_assets_last_published": "2026-11-13"
     },
     "espn_crosswalks": {
       "resource": "identity_crosswalk",
@@ -115,7 +128,38 @@
         "team_crosswalk.espn_team_id"
       ],
       "role": "candidate_provider_id_mapping_to_nba_stats_fox_yahoo",
-      "import_enabled": false
+      "import_enabled": false,
+      "release_tag": "nba_crosswalk",
+      "release_assets_last_published": "2026-11-12",
+      "file_stems": {
+        "schedule": "nba_schedule_crosswalk_{season}.{parquet,csv,rds}",
+        "player": "nba_player_crosswalk_{season}.{parquet,csv,rds}",
+        "team": "nba_team_crosswalk_{season}.{parquet,csv,rds}"
+      },
+      "required_audit_fields": [
+        "season",
+        "match_method",
+        "match_confidence"
+      ]
+    },
+    "espn_nba_game_rosters": {
+      "release_tag": "espn_nba_game_rosters",
+      "file_stem": "game_rosters_{season}.{parquet,csv,rds}",
+      "coverage": "1994-to-current",
+      "documented_fields": [
+        "game_id",
+        "team_id",
+        "athlete_id",
+        "starter",
+        "did_not_play",
+        "active",
+        "ejected",
+        "reason"
+      ],
+      "known_limits": [
+        "active means players on floor when game ended, not active for the game; it is not a general availability flag.",
+        "No player status rows are available before 2002, and coverage is incomplete in part of 2002."
+      ]
     }
   },
   "known_limits": [
@@ -146,5 +190,26 @@
     ],
     "no_automatic_source_winner": true,
     "no_bulk_backfill": true
+  },
+  "phase2_minute_validation": {
+    "status": "PLANNED_NOT_STARTED",
+    "exact_match_keys": [
+      "schedule_crosswalk.nba_game_id_to_espn_game_id",
+      "player_crosswalk.nba_player_id_to_espn_athlete_id"
+    ],
+    "compare_fields": [
+      "minutes_float64",
+      "did_not_play",
+      "reason",
+      "points",
+      "rebounds",
+      "assists",
+      "steals",
+      "blocks",
+      "three_point_field_goals_made",
+      "three_point_field_goals_attempted"
+    ],
+    "scope": "Only the 16 NBA Stats M:60 rows plus a small sample of matched player-game rows in the same 2024-10-22 to 2024-11-30 window.",
+    "policy": "Preserve match_method and match_confidence; no name-based joins; no automatic winner; retain source disagreements."
   }
 }
