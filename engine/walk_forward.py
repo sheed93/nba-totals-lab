@@ -118,6 +118,7 @@ def evaluate_archive(archive):
             "first_target": rows[0]["date"] if rows else None,
             "last_target": rows[-1]["date"] if rows else None
         }
+    # Every model variant must share the exact same chronological test cohort.
     common_sizes = {v["sample_size"] for v in common_comparisons.values()}
     common_dates = { (v["first_target"], v["last_target"]) for v in common_comparisons.values() }
     common_is_comparable = len(common_sizes) <= 1 and len(common_dates) <= 1
