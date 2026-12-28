@@ -369,3 +369,67 @@ body{
  .brand-copy small{font-size:8px;letter-spacing:1.6px}
  .topbar:after{right:-190px}
 }
+
+
+/* NEPTUNE PLAYFUL EDITION — friendlier, clearer, less trading-terminal */
+:root{
+ --bg:#f5f7fa;--text:#1d2b3b;--muted:#718095;--mint:#168f83;
+ --line:#e4eaf0;--panel:#fff;
+}
+body{
+ background:
+  radial-gradient(ellipse at 4% 0%,rgba(94,218,194,.13),transparent 30%),
+  radial-gradient(ellipse at 96% 5%,rgba(126,164,245,.12),transparent 28%),
+  #f5f7fa;
+}
+.app{max-width:1240px;padding-top:25px}
+.topbar{
+ min-height:76px;padding:13px 18px;margin-bottom:26px;
+ border-radius:20px;background:linear-gradient(110deg,#15283a,#203c50 68%,#1c5360);
+ box-shadow:0 10px 25px rgba(28,54,75,.10);
+}
+.topbar:after{opacity:.55}
+.brand-icon{border-radius:16px;background:linear-gradient(145deg,#24495a,#1b344a)}
+.brand-copy b{letter-spacing:3.2px}
+.welcome{padding:17px 2px 7px;margin-bottom:18px}
+.welcome-kicker{display:flex;align-items:center;gap:8px;color:#168f83;font:800 10px var(--mono);letter-spacing:1.5px}
+.welcome-orbit{display:grid;place-items:center;width:23px;height:23px;border-radius:8px;background:#e1f5f0;color:#168f83;font-size:14px}
+.welcome h1{font-size:clamp(34px,4.8vw,53px);line-height:1.06;letter-spacing:-2.4px;margin:12px 0 7px;color:#1d2b3b}
+.welcome h1 span{color:#28a99a}
+.welcome p{margin:0;max-width:640px;color:#6d7b8e;font-size:14px;line-height:1.6}
+#tab-overview>.stat-grid{display:none}
+.home-section-head{margin-top:19px}
+.home-section-head h2,.section-head h2{font-size:23px;letter-spacing:-.7px}
+.how-to-read{
+ display:flex;align-items:flex-start;gap:13px;padding:15px 17px;margin:13px 0 22px;
+ background:linear-gradient(110deg,#eaf7f3,#f0f5ff);
+ border:1px solid #dcece8;border-radius:16px;
+}
+.how-icon{display:grid;place-items:center;flex:0 0 34px;height:34px;border-radius:12px;background:#fff;color:#168f83;font-size:20px;box-shadow:0 2px 7px #24485a0d}
+.how-to-read b{display:block;color:#23364a;font-size:12px;margin:1px 0 5px}
+.how-to-read p{margin:0;color:#637287;font-size:11px;line-height:1.55}
+.how-to-read p strong{color:#168f83}
+.market-grid{gap:14px}
+.market-card,.panel,.live-card{border-radius:18px;box-shadow:0 5px 18px rgba(28,46,66,.045)}
+.market-card{padding:17px}
+.clean-card{border-radius:18px;padding:16px 17px}
+.total-cell{border-radius:13px}
+.clean-decision{border-radius:13px}
+.track-btn{border-radius:11px}
+.nav{margin:17px 0 22px;border-radius:15px;padding:5px;box-shadow:0 5px 18px rgba(28,46,66,.05)}
+.nav-btn{font-size:12px;border-radius:11px}
+.nav-btn.active{background:#e3f5f0;color:#087f78}
+.live-section-head{margin-top:30px}
+#tab-live{display:none!important}
+.empty{border-radius:16px;background:#fff;border-color:#d9e2eb;color:#748296}
+@media(max-width:700px){
+ .app{padding-top:14px}
+ .topbar{margin-bottom:17px;min-height:65px;padding:11px 12px}
+ .welcome{padding-top:8px;margin-bottom:13px}
+ .welcome h1{font-size:36px;letter-spacing:-1.8px}
+ .welcome p{font-size:12px}
+ .how-to-read{padding:12px;gap:10px;margin-bottom:17px}
+ .how-to-read p{font-size:10px}
+ .home-section-head h2,.section-head h2{font-size:19px}
+ .clean-card{padding:13px}
+}
