@@ -100,3 +100,21 @@ The Phase 2 bundle now includes `nba_team_crosswalk_2025.parquet`. A player mapp
 4. the ESPN player-box row's actual team ID agrees as well.
 
 This deliberately tests the published player crosswalk's candidate identity mapping with a second, independent key. A crosswalk confidence of 1.0 is retained as source metadata, not interpreted as a guarantee.
+
+
+### Full 2024-25 anomaly cross-check result
+
+The initial pilot window contained 16 M:60 rows. The follow-up scanned the full 2024-25 regular season and found 50. All 50 have exact game/player crosswalk matches, team-ID corroboration, and ESPN minutes equal to the next whole minute.
+
+Player stat comparisons:
+- points: 50/50 match;
+- rebounds: 50/50;
+- assists: 50/50;
+- steals: 49/50;
+- blocks: 50/50;
+- 3PM: 50/50;
+- 3PA: 50/50.
+
+One unresolved steals conflict is retained: NBA Stats 2 vs ESPN 1 for game 0022400802 / player 1630572 (ESPN game 401705368 / athlete 4278580). It requires targeted event-level or third-source review.
+
+This supports a provider/season-specific display-rounding hypothesis for M:60 but does not yet authorize a global parser change or source winner. No normalized facts have been written.
