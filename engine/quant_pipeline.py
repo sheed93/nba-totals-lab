@@ -14,7 +14,7 @@ DATA=ROOT/"data"; OUT=DATA/"market_feed.json"; CACHE=DATA/"team_ratings_cache.js
 ESPN="https://site.api.espn.com/apis/site/v2/sports/basketball/nba"
 # NBA tag (745) limits the scan to basketball markets instead of global volume leaders.
 GAMMA="https://gamma-api.polymarket.com/markets?tag_id=745&active=true&closed=false&limit=500&order=volume24hr&ascending=false"
-SEASON_START="20261001"; CACHE_HOURS=12; SIGMA=18.5
+SEASON_START="20261001"; REGULAR_SEASON_START="20261021"; CACHE_HOURS=12; SIGMA=18.5
 ALIASES={"ATL":["atlanta hawks","hawks"],"BOS":["boston celtics","celtics"],"BKN":["brooklyn nets","nets"],"CHA":["charlotte hornets","hornets"],"CHI":["chicago bulls","bulls"],"CLE":["cleveland cavaliers","cavaliers"],"DAL":["dallas mavericks","mavericks"],"DEN":["denver nuggets","nuggets"],"DET":["detroit pistons","pistons"],"GSW":["golden state warriors","warriors"],"HOU":["houston rockets","rockets"],"IND":["indiana pacers","pacers"],"LAC":["la clippers","los angeles clippers","clippers"],"LAL":["los angeles lakers","lakers"],"MEM":["memphis grizzlies","grizzlies"],"MIA":["miami heat"],"MIL":["milwaukee bucks","bucks"],"MIN":["minnesota timberwolves","timberwolves"],"NOP":["new orleans pelicans","pelicans"],"NYK":["new york knicks","knicks"],"OKC":["oklahoma city thunder","thunder"],"ORL":["orlando magic"],"PHI":["philadelphia 76ers","76ers"],"PHX":["phoenix suns","suns"],"POR":["portland trail blazers","trail blazers"],"SAC":["sacramento kings","kings"],"SAS":["san antonio spurs","spurs"],"TOR":["toronto raptors","raptors"],"UTA":["utah jazz"],"WAS":["washington wizards","wizards"]}
 def get_json(url,timeout=18):
     req=urllib.request.Request(url,headers={"Accept":"application/json","User-Agent":"Mozilla/5.0 NBA-Totals-Lab/1.0"})
@@ -104,7 +104,7 @@ def extract_events(board):
             h=next((x for x in cs if x.get("homeAway")=="home"),None); a=next((x for x in cs if x.get("homeAway")=="away"),None)
             if not h or not a:continue
             typ=(ev.get("status") or {}).get("type") or {}; ht,at=h.get("team",{}),a.get("team",{})
-            out.append({"id":str(ev.get("id")),"date":ev.get("date"),"homeCode":canonical_code(ht.get("abbreviation","?")),"awayCode":canonical_code(at.get("abbreviation","?")),"homeName":ht.get("displayName") or ht.get("name","Home"),"awayName":at.get("displayName") or at.get("name","Away"),"homeScore":int(float(h.get("score") or 0)),"awayScore":int(float(a.get("score") or 0)),"state":typ.get("state","pre"),"status":typ.get("shortDetail") or typ.get("description") or "Scheduled","period":(ev.get("status") or {}).get("period") or 0,"displayClock":(ev.get("status") or {}).get("displayClock"),"completed":typ.get("state")=="post","inProgress":typ.get("state")=="in"})
+            season=ev.get("season") or {}; out.append({"id":str(ev.get("id")),"date":ev.get("date"),"seasonYear":season.get("year"),"seasonType":season.get("type"),"homeCode":canonical_code(ht.get("abbreviation","?")),"awayCode":canonical_code(at.get("abbreviation","?")),"homeName":ht.get("displayName") or ht.get("name","Home"),"awayName":at.get("displayName") or at.get("name","Away"),"homeScore":int(float(h.get("score") or 0)),"awayScore":int(float(a.get("score") or 0)),"state":typ.get("state","pre"),"status":typ.get("shortDetail") or typ.get("description") or "Scheduled","period":(ev.get("status") or {}).get("period") or 0,"displayClock":(ev.get("status") or {}).get("displayClock"),"completed":typ.get("state")=="post","inProgress":typ.get("state")=="in"})
         except Exception as ex:
             print("Skipping malformed ESPN event:",str(ex)[:160])
     return out
@@ -146,7 +146,7 @@ def possessions(stats):
     stats=normalize_team_stats(stats)
     fga=pick(stats,"fieldgoalsattempted","fieldgoalattempts","fga")
     oreb=pick(stats,"offensiverebounds","offensiverebound","oreb")
-    tov=pick(stats,"turnovers","totalturnovers","to","teamturnovers")
+    tov=pick(stats,"totalturnovers","turnovers","to","teamturnovers")
     fta=pick(stats,"freethrowsattempted","freethrowattempts","fta")
     if None in (fga,oreb,tov,fta):return None
     return max(1.0,fga-oreb+tov+0.44*fta)
