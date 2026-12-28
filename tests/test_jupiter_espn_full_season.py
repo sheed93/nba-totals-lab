@@ -181,12 +181,36 @@ class FullSeasonPlayerReconciliationTests(unittest.TestCase):
         result = self.audit(espn=espn, players=players)
         self.assertEqual(result["espn_reverse_matched_unique_nba_counterpart_rows"], 1)
         self.assertEqual(
-            result["unmatched_espn_player_game_row_counts"]["ESPN_PLAYER_GAME_ROW_NO_NBA_COUNTERPART"],
+            result["unmatched_espn_player_game_row_counts"]["ESPN_ONLY_PLAYER_GAME_ACTIVITY_WITHOUT_NBA_COUNTERPART"],
             1,
         )
         self.assertEqual(
             result["unmatched_espn_player_game_row_samples"][0]["espn_athlete_id"],
             "888",
+        )
+
+    def test_espn_only_zero_stats_without_minutes_remains_unresolved(self):
+        players = self.players + [{
+            "season": 2025, "nba_player_id": "777", "espn_athlete_id": "888",
+            "espn_team_id": 10, "match_method": "exact_name", "match_confidence": 1.0,
+        }]
+        espn = [dict(self.espn[0], athlete_id=888, minutes=None, points=0, steals=0)]
+        result = self.audit(espn=espn, players=players)
+        self.assertEqual(
+            result["unmatched_espn_player_game_row_counts"]["ESPN_ONLY_ZERO_STATS_NO_MINUTES_PARTICIPATION_UNRESOLVED"],
+            1,
+        )
+
+    def test_espn_only_explicit_dnp_is_separated_from_unknown_participation(self):
+        players = self.players + [{
+            "season": 2025, "nba_player_id": "777", "espn_athlete_id": "888",
+            "espn_team_id": 10, "match_method": "exact_name", "match_confidence": 1.0,
+        }]
+        espn = [dict(self.espn[0], athlete_id=888, minutes=None, did_not_play=True, points=None, steals=None)]
+        result = self.audit(espn=espn, players=players)
+        self.assertEqual(
+            result["unmatched_espn_player_game_row_counts"]["ESPN_ONLY_EXPLICIT_NONPARTICIPATION"],
+            1,
         )
 
     def test_duplicate_espn_rows_are_counted_in_reverse_audit(self):
