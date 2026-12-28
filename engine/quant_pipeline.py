@@ -66,6 +66,19 @@ def canonical_code(code):
     """Normalize ESPN abbreviations to the 30-franchise NBA reference codes."""
     return ESPN_TO_NBA.get(str(code or "").upper(),str(code or "").upper())
 
+
+def is_regular_season_event(event):
+    """Keep regular-season games only; fail closed for known preseason/playoff types."""
+    season_type = event.get("seasonType")
+    if season_type is not None:
+        try:
+            return int(season_type) == 2
+        except (TypeError, ValueError):
+            return str(season_type).strip().lower() in ("regular", "regular season")
+    # ESPN historical payloads can omit season metadata; use the known
+    # 2026-27 regular-season opening date as a conservative fallback.
+    return str(event.get("date") or "")[:10] >= REGULAR_SEASON_START[:4]+"-"+REGULAR_SEASON_START[4:6]+"-"+REGULAR_SEASON_START[6:]
+
 def market_for(markets,home,away):
     home_aliases=ALIASES.get(canonical_code(home),[])
     away_aliases=ALIASES.get(canonical_code(away),[])
@@ -179,7 +192,7 @@ def shrink_split(split_value, overall_value, split_games, prior_games=5.0):
 
 def build_team_cache(events,old):
     # Pull latest 10 completed games per team; deduplicate summaries across teams.
-    completed=[e for e in events if e["completed"] and e.get("date")]
+    completed=[e for e in events if e["completed"] and e.get("date") and is_regular_season_event(e)]
     completed.sort(key=lambda e:e["date"],reverse=True)
     per={}
     for e in completed:
