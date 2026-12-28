@@ -22,7 +22,7 @@ def _season_rows(rows: Iterable[Mapping[str, Any]], season: int) -> list[dict[st
     return [dict(row) for row in rows if _key(row.get("season")) == str(season)]
 
 
-def _safe_confidence(value: Any) -> float | None:
+def _finite_number(value: Any) -> float | None:
     if value in (None, ""):
         return None
     try:
@@ -53,12 +53,12 @@ def _crosswalk_audit(rows: list[dict[str, Any]], source_field: str, target_field
     invalid_confidence = [
         index for index, row in enumerate(rows)
         if row.get("match_confidence") not in (None, "")
-        and _safe_confidence(row.get("match_confidence")) is None
+        and _finite_number(row.get("match_confidence")) is None
     ]
     out_of_range_confidence = [
         index for index, row in enumerate(rows)
-        if _safe_confidence(row.get("match_confidence")) is not None
-        and not 0.0 <= _safe_confidence(row.get("match_confidence")) <= 1.0
+        if _finite_number(row.get("match_confidence")) is not None
+        and not 0.0 <= _finite_number(row.get("match_confidence")) <= 1.0
     ]
     return {
         "row_count": len(rows),
@@ -92,11 +92,11 @@ def _mapping(rows: list[dict[str, Any]], source_field: str, target_field: str):
                 "match_methods": sorted({str(r.get("match_method") or "UNKNOWN") for r in entries}),
                 "match_confidences": sorted({
                     confidence for r in entries
-                    if (confidence := _safe_confidence(r.get("match_confidence"))) is not None
+                    if (confidence := _finite_number(r.get("match_confidence"))) is not None
                 }),
                 "invalid_match_confidence_count": sum(
                     r.get("match_confidence") not in (None, "")
-                    and _safe_confidence(r.get("match_confidence")) is None
+                    and _finite_number(r.get("match_confidence")) is None
                     for r in entries
                 ),
             }
@@ -220,7 +220,7 @@ def audit_m60_minute_crosscheck(
                         item["comparison_status"] = "ESPN_BOX_TEAM_ID_DISAGREEMENT"
                     else:
                         item["identity_crosscheck_status"] = "TEAM_ID_CROSSCHECK_PASSED"
-                        espn_minutes = _safe_confidence(source.get("minutes"))
+                        espn_minutes = _finite_number(source.get("minutes"))
                         item.update({
                             "espn_minutes": espn_minutes,
                             "espn_did_not_play": source.get("did_not_play"),
