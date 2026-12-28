@@ -26,6 +26,19 @@ class LongitudinalTests(unittest.TestCase):
         out=reconstruct_team_history(rows,team_id="t1",as_of_utc="2026-12-28T00:00:00Z")
         shares=out["season_history"]["2025-26"]["top_minute_shares"]
         self.assertAlmostEqual(shares[0]["share"],2/3)
+    def test_season_stat_history_preserves_observation_coverage(self):
+        a=f("p1","t1","g1","2025-10-01")
+        b=f("p1","t1","g2","2025-10-02")
+        a["stats"]={"points":20,"rebounds":8}
+        b["stats"]={"points":None,"rebounds":6}
+        out=reconstruct_player_career([a,b],player_id="p1",as_of_utc="2026-12-28T00:00:00Z")
+        points=out["season_stat_history"]["2025-26"]["points"]
+        self.assertEqual(points["total"],20)
+        self.assertEqual(points["observations"],1)
+        self.assertIsNone(points["per36"])
+        rebounds=out["season_stat_history"]["2025-26"]["rebounds"]
+        self.assertEqual(rebounds["total"],14)
+        self.assertEqual(rebounds["observations"],2)
     def test_late_ingested_data_excluded(self):
         row=f("p1","t1","g1","2025-10-01")
         row["ingested_at_utc"]="2026-12-31T00:00:00Z"
