@@ -79,4 +79,29 @@ class JupiterArchiveTests(unittest.TestCase):
         self.assertEqual(coverage["complete_scorecards"],1)
         self.assertIsNone(coverage["expected_game_denominator"])
 
+
+    def test_source_coverage_report_is_scoped_and_does_not_claim_completeness(self):
+        m,raw,facts=setup_batch()
+        self.archive.ingest_batch(manifest=m,raw_payload=raw,facts=facts,
+            quarantine_rows=[{"row_index":4,"reason":"unmapped_player"}],source_record_count=2)
+        report=self.archive.source_coverage_report(as_of_utc="2026-12-28T00:00:00Z")
+        self.assertEqual(report["provider_count"],1)
+        self.assertEqual(report["provider_resources"][0]["provider"],"test")
+        self.assertEqual(report["provider_resources"][0]["accepted_player_game_facts"],1)
+        self.assertEqual(report["provider_resources"][0]["manifest_record_count"],2)
+        self.assertEqual(report["provider_resources"][0]["quarantined_rows"],1)
+        self.assertIsNone(report["expected_game_denominator"])
+        self.assertEqual(report["completeness"],"NOT_ESTABLISHED_WITHOUT_VERIFIED_SCHEDULE_DENOMINATOR")
+
+    def test_source_coverage_report_respects_as_of_cutoff(self):
+        m,raw,facts=setup_batch()
+        self.archive.ingest_batch(manifest=m,raw_payload=raw,facts=facts)
+        report=self.archive.source_coverage_report(as_of_utc="2026-12-02T00:00:00Z")
+        self.assertEqual(report["provider_resources"],[])
+        self.assertEqual(report["provider_count"],0)
+
+    def test_source_coverage_report_requires_timezone(self):
+        with self.assertRaisesRegex(ValueError,"timezone_required"):
+            self.archive.source_coverage_report(as_of_utc="2026-12-28T00:00:00")
+
 if __name__=="__main__": unittest.main()
