@@ -1,0 +1,130 @@
+"""Persistent append-only SQLite archive for JUPITER 1.0.
+
+Stores immutable raw payloads, ingestion manifests, normalized fact versions and
+sourced timeline events. SQLite is the local reference backend; production object
+storage/managed DB can implement the same logical contract later.
+"""
+from __future__ import annotations
+import hashlib, json, sqlite3
+from pathlib import Path
+from typing import Any, Iterable, Mapping
+from engine.source_contracts import validate_ingestion_manifest
+from engine.historical_store import validate_player_game_fact
+from engine.jupiter_memory import validate_timeline_event, build_memory_snapshot
+
+def _json(value: Any) -> str:
+    return json.dumps(value,sort_keys=True,separators=(",",":"),ensure_ascii=False,default=str)
+
+def _sha(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+class JupiterArchive:
+    """Append-only local archive. Rows cannot be updated/deleted after insertion."""
+    def __init__(self, database_path: str | Path):
+        self.path=str(database_path)
+        Path(self.path).parent.mkdir(parents=True,exist_ok=True)
+        self._initialize()
+
+    def _connect(self):
+        db=sqlite3.connect(self.path,timeout=30)
+        db.row_factory=sqlite3.Row
+        db.execute("PRAGMA foreign_keys=ON")
+        db.execute("PRAGMA journal_mode=WAL")
+        db.execute("PRAGMA synchronous=FULL")
+        return db
+
+    def _initialize(self):
+        with self._connect() as db:
+            db.executescript("""
+            CREATE TABLE IF NOT EXISTS raw_payloads(
+              payload_sha256 TEXT PRIMARY KEY, payload BLOB NOT NULL,
+              byte_count INTEGER NOT NULL, stored_at_utc TEXT NOT NULL);
+            CREATE TABLE IF NOT EXISTS ingestion_batches(
+              batch_id TEXT PRIMARY KEY, provider TEXT NOT NULL, resource TEXT NOT NULL,
+              fetched_at_utc TEXT NOT NULL, payload_sha256 TEXT NOT NULL,
+              manifest_json TEXT NOT NULL,
+              FOREIGN KEY(payload_sha256) REFERENCES raw_payloads(payload_sha256));
+            CREATE TABLE IF NOT EXISTS player_game_facts(
+              fact_hash TEXT PRIMARY KEY, batch_id TEXT NOT NULL,
+              player_id TEXT NOT NULL, game_id TEXT NOT NULL,
+              source_provider TEXT NOT NULL, source_record_id TEXT NOT NULL,
+              fact_json TEXT NOT NULL,
+              FOREIGN KEY(batch_id) REFERENCES ingestion_batches(batch_id));
+            CREATE TABLE IF NOT EXISTS timeline_events(
+              event_hash TEXT PRIMARY KEY, batch_id TEXT NOT NULL,
+              event_id TEXT NOT NULL, source_provider TEXT NOT NULL,
+              source_record_id TEXT NOT NULL, event_json TEXT NOT NULL,
+              FOREIGN KEY(batch_id) REFERENCES ingestion_batches(batch_id));
+            CREATE INDEX IF NOT EXISTS idx_facts_player_game ON player_game_facts(player_id,game_id);
+            CREATE INDEX IF NOT EXISTS idx_facts_game ON player_game_facts(game_id);
+            CREATE INDEX IF NOT EXISTS idx_events_event_id ON timeline_events(event_id);
+            """)
+            for table in ("raw_payloads","ingestion_batches","player_game_facts","timeline_events"):
+                db.executescript(f"""
+                CREATE TRIGGER IF NOT EXISTS {table}_no_update
+                BEFORE UPDATE ON {table} BEGIN SELECT RAISE(ABORT,'JUPITER_ARCHIVE_APPEND_ONLY'); END;
+                CREATE TRIGGER IF NOT EXISTS {table}_no_delete
+                BEFORE DELETE ON {table} BEGIN SELECT RAISE(ABORT,'JUPITER_ARCHIVE_APPEND_ONLY'); END;
+                """)
+
+    def ingest_batch(self, *, manifest: Mapping[str,Any], raw_payload: bytes,
+        facts: Iterable[Mapping[str,Any]], events: Iterable[Mapping[str,Any]]=()) -> dict[str,Any]:
+        checked=validate_ingestion_manifest(manifest)
+        if not isinstance(raw_payload,bytes): raise TypeError("raw_payload_must_be_bytes")
+        digest=_sha(raw_payload)
+        if digest!=checked["raw_payload_sha256"].lower(): raise ValueError("raw_payload_hash_mismatch")
+        fact_rows=[validate_player_game_fact(f) for f in facts]
+        event_rows=[validate_timeline_event(e) for e in events]
+        if checked["record_count"]!=len(fact_rows):
+            raise ValueError("manifest_record_count_mismatch")
+        if checked["status"] not in {"FETCHED","EMPTY"}:
+            raise ValueError("batch_status_not_ingestable")
+        if any(str(f["raw_payload_hash"]).lower()!=digest for f in fact_rows):
+            raise ValueError("fact_raw_payload_hash_mismatch")
+        fact_rows=[dict(f,batch_id=checked["batch_id"]) for f in fact_rows]
+        event_rows=[dict(e,batch_id=checked["batch_id"]) for e in event_rows]
+        manifest_json=_json(checked)
+        stored_at=checked["fetched_at_utc"]
+        with self._connect() as db:
+            db.execute("BEGIN IMMEDIATE")
+            existing=db.execute("SELECT payload FROM raw_payloads WHERE payload_sha256=?",(digest,)).fetchone()
+            if existing is None:
+                db.execute("INSERT INTO raw_payloads VALUES(?,?,?,?)",(digest,raw_payload,len(raw_payload),stored_at))
+            elif bytes(existing["payload"])!=raw_payload:
+                raise ValueError("raw_payload_hash_collision")
+            db.execute("INSERT INTO ingestion_batches VALUES(?,?,?,?,?,?)",
+              (checked["batch_id"],checked["provider"],checked["resource"],
+               checked["fetched_at_utc"],digest,manifest_json))
+            for f in fact_rows:
+                fh=hashlib.sha256(_json(f).encode()).hexdigest()
+                db.execute("INSERT INTO player_game_facts VALUES(?,?,?,?,?,?,?)",
+                  (fh,checked["batch_id"],str(f["player_id"]),str(f["game_id"]),
+                   str(f["source_provider"]),str(f["source_record_id"]),_json(f)))
+            for e in event_rows:
+                db.execute("INSERT INTO timeline_events VALUES(?,?,?,?,?,?)",
+                  (e["event_hash"],checked["batch_id"],str(e["event_id"]),
+                   str(e["source_provider"]),str(e["source_record_id"]),_json(e)))
+        return {"batch_id":checked["batch_id"],"payload_sha256":digest,
+          "fact_count":len(fact_rows),"event_count":len(event_rows),
+          "status":"ARCHIVED_IMMUTABLY"}
+
+    def read_snapshot(self, *, as_of_utc: str) -> dict[str,Any]:
+        with self._connect() as db:
+            facts=[json.loads(r["fact_json"]) for r in db.execute(
+                "SELECT fact_json FROM player_game_facts ORDER BY fact_hash")]
+            events=[json.loads(r["event_json"]) for r in db.execute(
+                "SELECT event_json FROM timeline_events ORDER BY event_hash")]
+            manifests=[r["batch_id"] for r in db.execute(
+                "SELECT batch_id FROM ingestion_batches ORDER BY batch_id")]
+        return build_memory_snapshot(facts,events=events,as_of_utc=as_of_utc,
+            source_manifest_ids=manifests)
+
+    def audit(self) -> dict[str,Any]:
+        with self._connect() as db:
+            counts={table:db.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0]
+                for table in ("raw_payloads","ingestion_batches","player_game_facts","timeline_events")}
+            payloads=db.execute("SELECT payload_sha256,payload FROM raw_payloads").fetchall()
+        corrupt=[r["payload_sha256"] for r in payloads if _sha(bytes(r["payload"]))!=r["payload_sha256"]]
+        return {"counts":counts,"corrupt_payload_hashes":corrupt,
+          "integrity":"OK" if not corrupt else "CORRUPTION_DETECTED",
+          "mutation_policy":"APPEND_ONLY_UPDATE_DELETE_BLOCKED"}
