@@ -72,7 +72,7 @@ def evaluate_archive(archive):
                 continue
             h = {k: rolling_mean(prior_h, k, window, minimum=window)
                  for k in ("pace", "ortg", "drtg")}
-            a = {k: rolling_mean(prior_a, k, window, minimum=5)
+            a = {k: rolling_mean(prior_a, k, window, minimum=window)
                  for k in ("pace", "ortg", "drtg")}
             if any(v is None for v in (*h.values(), *a.values())):
                 continue
