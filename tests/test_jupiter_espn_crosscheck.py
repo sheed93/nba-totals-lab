@@ -62,7 +62,7 @@ class ESPNMinuteCrosscheckTests(unittest.TestCase):
             self.nba, self.espn, self.schedule, self.players, self.teams
         )
         row = result["comparisons"][0]
-        self.assertEqual(row["comparison_status"], "ESPN_MATCHES_ROUNDED_UP_CANDIDATE")
+        self.assertEqual(row["comparison_status"], "MINUTES_AND_PLAYER_STATS_MATCH")
         self.assertEqual(row["nba_minutes_raw"], "13:60")
         self.assertEqual(row["espn_minutes"], 14.0)
         self.assertTrue(row["points_match"])
@@ -122,7 +122,7 @@ class ESPNMinuteCrosscheckTests(unittest.TestCase):
             self.nba, self.espn, self.schedule, traded_player, self.teams
         )
         row = result["comparisons"][0]
-        self.assertEqual(row["comparison_status"], "ESPN_MATCHES_ROUNDED_UP_CANDIDATE")
+        self.assertEqual(row["comparison_status"], "MINUTES_AND_PLAYER_STATS_MATCH")
         self.assertEqual(row["player_crosswalk_espn_team_ids"], ["10", "11"])
         self.assertTrue(row["player_crosswalk_team_id_match"])
 
@@ -135,6 +135,17 @@ class ESPNMinuteCrosscheckTests(unittest.TestCase):
             result["comparisons"][0]["comparison_status"],
             "ESPN_BOX_TEAM_ID_DISAGREEMENT",
         )
+
+    def test_minutes_match_does_not_hide_player_stat_conflict(self):
+        self.espn[0]["steals"] = 1
+        result = audit_m60_minute_crosscheck(
+            self.nba, self.espn, self.schedule, self.players, self.teams
+        )
+        row = result["comparisons"][0]
+        self.assertEqual(row["minutes_comparison_status"], "ESPN_MATCHES_ROUNDED_UP_CANDIDATE")
+        self.assertEqual(row["comparison_status"], "MINUTES_MATCH_WITH_PLAYER_STAT_CONFLICTS")
+        self.assertEqual(row["player_stat_conflict_fields"], ["steals"])
+        self.assertEqual(result["player_stat_conflict_counts"], {"steals": 1})
 
     def test_duplicate_espn_player_box_rows_are_not_selected(self):
         result = audit_m60_minute_crosscheck(
