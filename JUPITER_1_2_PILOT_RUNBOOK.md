@@ -142,3 +142,22 @@ python scripts/jupiter_download_espn_crosscheck.py
 python scripts/jupiter_espn_m60_crosscheck.py \
   --ingested-at-utc "<ISO-8601 UTC timestamp>"
 ```
+
+
+## Full-season 2024-25 M:60 cross-check — completed 2026-12-28
+
+The anomaly scan was expanded from the initial 289-game window to every regular-season game in ending-year 2025. It found 50 NBA Stats player rows with M:60 minutes.
+
+All 50:
+- map to one ESPN game and one ESPN athlete through the published crosswalks;
+- pass team-ID corroboration: NBA team -> ESPN team crosswalk, player crosswalk team membership, and the actual ESPN player-box team ID;
+- have ESPN Float64 minutes equal to the next whole minute;
+- have matching points, rebounds, assists, blocks, 3PM and 3PA.
+
+One of the 50 has a steals disagreement: NBA Stats records 2, ESPN records 1 (NBA game ID 0022400802, NBA player ID 1630572; ESPN game ID 401705368, athlete ID 4278580). This is retained as a field-level conflict, not averaged or resolved automatically.
+
+The player crosswalk method for these records is `exact_name` with reported confidence 1.0; the team crosswalk method is `game_dates` with reported confidence approximately 0.988. Both methods and confidence values are preserved. Team corroboration passes, but the source crosswalks remain evidence, not canonical identity authority.
+
+CI: https://github.com/sheed93/nba-totals-lab/actions/runs/52348919353
+
+**Decision:** the 2024-25 evidence strongly supports interpreting M:60 as a rounded-up minute display for this provider/season. JUPITER has not applied a global normalization rule, written normalized facts, or selected a winning source. The single steals conflict remains open for a targeted play-by-play/third-source review.
