@@ -33,6 +33,12 @@ class JupiterArchiveTests(unittest.TestCase):
         self.archive.ingest_batch(manifest=m,raw_payload=raw,facts=facts)
         with self.assertRaises(Exception):
             self.archive.ingest_batch(manifest=m,raw_payload=raw,facts=facts)
+    def test_quarantined_source_rows_can_exceed_accepted_facts(self):
+        m,raw,facts=setup_batch()
+        m["record_count"]=2
+        result=self.archive.ingest_batch(manifest=m,raw_payload=raw,facts=facts,source_record_count=2)
+        self.assertEqual(result["source_record_count"],2)
+        self.assertEqual(result["fact_count"],1)
     def test_raw_hash_mismatch_rejected(self):
         m,raw,facts=setup_batch()
         with self.assertRaisesRegex(ValueError,"hash_mismatch"):
