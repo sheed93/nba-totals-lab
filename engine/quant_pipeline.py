@@ -305,55 +305,55 @@ def capture_ledger(games, now):
     # Reconcile completed games on every run, not only the 05:00 UTC window.
     # append_once keeps this safe and idempotent when the same final is seen again.
     ledger=read_jsonl(LEDGER); predictions={}
-        for r in ledger:
-            if r.get("event_type")!="prediction": continue
-            mid=r.get("match_id")
-            if not mid: continue
-            old=predictions.get(mid)
-            # Strictly exclude malformed, live, or post-tipoff forecasts from evaluation.
-            try:
-                tipoff=datetime.fromisoformat(str(r.get("game_date") or "").replace("Z","+00:00"))
-                captured=datetime.fromisoformat(str(r.get("captured_at") or "").replace("Z","+00:00"))
-                if captured>=tipoff: continue
-            except (TypeError,ValueError): continue
-            if old is None or str(r.get("captured_at") or "")>str(old.get("captured_at") or ""):
-                predictions[mid]=r
-        completed={g["id"]:g for g in games if g.get("completed")}
-        snaps=read_jsonl(SNAPSHOTS)
-        for mid,pred in predictions.items():
-            g=completed.get(mid)
-            if not g: continue
-            try:
-                if datetime.fromisoformat(str(pred["game_date"]).replace("Z","+00:00"))>now: continue
-                actual=int(g.get("homeScore",0))+int(g.get("awayScore",0))
-                projected=float(pred["projected_total"])
-            except (KeyError,TypeError,ValueError): continue
-            line=float(pred["market_line"]) if pred.get("market_line") is not None else None
-            result=None; outcome=None; clv=None; closing_line=None
-            if line is not None:
-                result="PUSH" if actual==line else ("WIN" if (actual>line)==(projected>line) else "LOSS")
-                close=[x for x in snaps if x.get("match_id")==mid and x.get("market_line") is not None]
-                # CLV close must be observed after entry but strictly before scheduled tipoff.
-                try: tipoff_iso=datetime.fromisoformat(str(pred["game_date"]).replace("Z","+00:00"))
-                except (KeyError,TypeError,ValueError): tipoff_iso=None
-                close=[x for x in close if str(x.get("captured_at") or "")>str(pred.get("captured_at") or "") and tipoff_iso is not None and datetime.fromisoformat(str(x.get("captured_at") or "").replace("Z","+00:00"))<tipoff_iso]
-                if close:
-                    close.sort(key=lambda x:str(x.get("captured_at") or ""))
-                    closing_line=close[-1].get("market_line")
-                clv=calculate_clv_points(line,closing_line,projected) if closing_line is not None else None
-                outcome=1 if actual>line else 0 if actual<line else None
-            row={"event_type":"settlement","schema_version":2,"match_id":mid,"window":"settlement",
-                 "capture_date":day,"settled_at":now.isoformat(),"game_date":pred.get("game_date"),
-                 "projected_total":projected,"market_line":line,"edge_points":pred.get("edge_points"),
-                 "home":pred.get("home"),"away":pred.get("away"),"closing_line":closing_line,
-                 "actual_total":actual,"absolute_error":abs(actual-projected),"signed_error":actual-projected,
-                 "result":result,"probability_over":pred.get("probability_over"),"outcome_over":outcome,
-                 "entry_price_over":pred.get("entry_price_over"),"clv_points":clv,
-                 "model_version":pred.get("model_version"),"predictive_std":pred.get("predictive_std"),
-                 "expected_pace":pred.get("expected_pace"),"expected_margin":pred.get("expected_margin"),
-                 "home_rest_days":pred.get("home_rest_days"),"away_rest_days":pred.get("away_rest_days"),
-                 "home_back_to_back":pred.get("home_back_to_back"),"away_back_to_back":pred.get("away_back_to_back")}
-            append_once(LEDGER,row,["match_id","window","event_type"])
+    for r in ledger:
+        if r.get("event_type")!="prediction": continue
+        mid=r.get("match_id")
+        if not mid: continue
+        old=predictions.get(mid)
+        # Strictly exclude malformed, live, or post-tipoff forecasts from evaluation.
+        try:
+            tipoff=datetime.fromisoformat(str(r.get("game_date") or "").replace("Z","+00:00"))
+            captured=datetime.fromisoformat(str(r.get("captured_at") or "").replace("Z","+00:00"))
+            if captured>=tipoff: continue
+        except (TypeError,ValueError): continue
+        if old is None or str(r.get("captured_at") or "")>str(old.get("captured_at") or ""):
+            predictions[mid]=r
+    completed={g["id"]:g for g in games if g.get("completed")}
+    snaps=read_jsonl(SNAPSHOTS)
+    for mid,pred in predictions.items():
+        g=completed.get(mid)
+        if not g: continue
+        try:
+            if datetime.fromisoformat(str(pred["game_date"]).replace("Z","+00:00"))>now: continue
+            actual=int(g.get("homeScore",0))+int(g.get("awayScore",0))
+            projected=float(pred["projected_total"])
+        except (KeyError,TypeError,ValueError): continue
+        line=float(pred["market_line"]) if pred.get("market_line") is not None else None
+        result=None; outcome=None; clv=None; closing_line=None
+        if line is not None:
+            result="PUSH" if actual==line else ("WIN" if (actual>line)==(projected>line) else "LOSS")
+            close=[x for x in snaps if x.get("match_id")==mid and x.get("market_line") is not None]
+            # CLV close must be observed after entry but strictly before scheduled tipoff.
+            try: tipoff_iso=datetime.fromisoformat(str(pred["game_date"]).replace("Z","+00:00"))
+            except (KeyError,TypeError,ValueError): tipoff_iso=None
+            close=[x for x in close if str(x.get("captured_at") or "")>str(pred.get("captured_at") or "") and tipoff_iso is not None and datetime.fromisoformat(str(x.get("captured_at") or "").replace("Z","+00:00"))<tipoff_iso]
+            if close:
+                close.sort(key=lambda x:str(x.get("captured_at") or ""))
+                closing_line=close[-1].get("market_line")
+            clv=calculate_clv_points(line,closing_line,projected) if closing_line is not None else None
+            outcome=1 if actual>line else 0 if actual<line else None
+        row={"event_type":"settlement","schema_version":2,"match_id":mid,"window":"settlement",
+             "capture_date":day,"settled_at":now.isoformat(),"game_date":pred.get("game_date"),
+             "projected_total":projected,"market_line":line,"edge_points":pred.get("edge_points"),
+             "home":pred.get("home"),"away":pred.get("away"),"closing_line":closing_line,
+             "actual_total":actual,"absolute_error":abs(actual-projected),"signed_error":actual-projected,
+             "result":result,"probability_over":pred.get("probability_over"),"outcome_over":outcome,
+             "entry_price_over":pred.get("entry_price_over"),"clv_points":clv,
+             "model_version":pred.get("model_version"),"predictive_std":pred.get("predictive_std"),
+             "expected_pace":pred.get("expected_pace"),"expected_margin":pred.get("expected_margin"),
+             "home_rest_days":pred.get("home_rest_days"),"away_rest_days":pred.get("away_rest_days"),
+             "home_back_to_back":pred.get("home_back_to_back"),"away_back_to_back":pred.get("away_back_to_back")}
+        append_once(LEDGER,row,["match_id","window","event_type"])
     return build_report()
 
 def build():
