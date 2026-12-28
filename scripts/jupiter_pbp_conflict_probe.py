@@ -87,6 +87,11 @@ def _probe(path: Path, game_id: str, player_id: str) -> dict[str, Any]:
             )
         )
     ]
+    steal_flag_fields = [name for name in names if name.lower() in {"is_steal", "steal"}]
+    steal_credit_fields = [
+        name for name in names
+        if "steal" in name.lower() and "player" in name.lower() and "id" in name.lower()
+    ]
     text_fields = [
         name for name in names
         if any(token in name.lower() for token in ("description", "text", "action", "type"))
@@ -100,13 +105,28 @@ def _probe(path: Path, game_id: str, player_id: str) -> dict[str, Any]:
 
     player_event_rows = []
     steal_text_rows = []
+    steal_flag_rows = []
+    target_steal_credit_rows = []
     for row in game_rows:
         player_hit = any(str(row.get(field)) == str(player_id) for field in player_fields)
+        steal_flag = any(row.get(field) is True for field in steal_flag_fields)
+        explicit_credit_hit = any(
+            str(row.get(field)) == str(player_id) for field in steal_credit_fields
+        )
+        person_id_steal_candidate = (
+            "person_id" in names
+            and str(row.get("person_id")) == str(player_id)
+            and steal_flag
+        )
         text_blob = " | ".join(
             str(row.get(field) or "") for field in text_fields
         ).lower()
         if player_hit:
             player_event_rows.append(row)
+        if steal_flag:
+            steal_flag_rows.append(row)
+        if explicit_credit_hit or person_id_steal_candidate:
+            target_steal_credit_rows.append(row)
         if "steal" in text_blob:
             steal_text_rows.append(row)
 
@@ -123,12 +143,24 @@ def _probe(path: Path, game_id: str, player_id: str) -> dict[str, Any]:
                    for field in schema],
         "game_id_field": game_field,
         "player_id_candidate_fields": player_fields,
+        "steal_flag_fields": steal_flag_fields,
+        "steal_credit_candidate_fields": steal_credit_fields,
         "text_candidate_fields": text_fields,
         "target_game_row_count": len(game_rows),
         "target_player_event_row_count": len(player_event_rows),
+        "steal_flag_event_row_count": len(steal_flag_rows),
+        "target_player_steal_credit_candidate_row_count": len(target_steal_credit_rows),
         "steal_text_event_row_count": len(steal_text_rows),
         "target_player_event_samples": compact(player_event_rows),
+        "target_player_steal_credit_candidate_samples": compact(target_steal_credit_rows),
+        "steal_flag_event_samples": compact(steal_flag_rows),
         "steal_text_event_samples": compact(steal_text_rows),
+        "steal_credit_interpretation": (
+            "EXPLICIT_STEAL_PLAYER_ID" if steal_credit_fields
+            else "PERSON_ID_WITH_IS_STEAL_FLAG_CANDIDATE_NOT_CONFIRMED"
+            if "person_id" in names and steal_flag_fields
+            else "NO_EXPLICIT_STEAL_CREDIT_FIELD_FOUND"
+        ),
         "interpretation": "RAW_EVENT_EVIDENCE_ONLY_NO_STEAL_ATTRIBUTION_DECISION",
     }
 
@@ -179,6 +211,9 @@ def main() -> int:
             "game_rows": report["nba_stats"]["target_game_row_count"],
             "player_event_rows": report["nba_stats"]["target_player_event_row_count"],
             "steal_text_rows": report["nba_stats"]["steal_text_event_row_count"],
+            "steal_flag_rows": report["nba_stats"]["steal_flag_event_row_count"],
+            "target_player_steal_credit_candidates": report["nba_stats"]["target_player_steal_credit_candidate_row_count"],
+            "steal_credit_interpretation": report["nba_stats"]["steal_credit_interpretation"],
             "schema": report["nba_stats"]["schema"],
             "player_id_fields": report["nba_stats"]["player_id_candidate_fields"],
             "text_fields": report["nba_stats"]["text_candidate_fields"],
@@ -190,6 +225,9 @@ def main() -> int:
             "game_rows": report["espn"]["target_game_row_count"],
             "player_event_rows": report["espn"]["target_player_event_row_count"],
             "steal_text_rows": report["espn"]["steal_text_event_row_count"],
+            "steal_flag_rows": report["espn"]["steal_flag_event_row_count"],
+            "target_player_steal_credit_candidates": report["espn"]["target_player_steal_credit_candidate_row_count"],
+            "steal_credit_interpretation": report["espn"]["steal_credit_interpretation"],
             "schema": report["espn"]["schema"],
             "player_id_fields": report["espn"]["player_id_candidate_fields"],
             "text_fields": report["espn"]["text_candidate_fields"],
