@@ -6,11 +6,12 @@
 - Data-use statement: https://github.com/sportsdataverse/sportsdataverse-data/blob/main/DATA-USE.md
 - The publisher states its compilation is CC BY 4.0 and private/personal/academic research downloads and analysis are free without permission from SportsDataverse. Attribution is required: Data: SportsDataverse (sportsdataverse.org), CC BY 4.0.
 - Critical boundary: SportsDataverse explicitly says upstream provider terms apply separately and it cannot grant rights held by the NBA or other upstream providers. This is a suitable candidate for a private research technical pilot, not a blanket commercial/public-display clearance.
-- Dataset-specific docs report player and team boxscores from 1997–2027 (last published 2026-12-12), not 1994 as the broader overview had previously suggested. Use the per-resource docs as the coverage authority.
+- Dataset-specific docs report player and team boxscores from 1997–2027 (last published 2026-12-12), while the top-level repository README separately claims 1994 to current. This is a real source-documentation discrepancy; use the per-resource docs provisionally and resolve it before a broad historical backfill.
 - The repository publishes player and team assets as player_boxscores_{season}.{parquet,csv,rds} and team_boxscores_{season}.{parquet,csv,rds}; season is the ending year (2025 = 2024-25).
 - The committed schedule master is nba_stats/nba_stats_schedule_master.parquet. It includes game_id, season, season_type_id, game_date_time_utc, home/away team IDs, status and per-game availability flags in_player_boxscores, in_team_boxscores and in_pbp.
 - Player and team game IDs are 10-character zero-padded strings. Never cast them to integers or strip leading zeros.
 - The play-by-play resource carries period_number and running home_score/away_score fields, which may support period reconstruction after a separate schema and consistency audit.
+- Player/team boxscores, schedule master, play-by-play and possessions are compiled from the stats.nba.com raw-data pipeline. They are complementary datasets, not independent providers. NocturneBear is a separate packaging candidate but its original upstream provenance still needs verification.
 
 ### Why it is the preferred pilot
 
