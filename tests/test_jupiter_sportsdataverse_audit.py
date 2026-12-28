@@ -44,6 +44,18 @@ class SportsDataverseRawAuditTests(unittest.TestCase):
         result = audit_sportsdataverse_team_boxscores([base])
         self.assertEqual(result["status"], "TEAM_PAIRING_REVIEW_REQUIRED")
 
+    def test_iso8601_minutes_duration_is_recognized(self):
+        result = audit_sportsdataverse_player_boxscores([self.player(minutes="PT32M15.00S")])
+        self.assertEqual(result["invalid_minutes_count"], 0)
+        self.assertEqual(result["minutes_format_counts"]["ISO_8601_DURATION"], 1)
+        self.assertEqual(result["status"], "RAW_SCHEMA_AUDIT_PASSED")
+
+    def test_invalid_minutes_are_sampled_for_review(self):
+        result = audit_sportsdataverse_player_boxscores([self.player(minutes="not-a-duration")])
+        self.assertEqual(result["invalid_minutes_count"], 1)
+        self.assertEqual(result["invalid_minutes_samples"][0]["minutes"], "not-a-duration")
+        self.assertEqual(result["status"], "QUARANTINE_OR_REVIEW_REQUIRED")
+
     def test_schedule_missing_status_is_visible(self):
         row = {"game_id": "g1", "season": 2025, "game_date_time_utc": "2024-10-22T23:30:00Z",
                "home_team_id": 1, "away_team_id": 2, "game_status": 3,
