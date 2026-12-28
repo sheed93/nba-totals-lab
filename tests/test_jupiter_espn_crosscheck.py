@@ -137,6 +137,7 @@ class ESPNMinuteCrosscheckTests(unittest.TestCase):
         )
 
     def test_minutes_match_does_not_hide_player_stat_conflict(self):
+        self.nba[0]["steals"] = 2
         self.espn[0]["steals"] = 1
         result = audit_m60_minute_crosscheck(
             self.nba, self.espn, self.schedule, self.players, self.teams
