@@ -1,0 +1,8 @@
+# JUPITER local research data and generated runtime state
+data/raw/
+data/archive/
+data/reports/*.json
+.jupiter_cache/
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
