@@ -12,6 +12,7 @@ from engine.source_contracts import validate_ingestion_manifest
 from engine.historical_store import validate_player_game_fact, coverage_report
 from engine.jupiter_memory import validate_timeline_event, build_memory_snapshot
 from engine.jupiter_periods import validate_team_game_score, build_game_scorecards, point_in_time_team_game_scores
+from engine.jupiter_schedule import validate_schedule_observation, schedule_coverage
 
 def _parse_archive_time(value: Any):
     from datetime import datetime, timezone
@@ -78,8 +79,13 @@ class JupiterArchive:
               reason TEXT NOT NULL, row_json TEXT NOT NULL,
               FOREIGN KEY(batch_id) REFERENCES ingestion_batches(batch_id));
             CREATE INDEX IF NOT EXISTS idx_team_scores_game ON team_game_scores(game_id);
+            CREATE TABLE IF NOT EXISTS schedule_observations(
+              schedule_hash TEXT PRIMARY KEY, batch_id TEXT NOT NULL, game_id TEXT NOT NULL,
+              source_provider TEXT NOT NULL, season_id TEXT NOT NULL, schedule_json TEXT NOT NULL,
+              FOREIGN KEY(batch_id) REFERENCES ingestion_batches(batch_id));
+            CREATE INDEX IF NOT EXISTS idx_schedule_provider_game ON schedule_observations(source_provider,game_id);
             """)
-            for table in ("raw_payloads","ingestion_batches","player_game_facts","timeline_events","team_game_scores","quarantined_rows"):
+            for table in ("raw_payloads","ingestion_batches","player_game_facts","timeline_events","team_game_scores","quarantined_rows","schedule_observations"):
                 db.executescript(f"""
                 CREATE TRIGGER IF NOT EXISTS {table}_no_update
                 BEFORE UPDATE ON {table} BEGIN SELECT RAISE(ABORT,'JUPITER_ARCHIVE_APPEND_ONLY'); END;
@@ -89,7 +95,7 @@ class JupiterArchive:
 
     def ingest_batch(self, *, manifest: Mapping[str,Any], raw_payload: bytes,
         facts: Iterable[Mapping[str,Any]], events: Iterable[Mapping[str,Any]]=(),
-        team_game_scores: Iterable[Mapping[str,Any]]=(), quarantine_rows: Iterable[Mapping[str,Any]]=(),
+        schedule_observations: Iterable[Mapping[str,Any]]=(), team_game_scores: Iterable[Mapping[str,Any]]=(), quarantine_rows: Iterable[Mapping[str,Any]]=(),
         source_record_count: int | None=None) -> dict[str,Any]:
         checked=validate_ingestion_manifest(manifest)
         if not isinstance(raw_payload,bytes): raise TypeError("raw_payload_must_be_bytes")
@@ -97,7 +103,7 @@ class JupiterArchive:
         if digest!=checked["raw_payload_sha256"].lower(): raise ValueError("raw_payload_hash_mismatch")
         fact_rows=[validate_player_game_fact(f) for f in facts]
         event_rows=[validate_timeline_event(e) for e in events]
-        score_rows=[validate_team_game_score(s) for s in team_game_scores]
+        score_rows=[validate_team_game_score(s) for s in team_game_scores]\n        schedule_rows=[validate_schedule_observation(s) for s in schedule_observations]
         quarantine=list(quarantine_rows)
         observed_count=len(fact_rows) if source_record_count is None else source_record_count
         if isinstance(observed_count,bool) or not isinstance(observed_count,int) or observed_count<len(fact_rows):
@@ -145,7 +151,7 @@ class JupiterArchive:
                    str(q.get("reason","UNSPECIFIED")), _json(q)))
         return {"batch_id":checked["batch_id"],"payload_sha256":digest,
           "fact_count":len(fact_rows),"source_record_count":observed_count,"event_count":len(event_rows),
-          "team_game_score_count":len(score_rows),"quarantined_row_count":len(quarantine),
+          "team_game_score_count":len(score_rows),"schedule_observation_count":len(schedule_rows),"quarantined_row_count":len(quarantine),
           "status":"ARCHIVED_IMMUTABLY"}
 
     def read_snapshot(self, *, as_of_utc: str) -> dict[str,Any]:
@@ -182,6 +188,19 @@ class JupiterArchive:
             "expected_game_denominator":None,
             "league_completeness":"NOT_ESTABLISHED_NO_VERIFIED_SCHEDULE_DENOMINATOR",
             "status":"EMPTY" if not snapshot["facts"] and not eligible_scores else "SCOPED_COVERAGE_AUDIT"}
+
+    def read_schedule_observations(self) -> list[dict[str,Any]]:
+        with self._connect() as db:
+            rows=db.execute("SELECT schedule_json FROM schedule_observations ORDER BY game_id,source_provider,schedule_hash")
+            return [json.loads(r["schedule_json"]) for r in rows]
+
+    def schedule_coverage_report(self, *, as_of_utc: str, schedule_provider: str,
+                                 season_id: str | None=None) -> dict[str,Any]:
+        with self._connect() as db:
+            scores=[json.loads(r["score_json"]) for r in db.execute(
+                "SELECT score_json FROM team_game_scores")]
+        return schedule_coverage(self.read_schedule_observations(),scores,
+            as_of_utc=as_of_utc,provider=schedule_provider,season_id=season_id)
 
     def source_coverage_report(self, *, as_of_utc: str) -> dict[str,Any]:
         """Report observed provider/resource coverage without inventing expected totals."""
@@ -266,7 +285,7 @@ class JupiterArchive:
     def audit(self) -> dict[str,Any]:
         with self._connect() as db:
             counts={table:db.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0]
-                for table in ("raw_payloads","ingestion_batches","player_game_facts","timeline_events","team_game_scores","quarantined_rows")}
+                for table in ("raw_payloads","ingestion_batches","player_game_facts","timeline_events","team_game_scores","quarantined_rows","schedule_observations")}
             payloads=db.execute("SELECT payload_sha256,payload FROM raw_payloads").fetchall()
         corrupt=[r["payload_sha256"] for r in payloads if _sha(bytes(r["payload"]))!=r["payload_sha256"]]
         return {"counts":counts,"corrupt_payload_hashes":corrupt,
