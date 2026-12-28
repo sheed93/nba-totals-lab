@@ -11,7 +11,7 @@ from typing import Any, Iterable, Mapping
 from engine.source_contracts import validate_ingestion_manifest
 from engine.historical_store import validate_player_game_fact
 from engine.jupiter_memory import validate_timeline_event, build_memory_snapshot
-from engine.jupiter_periods import validate_team_game_score, build_game_scorecards
+from engine.jupiter_periods import validate_team_game_score, build_game_scorecards, point_in_time_team_game_scores
 
 def _json(value: Any) -> str:
     return json.dumps(value,sort_keys=True,separators=(",",":"),ensure_ascii=False,default=str)
@@ -150,11 +150,11 @@ class JupiterArchive:
         return build_memory_snapshot(facts,events=events,as_of_utc=as_of_utc,
             source_manifest_ids=manifests)
 
-    def read_scorecards(self) -> dict[str,Any]:
+    def read_scorecards(self, *, as_of_utc: str) -> dict[str,Any]:
         with self._connect() as db:
             rows=[json.loads(r["score_json"]) for r in db.execute(
                 "SELECT score_json FROM team_game_scores ORDER BY game_id,team_id,score_hash")]
-        return build_game_scorecards(rows)
+        return build_game_scorecards(point_in_time_team_game_scores(rows,as_of_utc=as_of_utc))
 
     def audit(self) -> dict[str,Any]:
         with self._connect() as db:
