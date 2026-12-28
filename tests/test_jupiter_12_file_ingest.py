@@ -25,6 +25,19 @@ class JupiterLocalFileIngestTests(unittest.TestCase):
                 ingested_at_utc="2026-12-28T12:00:00Z", provider_label="x",
                 resource="schedule", file_name="x.csv")
 
+
+    def test_parquet_requires_optional_engine_or_rejects_invalid_bytes(self):
+        try:
+            import pyarrow.parquet  # noqa: F401
+        except ImportError:
+            expected = "parquet_support_requires_pyarrow"
+        else:
+            expected = "invalid_parquet_payload"
+        with self.assertRaisesRegex(ValueError, expected):
+            parse_local_payload(b"not-a-parquet-file", file_format="parquet",
+                ingested_at_utc="2026-12-28T12:00:00Z", provider_label="sportsdataverse_nba_stats",
+                resource="player_game_boxscore", file_name="player_boxscores_2025.parquet")
+
     def test_naive_ingestion_timestamp_rejected(self):
         with self.assertRaisesRegex(ValueError, "timezone_required"):
             parse_local_payload(b"id\n1\n", file_format="csv", ingested_at_utc="2026-12-28T12:00:00",
