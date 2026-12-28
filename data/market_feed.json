@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "generated_at": "2026-12-28T13:47:52.735465+00:00",
+  "generated_at": "2026-12-28T13:51:53.850409+00:00",
   "timezone": "UTC",
   "sources": {
     "espn": {
@@ -568,7 +568,7 @@
       "completed": true,
       "inProgress": false,
       "marketLine": 223.5,
-      "overProbability": 47.5,
+      "overProbability": 48.5,
       "marketName": "Cavaliers vs. Celtics: O/U 223.5",
       "marketUrl": "https://polymarket.com/event/nba-cle-bos-2026-12-28-total-223pt5",
       "volume": 2450.279757,
@@ -3206,7 +3206,7 @@
       "overProbability": 50.5,
       "marketName": "Warriors vs. Suns: O/U 219.5",
       "marketUrl": "https://polymarket.com/event/nba-gsw-phx-2026-12-28-total-219pt5",
-      "volume": 5079.867052,
+      "volume": 5124.867052,
       "market_id": "8080281",
       "marketMatched": true,
       "model": {
@@ -5345,7 +5345,7 @@
       "overProbability": 50.5,
       "marketName": "Warriors vs. Suns: O/U 219.5",
       "marketUrl": "https://polymarket.com/event/nba-gsw-phx-2026-12-28-total-219pt5",
-      "volume": 5079.867052,
+      "volume": 5124.867052,
       "market_id": "8080281",
       "marketMatched": true,
       "model": {
@@ -16984,7 +16984,7 @@
       "completed": false,
       "inProgress": false,
       "marketLine": 223.5,
-      "overProbability": 47.5,
+      "overProbability": 48.5,
       "marketName": "Cavaliers vs. Celtics: O/U 223.5",
       "marketUrl": "https://polymarket.com/event/nba-cle-bos-2026-12-28-total-223pt5",
       "volume": 2450.279757,
@@ -17035,7 +17035,7 @@
       "overProbability": 50.5,
       "marketName": "Warriors vs. Suns: O/U 219.5",
       "marketUrl": "https://polymarket.com/event/nba-gsw-phx-2026-12-28-total-219pt5",
-      "volume": 5079.867052,
+      "volume": 5124.867052,
       "market_id": "8080281",
       "marketMatched": true,
       "model": {
@@ -17080,7 +17080,7 @@
       "completed": false,
       "inProgress": false,
       "marketLine": 227.5,
-      "overProbability": 58.5,
+      "overProbability": 58.0,
       "marketName": "Timberwolves vs. Nuggets: O/U 227.5",
       "marketUrl": "https://polymarket.com/event/nba-min-den-2026-12-28-total-227pt5",
       "volume": 4927.701425,
@@ -22456,7 +22456,7 @@
     }
   },
   "backtest": {
-    "generated_at": "2026-12-28T13:48:11.011108+00:00",
+    "generated_at": "2026-12-28T13:51:57.391552+00:00",
     "status": "calibration",
     "sample_size": 0,
     "edge_thresholds": {
