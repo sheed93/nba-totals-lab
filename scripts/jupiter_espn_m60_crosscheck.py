@@ -146,13 +146,13 @@ def run(*, ingested_at_utc: str, start_date: str, end_date: str) -> dict[str, An
     ]
     espn_game_ids = {str(row.get("espn_game_id")) for row in selected_game_crosswalk
                      if row.get("espn_game_id") not in (None, "")}
-    espn_players_window = [
+    espn_players_season = [
         row for row in espn_players if str(row.get("game_id")) in espn_game_ids
     ]
 
     comparison = audit_m60_minute_crosscheck(
         nba_players_full_season,
-        espn_players_window,
+        espn_players_season,
         selected_game_crosswalk,
         player_crosswalk,
         team_crosswalk,
@@ -203,7 +203,7 @@ def run(*, ingested_at_utc: str, start_date: str, end_date: str) -> dict[str, An
         "persistence": "RAW_ESPN_ASSETS_APPENDED_TO_LOCAL_JUPITER_SQLITE_ARCHIVE",
     }
     REPORT.parent.mkdir(parents=True, exist_ok=True)
-    REPORT.write_text(json.dumps(report, indent=2, sort_keys=True, default=str) + "\\n", encoding="utf-8")
+    REPORT.write_text(json.dumps(report, indent=2, sort_keys=True, default=str) + "\n", encoding="utf-8")
     return report
 
 
