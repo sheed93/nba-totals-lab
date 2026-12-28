@@ -168,6 +168,34 @@ class FullSeasonPlayerReconciliationTests(unittest.TestCase):
             2,
         )
 
+    def test_unmatched_espn_player_game_row_is_reported_in_reverse_audit(self):
+        players = self.players + [{
+            "season": 2025,
+            "nba_player_id": "777",
+            "espn_athlete_id": "888",
+            "espn_team_id": 10,
+            "match_method": "exact_name",
+            "match_confidence": 1.0,
+        }]
+        espn = self.espn + [dict(self.espn[0], athlete_id=888)]
+        result = self.audit(espn=espn, players=players)
+        self.assertEqual(result["espn_reverse_matched_unique_nba_counterpart_rows"], 1)
+        self.assertEqual(
+            result["unmatched_espn_player_game_row_counts"]["ESPN_PLAYER_GAME_ROW_NO_NBA_COUNTERPART"],
+            1,
+        )
+        self.assertEqual(
+            result["unmatched_espn_player_game_row_samples"][0]["espn_athlete_id"],
+            "888",
+        )
+
+    def test_duplicate_espn_rows_are_counted_in_reverse_audit(self):
+        result = self.audit(espn=self.espn + self.espn)
+        self.assertEqual(
+            result["duplicate_espn_reverse_player_game_team_keys"]["duplicate_key_count"],
+            1,
+        )
+
     def test_duplicate_espn_player_game_team_rows_are_held(self):
         result = self.audit(espn=self.espn + self.espn)
         self.assertEqual(result["matched_exact_id_and_team_rows"], 0)
