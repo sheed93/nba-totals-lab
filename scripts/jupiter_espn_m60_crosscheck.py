@@ -118,6 +118,7 @@ def run(*, ingested_at_utc: str, start_date: str, end_date: str) -> dict[str, An
     espn_players = _rows(espn_player_path)
     schedule_crosswalk = _rows(schedule_crosswalk_path)
     player_crosswalk = _rows(player_crosswalk_path)
+    team_crosswalk = _rows(team_crosswalk_path)
     selected_game_crosswalk = [
         row for row in schedule_crosswalk
         if str(row.get("nba_game_id")) in game_ids and str(row.get("season")) == "2025"
@@ -133,6 +134,7 @@ def run(*, ingested_at_utc: str, start_date: str, end_date: str) -> dict[str, An
         espn_players_window,
         selected_game_crosswalk,
         player_crosswalk,
+        team_crosswalk,
         season=2025,
     )
     report = {
