@@ -93,12 +93,12 @@
   "activation": {
     "provider_connected": false,
     "adapter_enabled": false,
-    "local_assets_downloaded": false,
     "sample_hash_verified": false,
     "field_mapping_verified": false,
     "identity_crosswalk_verified": false,
     "publication_revision_semantics_verified": false,
-    "full_file_coverage_audited": false
+    "full_file_coverage_audited": false,
+    "persistent_local_assets_present": false
   },
   "known_limits": [
     "Repository's CC BY 4.0 covers SportsDataverse's compilation work; upstream provider terms and rights remain separate.",
@@ -147,5 +147,56 @@
     "nba_stats_team_season_stats",
     "nba_stats_standings"
   ],
-  "future_resource_policy": "Inventory only. Do not enable or import these resources until per-resource schema, season coverage, update cadence, source terms, identifiers and point-in-time semantics are audited."
+  "future_resource_policy": "Inventory only. Do not enable or import these resources until per-resource schema, season coverage, update cadence, source terms, identifiers and point-in-time semantics are audited.",
+  "pilot_execution": {
+    "status": "RAW_PILOT_EXECUTED_EPHEMERAL_CI_NOT_NORMALIZED",
+    "executed_at_utc": "2026-12-28T17:08:29Z",
+    "workflow_run_id": 52344043935,
+    "workflow_run_url": "https://github.com/sheed93/nba-totals-lab/actions/runs/52344043935",
+    "report_artifact_id": 18070456646,
+    "date_window_utc": {
+      "start": "2024-10-22",
+      "end": "2024-11-30"
+    },
+    "observed_counts": {
+      "schedule_games": 289,
+      "player_boxscore_rows": 7699,
+      "team_boxscore_rows": 578,
+      "player_source_asset_rows": 35114,
+      "team_source_asset_rows": 2642,
+      "schedule_master_rows": 42315
+    },
+    "audit_results": {
+      "schedule": "RAW_SCHEMA_AUDIT_PASSED",
+      "team_boxscores": "RAW_SCHEMA_AUDIT_PASSED",
+      "player_boxscores": "PARTIAL_SEMANTIC_REVIEW_REQUIRED",
+      "schedule_games_with_player_boxscores": 289,
+      "schedule_games_with_team_boxscores": 289,
+      "games_with_exactly_two_team_rows": 289,
+      "duplicate_player_game_keys": 0,
+      "duplicate_team_game_keys": 0,
+      "explicit_dnp_rows": 1255,
+      "explicit_dnd_rows": 139,
+      "explicit_nwt_rows": 11,
+      "blank_minutes_without_explicit_status": 0,
+      "minutes_rounding_overflow_rows": 16
+    },
+    "raw_archive_receipts": {
+      "schedule_master": {
+        "batch_id": "ae97e29232ec9f73dd5ba9476bd4d014",
+        "sha256": "bfcd9aa430fb4a5d1832350d5efe3cab3c37dc830d3066980215e88fa19ad1aa"
+      },
+      "player_game_boxscore": {
+        "batch_id": "3c4befd31db613e50d21049e6ac726b8",
+        "sha256": "414480718d58be6eb88db2c642d3d6469ee3be6320eb3bec3631667c7ded966d"
+      },
+      "team_game_boxscore": {
+        "batch_id": "e8d73ff781ab7131c77d912ebd26428a",
+        "sha256": "00146a2abf0350296ad8e4e81a28a6213a48b80deb1e48282dbe0daadf58af0b"
+      }
+    },
+    "persistence": "EPHEMERAL_CI_SQLITE_ONLY; NO_PERSISTENT_LOCAL_ARCHIVE",
+    "normalized_facts_written": 0,
+    "forecasts_released": false
+  }
 }
