@@ -73,6 +73,7 @@ def audit_m60_minute_crosscheck(
     comparisons = []
     outcome_counts = Counter()
     identity_counts = Counter()
+    stat_conflict_counts = Counter()
     for row in nba:
         nba_game_id = _key(row.get("game_id"))
         nba_player_id = _key(row.get("person_id"))
@@ -172,11 +173,11 @@ def audit_m60_minute_crosscheck(
                             rounded_candidate = None
                         item["nba_minutes_if_rounded_up_candidate"] = rounded_candidate
                         if espn_minutes is None:
-                            item["comparison_status"] = "ESPN_MINUTES_MISSING_OR_INVALID"
+                            item["minutes_comparison_status"] = "ESPN_MINUTES_MISSING_OR_INVALID"
                         elif rounded_candidate is not None and abs(espn_minutes - rounded_candidate) <= 0.01:
-                            item["comparison_status"] = "ESPN_MATCHES_ROUNDED_UP_CANDIDATE"
+                            item["minutes_comparison_status"] = "ESPN_MATCHES_ROUNDED_UP_CANDIDATE"
                         else:
-                            item["comparison_status"] = "MINUTES_DISAGREEMENT_REQUIRES_REVIEW"
+                            item["minutes_comparison_status"] = "MINUTES_DISAGREEMENT_REQUIRES_REVIEW"
 
                         for nba_field, espn_field, label in (
                             ("points", "points", "points"),
@@ -192,6 +193,23 @@ def audit_m60_minute_crosscheck(
                                 None if left in (None, "") or right in (None, "")
                                 else str(left) == str(right)
                             )
+
+                        stat_labels = ("points", "rebounds", "assists", "steals", "blocks", "3pm", "3pa")
+                        conflicts = [label for label in stat_labels if item.get(label + "_match") is False]
+                        incomplete = [label for label in stat_labels if item.get(label + "_match") is None]
+                        item["player_stat_conflict_fields"] = conflicts
+                        item["player_stat_incomplete_fields"] = incomplete
+                        for label in conflicts:
+                            stat_conflict_counts[label] += 1
+                        if item["minutes_comparison_status"] == "ESPN_MATCHES_ROUNDED_UP_CANDIDATE":
+                            if conflicts:
+                                item["comparison_status"] = "MINUTES_MATCH_WITH_PLAYER_STAT_CONFLICTS"
+                            elif incomplete:
+                                item["comparison_status"] = "MINUTES_MATCH_WITH_INCOMPLETE_PLAYER_STATS"
+                            else:
+                                item["comparison_status"] = "MINUTES_AND_PLAYER_STATS_MATCH"
+                        else:
+                            item["comparison_status"] = item["minutes_comparison_status"]
 
         outcome_counts[item["comparison_status"]] += 1
         if item.get("identity_crosscheck_status"):
@@ -211,6 +229,7 @@ def audit_m60_minute_crosscheck(
         "unique_team_crosswalk_keys": len(team_map),
         "espn_player_game_keys": len(espn_index),
         "identity_crosscheck_counts": dict(sorted(identity_counts.items())),
+        "player_stat_conflict_counts": dict(sorted(stat_conflict_counts.items())),
         "outcome_counts": dict(sorted(outcome_counts.items())),
         "comparisons": comparisons,
         "join_policy": "EXACT_NBA_ID_TO_ESPN_ID_CROSSWALKS_WITH_TEAM_ID_CORROBORATION_NO_NAME_JOIN",
