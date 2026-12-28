@@ -150,7 +150,7 @@ def run(*, ingested_at_utc: str, start_date: str, end_date: str) -> dict[str, An
     nba_players_full_season = [
         row for row in nba_player_rows
         if str(row.get("game_id")) in season_game_ids
-        and str(row.get("minutes") or "").strip().endswith(":60")
+        and _is_m60(row)
     ]
 
     espn_players = _rows(espn_player_path)
