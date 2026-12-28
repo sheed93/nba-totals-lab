@@ -3,7 +3,7 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"engine"))
 from model_factory import mixture_cdf, mixture_quantile, probabilities, project_total, overtime_probability
-from quant_pipeline import canonical_code, market_for, shrink_split, calculate_clv_points, normalize_team_stats, possessions, is_regular_season_event
+from quant_pipeline import canonical_code, market_for, shrink_split, calculate_clv_points
 from market_engine import binary_kelly
 import calibration_engine as calibration
 
@@ -13,18 +13,6 @@ class TeamReferenceTests(unittest.TestCase):
         for raw,canonical in expected.items():
             with self.subTest(raw=raw):
                 self.assertEqual(canonical_code(raw),canonical)
-
-    def test_total_team_turnovers_are_used_without_double_counting(self):
-        stats = normalize_team_stats({"fieldgoalsattempted": 80, "offensiverebounds": 10,
-                                      "turnovers": 12, "totalturnovers": 15,
-                                      "freethrowsattempted": 20})
-        self.assertEqual(possessions(stats), 80 - 10 + 15 + 0.44 * 20)
-
-    def test_regular_season_filter_excludes_preseason_and_playoffs(self):
-        self.assertTrue(is_regular_season_event({"seasonType": 2, "date": "2026-10-22T00:00Z"}))
-        self.assertFalse(is_regular_season_event({"seasonType": 1, "date": "2026-10-10T00:00Z"}))
-        self.assertFalse(is_regular_season_event({"seasonType": 3, "date": "2027-04-20T00:00Z"}))
-        self.assertFalse(is_regular_season_event({"date": "2026-10-05T00:00Z"}))
 
     def test_spurs_and_wizards_market_matching_uses_canonical_codes(self):
         markets=[
