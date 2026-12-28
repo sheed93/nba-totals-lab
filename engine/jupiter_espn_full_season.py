@@ -6,7 +6,7 @@ canonical player facts are written. Every field keeps both provider values.
 from __future__ import annotations
 
 from collections import Counter, defaultdict
-from decimal import Decimal, InvalidOperation
+from decimal import Decimal, InvalidOperation, ROUND_CEILING, ROUND_FLOOR, ROUND_HALF_UP
 from typing import Any, Iterable, Mapping
 
 
@@ -118,6 +118,9 @@ def audit_full_season_player_boxscores(
     counts = Counter()
     field_counts = {name: Counter() for name in [field for field, _ in STAT_FIELDS] + ["minutes"]}
     minute_formats = Counter()
+    espn_minute_precision = Counter()
+    minute_candidate_matches = Counter()
+    minute_mismatch_samples = []
     nba_key_counts = Counter(
         (_id(row.get("game_id")), _id(row.get("person_id")), _id(row.get("team_id")))
         for row in nba
@@ -218,12 +221,55 @@ def audit_full_season_player_boxscores(
         nba_min, minute_format = _nba_minutes(row.get("minutes"))
         espn_min = _decimal(source.get("minutes"))
         minute_formats[minute_format] += 1
-        if nba_min is None or espn_min is None:
-            field_counts["minutes"]["MISSING_OR_INVALID"] += 1
-        elif abs(nba_min - espn_min) <= Decimal("0.01"):
-            field_counts["minutes"]["MATCH"] += 1
+        if espn_min is None:
+            espn_minute_precision["MISSING_OR_INVALID"] += 1
+        elif espn_min == espn_min.to_integral_value():
+            espn_minute_precision["INTEGER_WHOLE_MINUTE"] += 1
         else:
-            field_counts["minutes"]["MISMATCH"] += 1
+            espn_minute_precision["FRACTIONAL_MINUTE"] += 1
+
+        minute_status = None
+        candidate_methods = []
+        if nba_min is None or espn_min is None:
+            minute_status = "MISSING_OR_INVALID"
+        elif abs(nba_min - espn_min) <= Decimal("0.01"):
+            minute_status = "EXACT_DECIMAL_MATCH"
+            minute_candidate_matches["EXACT_DECIMAL"] += 1
+        elif espn_min == espn_min.to_integral_value():
+            floor_value = nba_min.to_integral_value(rounding=ROUND_FLOOR)
+            nearest_value = nba_min.to_integral_value(rounding=ROUND_HALF_UP)
+            ceiling_value = nba_min.to_integral_value(rounding=ROUND_CEILING)
+            if floor_value == espn_min:
+                candidate_methods.append("FLOOR")
+                minute_candidate_matches["FLOOR"] += 1
+            if nearest_value == espn_min:
+                candidate_methods.append("NEAREST_HALF_UP")
+                minute_candidate_matches["NEAREST_HALF_UP"] += 1
+            if ceiling_value == espn_min:
+                candidate_methods.append("CEILING")
+                minute_candidate_matches["CEILING"] += 1
+            minute_status = (
+                "WHOLE_MINUTE_CANDIDATE_MATCH" if candidate_methods
+                else "MISMATCH_AFTER_WHOLE_MINUTE_CANDIDATES"
+            )
+            if candidate_methods:
+                minute_candidate_matches["ANY_WHOLE_MINUTE_CANDIDATE"] += 1
+        else:
+            minute_status = "MISMATCH_FRACTIONAL_MINUTE"
+        field_counts["minutes"][minute_status] += 1
+
+        if minute_status.startswith("MISMATCH") and len(minute_mismatch_samples) < conflict_sample_limit:
+            minute_mismatch_samples.append({
+                "nba_game_id": game,
+                "nba_player_id": player,
+                "nba_team_id": team,
+                "espn_game_id": espn_game,
+                "espn_athlete_id": espn_athlete,
+                "nba_minutes_raw": row.get("minutes"),
+                "nba_minutes_exact_decimal": str(nba_min) if nba_min is not None else None,
+                "espn_minutes": str(espn_min) if espn_min is not None else None,
+                "whole_minute_candidate_methods": candidate_methods,
+            })
         if str(row.get("minutes") or "").strip().endswith(":60"):
             if espn_min is not None and nba_min is not None and abs(nba_min - espn_min) <= Decimal("0.01"):
                 m60_round_up_match += 1
@@ -241,6 +287,12 @@ def audit_full_season_player_boxscores(
             field: dict(sorted(values.items())) for field, values in field_counts.items()
         },
         "minutes_format_counts": dict(sorted(minute_formats.items())),
+        "espn_minute_precision_counts": dict(sorted(espn_minute_precision.items())),
+        "minute_precision_diagnostics": {
+            "candidate_match_counts": dict(sorted(minute_candidate_matches.items())),
+            "comparison_basis": "NBA_STATS_MM_SS_EXACT_DECIMAL_AND_WHOLE_MINUTE_CANDIDATES; NO_ROUNDING_RULE_SELECTED",
+            "mismatch_samples": minute_mismatch_samples,
+        },
         "m60_rows": m60_total,
         "m60_round_up_matches": m60_round_up_match,
         "m60_round_up_mismatches": m60_round_up_mismatch,
