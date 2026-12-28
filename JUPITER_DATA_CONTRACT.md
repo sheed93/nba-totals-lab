@@ -100,3 +100,36 @@ Raw source facts, normalized facts, features and predictions are separate layers
 ## 7. Operational gates
 
 Do not activate a provider adapter until its identity mapping, coverage, update cadence, historical depth, licensing terms, rate limits and missing-data behavior are documented and tested. Do not call the current empty registry a populated player database. Do not publish betting probabilities from point estimates alone.
+
+
+## 8. Team identity — JUPITER 0.3
+
+The internal `team_id` is an immutable UUID for a franchise identity. Provider identifiers
+are explicit, namespaced crosswalks; no abbreviation, display name, market name or city
+is used as a relational key. The registry is intentionally empty until each mapping is
+verified against a named source.
+
+Team aliases are time-bounded and typed (for example franchise name, market name,
+display name or abbreviation). A relocation or rebrand does not automatically create
+a new franchise identity. The historical continuity decision must be documented from
+an authoritative source before aliases are attached. Expansion franchises receive new
+internal IDs. Where franchise continuity is disputed or a league/provider's historical
+entity model differs, retain separate source mappings and require manual adjudication.
+
+Team-season facts, game participation and rosters are separate temporal records. A
+franchise identity must not be confused with a season-specific team label or a team's
+roster at a particular date. Historical team IDs must never be inferred from current
+abbreviations.
+
+### Team registry and game linkage
+
+`data/team_identity_registry.json` is the authoritative internal franchise crosswalk.
+`schemas/team_identity.schema.json` defines an individual team record.
+Player-game facts reference internal `team_id` and `opponent_team_id`; game records
+will separately bind two franchise IDs, venue, scheduled/tipoff/end timestamps,
+season, provider identifiers and source observation timestamps.
+
+No real franchise rows are preloaded in this phase: this avoids inventing provider
+mappings or silently choosing historical continuity rules. The next ingestion gate is
+a verified 30-franchise seed with source evidence and provider IDs, followed by game
+identity and team-season schemas.
