@@ -397,6 +397,7 @@ def _sum_player_stat(rows: list[dict[str, Any]], game_field: str, team_field: st
                 continue
             if minutes is None:
                 unknown_participation += 1
+                unknown_rows.append(row)
                 continue
         played_rows.append(row)
 
