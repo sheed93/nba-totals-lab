@@ -127,7 +127,7 @@ class WalkForwardTests(unittest.TestCase):
     def test_predictions_use_only_prior_games_and_require_five(self):
         from walk_forward import evaluate_archive
         games = {}
-        for i in range(6):
+        for i in range(16):
             event = {"id": str(i), "date": f"2026-11-{i+1:02d}T00:00:00Z",
                      "homeCode": "ATL", "awayCode": "BOS",
                      "homeScore": 105 + i, "awayScore": 100 + i}
@@ -140,10 +140,16 @@ class WalkForwardTests(unittest.TestCase):
             games[str(i)] = {"event": event, "stats": stats}
         report = evaluate_archive({"games": games})
         self.assertEqual(report["games_archived"], 6)
-        self.assertEqual(report["comparisons"]["last_5_blend"]["sample_size"], 1)
-        self.assertEqual(report["comparisons"]["last_10_blend"]["sample_size"], 0)
-        self.assertEqual(report["comparisons"]["last_15_blend"]["sample_size"], 0)
+        self.assertEqual(report["comparisons"]["last_5_blend"]["sample_size"], 11)
+        self.assertEqual(report["comparisons"]["last_10_blend"]["sample_size"], 6)
+        self.assertEqual(report["comparisons"]["last_15_blend"]["sample_size"], 1)
         self.assertEqual(report["comparisons"]["last_5_blend"]["first_target"],
                          "2026-11-06T00:00:00Z")
+        cohort = report["common_cohort"]
+        self.assertTrue(cohort["comparable"])
+        self.assertEqual(cohort["sample_size"], 1)
+        self.assertEqual(cohort["first_target"], "2026-11-16T00:00:00Z")
+        self.assertEqual(len(cohort["comparisons"]), 9)
+        self.assertEqual({v["sample_size"] for v in cohort["comparisons"].values()}, {1})
 
 if __name__=="__main__": unittest.main()
