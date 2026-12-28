@@ -3,19 +3,18 @@
 ## Mission
 Move JUPITER from a historical storage foundation to a controlled, resumable and measurable historical-data operation. JUPITER 1.2 owns ingestion planning, provider activation gates, source coverage and readiness reporting. It does not claim a complete NBA archive until an independently verified schedule denominator and required historical feeds have been loaded.
 
-## Data flow
-1. Provider contract: legal/contractual use, documented API, verified sample payload, pagination, timestamps, corrections and retention rights.
-2. Adapter: explicit versioned field paths, canonical identities and status mapping. Unresolved records go to quarantine.
-3. Capture: exact raw response bytes, SHA-256, request fingerprint, cursor, fetch timestamp and immutable batch manifest.
-4. Normalize: player-game, team-game, period, schedule and timeline facts. Raw values remain separate from normalized and derived records.
-5. Reconcile: compare independent providers by canonical entity and fact; preserve conflicts and provenance; never choose a provider automatically.
-6. Audit: observed coverage by provider/resource/season, schedule denominator, missing games, quarantined rows, source conflicts and archive integrity.
-7. Compute: descriptive statistics first; chronological replay/backtest next; predictions only after leakage and calibration gates pass.
+## Six execution stages
+1. **Source access and provenance:** use licensed feeds when available; until then accept lawfully obtained CSV/JSON exports. Record exact bytes, source label, file name, timestamps and SHA-256. No scraping or provider API is silently assumed.
+2. **Identity and normalization:** require explicit field maps and reviewed player/team crosswalks. Unresolved rows are quarantined.
+3. **Historical backfill:** create deterministic tasks per season, competition and resource. A planner is offline; a source connector executes only after access and mapping are verified.
+4. **Multi-source reconciliation:** compare fixtures only on exact season, competition, canonical home/away team IDs and UTC start time. Status conflicts, duplicate provider IDs and unmatched fixtures remain visible; no fuzzy joins.
+5. **Coverage and quality audit:** report observed batches, rows, periods, player games, schedule denominator, missing fixtures, quarantines and archive integrity. Never infer league completeness from raw row counts.
+6. **Descriptive computation and validation:** compute player/team/game features after ingestion; then perform point-in-time replay and rolling-origin backtests. Predictions remain blocked until calibration and stability checks pass.
 
 ## Historical scope
 Initial backfill resources: NBA schedule and revisions; team-game final scores and margin; quarter scores and overtime periods; player boxscores (minutes, points, assists, rebounds, 3PM/3PA, steals, blocks); player availability and roster/transaction history where licensed and timestamped.
 
-The planner emits deterministic tasks per provider, competition, season and resource. It records a stable task ID, request fingerprint, pagination cursor, counts and status. The planner makes ZERO network calls. A licensed provider connector must execute tasks and return auditable receipts. Failed tasks can be retried without silently replacing prior batches.
+The planner emits deterministic tasks per provider, competition, season and resource. It records a stable task ID, request fingerprint, pagination cursor, counts and status. The planner makes ZERO network calls. A licensed provider connector must execute tasks and return auditable receipts. Failed tasks can be retried without silently replacing prior batches. The local JSON/CSV reader accepts user-supplied or lawfully exported files, hashes exact bytes and preserves them for the archive; parsing does not normalize or infer fields.
 
 ## Source activation gate
 A provider is not active merely because it appears in the candidate registry. Activation requires connected access and a license reference; documented endpoints and permitted historical/derived use; versioned adapter mapping; verified sample payload hash and field semantics; tested pagination, timezone, correction and identity-crosswalk behavior.
