@@ -193,6 +193,7 @@ def run(*, ingested_at_utc: str, start_date: str, end_date: str) -> dict[str, An
         selected_game_crosswalk,
         team_crosswalk,
         nba_schedule_rows=nba_schedule,
+        player_crosswalk=player_crosswalk,
         season=2025,
     )
     report = {
