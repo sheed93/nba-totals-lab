@@ -437,3 +437,6 @@ body{
 .daily-refresh-note{margin-top:11px;color:#8290a2;font:9px var(--mono);letter-spacing:.25px}
 #topMarkets{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media(max-width:700px){#topMarkets{grid-template-columns:minmax(0,1fr)}}
+
+/* Single daily slate: Today and Markets are one destination */
+#tab-markets{display:none!important}
