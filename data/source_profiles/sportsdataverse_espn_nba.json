@@ -192,7 +192,7 @@
     "no_bulk_backfill": true
   },
   "phase2_minute_validation": {
-    "status": "FULL_SEASON_SCAN_FIELD_LEVEL_CONFLICT_LEDGER_CI_PENDING",
+    "status": "FULL_SEASON_2024_25_CROSSCHECK_COMPLETED_ONE_STEALS_CONFLICT_OPEN",
     "exact_match_keys": [
       "schedule_crosswalk.nba_game_id_to_espn_game_id",
       "player_crosswalk.nba_player_id_to_espn_athlete_id"
@@ -250,6 +250,51 @@
         "steals": 1
       },
       "normalization_applied": false
-    }
+    },
+    "execution": {
+      "workflow_run_id": 52348919353,
+      "workflow_run_url": "https://github.com/sheed93/nba-totals-lab/actions/runs/52348919353",
+      "date_window_initial_pilot": {
+        "start": "2024-10-22",
+        "end": "2024-11-30"
+      },
+      "scope": "ALL_2024_25_REGULAR_SEASON_M60_ROWS",
+      "nba_stats_m60_rows": 50,
+      "espn_minutes_match_rounded_up_candidate": 50,
+      "team_id_corroboration_passed": 50,
+      "field_match_counts": {
+        "points": 50,
+        "rebounds": 50,
+        "assists": 50,
+        "steals": 49,
+        "blocks": 50,
+        "three_point_made": 50,
+        "three_point_attempted": 50
+      },
+      "field_conflict_counts": {
+        "steals": 1
+      },
+      "conflict_example": {
+        "nba_game_id": "0022400802",
+        "nba_player_id": "1630572",
+        "espn_game_id": "401705368",
+        "espn_athlete_id": "4278580",
+        "nba_steals": 2,
+        "espn_steals": 1
+      },
+      "crosswalk_provenance": {
+        "schedule_match_method": "both",
+        "schedule_match_confidence": 1,
+        "player_match_method": "exact_name",
+        "player_match_confidence": 1,
+        "team_match_method": "game_dates",
+        "team_match_confidence": 0.9879518072289156
+      },
+      "raw_assets_persisted_only_in_ephemeral_ci": true,
+      "normalized_facts_written": 0,
+      "normalization_applied": false,
+      "unresolved_conflict_resolution": "PENDING_THIRD_SOURCE_OR_PLAY_BY_PLAY_REVIEW"
+    },
+    "policy_after_scan": "M:60 -> next whole minute is strongly corroborated for this 2024-25 season sample, but no global parser rule or source override is approved until conflict and other seasons are audited."
   }
 }
