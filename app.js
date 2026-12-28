@@ -217,8 +217,10 @@ function render(){
  $('#statLive').textContent=live.length;$('#statMarkets').textContent=matched.length;$('#statTracked').textContent=positions.length;
  const settled=positions.filter(p=>p.result==='won'||p.result==='lost'),wins=settled.filter(p=>p.result==='won').length;
  const roi=settled.reduce((s,p)=>s+(Number(p.pnl)||0),0);$('#statRoi').textContent=settled.length?fmt(roi)+' CHF':'—';
- const todayKey=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Zurich',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
- const todayGames=games.filter(g=>new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Zurich',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(g.date))===todayKey).sort((a,b)=>new Date(a.date)-new Date(b.date));
+ // NBA slate dates follow the US Eastern calendar, not the user's Swiss calendar.
+ const nbaDateKey=d=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).format(d);
+ const todayKey=nbaDateKey(new Date());
+ const todayGames=games.filter(g=>nbaDateKey(new Date(g.date))===todayKey&&status(g)!=='final').sort((a,b)=>new Date(a.date)-new Date(b.date));
  const session=$('#sessionDate');if(session)session.textContent=new Date().toLocaleDateString('fr-CH',{timeZone:'Europe/Zurich',weekday:'long',day:'numeric',month:'long'});
  const count=$('#todayGameCount');if(count)count.textContent=todayGames.length+' '+(todayGames.length>1?'matchs aujourd’hui':'match aujourd’hui');
  $('#topMarkets').innerHTML=todayGames.length?todayGames.map(marketCard).join(''):'<div class="empty">Aucun match NBA programmé aujourd’hui. La liste se remplira automatiquement dès la prochaine actualisation des données.</div>';
