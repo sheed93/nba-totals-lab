@@ -15,7 +15,10 @@ sys.path.insert(0, str(ROOT))
 import pyarrow.parquet as pq
 
 from engine.jupiter_archive import JupiterArchive
-from engine.jupiter_espn_crosscheck import audit_m60_minute_crosscheck
+from engine.jupiter_espn_crosscheck import (
+    audit_m60_minute_crosscheck,
+    audit_team_steals_for_m60_games,
+)
 from engine.jupiter_file_ingest import parse_local_payload
 
 NBA_DIR = ROOT / "data" / "raw" / "sportsdataverse" / "pilot_2024_25"
@@ -91,7 +94,9 @@ def run(*, ingested_at_utc: str, start_date: str, end_date: str) -> dict[str, An
 
     nba_schedule_path = NBA_DIR / "nba_stats_schedule_master.parquet"
     nba_player_path = NBA_DIR / "player_boxscores_2025.parquet"
+    nba_team_path = NBA_DIR / "team_boxscores_2025.parquet"
     espn_player_path = ESPN_DIR / "player_box_2025.parquet"
+    espn_team_path = ESPN_DIR / "team_box_2025.parquet"
     schedule_crosswalk_path = ESPN_DIR / "nba_schedule_crosswalk_2025.parquet"
     player_crosswalk_path = ESPN_DIR / "nba_player_crosswalk_2025.parquet"
     team_crosswalk_path = ESPN_DIR / "nba_team_crosswalk_2025.parquet"
@@ -100,6 +105,7 @@ def run(*, ingested_at_utc: str, start_date: str, end_date: str) -> dict[str, An
     receipts = {}
     for path, provider, resource, manifest_assets in (
         (espn_player_path, "sportsdataverse_espn_nba", "espn_player_boxscore", espn_assets),
+        (espn_team_path, "sportsdataverse_espn_nba", "espn_team_boxscore", espn_assets),
         (schedule_crosswalk_path, "sportsdataverse_espn_nba", "espn_schedule_crosswalk", espn_assets),
         (player_crosswalk_path, "sportsdataverse_espn_nba", "espn_player_crosswalk", espn_assets),
         (team_crosswalk_path, "sportsdataverse_espn_nba", "espn_team_crosswalk", espn_assets),
@@ -117,6 +123,7 @@ def run(*, ingested_at_utc: str, start_date: str, end_date: str) -> dict[str, An
     season_game_ids = {str(row["game_id"]) for row in season_schedule
                        if row.get("game_id") not in (None, "")}
     nba_player_rows = _rows(nba_player_path)
+    nba_team_rows = _rows(nba_team_path)
     nba_players_window = [
         row for row in nba_player_rows
         if str(row.get("game_id")) in window_game_ids
@@ -129,6 +136,7 @@ def run(*, ingested_at_utc: str, start_date: str, end_date: str) -> dict[str, An
     ]
 
     espn_players = _rows(espn_player_path)
+    espn_team_rows = _rows(espn_team_path)
     schedule_crosswalk = _rows(schedule_crosswalk_path)
     player_crosswalk = _rows(player_crosswalk_path)
     team_crosswalk = _rows(team_crosswalk_path)
@@ -150,6 +158,33 @@ def run(*, ingested_at_utc: str, start_date: str, end_date: str) -> dict[str, An
         team_crosswalk,
         season=2025,
     )
+    affected_nba_team_ids = {str(row.get("team_id")) for row in nba_players_full_season}
+    affected_espn_team_ids = {
+        str(row.get("espn_team_id")) for row in team_crosswalk
+        if str(row.get("season")) == "2025"
+        and str(row.get("nba_team_id")) in affected_nba_team_ids
+        and row.get("espn_team_id") not in (None, "")
+    }
+    nba_team_rows_affected = [
+        row for row in nba_team_rows
+        if str(row.get("game_id")) in season_game_ids
+        and str(row.get("team_id")) in affected_nba_team_ids
+    ]
+    espn_team_rows_affected = [
+        row for row in espn_team_rows
+        if str(row.get("game_id")) in espn_game_ids
+        and str(row.get("team_id")) in affected_espn_team_ids
+    ]
+    team_steals_audit = audit_team_steals_for_m60_games(
+        nba_players_full_season,
+        [row for row in nba_player_rows if str(row.get("game_id")) in season_game_ids],
+        espn_players_window,
+        nba_team_rows_affected,
+        espn_team_rows_affected,
+        selected_game_crosswalk,
+        team_crosswalk,
+        season=2025,
+    )
     report = {
         "report_version": "jupiter-espn-m60-crosscheck-1.0",
         "provider": "sportsdataverse_espn_nba",
@@ -163,6 +198,7 @@ def run(*, ingested_at_utc: str, start_date: str, end_date: str) -> dict[str, An
         "crosscheck_scope": "ALL_2024_25_REGULAR_SEASON_M60_ROWS",
         "espn_game_ids_selected": len(espn_game_ids),
         "comparison": comparison,
+        "team_steals_audit": team_steals_audit,
         "decision": "NO_NORMALIZATION_NO_SOURCE_WINNER_PENDING_REVIEW",
         "persistence": "RAW_ESPN_ASSETS_APPENDED_TO_LOCAL_JUPITER_SQLITE_ARCHIVE",
     }
@@ -184,6 +220,9 @@ def main() -> int:
         "nba_stats_m60_rows_in_window": report["nba_stats_m60_rows_in_window"],
         "nba_stats_m60_rows_full_season": report["nba_stats_m60_rows_full_season"],
         "outcome_counts": report["comparison"]["outcome_counts"],
+        "player_stat_conflict_counts": report["comparison"]["player_stat_conflict_counts"],
+        "team_steals_status_counts": report["team_steals_audit"]["status_counts"],
+        "team_steals_comparisons": report["team_steals_audit"]["comparisons"],
         "comparisons": report["comparison"]["comparisons"],
         "decision": report["decision"],
     }, indent=2))
