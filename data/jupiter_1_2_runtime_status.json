@@ -30,7 +30,7 @@
   ],
   "prediction_release_gate": "CLOSED_UNTIL_CHRONOLOGICAL_BACKTEST_AND_CALIBRATION",
   "network_requests_made_by_jupiter_1_2_planner": 0,
-  "notes": "Raw NBA Stats and ESPN assets were archived only in ephemeral CI SQLite. No persistent local archive or normalized facts exist. All 50 2024-25 M:60 rows match ESPN next-minute values and team-ID corroboration; one steals conflict remains open. Team-level steals check: 49/50 affected game-team pairs reconcile; one team-level 12 vs 11 conflict is internally consistent within both sources and remains open.",
+  "notes": "Raw NBA Stats and ESPN assets were archived only in ephemeral CI SQLite. No persistent local archive or normalized facts exist. All 50 2024-25 M:60 rows match ESPN next-minute values and team-ID corroboration; one steals conflict remains open. Team-level steals check: 49/50 affected game-team pairs reconcile; one team-level 12 vs 11 conflict is internally consistent within both sources and remains open. Corrected schedule master pinned to upstream commit 344a1e8391a12f2acb446c8f56f4197f8f840226 and used in latest CI. Team-level steals audit now covers 96 pairs (92 reconciled, 3 incomplete due unknown ESPN participation, 1 conflict). PBP event review confirms NBA Stats 2 vs ESPN 1 for the one conflict; no source winner or normalization.",
   "pilot_execution": {
     "workflow_run_id": 52344043935,
     "date_window_utc": {
@@ -93,22 +93,34 @@
     "normalization_applied": false,
     "raw_assets_persisted_only_in_ephemeral_ci": true,
     "team_steals_audit": {
-      "workflow_run_id": 52349486336,
-      "affected_game_team_pairs": 50,
-      "reconciled": 49,
+      "workflow_run_id": 52351424927,
+      "affected_games": 48,
+      "affected_game_team_pairs": 96,
+      "reconciled": 92,
+      "player_sum_incomplete": 3,
       "source_conflicts": 1,
+      "incomplete_reason": "One ESPN UNKNOWN participation row in each of three team-game pairs; no missing IDs/steals or duplicate player-game keys.",
       "conflict": {
         "nba_game_id": "0022400802",
-        "nba_team_id": "1610612759",
+        "nba_player_id": "1630572",
         "espn_game_id": "401705368",
-        "espn_team_id": "24",
-        "nba_team_box_steals": 12,
-        "espn_team_box_steals": 11,
-        "nba_player_sum_steals": 12,
-        "espn_player_sum_steals": 11
+        "espn_athlete_id": "4278580",
+        "nba_player_steals": 2,
+        "espn_player_steals": 1,
+        "nba_team_steals": 12,
+        "espn_team_steals": 11
       },
-      "player_sum_internal_consistency": "BOTH_PROVIDERS_MATCH_THEIR_OWN_TEAM_BOX",
-      "status": "OPEN_PENDING_PBP_REVIEW"
-    }
+      "status": "OPEN_EVENT_LEVEL_DISAGREEMENT"
+    },
+    "pbp_evidence": {
+      "nba_stats_player_steal_events": 2,
+      "espn_player_steal_events": 1,
+      "shared_event": "Q4 03:29",
+      "nba_stats_additional_event": "Q4 09:50",
+      "each_provider_pbp_matches_own_boxscore": true,
+      "source_winner": "UNRESOLVED",
+      "raw_archive_persistence": "EPHEMERAL_CI_ONLY"
+    },
+    "conflict_ledger": "data/jupiter_1_2_source_conflicts.json"
   }
 }
