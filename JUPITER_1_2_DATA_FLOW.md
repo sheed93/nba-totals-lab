@@ -37,3 +37,22 @@ Sportradar remains the proposed first commercial pilot; SportsDataIO is the comp
 
 ## Current operational truth
 The 1.1 branch contains the append-only archive, schedule ledger, provider-neutral adapters and scorecard/player-stat structures. Candidate source profiles remain unconfigured. JUPITER 1.2 adds the deterministic backfill planner, activation audit and readiness gates; it does not itself fetch vendor data. Historical population starts when a licensed provider and verified adapter configuration are supplied.
+
+
+## Public-source research pilot (2026-12-28)
+A no-paid-license research candidate has been reviewed: SportsDataverse / hoopR NBA Stats. Its data-use statement says private/personal/academic research is free on the SportsDataverse side with CC BY 4.0 attribution, while upstream NBA/provider terms remain separate. This is not a blanket commercial-use clearance.
+
+The 2024-25 pilot is pinned to three public Parquet assets:
+- Schedule master: `nba_stats/nba_stats_schedule_master.parquet` (Git blob SHA-1 `773e70166b30a8685eb7464662b4b454ee482d6e`).
+- Player boxscores, ending-year 2025: `player_boxscores_2025.parquet` (Git blob SHA-1 `f4039f9c172d8052dc250552c3a51aeedecde78a`).
+- Team boxscores, ending-year 2025: `team_boxscores_2025.parquet` (Git blob SHA-1 `f100e08ff6f050aa2fb51afbe6246c90c0711ede`).
+
+The downloader verifies the pinned Git blob SHA-1 before saving and records SHA-256, size, retrieval time, ETag and Last-Modified. Local raw assets and SQLite archives are gitignored. The raw-only pilot runner:
+1. imports the exact Parquet bytes into the append-only SQLite archive with zero normalized facts;
+2. filters the schedule master to a small UTC date window in regular season 2024-25;
+3. audits player/team schemas, DNP semantics, duplicate keys, team pairing and schedule coverage flags;
+4. reports disagreements between schedule flags and actual file presence.
+
+The player-boxscore documentation reports 1,321 games built versus 1,400 games known for ending-year 2025. This is a documented source gap. JUPITER must measure the exact missing games from the schedule master; it must not assume the season is complete.
+
+The pilot commands and gates are documented in `JUPITER_1_2_PILOT_RUNBOOK.md`. A successful raw audit does not activate normalization, calculations or forecast release.
