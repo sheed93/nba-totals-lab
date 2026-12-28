@@ -39,7 +39,15 @@ def reconstruct_player_career(facts: Iterable[Mapping[str,Any]], *,
           "first_game":items[0]["_game"].isoformat(),"last_game":items[-1]["_game"].isoformat(),
           "mean_minutes_per_game":mins/len(items) if items else None,
           "started_games":sum(r.get("started") is True for r in items)}
-    if current: chronological_stints.append({"team_id":current_team, **segment(current)})
+    for r in rows:
+        team_key=str(r["team_id"])
+        if current and team_key != current_team:
+            chronological_stints.append({"team_id":current_team, **segment(current)})
+            current=[]
+        current_team=team_key
+        current.append(r)
+    if current:
+        chronological_stints.append({"team_id":current_team, **segment(current)})
     roster=[]
     for e in roster_events:
         if str(e.get("player_id"))!=str(player_id): continue
