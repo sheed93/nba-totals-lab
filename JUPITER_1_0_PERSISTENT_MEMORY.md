@@ -7,6 +7,8 @@
 - Append-only database triggers reject UPDATE and DELETE operations on all archive tables.
 - SHA-256 is checked against the exact raw response bytes before a batch is stored. Repeated batch IDs are rejected; payload hashes are deduplicated by content.
 - `read_snapshot(as_of_utc=...)` rebuilds the memory from archived records using point-in-time eligibility and returns a reproducible fingerprint.
+- `read_scorecards(as_of_utc=...)` filters team score observations by game date, source publication and ingestion timestamps before rebuilding scorecards.
+- `coverage_audit(as_of_utc=...)` reports observed player-game coverage, scorecard counts and partial/complete scorecards without claiming league completeness when no verified schedule denominator exists.
 
 ## Logical archive layout
 
@@ -33,4 +35,4 @@ SQLite is the local reference implementation and a persistent foundation for a s
 
 ## Verification
 
-Run the standard quantitative test suite. Archive tests cover raw-byte hash integrity, batch idempotency protection, append-only mutation rejection, reproducible snapshots, late-ingested fact exclusion, team scorecard persistence and quarantine retention.
+Run the standard quantitative test suite. Archive tests cover raw-byte hash integrity, batch idempotency protection, append-only mutation rejection, reproducible snapshots, late-ingested fact exclusion, team scorecard persistence, quarantine retention, timestamp-safe scorecard replay and scoped coverage auditing.
