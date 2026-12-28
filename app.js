@@ -151,16 +151,45 @@ async function copyLiveState(){
 const applyBridgeBtn=$('#bridgeApply');if(applyBridgeBtn)applyBridgeBtn.addEventListener('click',applyBridge);
 const clearBridgeBtn=$('#bridgeClear');if(clearBridgeBtn)clearBridgeBtn.addEventListener('click',()=>{if(!confirm('Effacer tous les contextes externes locaux ?'))return;bridgeOverrides={};localStorage.removeItem(BRIDGE_KEY);renderBridgeOverrides();render();$('#bridgeStatus').textContent='Overrides effacés.'});
 const copyStateBtn=$('#copyLiveState');if(copyStateBtn)copyStateBtn.addEventListener('click',copyLiveState);
+function pickSignal(g){
+ const m=g.model||{}, modelOver=m.over_probability_normal_pct==null?NaN:Number(m.over_probability_normal_pct), marketOver=g.overProbability==null?NaN:Number(g.overProbability);
+ if(!m.available||!Number.isFinite(modelOver)||!Number.isFinite(marketOver)||g.marketLine===null||g.marketLine===undefined||g.marketMatched!==true)
+  return {side:'WAIT',label:'PAS DE PARI',prob:null,edge:null,reason:!g.marketMatched?'Marché total non reconnu':!m.available?'Projection indisponible':'Probabilité ou prix manquant'};
+ const overEdge=modelOver-marketOver,underEdge=-overEdge;
+ if(overEdge>=5)return {side:'OVER',label:'JOUER OVER',prob:modelOver,edge:overEdge,reason:'Le modèle estime l’OVER au-dessus du prix du marché.'};
+ if(underEdge>=5)return {side:'UNDER',label:'JOUER UNDER',prob:100-modelOver,edge:underEdge,reason:'Le modèle estime l’UNDER au-dessus du prix du marché.'};
+ return {side:'WAIT',label:'PAS DE PARI',prob:Math.max(modelOver,100-modelOver),edge:Math.abs(overEdge),reason:'Écart trop faible avec le marché : pas d’avantage net.'};
+}
 function marketCard(g){
  g=effectiveGame(g);
  const s=status(g),live=liveCalc(g),p=g.overProbability,tracked=positions.some(x=>x.id===g.id);
- return `<article class="market-card"><div class="market-top"><span>${esc(new Date(g.date).toLocaleString('fr-CH',{timeZone:'Europe/Zurich',day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}))}</span><span class="status ${s}">${s==='live'?'🔴 LIVE':s==='final'?'FINAL':'SCHEDULED'}</span></div>
- <div class="teams"><div class="team"><div class="team-logo">${esc(g.awayCode)}</div><div class="team-name">${esc(g.awayName)}</div></div><span class="versus">@</span><div class="team"><div class="team-logo">${esc(g.homeCode)}</div><div class="team-name">${esc(g.homeName)}</div></div></div>
- <div class="metrics"><div class="metric"><span>SCORE</span><b>${s==='upcoming'?'—':`${g.awayScore} : ${g.homeScore}`}</b></div><div class="metric"><span>MARKET TOTAL</span><b>${g.marketLine??'—'}</b></div><div class="metric"><span>LIVE PACE PROJ.</span><b class="${live?.projected?'mint':'muted'}">${live?.projected?fmt(live.projected):'—'}</b></div></div>
- <div class="metrics model-metrics"><div class="metric"><span>${g.bridgeOverride?'BASE MODEL':'MODEL TOTAL'}</span><b>${(g.baseModel||g.model)?.available?fmt((g.baseModel||g.model).projected_total):'—'}</b></div><div class="metric"><span>${g.bridgeOverride?'LIVE-ADJUSTED':'MODEL P(OVER)'}</span><b>${g.bridgeOverride?fmt(g.model.projected_total):g.model?.over_probability_normal_pct!=null?fmt(g.model.over_probability_normal_pct)+'%':'—'}</b></div><div class="metric"><span>${g.bridgeOverride?'ADJUSTED P(OVER)':'MARKET P(OVER)'}</span><b>${g.bridgeOverride&&g.model?.over_probability_normal_pct!=null?fmt(g.model.over_probability_normal_pct)+'%':p==null?'—':fmt(p)+'%'}</b></div></div>
- <div class="model-note">${g.bridgeOverride?`<span class="bridge-tag">LIVE BRIDGE · NON VÉRIFIÉ${g.liveOverAsk!=null?' · ASK '+fmt(g.liveOverAsk*100)+'%':''}</span> `:''}${g.model?.available?`Expected pace ${fmt(g.model.expected_pace)} · P(OT) ${g.model.p_ot!=null?fmt(g.model.p_ot*100)+'%':'6.0% prior'} · LECTURE ${g.model.edge_points>=3.5?'OVER':g.model.edge_points<=-3.5?'UNDER':'NEUTRE'} · ÉCART ${g.model.edge_points>0?'+':''}${fmt(g.model.edge_points)} pts · <span class="tag">${esc(g.model.tier||"MODE CALIBRATION")}</span>`:'Projection indisponible : '+esc(g.model?.reason||'stats insuffisantes')}</div>
- <div class="binary"><div class="binary-side over"><b class="mint">OVER · ${p===null||p===undefined?'—':Math.round(p)+'%'}</b><span>${p===null||p===undefined?'Prix non disponible':'Prix implicite Gamma'}</span><div class="prob-bar"><i style="width:${p??0}%"></i></div></div><div class="binary-side under"><b class="coral">UNDER · ${p===null||p===undefined?'—':Math.round(100-p)+'%'}</b><span>${p===null||p===undefined?'Prix non disponible':'Prix implicite complémentaire'}</span><div class="prob-bar"><i style="width:${p===null||p===undefined?0:100-p}%"></i></div></div></div>
- <div class="market-actions"><button class="track-btn ${tracked?'on':''}" data-track="${esc(g.id)}">${tracked?'✓ Suivi actif':'＋ Suivre le match'}</button>${g.marketUrl?`<a class="market-link" href="${esc(g.marketUrl)}" target="_blank" rel="noopener">Open market ↗</a>`:'<span class="market-link">No verified market match</span>'}${g.bridgeOverride&&g.model?.over_probability_normal_pct!=null?`<button class="market-link" data-bridge-kelly="${esc(g.id)}">Simuler Kelly* ↗</button>`:''}</div></article>`;
+ const sig=pickSignal(g),sideClass=sig.side==='OVER'?'pick-over':sig.side==='UNDER'?'pick-under':'pick-wait';
+ const line=g.marketLine==null?'Ligne indisponible':('Ligne totale '+fmt(g.marketLine));
+ const probability=sig.prob==null?'—':Math.round(sig.prob)+'%';
+ const edge=sig.edge==null?'—':(sig.edge>=0?'+':'')+fmt(sig.edge)+' pts';
+ const model=g.model||{};
+ return `<article class="market-card decision-card">
+  <div class="market-top"><span>${esc(new Date(g.date).toLocaleString('fr-CH',{timeZone:'Europe/Zurich',day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}))}</span><span class="status ${s}">${s==='live'?'🔴 LIVE':s==='final'?'FINAL':'À VENIR'}</span></div>
+  <div class="decision-match"><div class="decision-teams"><span>${esc(g.awayCode)}</span><span class="decision-at">@</span><span>${esc(g.homeCode)}</span></div><div class="decision-fullnames">${esc(g.awayName)} <span>contre</span> ${esc(g.homeName)}</div></div>
+  <div class="pick-hero ${sideClass}">
+   <div class="pick-kicker">LECTURE NEPTUNE</div>
+   <div class="pick-main"><strong>${sig.label}</strong><span class="pick-prob">${probability}</span></div>
+   <p>${esc(sig.reason)}</p>
+   <div class="pick-meter"><i style="width:${sig.prob==null?0:Math.max(0,Math.min(100,sig.prob))}%"></i></div>
+  </div>
+  <div class="decision-facts">
+   <div><span>MARCHÉ TOTAL</span><b>${esc(line)}</b></div>
+   <div><span>ÉCART MODÈLE / MARCHÉ</span><b>${edge}</b></div>
+   <div><span>PROJECTION NEPTUNE</span><b>${model.available?fmt(model.projected_total):'—'}</b></div>
+  </div>
+  <div class="decision-confidence"><span>Probabilité du pari sélectionné</span><b>${probability}</b><small>Estimation indicative · modèle non calibré</small></div>
+  <details class="decision-details"><summary>Voir les données et les deux côtés</summary>
+   <div class="binary"><div class="binary-side over"><b class="mint">OVER · ${p==null?'—':Math.round(p)+'%'}</b><span>Prix implicite du marché</span><div class="prob-bar"><i style="width:${p??0}%"></i></div></div><div class="binary-side under"><b class="coral">UNDER · ${p==null?'—':Math.round(100-p)+'%'}</b><span>Prix implicite complémentaire</span><div class="prob-bar"><i style="width:${p==null?0:100-p}%"></i></div></div></div>
+   <div class="model-note">${model.available?`Projection ${fmt(model.projected_total)} · P(OVER) modèle ${fmt(model.over_probability_normal_pct)}% · pace attendu ${fmt(model.expected_pace)} · P(OT) ${model.p_ot!=null?fmt(model.p_ot*100)+'%':'prior 6%'}`:'Projection indisponible : '+esc(model.reason||'données insuffisantes')}</div>
+   ${g.bridgeOverride?'<span class="bridge-tag">CONTEXTE EXTERNE NON VÉRIFIÉ</span>':''}
+  </details>
+  <div class="market-actions"><button class="track-btn ${tracked?'on':''}" data-track="${esc(g.id)}">${tracked?'✓ Suivi actif':'＋ Ajouter au suivi'}</button>${g.marketUrl?`<a class="market-link" href="${esc(g.marketUrl)}" target="_blank" rel="noopener">Voir le marché ↗</a>`:'<span class="market-link">Marché non disponible</span>'}</div>
+ </article>`;
 }
 function liveCard(g){
  const l=liveCalc(g),diff=l?.projected!==null&&g.marketLine!==null?l.projected-g.marketLine:null,alert=diff===null?'Rythme disponible, marché total non identifié':Math.abs(diff)>8?(diff>0?'Rythme nettement au-dessus de la ligne':'Rythme nettement sous la ligne'):'Rythme proche de la ligne';

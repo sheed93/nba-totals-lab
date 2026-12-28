@@ -155,3 +155,50 @@ button{font-size:12px}
  .live-card{padding:17px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+
+/* NEPTUNE ACTION-FIRST DAILY PICKS */
+.decision-card{padding:24px;display:flex;flex-direction:column;gap:0}
+.decision-match{padding:2px 0 18px}
+.decision-teams{display:flex;align-items:center;gap:12px;font-size:22px;font-weight:850;letter-spacing:-.7px;color:#172033}
+.decision-at{font-size:12px;color:#9aa4b3;font-weight:600}
+.decision-fullnames{font-size:12px;color:#667287;margin-top:5px}
+.decision-fullnames span{color:#a0a9b6;margin:0 4px}
+.pick-hero{border-radius:18px;padding:21px 22px;margin:0 0 16px;border:1px solid transparent}
+.pick-over{background:linear-gradient(135deg,#eaf8f1,#f4fbf7);border-color:#ccebdd;color:#086b50}
+.pick-under{background:linear-gradient(135deg,#fff0f0,#fff8f7);border-color:#f2d2d4;color:#bd3d4b}
+.pick-wait{background:linear-gradient(135deg,#f1f4f8,#f8fafc);border-color:#e0e6ed;color:#59677e}
+.pick-kicker{font:800 10px var(--mono);letter-spacing:1.2px;opacity:.8}
+.pick-main{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:9px 0 5px}
+.pick-main strong{font-size:clamp(23px,3vw,31px);letter-spacing:-1px;line-height:1.1}
+.pick-prob{font-size:clamp(34px,4vw,48px);font-weight:900;letter-spacing:-2px;line-height:1}
+.pick-hero p{font-size:12px!important;color:inherit!important;opacity:.82;margin:7px 0 12px;line-height:1.5}
+.pick-meter{height:7px;border-radius:99px;background:#ffffffb8;overflow:hidden}
+.pick-meter i{display:block;height:100%;border-radius:99px;background:currentColor;opacity:.65}
+.decision-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 14px}
+.decision-facts>div{background:#f7f9fb;border:1px solid #e9edf2;border-radius:12px;padding:12px;min-width:0}
+.decision-facts span{display:block;font:800 8px var(--mono);letter-spacing:.4px;color:#8490a1;line-height:1.4}
+.decision-facts b{display:block;font-size:16px;color:#26334a;margin-top:7px;overflow-wrap:anywhere}
+.decision-confidence{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 14px;background:#f8fafc;border:1px solid #e8edf2;border-radius:12px;margin-bottom:12px}
+.decision-confidence span{font-size:11px;color:#667287;font-weight:600}
+.decision-confidence b{font:800 15px var(--mono);color:#1d2a40}
+.decision-confidence small{margin-left:auto;font-size:9px;color:#8a95a5}
+.decision-details{border-top:1px solid #edf0f4;padding-top:12px;margin-top:1px}
+.decision-details summary{cursor:pointer;list-style:none;font-size:11px;font-weight:700;color:#637188;padding:5px 0}
+.decision-details summary::-webkit-details-marker{display:none}
+.decision-details summary:after{content:"＋";float:right;color:#087f62;font-size:15px}
+.decision-details[open] summary:after{content:"−"}
+.decision-details .binary{margin-top:12px}
+.decision-details .model-note{margin-top:10px}
+.decision-card .market-actions{margin-top:16px}
+@media(max-width:720px){
+ .decision-card{padding:18px}
+ .pick-hero{padding:18px}
+ .decision-teams{font-size:20px}
+ .decision-facts{gap:6px}
+ .decision-facts>div{padding:10px 8px}
+ .decision-facts span{font-size:7px}
+ .decision-facts b{font-size:14px}
+ .decision-confidence small{width:100%;margin-left:0}
+ .pick-main strong{font-size:23px}
+}
