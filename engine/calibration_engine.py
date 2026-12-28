@@ -30,19 +30,29 @@ def append_once(path, row, key_fields):
     return True
 
 def evaluate_model_readiness(settled):
+    # Keep the evidence domains separate: a large forecast sample must not hide
+    # a tiny market/CLV or probability-calibration sample.
     n=len(settled)
     clvs=[x["clv_points"] for x in settled if isinstance(x.get("clv_points"),(int,float))]
     briers=[(x["probability_over"]-x["outcome_over"])**2 for x in settled if isinstance(x.get("probability_over"),(int,float)) and x.get("outcome_over") in (0,1)]
     errors=[abs(x["actual_total"]-x["projected_total"]) for x in settled if isinstance(x.get("actual_total"),(int,float)) and isinstance(x.get("projected_total"),(int,float))]
     mae=sum(errors)/len(errors) if errors else None
+    bias=sum(x["actual_total"]-x["projected_total"] for x in settled if isinstance(x.get("actual_total"),(int,float)) and isinstance(x.get("projected_total"),(int,float)))/len(errors) if errors else None
     brier=sum(briers)/len(briers) if briers else None
     clv=sum(clvs)/len(clvs) if clvs else None
-    ready=n>=20 and clv is not None and clv>0 and mae is not None and mae<15 and brier is not None and brier<0.25
-    return {"ready":ready,"settled_matches":n,"required_matches":20,"progress_pct":min(100,round(n/20*100,1)),
-            "mae":round(mae,3) if mae is not None else None,"mean_bias":round(sum(x["actual_total"]-x["projected_total"] for x in settled if isinstance(x.get("actual_total"),(int,float)) and isinstance(x.get("projected_total"),(int,float)))/len(errors),3) if errors else None,
-            "clv_mean":round(clv,3) if clv is not None else None,"brier_score":round(brier,4) if brier is not None else None,
-            "gating":{"min_matches":n>=20,"positive_clv":clv is not None and clv>0,"mae_below_15":mae is not None and mae<15,"brier_below_0_25":brier is not None and brier<0.25},
-            "status":"validated" if ready else "calibration"}
+    min_forecasts=n>=20; min_clv=len(clvs)>=20; min_prob=len(briers)>=20
+    gates={"min_forecast_matches":min_forecasts,"min_clv_observations":min_clv,
+           "positive_clv":clv is not None and clv>0,"mae_below_15":mae is not None and mae<15,
+           "min_probability_observations":min_prob,"brier_below_0_25":brier is not None and brier<0.25}
+    ready=all(gates.values())
+    return {"ready":ready,"settled_matches":n,"clv_observations":len(clvs),
+            "probability_observations":len(briers),"required_matches":20,
+            "progress_pct":min(100,round(n/20*100,1)),
+            "mae":round(mae,3) if mae is not None else None,
+            "mean_bias":round(bias,3) if bias is not None else None,
+            "clv_mean":round(clv,3) if clv is not None else None,
+            "brier_score":round(brier,4) if brier is not None else None,
+            "gating":gates,"status":"validated" if ready else "calibration"}
 
 def _group_diagnostics(rows, key_fn, minimum=5):
     groups={}
@@ -145,8 +155,18 @@ def build_report():
       "market_win_rate":round(wins/nbet*100,2) if nbet else None,
       "flat_roi_pct":round(pnl/nbet*100,2) if nbet else None,"theoretical_roi":round(pnl/nbet*100,2) if nbet else None,
       "quarter_kelly_roi_pct":round(q_pnl/q_stakes*100,2) if q_stakes>0 else None,"calibration_curve":bins,"sigma_empirical":round(empirical_sigma,3) if empirical_sigma is not None else None,
-      "sigma_shrunk":round(sigma,3),"b2b_sample_size":len(b2b_res),"rested_sample_size":len(rest_res),"b2b_mean_residual":round(sum(b2b_res)/len(b2b_res),3) if b2b_res else None,"rested_mean_residual":round(sum(rest_res)/len(rest_res),3) if rest_res else None,"b2b_residual_difference":round(rest_impact,3) if rest_impact is not None else None,"readiness":readiness,"diagnostics":diagnostic_breakdowns(settled),"recent_ledger":settled[-15:][::-1],
-      "note":"Mesures prospectives issues des enregistrements append-only. ROI calculé sur un pari OVER à prix capturé uniquement lorsque le prix est disponible; quarter Kelly non publié sans bankroll et politique de mise figées."}
+      "sigma_shrunk":round(sigma,3),"b2b_sample_size":len(b2b_res),"rested_sample_size":len(rest_res),"b2b_mean_residual":round(sum(b2b_res)/len(b2b_res),3) if b2b_res else None,"rested_mean_residual":round(sum(rest_res)/len(rest_res),3) if rest_res else None,"b2b_residual_difference":round(rest_impact,3) if rest_impact is not None else None,"readiness":readiness,"diagnostics":diagnostic_breakdowns(settled),
+      "observatory":{"prediction_events":len(predictions),"prediction_matches":prediction_matches,
+        "settled_matches":len(settled),"snapshot_events":len(snapshots),
+        "snapshot_matches":snapshot_matches,"market_observations":len(market_observations),
+        "predictions_without_market":sum(1 for x in predictions if x.get("market_available") is False),
+        "predictions_without_probability":sum(1 for x in predictions if x.get("probability_over") is None),
+        "last_prediction_at":max((str(x.get("captured_at")) for x in predictions if x.get("captured_at")),default=None),
+        "last_snapshot_at":max((str(x.get("captured_at")) for x in snapshots if x.get("captured_at")),default=None),
+        "last_settlement_at":max((str(x.get("settled_at")) for x in settled if x.get("settled_at")),default=None),
+        "data_policy":"append_only; prediction-time values immutable; missing values remain null"},
+      "recent_ledger":settled[-15:][::-1],
+      "note":"Mesures prospectives issues des enregistrements append-only. Les seuils de validation exigent désormais au moins 20 règlements, 20 observations CLV et 20 observations probabilistes distinctes. ROI hypothétique, non assimilable à un rendement réel."}
     REPORT.write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     return report
 
