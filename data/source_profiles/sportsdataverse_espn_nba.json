@@ -315,12 +315,13 @@
     "next_check": "TARGETED_PBP_REVIEW_FOR_GAME_0022400802",
     "next_check_scope": "All 50 affected game-team pairs, comparing NBA Stats team steals, ESPN team steals, NBA player steals sums and ESPN player steals sums.",
     "team_steals_audit": {
-      "workflow_run_id": 52349486336,
-      "workflow_run_url": "https://github.com/sheed93/nba-totals-lab/actions/runs/52349486336",
-      "affected_game_team_pairs": 50,
-      "team_steals_and_player_sums_reconciled": 49,
-      "team_steals_source_conflicts": 1,
-      "all_49_matched_pairs_have_both_player_sums_equal_their_own_team_box": true,
+      "workflow_run_id": 52351424927,
+      "workflow_run_url": "https://github.com/sheed93/nba-totals-lab/actions/runs/52351424927",
+      "affected_game_team_pairs": 96,
+      "reconciled": 92,
+      "player_sum_incomplete": 3,
+      "source_conflicts": 1,
+      "incomplete_reason": "ESPN player participation is UNKNOWN for one roster row in each of three team-game pairs; no missing steal values, player IDs or duplicate player-game keys were found. These sums remain incomplete rather than imputing participation.",
       "conflict": {
         "nba_game_id": "0022400802",
         "nba_team_id": "1610612759",
@@ -329,17 +330,59 @@
         "nba_team_box_steals": 12,
         "espn_team_box_steals": 11,
         "nba_player_sum_steals": 12,
-        "espn_player_sum_steals": 11,
-        "player_conflict": {
-          "nba_player_id": "1630572",
-          "espn_athlete_id": "4278580",
-          "nba_steals": 2,
-          "espn_steals": 1
-        }
+        "espn_player_sum_steals": 11
       },
-      "decision": "KEEP_STEALS_CONFLICT_OPEN_NO_SOURCE_WINNER"
+      "player_sum_internal_consistency": "BOTH_PROVIDERS_MATCH_THEIR_OWN_TEAM_BOX",
+      "status": "OPEN_PENDING_PBP_REVIEW"
     },
     "normalization_policy": "No M:60 canonicalization or steals source selection until the single full-season field conflict is resolved or formally quarantined.",
     "team_pairing_basis": "NBA Stats schedule home_team_id and away_team_id; require both teams for every affected game."
-  }
+  },
+  "pbp_conflict_probe": {
+    "status": "SCHEMA_AND_EVENT_PROBE_COMPLETED",
+    "workflow_run_id": 52351424927,
+    "workflow_run_url": "https://github.com/sheed93/nba-totals-lab/actions/runs/52351424927",
+    "nba_stats": {
+      "total_rows": 689823,
+      "target_game_rows": 501,
+      "target_player_event_rows": 28,
+      "target_player_steal_events": 2,
+      "steal_events": [
+        {
+          "period": 4,
+          "clock": "09:50",
+          "action_number": 701,
+          "action_id": 397,
+          "description": "Mamukelashvili STEAL (1 STL)"
+        },
+        {
+          "period": 4,
+          "clock": "03:29",
+          "action_number": 642,
+          "action_id": 464,
+          "description": "Mamukelashvili STEAL (2 STL)"
+        }
+      ]
+    },
+    "espn": {
+      "total_rows": 624997,
+      "target_game_rows": 476,
+      "target_player_event_rows": 37,
+      "target_player_steal_events": 1,
+      "steal_events": [
+        {
+          "period": 4,
+          "clock": "03:29",
+          "game_play_number": 437,
+          "v3_action_number": 642,
+          "text": "Cade Cunningham bad pass (Sandro Mamukelashvili steals)",
+          "steal_player_id": "4278580"
+        }
+      ]
+    },
+    "conclusion": "NBA_STATS_PBP_RECORDS_TWO_PLAYER_STEALS; ESPN_PBP_RECORDS_ONE. Both feeds align with their own boxscores. The 03:29 Q4 event is shared; NBA Stats has one additional credited event at 09:50 Q4. Cross-provider conflict remains open.",
+    "normalization_applied": false,
+    "raw_payloads_persisted_only_in_ephemeral_ci": true
+  },
+  "source_conflict_ledger": "data/jupiter_1_2_source_conflicts.json"
 }
