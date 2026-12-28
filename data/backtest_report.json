@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-28T14:56:49.949845+00:00",
+  "generated_at": "2026-12-28T15:00:45.530336+00:00",
   "status": "calibration",
   "sample_size": 0,
   "edge_thresholds": {
@@ -8,8 +8,11 @@
     "b": null
   },
   "settled_matches": 0,
-  "prediction_count": 8,
-  "snapshot_count": 556,
+  "prediction_count": 12,
+  "prediction_match_count": 4,
+  "snapshot_count": 1105,
+  "snapshot_match_count": 549,
+  "market_observation_count": 21,
   "model_mae": null,
   "model_rmse": null,
   "mean_bias": null,
@@ -68,6 +71,15 @@
       "brier_below_0_25": false
     },
     "status": "calibration"
+  },
+  "diagnostics": {
+    "by_team": [],
+    "by_model_version": [],
+    "by_pace_band": [],
+    "by_rest_context": [],
+    "by_edge_band": [],
+    "minimum_sample_for_interpretation": 5,
+    "warning": "Segments descriptifs; petits échantillons instables et aucune causalité démontrée. Aucune correction automatique n'est appliquée."
   },
   "recent_ledger": [],
   "note": "Mesures prospectives issues des enregistrements append-only. ROI calculé sur un pari OVER à prix capturé uniquement lorsque le prix est disponible; quarter Kelly non publié sans bankroll et politique de mise figées."
