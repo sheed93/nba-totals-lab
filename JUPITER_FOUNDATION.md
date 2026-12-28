@@ -1,3 +1,9 @@
+> **Status update — superseded by JUPITER_MODEL_BLUEPRINT.md (0.4).**
+> This 0.1 foundation is retained as a transparent baseline and test comparator only.
+> Its season-wide averages and simple recent-rate shrinkage are not regime-aware,
+> do not model transactions/injuries/role changes, and must not be used as the final
+> live projection engine or as calibrated betting probabilities.
+
 # JUPITER — Foundation 0.1
 
 ## Project boundaries
