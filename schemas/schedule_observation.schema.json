@@ -1,0 +1,24 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "$id":"https://nba-totals-lab.local/schemas/schedule_observation.schema.json",
+  "title":"JUPITER 1.1 sourced schedule observation",
+  "type":"object",
+  "required":["game_id","season_id","competition","game_date_utc","home_team_id","away_team_id","status","source_provider","source_record_id","ingested_at_utc","raw_payload_hash"],
+  "properties":{
+    "game_id":{"type":"string","minLength":1},
+    "season_id":{"type":"string","minLength":1},
+    "competition":{"type":"string","minLength":1},
+    "game_date_utc":{"type":"string","format":"date-time"},
+    "home_team_id":{"type":"string","minLength":1},
+    "away_team_id":{"type":"string","minLength":1},
+    "status":{"enum":["SCHEDULED","IN_PROGRESS","FINAL","POSTPONED","CANCELLED"]},
+    "source_provider":{"type":"string","minLength":1},
+    "source_record_id":{"type":"string","minLength":1},
+    "source_published_at":{"type":["string","null"],"format":"date-time"},
+    "source_updated_at":{"type":["string","null"],"format":"date-time"},
+    "ingested_at_utc":{"type":"string","format":"date-time"},
+    "raw_payload_hash":{"type":"string","pattern":"^[a-fA-F0-9]{64}$"},
+    "schema_version":{"type":"string","default":"jupiter-schedule-observation-1.1"}
+  },
+  "additionalProperties":true
+}
