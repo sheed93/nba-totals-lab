@@ -45,10 +45,13 @@ class SportsDataverseRawAuditTests(unittest.TestCase):
         self.assertEqual(result["status"], "TEAM_PAIRING_REVIEW_REQUIRED")
 
     def test_schedule_missing_status_is_visible(self):
-        row = {"game_id": "g1", "season": 2025, "game_date": "2024-10-22",
-               "home_team_id": 1, "away_team_id": 2, "game_status": "Final"}
+        row = {"game_id": "g1", "season": 2025, "game_date_time_utc": "2024-10-22T23:30:00Z",
+               "home_team_id": 1, "away_team_id": 2, "game_status": 3,
+               "in_player_boxscores": True, "in_team_boxscores": True, "in_pbp": False}
         result = audit_sportsdataverse_schedule([row])
         self.assertEqual(result["status_counts"]["FINAL"], 1)
+        self.assertEqual(result["in_player_boxscores_games_present"], 1)
+        self.assertEqual(result["in_pbp_games_present"], 0)
         self.assertEqual(result["status"], "RAW_SCHEMA_AUDIT_PASSED")
 
 
