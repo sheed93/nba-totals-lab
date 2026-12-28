@@ -33,6 +33,14 @@ class JupiterAnalyticsTests(unittest.TestCase):
         self.assertEqual(snap["game_histories"]["game_count"],1)
         self.assertEqual(snap["prediction_feature_candidates"]["p1"]["features"]["points_per_game"],20)
         self.assertEqual(snap["prediction_feature_candidates"]["p1"]["prediction_eligibility"],"RESEARCH_FEATURES_ONLY")
+    def test_season_filter_does_not_truncate_career_memory(self):
+        rows=[fact("p1","g1","2025-12-01",15),fact("p1","g2","2026-12-01",25)]
+        rows[0]["season_id"]="2025-26"
+        snap=build_analytics_snapshot(rows,as_of_utc="2026-12-30T00:00:00Z",season_id="2026-27")
+        self.assertEqual(snap["source_fact_count"],1)
+        self.assertEqual(snap["history_fact_count"],2)
+        self.assertEqual(snap["player_careers"]["p1"]["career_games"],2)
+        self.assertEqual(snap["player_profiles"]["p1"]["games_in_scope"],1)
     def test_empty_snapshot_is_explicit(self):
         snap=build_analytics_snapshot([],as_of_utc="2026-12-30T00:00:00Z")
         self.assertEqual(snap["player_count"],0)
