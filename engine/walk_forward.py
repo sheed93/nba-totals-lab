@@ -62,12 +62,17 @@ def evaluate_archive(archive):
     common_output = {(window, method): [] for window in WINDOWS for method in METHODS}
     ordered = sorted(archive.get("games", {}).values(),
                      key=lambda x: x["event"].get("date") or "")
-    for item in ordered:
-        event, stats = item["event"], item["stats"]
-        home, away = event["homeCode"], event["awayCode"]
-        actual = float(event["homeScore"]) + float(event["awayScore"])
-        prior_h, prior_a = histories[home], histories[away]
-        for window in WINDOWS:
+    # All games sharing a tipoff timestamp are forecast before any of them
+    # update team histories. This prevents same-slate leakage.
+    from itertools import groupby
+    for _, batch_iter in groupby(ordered, key=lambda x: x["event"].get("date")):
+        batch = list(batch_iter)
+        for item in batch:
+            event, stats = item["event"], item["stats"]
+            home, away = event["homeCode"], event["awayCode"]
+            actual = float(event["homeScore"]) + float(event["awayScore"])
+            prior_h, prior_a = histories[home], histories[away]
+            for window in WINDOWS:
             if len(prior_h) < window or len(prior_a) < window:
                 continue
             h = {k: rolling_mean(prior_h, k, window, minimum=window)
@@ -97,11 +102,14 @@ def evaluate_archive(archive):
                 # targets, each of which has at least the maximum 15-game history.
                 if len(prior_h) >= max(WINDOWS) and len(prior_a) >= max(WINDOWS):
                     common_output[(window, method)].append(prediction)
-        # Target game is added only after all its predictions are computed.
-        for code in (home, away):
-            row = _team_row(event, stats, code)
-            if row:
-                histories[code].insert(0, row)
+        # Update histories only after every game in this timestamp batch
+        # has been forecast, so no same-time result leaks into another forecast.
+        for item in batch:
+            event, stats = item["event"], item["stats"]
+            for code in (event["homeCode"], event["awayCode"]):
+                row = _team_row(event, stats, code)
+                if row:
+                    histories[code].insert(0, row)
     comparisons = {}
     for (window, method), rows in output.items():
         metrics = forecast_metrics(rows)
