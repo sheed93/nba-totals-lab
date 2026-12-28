@@ -103,19 +103,12 @@ def register_player(
         "metadata": dict(metadata or {}),
         "merged_into": None,
     }
-    if provider is not None or external_id is not None:
-        add_provider_id(registry, pid, provider=provider, external_id=external_id)
-        # add_provider_id operates on the registry; append the record first.
     registry["players"].append(record)
     if provider is not None or external_id is not None:
-        # The mapping was intentionally validated before mutation; now attach it.
-        record["provider_ids"].append({
-            "provider": _clean(provider).lower(),
-            "external_id": _clean(external_id),
-            "valid_from": None,
-            "valid_to": None,
-            "source": "registration",
-        })
+        if provider is None or external_id is None:
+            registry["players"].pop()
+            raise IdentityError("provider_and_external_id_must_be_supplied_together")
+        add_provider_id(registry, pid, provider=provider, external_id=external_id, source="registration")
     validate_registry(registry)
     return pid
 
