@@ -72,3 +72,24 @@ LUNA 0.1 is considered founded when:
 ## Next version boundary
 
 LUNA 0.2 may implement collection tooling and validation. Any later JUPITER connection must be separately designed, tested, and versioned; it is not implied by this foundation.
+
+
+## LUNA 0.2 — Source Intelligence & Influence Mapping
+
+**Status:** Research and design specification. No automated source ingestion and no JUPITER integration are enabled by this release.
+
+LUNA 0.2 defines the bridge between public real-world context and measurable basketball variables.
+
+### Deliverables
+- `LUNA-0.2/source-registry.md`: source tiers, media/social source map, platform access constraints, social-trend measurement and provenance requirements.
+- `LUNA-0.2/influence-mapping.md`: LUNA Influence Mapping (LIM), event-to-mechanism-to-variable chain, candidate quantitative methods and social-signal firewall.
+- `LUNA-0.2/validation-and-measurement.md`: evidence quality, mechanism validation, out-of-sample testing, leakage controls and promotion gates.
+
+### Core rule
+A public narrative is not automatically a basketball effect. Social signals can identify attention or lead to a verifiable event; only evidence-backed mechanisms that demonstrate out-of-sample value may eventually influence a mathematical projection.
+
+### Initial pilot
+Start with player availability and its measurable consequences for minutes, roles, lineups, pace, offensive efficiency and defensive efficiency. Expand to softer contextual signals only after the measurement process is reliable.
+
+### Version boundary
+LUNA 0.2 defines the source ecosystem and quantitative bridge. Automated live collection, numerical score/total adjustments, and communication with JUPITER remain future work and require separate validation.
