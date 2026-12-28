@@ -29,7 +29,7 @@ class JupiterAnalyticsTests(unittest.TestCase):
         rows=[fact("p1","g1","2026-12-01",20),fact("p2","g1","2026-12-01",10)]
         snap=build_analytics_snapshot(rows,as_of_utc="2026-12-30T00:00:00Z")
         self.assertEqual(snap["player_careers"]["p1"]["career_games"],1)
-        self.assertEqual(snap["team_histories"]["t1"]["team_game_count"],1)
+        self.assertEqual(snap["team_histories"]["t1"]["team_game_count"],1)\n        self.assertEqual(snap["game_histories"]["game_count"],1)
         self.assertEqual(snap["prediction_feature_candidates"]["p1"]["features"]["points_per_game"],20)
         self.assertEqual(snap["prediction_feature_candidates"]["p1"]["prediction_eligibility"],"RESEARCH_FEATURES_ONLY")
     def test_empty_snapshot_is_explicit(self):
