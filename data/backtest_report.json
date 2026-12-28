@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-28T15:00:45.530336+00:00",
+  "generated_at": "2026-12-28T15:13:06.125636+00:00",
   "status": "calibration",
   "sample_size": 0,
   "edge_thresholds": {
@@ -58,6 +58,8 @@
   "readiness": {
     "ready": false,
     "settled_matches": 0,
+    "clv_observations": 0,
+    "probability_observations": 0,
     "required_matches": 20,
     "progress_pct": 0.0,
     "mae": null,
@@ -65,9 +67,11 @@
     "clv_mean": null,
     "brier_score": null,
     "gating": {
-      "min_matches": false,
+      "min_forecast_matches": false,
+      "min_clv_observations": false,
       "positive_clv": false,
       "mae_below_15": false,
+      "min_probability_observations": false,
       "brier_below_0_25": false
     },
     "status": "calibration"
@@ -81,6 +85,20 @@
     "minimum_sample_for_interpretation": 5,
     "warning": "Segments descriptifs; petits échantillons instables et aucune causalité démontrée. Aucune correction automatique n'est appliquée."
   },
+  "observatory": {
+    "prediction_events": 12,
+    "prediction_matches": 4,
+    "settled_matches": 0,
+    "snapshot_events": 1105,
+    "snapshot_matches": 549,
+    "market_observations": 21,
+    "predictions_without_market": 0,
+    "predictions_without_probability": 0,
+    "last_prediction_at": "2026-12-28T15:00:38.804467+00:00",
+    "last_snapshot_at": "2026-12-28T15:00:38.804467+00:00",
+    "last_settlement_at": null,
+    "data_policy": "append_only; prediction-time values immutable; missing values remain null"
+  },
   "recent_ledger": [],
-  "note": "Mesures prospectives issues des enregistrements append-only. ROI calculé sur un pari OVER à prix capturé uniquement lorsque le prix est disponible; quarter Kelly non publié sans bankroll et politique de mise figées."
+  "note": "Mesures prospectives issues des enregistrements append-only. Les seuils de validation exigent désormais au moins 20 règlements, 20 observations CLV et 20 observations probabilistes distinctes. ROI hypothétique, non assimilable à un rendement réel."
 }
