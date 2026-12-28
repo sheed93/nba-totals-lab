@@ -8,6 +8,7 @@ on:
   pull_request:
     branches:
       - jupiter-1.2-data-flow
+      - jupiter-1.3-vault
   workflow_dispatch:
 
 permissions:
