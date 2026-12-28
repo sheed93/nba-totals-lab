@@ -200,8 +200,8 @@ class ESPNMinuteCrosscheckTests(unittest.TestCase):
             self.nba,
             [{"game_id": "0022400001", "team_id": "1610612747", "person_id": "123", "steals": 2}],
             [{"season": 2025, "game_id": 401000001, "team_id": 10, "athlete_id": 999, "steals": 1}],
-            [{"game_id": "0022400001", "team_id": "1610612747", "person_id": "p1", "steals": 2}],
-            [{"season": 2025, "game_id": 401000001, "team_id": 10, "athlete_id": "a1", "steals": 1}],
+            [{"game_id": "0022400001", "team_id": "1610612747", "person_id": "p1", "minutes": "10:00", "comment": "", "steals": 2}],
+            [{"season": 2025, "game_id": 401000001, "team_id": 10, "athlete_id": "a1", "minutes": 10.0, "did_not_play": False, "steals": 1}],
             self.schedule,
             self.teams,
         )
