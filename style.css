@@ -440,3 +440,14 @@ body{
 
 /* Single daily slate: Today and Markets are one destination */
 #tab-markets{display:none!important}
+
+/* STATISTICS LAB — restrained data-first workspace */
+#tab-statistics .panel{padding:18px;margin:14px 0}
+#tab-statistics .panel h3{margin:7px 0 10px;font-size:15px}
+#tab-statistics .stat-grid{margin:12px 0 20px}
+#tab-statistics .ledger-table{min-width:650px}
+#tab-statistics .notice{margin:14px 0 20px}
+@media(max-width:700px){
+ #tab-statistics .stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #tab-statistics .section-head{align-items:flex-start}
+}
