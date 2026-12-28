@@ -41,6 +41,12 @@ class JupiterAnalyticsTests(unittest.TestCase):
         self.assertEqual(snap["history_fact_count"],2)
         self.assertEqual(snap["player_careers"]["p1"]["career_games"],2)
         self.assertEqual(snap["player_profiles"]["p1"]["games_in_scope"],1)
+    def test_snapshot_contains_reproducible_memory_fingerprint(self):
+        rows=[fact("p1","g1","2026-12-01",20)]
+        snap=build_analytics_snapshot(rows,as_of_utc="2026-12-30T00:00:00Z")
+        self.assertEqual(snap["memory_snapshot"]["fact_count"],1)
+        self.assertEqual(len(snap["memory_snapshot"]["snapshot_fingerprint"]),64)
+        self.assertEqual(snap["memory_snapshot"]["memory_version"],"jupiter-memory-1.0")
     def test_empty_snapshot_is_explicit(self):
         snap=build_analytics_snapshot([],as_of_utc="2026-12-30T00:00:00Z")
         self.assertEqual(snap["player_count"],0)
