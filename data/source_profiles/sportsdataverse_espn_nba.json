@@ -192,7 +192,7 @@
     "no_bulk_backfill": true
   },
   "phase2_minute_validation": {
-    "status": "TEAM_ID_CORROBORATION_IMPLEMENTED_CI_RERUN_PENDING",
+    "status": "FULL_SEASON_2024_25_M60_SCAN_CI_PENDING",
     "exact_match_keys": [
       "schedule_crosswalk.nba_game_id_to_espn_game_id",
       "player_crosswalk.nba_player_id_to_espn_athlete_id"
@@ -224,6 +224,14 @@
       "prior_player_only_crosscheck": "16_OF_16_ROUNDED_UP_CANDIDATES",
       "prior_player_stat_fields": "7_OF_7_MATCHED_FOR_ALL_16",
       "identity_caveat": "player_crosswalk_match_method_exact_name; team corroboration not yet run"
-    }
+    },
+    "previous_pilot_result": {
+      "pilot_window_m60_rows": 16,
+      "team_id_corroboration_passed": 16,
+      "rounded_up_minute_candidates": 16,
+      "all_seven_player_stat_fields_match_for_all_rows": true,
+      "no_normalization_applied": true
+    },
+    "expansion": "Scan every 2024-25 regular-season M:60 row, not only the initial October-November pilot window."
   }
 }
