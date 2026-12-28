@@ -185,6 +185,7 @@ class ESPNTeamStealsCrosscheckTests(unittest.TestCase):
             "espn_team_rows": self.espn_teams,
             "schedule_crosswalk": self.schedule,
             "team_crosswalk": self.teams,
+            "nba_schedule_rows": self.nba_schedule,
             "season": 2025,
         }
         args.update(overrides)
