@@ -17,9 +17,10 @@
 | 0.5 Player history | Provenance-rich player-game fact schema; explicit provider-mapped player-game reader; exact identity crosswalks | No populated licensed historical archive or production provider adapter |
 | 0.6 Availability / transactions | As-of filters; roster/availability inputs; future-report leakage protection | No verified historical transaction/injury snapshot feed in repository |
 | 0.7 Player trajectory | Age on game date, career-stage descriptor, 5/10/20/30 descriptive windows, aggregate shooting efficiency, per-36 rates, volatility, return-ramp descriptor | Age effects are not learned; no injury severity/recovery model; role stints require sourced input |
-| 0.8 Team regime | Minute-share roster continuity; player-row-completeness-checked team-game boxscore aggregation; estimated possessions and offensive rating | No coach/system regime estimator; team metrics remain descriptive estimates |
+| 0.8 Team regime | Minute-share roster continuity; longitudinal team rotation shares; team-game boxscore reconstruction | No sourced coach/system timeline yet |
 | 0.9 Joint simulation | Reproducible correlated team-total research simulation | Illustrative normal assumptions only; no player-minute/usage joint scenario generator yet |
-| 0.95 Analytics flow | Point-in-time analytics snapshot connects player profiles and team-game statistics | Snapshot only covers validated supplied facts; no production database or provider feed yet |\n| 1.0 Validation | Brier, log-loss and reliability-bin diagnostics | Not calibrated until chronological out-of-sample predictions and outcomes exist |
+| 0.9 Advanced metrics | Context-dependent usage%, assist%, rebound%, pace and estimated team ratings | Same-scope team/opponent denominators required; missing inputs remain null |\n| 0.95 Analytics flow | Point-in-time snapshots connect player profiles, career/team/game histories and prediction feature candidates | Supplied validated facts only; no production provider feed or populated archive |
+| 1.0 Validation | Brier, log-loss and reliability-bin diagnostics | Not calibrated until chronological out-of-sample predictions and outcomes exist |
 
 ## Player age, decline and development
 
