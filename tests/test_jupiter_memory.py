@@ -23,6 +23,11 @@ class JupiterMemoryTests(unittest.TestCase):
           event(event_id="e3",source_record_id="r3",ingested_at="2026-12-29T00:00:00Z")]
         out=point_in_time_events(rows,as_of_utc="2026-12-28T00:00:00Z")
         self.assertEqual([x["event_id"] for x in out["events"]],["e1"])
+    def test_event_without_ingestion_timestamp_is_not_historically_visible(self):
+        row=event()
+        row.pop("ingested_at")
+        out=point_in_time_events([row],as_of_utc="2026-12-28T00:00:00Z")
+        self.assertEqual(out["event_count"],0)
     def test_future_effective_event_excluded(self):
         out=point_in_time_events([event(effective_at="2026-12-30T00:00:00Z")],
           as_of_utc="2026-12-28T00:00:00Z")
