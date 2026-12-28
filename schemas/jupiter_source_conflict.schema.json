@@ -1,0 +1,119 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nba-totals-lab.local/schemas/jupiter-source-conflict.schema.json",
+  "title": "JUPITER Source Conflict Ledger",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "updated_at_utc",
+    "scope",
+    "conflicts"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "jupiter-source-conflict-ledger-1.0"
+    },
+    "updated_at_utc": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "scope": {
+      "type": "string",
+      "minLength": 1
+    },
+    "conflicts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "conflict_id",
+          "entity_type",
+          "field",
+          "source_observations",
+          "status",
+          "resolution",
+          "normalization_effect"
+        ],
+        "properties": {
+          "conflict_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "conflict_group_id": {
+            "type": "string"
+          },
+          "entity_type": {
+            "type": "string"
+          },
+          "canonical_game_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "nba_stats_game_id": {
+            "type": "string"
+          },
+          "espn_game_id": {
+            "type": "string"
+          },
+          "nba_player_id": {
+            "type": "string"
+          },
+          "espn_athlete_id": {
+            "type": "string"
+          },
+          "field": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source_observations": {
+            "type": "array",
+            "minItems": 2,
+            "items": {
+              "type": "object",
+              "required": [
+                "provider",
+                "resource",
+                "value"
+              ],
+              "properties": {
+                "provider": {
+                  "type": "string"
+                },
+                "resource": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": [
+                    "number",
+                    "string",
+                    "null"
+                  ]
+                }
+              }
+            }
+          },
+          "status": {
+            "enum": [
+              "OPEN_SOURCE_EVENT_DISAGREEMENT",
+              "RESOLVED_WITH_VERIFIED_EVIDENCE",
+              "QUARANTINED"
+            ]
+          },
+          "resolution": {
+            "enum": [
+              "UNRESOLVED_NO_SOURCE_WINNER",
+              "RESOLVED_WITH_VERIFIED_EVIDENCE",
+              "QUARANTINED_NO_CANONICAL_VALUE"
+            ]
+          },
+          "normalization_effect": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "additionalProperties": false
+}
