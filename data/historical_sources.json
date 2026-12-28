@@ -52,7 +52,7 @@
       ],
       "coverage_claims": "Schedules/player/team boxscores/game rosters 1994-current; play-by-play 2002-current per ESPN dataset README.",
       "license": "SportsDataverse compilation CC-BY-4.0; upstream ESPN rights and terms remain separate.",
-      "notes": "Separate ESPN upstream lineage from stats.nba.com. ESPN game/player/team IDs differ; published schedule/player/team crosswalks are candidate mappings, not automatically trusted. Phase 2 only after NBA Stats pilot passes."
+      "notes": "Separate ESPN upstream lineage from stats.nba.com. ESPN game/player/team IDs differ; published schedule/player/team crosswalks are candidate mappings, not automatically trusted. Phase 2 only after NBA Stats pilot passes. ESPN player_box minutes are Float64, enabling a targeted check of the 16 NBA Stats M:60 cases. nba_crosswalk includes match_method and match_confidence. ESPN team box historical turnover/rebound semantics have documented season-specific issues; no field is accepted without mapping/audit."
     },
     {
       "provider": "sportradar",
