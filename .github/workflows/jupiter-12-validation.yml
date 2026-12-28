@@ -43,12 +43,20 @@ jobs:
         run: |
           python scripts/jupiter_sportsdataverse_pilot.py \
             --ingested-at-utc "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
-      - name: Publish pilot metadata report
+      - name: Download independent ESPN cross-check assets
+        run: python scripts/jupiter_download_espn_crosscheck.py
+      - name: Run exact-ID ESPN minute cross-check
+        run: |
+          python scripts/jupiter_espn_m60_crosscheck.py \\
+            --ingested-at-utc "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+      - name: Publish pilot metadata and cross-check reports
         uses: actions/upload-artifact@v4
         with:
           name: jupiter-sportsdataverse-pilot-report
           path: |
             data/raw/sportsdataverse/pilot_2024_25/download_manifest.json
+            data/raw/sportsdataverse/espn_crosscheck_2024_25/download_manifest.json
             data/reports/jupiter_sportsdataverse_pilot_2024_25.json
+            data/reports/jupiter_espn_m60_crosscheck_2024_25.json
           if-no-files-found: error
           retention-days: 14
