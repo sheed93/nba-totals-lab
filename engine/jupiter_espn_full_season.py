@@ -42,11 +42,25 @@ def _confidence(value: Any) -> float | None:
     return number if math.isfinite(number) else None
 
 
-def _crosswalk_audit(rows: list[dict[str, Any]], source: str, target: str) -> dict[str, Any]:
-    pairs = Counter(
-        (_id(row.get(source)), _id(row.get(target)))
-        for row in rows if _id(row.get(source)) and _id(row.get(target))
-    )
+def _crosswalk_audit(
+    rows: list[dict[str, Any]],
+    source: str,
+    target: str,
+    *,
+    context_fields: tuple[str, ...] = (),
+) -> dict[str, Any]:
+    exact_pairs = Counter()
+    identity_pairs = Counter()
+    pair_contexts: dict[tuple[str, str], set[tuple[str | None, ...]]] = defaultdict(set)
+    for row in rows:
+        source_id, target_id = _id(row.get(source)), _id(row.get(target))
+        if not source_id or not target_id:
+            continue
+        identity_pair = (source_id, target_id)
+        context = tuple(_id(row.get(field)) for field in context_fields)
+        exact_pairs[(source_id, target_id, context)] += 1
+        identity_pairs[identity_pair] += 1
+        pair_contexts[identity_pair].add(context)
     invalid_confidence = [
         index for index, row in enumerate(rows)
         if row.get("match_confidence") not in (None, "")
@@ -58,17 +72,30 @@ def _crosswalk_audit(rows: list[dict[str, Any]], source: str, target: str) -> di
         and not 0.0 <= _confidence(row.get("match_confidence")) <= 1.0
     ]
     source_targets: dict[str, set[str]] = defaultdict(set)
-    for (source_id, target_id), _ in pairs.items():
+    for source_id, target_id in identity_pairs:
         source_targets[source_id].add(target_id)
+    repeated_across_contexts = [
+        {
+            "source_id": source_id,
+            "target_id": target_id,
+            "contexts": [list(context) for context in sorted(contexts, key=str)],
+            "row_count": identity_pairs[(source_id, target_id)],
+        }
+        for (source_id, target_id), contexts in pair_contexts.items()
+        if len(contexts) > 1
+    ]
     return {
         "row_count": len(rows),
+        "context_fields_for_duplicate_test": list(context_fields),
         "rows_missing_source_id": sum(_id(row.get(source)) is None for row in rows),
         "rows_missing_target_id": sum(_id(row.get(target)) is None for row in rows),
         "rows_missing_match_method": sum(_id(row.get("match_method")) is None for row in rows),
         "rows_missing_match_confidence": sum(row.get("match_confidence") in (None, "") for row in rows),
         "invalid_match_confidence_rows": invalid_confidence,
         "out_of_range_match_confidence_rows": out_of_range_confidence,
-        "duplicate_exact_pair_count": sum(count - 1 for count in pairs.values() if count > 1),
+        "duplicate_exact_pair_count": sum(count - 1 for count in exact_pairs.values() if count > 1),
+        "repeated_identity_pair_across_contexts_count": len(repeated_across_contexts),
+        "repeated_identity_pair_across_contexts_samples": repeated_across_contexts[:20],
         "ambiguous_source_key_count": sum(len(targets) > 1 for targets in source_targets.values()),
     }
 
@@ -368,7 +395,9 @@ def audit_full_season_player_boxscores(
         "crosswalk_method_counts": {
             key: dict(sorted(values.items())) for key, values in method_counts.items()
         },
-        "player_crosswalk_audit": _crosswalk_audit(players, "nba_player_id", "espn_athlete_id"),
+        "player_crosswalk_audit": _crosswalk_audit(
+            players, "nba_player_id", "espn_athlete_id", context_fields=("espn_team_id",)
+        ),
         "player_crosswalk_confidence_counts": dict(sorted(player_crosswalk_confidence_counts.items())),
         "player_crosswalk_review_samples": player_crosswalk_review_samples,
         "nba_participation_comment_counts": dict(sorted(participation_counts["nba_comment"].items())),
