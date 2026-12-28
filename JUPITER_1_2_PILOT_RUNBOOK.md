@@ -1,0 +1,84 @@
+# JUPITER 1.2 — SportsDataverse pilot runbook
+
+## Purpose
+
+Run a controlled raw-data pilot for the 2024-25 NBA season (ending-year label 2025). The initial window is 2024-10-22 through 2024-11-30. This is intentionally a small slice of the season, not a backfill.
+
+## Data-use boundary
+
+SportsDataverse states that private, personal or academic research is free on its side under CC BY 4.0 with attribution:
+
+> Data: SportsDataverse (sportsdataverse.org), CC BY 4.0.
+
+The publisher also states that the license does not grant upstream NBA/provider rights. This runbook is for private research only and does not clear commercial use, paid distribution, public display or trading.
+
+## Pinned assets
+
+The downloader accepts only these three reviewed public files and verifies their Git blob SHA-1 before writing them:
+
+| Asset | Resource | Pinned Git blob SHA-1 |
+|---|---|---|
+| nba_stats_schedule_master.parquet | Schedule denominator candidate | 773e70166b30a8685eb7464662b4b454ee482d6e |
+| player_boxscores_2025.parquet | Player game boxscores | f4039f9c172d8052dc250552c3a51aeedecde78a |
+| team_boxscores_2025.parquet | Team game boxscores | f100e08ff6f050aa2fb51afbe6246c90c0711ede |
+
+The downloader computes SHA-256 independently and stores URL, final URL, ETag, Last-Modified, retrieval time and byte count in download_manifest.json. If the upstream files change, the pinned-hash check fails closed; do not silently accept the new bytes. Review and pin a new source revision explicitly.
+
+## Local execution
+
+From the repository root:
+
+```bash
+python -m pip install pyarrow
+python scripts/jupiter_download_sportsdataverse_pilot.py
+python scripts/jupiter_sportsdataverse_pilot.py --ingested-at-utc "<ISO-8601 UTC timestamp>"
+```
+
+Optional pilot window override:
+
+```bash
+python scripts/jupiter_sportsdataverse_pilot.py \
+  --ingested-at-utc "<ISO-8601 UTC timestamp>" \
+  --start-date 2024-10-22 \
+  --end-date 2024-11-30
+```
+
+Files are stored under data/raw/sportsdataverse/pilot_2024_25/. The raw-only pilot runner stores exact bytes and manifests in data/archive/jupiter_sportsdataverse_pilot_2024_25.sqlite3 and writes its audit to data/reports/. These local paths are gitignored.
+
+## What the pilot verifies
+
+- exact raw payload hashes and byte counts;
+- Parquet schemas and required columns;
+- game/player/team IDs and preservation of zero-padded game IDs;
+- duplicate player-game and team-game keys;
+- DNP comments versus blank/zero minutes;
+- two distinct team IDs per game;
+- schedule master UTC dates, season type and status;
+- per-game flags for player boxscore, team boxscore and play-by-play availability;
+- whether rows exist when the schedule says they should, and whether rows appear when the schedule flag says they should not.
+
+## What it deliberately does not do
+
+- no player/team identity crosswalk creation;
+- no fuzzy joins;
+- no normalization into player_game_facts;
+- no inference of missing values;
+- no automatic conflict winner;
+- no period score reconstruction yet;
+- no feature computation, model calculation, backtest or prediction;
+- no claim of full season or league completeness.
+
+## Known source gap
+
+The SportsDataverse player-boxscore dataset documentation reports 1,321 games built versus 1,400 games known for ending-year 2025. The schedule master is therefore essential to enumerate missing games. A raw audit can pass while the source remains incomplete; that result must be reported as audited-with-gaps, not complete.
+
+## Next gate after the pilot
+
+Only after the raw audit is reviewed:
+1. resolve any schema, ID, DNP and team-pairing issues;
+2. compare player aggregates against team boxscores for matched games;
+3. compare a small exact-match sample against NocturneBear as a secondary source;
+4. test PBP period-score reconstruction against final team scores;
+5. then design explicit field mappings and canonical identity crosswalks.
+
+A successful pilot is permission to begin the next validation step, not permission to launch a season-wide backfill or forecasts.
