@@ -8,7 +8,7 @@ from engine.jupiter_stats import build_player_stat_profile
 from engine.team_game_stats import build_team_game_boxscores
 from engine.jupiter_longitudinal import reconstruct_player_career, reconstruct_team_history
 from engine.jupiter_advanced import build_advanced_player_metrics
-from engine.jupiter_features import build_player_prediction_features
+from engine.jupiter_features import build_player_prediction_features\nfrom engine.jupiter_game_history import reconstruct_game_history
 
 def build_analytics_snapshot(
     facts: Iterable[Mapping[str, Any]], *, as_of_utc: str,
@@ -51,7 +51,7 @@ def build_analytics_snapshot(
             availability=availability_by_player.get(pid),
             team_context=team_context_by_player.get(pid),as_of_utc=as_of_utc)
         players[pid]=profile; careers[pid]=career; features[pid]=feature
-    teams=build_team_game_boxscores(eligible)
+    teams=build_team_game_boxscores(eligible)\n    games=reconstruct_game_history(eligible)
     team_histories={
         tid: reconstruct_team_history(eligible,team_id=tid,as_of_utc=as_of_utc,team_events=team_events)
         for tid in sorted(by_team)
@@ -62,7 +62,7 @@ def build_analytics_snapshot(
         "source_fact_count":len(eligible),
         "player_count":len(players),"team_count":len(team_histories),
         "player_profiles":players,"player_careers":careers,
-        "team_game_statistics":teams,"team_histories":team_histories,
+        "team_game_statistics":teams,"game_histories":games,"team_histories":team_histories,
         "prediction_feature_candidates":features,
         "data_quality":{
             "historical_coverage":"ONLY_SUPPLIED_VALIDATED_FACTS",
