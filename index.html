@@ -25,7 +25,7 @@
  <p>Tous les matchs de la journée NBA américaine, avec les projections Neptune et les marchés disponibles. Horaires affichés en heure suisse.</p><div class="daily-refresh-note">Actualisation des données 3 fois par jour · scores rafraîchis automatiquement</div>
 </section>
 <nav class="nav">
- <button class="nav-btn active" data-tab="overview">Programme & marchés</button><span id="liveCount" hidden>0</span><span id="marketCount" hidden>0</span><button class="nav-btn" data-tab="portfolio">Portfolio <b id="trackCount">0</b></button><button class="nav-btn" data-tab="bridge">Live Bridge</button><button class="nav-btn" data-tab="engine">Quant engine</button>
+ <button class="nav-btn active" data-tab="overview">Programme & marchés</button><span id="liveCount" hidden>0</span><span id="marketCount" hidden>0</span><button class="nav-btn" data-tab="portfolio">Portfolio <b id="trackCount">0</b></button><button class="nav-btn" data-tab="statistics">Statistics Lab</button><button class="nav-btn" data-tab="bridge">Live Bridge</button><button class="nav-btn" data-tab="engine">Quant engine</button>
 </nav>
 <main>
 <section id="tab-overview" class="tab-panel active">
@@ -64,6 +64,34 @@
  </div>
  <div class="section-head"><div><div class="eyebrow">TRACK RECORD</div><h2>Tracked picks</h2></div><div class="action-row"><button id="exportPortfolio" class="secondary-btn">Export JSON</button><button id="clearPortfolio" class="secondary-btn danger">Effacer</button></div></div>
  <div id="portfolioList" class="portfolio-list"><div class="empty">Aucun suivi enregistré.</div></div>
+</section>
+<section id="tab-statistics" class="tab-panel">
+ <div class="section-head"><div><div class="eyebrow">NEPTUNE · STATISTICAL MEMORY</div><h2>Statistics Lab</h2></div><span class="small-mono" id="statsUpdated">CHARGEMENT…</span></div>
+ <div class="notice"><b>UNE MÉMOIRE QUI S'ENRICHIT</b><span>Chaque projection pré-match, observation de marché et résultat final doit être conservé. Les prédictions historiques restent figées : aucune donnée future ne doit réécrire le passé.</span></div>
+ <div class="section-head"><div><div class="eyebrow">BASE DE DONNÉES</div><h3>Volume des observations</h3></div></div>
+ <div class="stat-grid">
+  <article class="stat"><span>MATCHS ESPN ARCHIVÉS</span><b id="slArchived">—</b><small>Calendrier et résultats</small></article>
+  <article class="stat"><span>PRÉDICTIONS ENREGISTRÉES</span><b id="slPredictions">—</b><small>Registre prospectif</small></article>
+  <article class="stat"><span>MATCHS RÉGLÉS</span><b id="slSettled">—</b><small>Comparaison au réel</small></article>
+  <article class="stat"><span>SNAPSHOTS MARCHÉ</span><b id="slSnapshots">—</b><small>Lignes et prix capturés</small></article>
+ </div>
+ <div class="section-head"><div><div class="eyebrow">QUALITÉ DES PRÉVISIONS</div><h3>Performance mesurée</h3></div></div>
+ <div class="stat-grid">
+  <article class="stat"><span>MAE · ERREUR MOYENNE</span><b id="slMae">—</b><small>Points</small></article>
+  <article class="stat"><span>RMSE</span><b id="slRmse">—</b><small>Points · pénalise les grosses erreurs</small></article>
+  <article class="stat"><span>BIAIS MOYEN</span><b id="slBias">—</b><small>Positif = sous-estimation</small></article>
+  <article class="stat"><span>BRIER SCORE</span><b id="slBrier">—</b><small>Probabilités · plus bas est meilleur</small></article>
+ </div>
+ <div class="panel">
+  <div class="eyebrow">WALK-FORWARD · HISTORIQUE</div><h3>Comparaison des fenêtres de calcul</h3>
+  <p class="microcopy" id="slWalkNote">Analyse chronologique sur les matchs passés, sans reconstruire de prix de marché absents.</p>
+  <div class="ledger-table-wrap"><table class="ledger-table"><thead><tr><th>Formule</th><th>Matchs</th><th>MAE</th><th>RMSE</th><th>Biais</th></tr></thead><tbody id="slWalkRows"><tr><td colspan="5">Chargement du rapport historique…</td></tr></tbody></table></div>
+ </div>
+ <div class="panel">
+  <div class="eyebrow">REGISTRE PROSPECTIF</div><h3>Derniers matchs réglés</h3>
+  <div class="ledger-table-wrap"><table class="ledger-table"><thead><tr><th>Match</th><th>Prévu</th><th>Réel</th><th>Erreur</th><th>Ligne</th><th>Résultat</th></tr></thead><tbody id="slRecentRows"><tr><td colspan="6">Aucun match réglé pour le moment.</td></tr></tbody></table></div>
+  <p class="microcopy" id="slDataNote">Les valeurs absentes restent vides. Aucune ligne ou cote n'est reconstruite artificiellement.</p>
+ </div>
 </section>
 <section id="tab-bridge" class="tab-panel">
  <div class="section-head"><div><div class="eyebrow">DUAL-AI CONTEXT CHANNEL</div><h2>Live Intel Bridge</h2></div><span class="small-mono">LOCAL · INSTANT</span></div>
