@@ -52,7 +52,7 @@ def reconstruct_player_career(facts: Iterable[Mapping[str,Any]], *,
         if eff and pub and eff<=cutoff and pub<=cutoff: roles.append(dict(e))
     return {"player_id":str(player_id),"as_of_utc":cutoff.isoformat(),
       "career_games":len(rows),"career_minutes":sum((r.get("minutes_seconds") or 0)/60 for r in rows),
-      "team_totals_by_franchise":{k:segment(v) for k,v in sorted(by_team.items())},\n      "chronological_team_stints":chronological_stints,
+      "team_totals_by_franchise":{k:segment(v) for k,v in sorted(by_team.items())},\n      "team_stints":{k:segment(v) for k,v in sorted(by_team.items())},\n      "chronological_team_stints":chronological_stints,
       "season_stints":{k:segment(v) for k,v in sorted(by_season.items())},
       "team_timeline":[{"team_id":k,"first_game":min(v).isoformat(),"last_game":max(v).isoformat(),
                        "games":len(v)} for k,v in sorted(team_dates.items())],
