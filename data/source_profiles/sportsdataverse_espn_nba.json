@@ -404,5 +404,27 @@
     "normalization_applied": false,
     "raw_payloads_persisted_only_in_ephemeral_ci": true
   },
-  "source_conflict_ledger": "data/jupiter_1_2_source_conflicts.json"
+  "source_conflict_ledger": "data/jupiter_1_2_source_conflicts.json",
+  "full_season_player_reconciliation": {
+    "status": "IMPLEMENTED_CI_VALIDATION_PENDING",
+    "scope": "All 2024-25 regular-season player-game rows matched via exact game/player/team IDs and published crosswalks.",
+    "fields": [
+      "minutes",
+      "points",
+      "rebounds",
+      "assists",
+      "steals",
+      "blocks",
+      "3PM",
+      "3PA"
+    ],
+    "policies": [
+      "No name joins",
+      "No source winner",
+      "No normalization",
+      "Duplicate keys quarantined",
+      "Unknown participation remains incomplete"
+    ],
+    "output": "data/reports/jupiter_espn_m60_crosscheck_2024_25.json"
+  }
 }
