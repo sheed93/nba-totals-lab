@@ -28,7 +28,7 @@
     },
     {
       "provider": "nocturnebear_nba_data_2010_2024",
-      "role": "SECONDARY_STATIC_CSV_COMPARISON",
+      "role": "TERTIARY_STATIC_CSV_COMPARISON",
       "status": "SCHEMA_REVIEWED_NOT_IMPORTED",
       "domains": [
         "player_game_boxscore",
@@ -37,6 +37,22 @@
       "coverage_claims": "2010-2024 per README.",
       "license": "Repository declares MIT; underlying NBA-origin data rights not established.",
       "notes": "Sample shows DNP rows with blank minutes/zero stats, game ID format mismatch across player/team resources, calendar date not UTC tipoff and no period scores/publication timestamps. Keep as independent comparison only."
+    },
+    {
+      "provider": "sportsdataverse_espn_nba",
+      "role": "SECONDARY_INDEPENDENT_CROSSCHECK",
+      "status": "CANDIDATE_NOT_DOWNLOADED",
+      "domains": [
+        "schedule",
+        "player_game_boxscore",
+        "team_game_score",
+        "play_by_play",
+        "game_rosters",
+        "identity_crosswalk"
+      ],
+      "coverage_claims": "Schedules/player/team boxscores/game rosters 1994-current; play-by-play 2002-current per ESPN dataset README.",
+      "license": "SportsDataverse compilation CC-BY-4.0; upstream ESPN rights and terms remain separate.",
+      "notes": "Separate ESPN upstream lineage from stats.nba.com. ESPN game/player/team IDs differ; published schedule/player/team crosswalks are candidate mappings, not automatically trusted. Phase 2 only after NBA Stats pilot passes."
     },
     {
       "provider": "sportradar",
