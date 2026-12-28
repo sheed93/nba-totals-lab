@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "generated_at": "2026-12-28T14:17:13.948477+00:00",
+  "generated_at": "2026-12-28T14:22:12.497594+00:00",
   "timezone": "UTC",
   "sources": {
     "espn": {
@@ -571,7 +571,7 @@
       "overProbability": 48.5,
       "marketName": "Cavaliers vs. Celtics: O/U 223.5",
       "marketUrl": "https://polymarket.com/event/nba-cle-bos-2026-12-28-total-223pt5",
-      "volume": 2460.483839,
+      "volume": 2537.329993,
       "market_id": "8081169",
       "marketMatched": true,
       "model": {
@@ -3206,7 +3206,7 @@
       "overProbability": 50.5,
       "marketName": "Warriors vs. Suns: O/U 219.5",
       "marketUrl": "https://polymarket.com/event/nba-gsw-phx-2026-12-28-total-219pt5",
-      "volume": 5255.867052,
+      "volume": 5336.547052,
       "market_id": "8080281",
       "marketMatched": true,
       "model": {
@@ -5345,7 +5345,7 @@
       "overProbability": 50.5,
       "marketName": "Warriors vs. Suns: O/U 219.5",
       "marketUrl": "https://polymarket.com/event/nba-gsw-phx-2026-12-28-total-219pt5",
-      "volume": 5255.867052,
+      "volume": 5336.547052,
       "market_id": "8080281",
       "marketMatched": true,
       "model": {
@@ -16987,7 +16987,7 @@
       "overProbability": 48.5,
       "marketName": "Cavaliers vs. Celtics: O/U 223.5",
       "marketUrl": "https://polymarket.com/event/nba-cle-bos-2026-12-28-total-223pt5",
-      "volume": 2460.483839,
+      "volume": 2537.329993,
       "market_id": "8081169",
       "marketMatched": true,
       "model": {
@@ -17035,7 +17035,7 @@
       "overProbability": 50.5,
       "marketName": "Warriors vs. Suns: O/U 219.5",
       "marketUrl": "https://polymarket.com/event/nba-gsw-phx-2026-12-28-total-219pt5",
-      "volume": 5255.867052,
+      "volume": 5336.547052,
       "market_id": "8080281",
       "marketMatched": true,
       "model": {
@@ -22456,7 +22456,7 @@
     }
   },
   "backtest": {
-    "generated_at": "2026-12-28T14:17:19.435078+00:00",
+    "generated_at": "2026-12-28T14:22:16.415702+00:00",
     "status": "calibration",
     "sample_size": 0,
     "edge_thresholds": {
