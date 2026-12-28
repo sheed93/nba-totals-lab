@@ -83,6 +83,14 @@
   <article class="stat"><span>BRIER SCORE</span><b id="slBrier">—</b><small>Probabilités · plus bas est meilleur</small></article>
  </div>
  <div class="panel">
+  <div class="eyebrow">ERROR INTELLIGENCE · DIAGNOSTICS</div><h3>Où le modèle fonctionne — et où il se trompe</h3>
+  <p class="microcopy">Filtre les erreurs réglées par équipe à domicile, version, rythme, repos et taille de l'edge. Les segments de moins de 5 matchs sont signalés comme fragiles.</p>
+  <label for="slDiagFilter">Dimension d'analyse</label>
+  <select id="slDiagFilter"><option value="by_team">Équipe à domicile</option><option value="by_model_version">Version du modèle</option><option value="by_pace_band">Rythme prévu</option><option value="by_rest_context">Contexte de repos</option><option value="by_edge_band">Amplitude de l'edge</option></select>
+  <div class="ledger-table-wrap"><table class="ledger-table"><thead><tr><th>Segment</th><th>Matchs</th><th>MAE</th><th>RMSE</th><th>Biais</th><th>Fiabilité</th></tr></thead><tbody id="slDiagRows"><tr><td colspan="6">Chargement des diagnostics…</td></tr></tbody></table></div>
+  <p class="microcopy" id="slDiagNote">Aucune modification automatique des coefficients : les hypothèses doivent être validées hors échantillon.</p>
+ </div>
+ <div class="panel">
   <div class="eyebrow">WALK-FORWARD · HISTORIQUE</div><h3>Comparaison des fenêtres de calcul</h3>
   <p class="microcopy" id="slWalkNote">Analyse chronologique sur les matchs passés, sans reconstruire de prix de marché absents.</p>
   <div class="ledger-table-wrap"><table class="ledger-table"><thead><tr><th>Formule</th><th>Matchs</th><th>MAE</th><th>RMSE</th><th>Biais</th></tr></thead><tbody id="slWalkRows"><tr><td colspan="5">Chargement du rapport historique…</td></tr></tbody></table></div>
