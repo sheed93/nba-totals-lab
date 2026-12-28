@@ -244,3 +244,30 @@ The team-steals control covered 96 expected game-team pairs across the games con
 The source conflict is Spurs vs Detroit, NBA Stats game 0022400802 / ESPN game 401705368. For San Antonio, NBA Stats reports 12 team steals and its player rows sum to 12; ESPN reports 11 and its player rows sum to 11. Both providers are internally consistent, but disagree with one another.
 
 The initial play-by-play probe found 20 NBA Stats steal-flag events versus 19 ESPN steal-flag events in that game. NBA Stats has two target-player steal candidates, while ESPN has one explicit steal_player_id credit. The shared candidate is at 4th-quarter 3:29. NBA Stats has an additional target-player candidate at 4th-quarter 9:50. This is evidence of where to investigate, not proof of which source is correct. The next probe preserves all events at both clock points from both providers so the 9:50 context can be inspected before any resolution.
+
+
+## Final targeted conflict review — 2026-12-28
+
+The corrected commit-pinned schedule master was used for the latest full-season run. The 50 M:60 player rows occur across 48 distinct games. The team audit therefore checks both teams in each affected game: 96 game-team pairs.
+
+- 92 pairs fully reconcile across team boxscores and player steals sums.
+- 3 pairs are marked incomplete because one ESPN roster row has UNKNOWN participation status. The player ID and steals fields are present, but JUPITER will not assume that row did or did not play.
+- 1 pair remains a genuine source conflict: NBA Stats 12 team steals / 12 player-sum steals; ESPN 11 / 11.
+
+### Play-by-play evidence for the open conflict
+
+The targeted PBP schema probe found:
+- NBA Stats PBP: 501 events in the target game, 28 rows involving the player, 2 credited steals.
+  - Q4 09:50 — `Mamukelashvili STEAL (1 STL)`, action 701.
+  - Q4 03:29 — `Mamukelashvili STEAL (2 STL)`, action 642.
+- ESPN PBP: 476 events in the target game, 37 rows involving the player, 1 credited steal.
+  - Q4 03:29 — Cade Cunningham bad-pass turnover, with Sandro Mamukelashvili credited as the stealer.
+
+The Q4 03:29 event is represented in both feeds. NBA Stats contains one additional credited steal event at Q4 09:50 that is not credited to the player in the ESPN PBP sample. Each provider's PBP agrees with its own player/team boxscore. The evidence confirms a real cross-provider event discrepancy but does not establish which provider is correct.
+
+The conflict is now registered in `data/jupiter_1_2_source_conflicts.json`, with schema `schemas/jupiter_source_conflict.schema.json`. Both source values remain intact; no canonical value or normalization override is applied.
+
+Latest PBP run: https://github.com/sheed93/nba-totals-lab/actions/runs/52351424927
+Regression tests: 256 passed in run https://github.com/sheed93/nba-totals-lab/actions/runs/52351708252
+
+Raw PBP and boxscore archives are still ephemeral CI-only. The committed conflict ledger stores evidence metadata, not the bulk Parquet payloads.
