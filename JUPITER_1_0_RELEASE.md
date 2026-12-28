@@ -11,6 +11,8 @@
 
 ## Delivered in this candidate
 
+JUPITER 1.1 foundation work is being added on the same isolated branch as a backward-compatible extension. The 1.0 candidate remains the reference release identity; see JUPITER_1_1_FOUNDATION.md for the new scorecard contract.
+
 | Layer | Capability | Current limitation |
 |---|---|---|
 | 0.4 Temporal contracts | Valid-time and publication-time rules; roster, role, availability and event contracts | Historical source coverage is not yet populated |
