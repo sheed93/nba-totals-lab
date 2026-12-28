@@ -14,13 +14,13 @@ The publisher also states that the license does not grant upstream NBA/provider 
 
 ## Pinned assets
 
-The downloader accepts only these three reviewed public files and verifies their Git blob SHA-1 before writing them:
+The downloader accepts only these three reviewed public files and verifies their Git blob SHA-1 before writing them. Player and team boxscores are fetched from the official SportsDataverse release tags; the schedule master is a pinned file from the public data repository:
 
 | Asset | Resource | Pinned Git blob SHA-1 |
 |---|---|---|
 | nba_stats_schedule_master.parquet | Schedule denominator candidate | 773e70166b30a8685eb7464662b4b454ee482d6e |
-| player_boxscores_2025.parquet | Player game boxscores | f4039f9c172d8052dc250552c3a51aeedecde78a |
-| team_boxscores_2025.parquet | Team game boxscores | f100e08ff6f050aa2fb51afbe6246c90c0711ede |
+| player_boxscores_2025.parquet | Player game boxscores — release tag nba_stats_player_boxscores | f4039f9c172d8052dc250552c3a51aeedecde78a |
+| team_boxscores_2025.parquet | Team game boxscores — release tag nba_stats_team_boxscores | f100e08ff6f050aa2fb51afbe6246c90c0711ede |
 
 The downloader computes SHA-256 independently and stores URL, final URL, ETag, Last-Modified, retrieval time and byte count in download_manifest.json. If the upstream files change, the pinned-hash check fails closed; do not silently accept the new bytes. Review and pin a new source revision explicitly.
 
