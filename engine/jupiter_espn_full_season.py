@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from collections import Counter, defaultdict
 from decimal import Decimal, InvalidOperation, ROUND_CEILING, ROUND_FLOOR, ROUND_HALF_UP
+import math
 from typing import Any, Iterable, Mapping
 
 
@@ -31,6 +32,47 @@ def _season(rows: Iterable[Mapping[str, Any]], season: int) -> list[dict[str, An
     return [dict(row) for row in rows if _id(row.get("season")) == str(season)]
 
 
+def _confidence(value: Any) -> float | None:
+    if value in (None, ""):
+        return None
+    try:
+        number = float(value)
+    except (TypeError, ValueError):
+        return None
+    return number if math.isfinite(number) else None
+
+
+def _crosswalk_audit(rows: list[dict[str, Any]], source: str, target: str) -> dict[str, Any]:
+    pairs = Counter(
+        (_id(row.get(source)), _id(row.get(target)))
+        for row in rows if _id(row.get(source)) and _id(row.get(target))
+    )
+    invalid_confidence = [
+        index for index, row in enumerate(rows)
+        if row.get("match_confidence") not in (None, "")
+        and _confidence(row.get("match_confidence")) is None
+    ]
+    out_of_range_confidence = [
+        index for index, row in enumerate(rows)
+        if _confidence(row.get("match_confidence")) is not None
+        and not 0.0 <= _confidence(row.get("match_confidence")) <= 1.0
+    ]
+    source_targets: dict[str, set[str]] = defaultdict(set)
+    for (source_id, target_id), _ in pairs.items():
+        source_targets[source_id].add(target_id)
+    return {
+        "row_count": len(rows),
+        "rows_missing_source_id": sum(_id(row.get(source)) is None for row in rows),
+        "rows_missing_target_id": sum(_id(row.get(target)) is None for row in rows),
+        "rows_missing_match_method": sum(_id(row.get("match_method")) is None for row in rows),
+        "rows_missing_match_confidence": sum(row.get("match_confidence") in (None, "") for row in rows),
+        "invalid_match_confidence_rows": invalid_confidence,
+        "out_of_range_match_confidence_rows": out_of_range_confidence,
+        "duplicate_exact_pair_count": sum(count - 1 for count in pairs.values() if count > 1),
+        "ambiguous_source_key_count": sum(len(targets) > 1 for targets in source_targets.values()),
+    }
+
+
 def _map(rows: list[dict[str, Any]], source: str, target: str) -> dict[str, dict[str, Any]]:
     grouped: dict[str, list[dict[str, Any]]] = defaultdict(list)
     for row in rows:
@@ -46,9 +88,14 @@ def _map(rows: list[dict[str, Any]], source: str, target: str) -> dict[str, dict
                 "rows": entries,
                 "methods": sorted({str(r.get("match_method") or "UNKNOWN") for r in entries}),
                 "confidences": sorted({
-                    float(r["match_confidence"]) for r in entries
-                    if r.get("match_confidence") not in (None, "")
+                    confidence for r in entries
+                    if (confidence := _confidence(r.get("match_confidence"))) is not None
                 }),
+                "invalid_confidence_count": sum(
+                    r.get("match_confidence") not in (None, "")
+                    and _confidence(r.get("match_confidence")) is None
+                    for r in entries
+                ),
             }
         else:
             result[key] = {"ambiguous": targets, "rows": entries}
@@ -129,6 +176,28 @@ def audit_full_season_player_boxscores(
         1 for row in nba if str(row.get("minutes") or "").strip().endswith(":60")
     )
     method_counts = {name: Counter() for name in ("schedule", "player", "team")}
+    player_crosswalk_confidence_counts = Counter()
+    player_crosswalk_review_samples = []
+    for index, crosswalk_row in enumerate(players):
+        method = str(crosswalk_row.get("match_method") or "UNKNOWN")
+        confidence = _confidence(crosswalk_row.get("match_confidence"))
+        player_crosswalk_confidence_counts[
+            "MISSING" if crosswalk_row.get("match_confidence") in (None, "")
+            else "INVALID" if confidence is None
+            else str(confidence)
+        ] += 1
+        if method == "name_order" or confidence is None:
+            if len(player_crosswalk_review_samples) < conflict_sample_limit:
+                player_crosswalk_review_samples.append({
+                    "row_index": index,
+                    "nba_player_id": _id(crosswalk_row.get("nba_player_id")),
+                    "nba_player_name": crosswalk_row.get("nba_player_name"),
+                    "espn_athlete_id": _id(crosswalk_row.get("espn_athlete_id")),
+                    "espn_full_name": crosswalk_row.get("espn_full_name"),
+                    "match_method": method,
+                    "match_confidence": crosswalk_row.get("match_confidence"),
+                    "match_keys": crosswalk_row.get("match_keys"),
+                })
     participation_counts = {"nba_comment": Counter(), "espn_did_not_play": Counter()}
     conflicts = []
     m60_round_up_match = 0
@@ -299,6 +368,9 @@ def audit_full_season_player_boxscores(
         "crosswalk_method_counts": {
             key: dict(sorted(values.items())) for key, values in method_counts.items()
         },
+        "player_crosswalk_audit": _crosswalk_audit(players, "nba_player_id", "espn_athlete_id"),
+        "player_crosswalk_confidence_counts": dict(sorted(player_crosswalk_confidence_counts.items())),
+        "player_crosswalk_review_samples": player_crosswalk_review_samples,
         "nba_participation_comment_counts": dict(sorted(participation_counts["nba_comment"].items())),
         "espn_did_not_play_counts": dict(sorted(participation_counts["espn_did_not_play"].items())),
         "duplicate_nba_player_game_team_keys": sum(duplicate_nba_keys.values()),
