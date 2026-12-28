@@ -68,9 +68,9 @@ def evaluate_archive(archive):
         actual = float(event["homeScore"]) + float(event["awayScore"])
         prior_h, prior_a = histories[home], histories[away]
         for window in WINDOWS:
-            if len(prior_h) < MIN_HISTORY_GAMES or len(prior_a) < MIN_HISTORY_GAMES:
+            if len(prior_h) < window or len(prior_a) < window:
                 continue
-            h = {k: rolling_mean(prior_h, k, window, minimum=MIN_HISTORY_GAMES)
+            h = {k: rolling_mean(prior_h, k, window, minimum=window)
                  for k in ("pace", "ortg", "drtg")}
             a = {k: rolling_mean(prior_a, k, window, minimum=5)
                  for k in ("pace", "ortg", "drtg")}
@@ -112,8 +112,8 @@ def evaluate_archive(archive):
     return {
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "status": "evaluated" if ranked else "insufficient_sample",
-        "methodology": "Walk-forward: each game is forecast using only strictly earlier completed games; minimum 5 prior games per team. Pace and efficiency use the selected rolling window. League ORtg is calculated from prior observations only.",
-        "windows": list(WINDOWS), "minimum_prior_games_per_team": MIN_HISTORY_GAMES, "adjustments": list(METHODS),
+        "methodology": "Walk-forward: each game is forecast using only strictly earlier completed games; at least the full selected window of prior games per team (5, 10 or 15). Pace and efficiency use exactly that rolling window. League ORtg is calculated from prior observations only.",
+        "windows": list(WINDOWS), "minimum_prior_games_per_team": "equal_to_each_tested_window", "adjustments": list(METHODS),
         "games_archived": len(ordered), "comparisons": comparisons,
         "best_by_mae": ranked[0] if ranked else None,
         "limitations": [
