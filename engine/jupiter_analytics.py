@@ -2,7 +2,6 @@
 from __future__ import annotations
 from collections import defaultdict
 from typing import Any, Iterable, Mapping, Sequence
-
 from engine.historical_store import point_in_time_facts
 from engine.jupiter_stats import build_player_stat_profile
 from engine.team_game_stats import build_team_game_boxscores
@@ -12,26 +11,27 @@ from engine.jupiter_features import build_player_prediction_features
 from engine.jupiter_game_history import reconstruct_game_history
 
 def build_analytics_snapshot(
-    facts: Iterable[Mapping[str, Any]], *, as_of_utc: str,
-    season_id: str | None = None, player_windows: Sequence[int] = (5,10,20,30),
-    roster_events: Iterable[Mapping[str, Any]] = (),
-    role_events: Iterable[Mapping[str, Any]] = (),
-    team_events: Iterable[Mapping[str, Any]] = (),
-    advanced_context_by_player: Mapping[str, Mapping[str, Any]] | None = None,
-    availability_by_player: Mapping[str, Mapping[str, Any]] | None = None,
-    team_context_by_player: Mapping[str, Mapping[str, Any]] | None = None,
-) -> dict[str, Any]:
-    """Build reproducible descriptive histories and feature candidates.
+    facts: Iterable[Mapping[str,Any]], *, as_of_utc: str,
+    season_id: str | None=None, player_windows: Sequence[int]=(5,10,20,30),
+    roster_events: Iterable[Mapping[str,Any]]=(),
+    role_events: Iterable[Mapping[str,Any]]=(),
+    team_events: Iterable[Mapping[str,Any]]=(),
+    advanced_context_by_player: Mapping[str,Mapping[str,Any]] | None=None,
+    availability_by_player: Mapping[str,Mapping[str,Any]] | None=None,
+    team_context_by_player: Mapping[str,Mapping[str,Any]] | None=None,
+) -> dict[str,Any]:
+    """Build season-scoped profiles alongside full as-of career memory.
 
-    Event/context inputs must already be source-verified and point-in-time filtered
-    by the supplied timestamps. Advanced context must cover the same time scope
-    and player team stint as the profile.
+    A season filter narrows current-season player/team/game outputs but never
+    truncates the career reconstruction used as historical context.
     """
-    eligible=point_in_time_facts(facts,as_of_utc=as_of_utc)
-    if season_id is not None:
-        eligible=[r for r in eligible if str(r.get("season_id"))==str(season_id)]
+    all_eligible=point_in_time_facts(facts,as_of_utc=as_of_utc)
+    scoped=([r for r in all_eligible if str(r.get("season_id"))==str(season_id)]
+            if season_id is not None else list(all_eligible))
     by_player=defaultdict(list); by_team=defaultdict(list)
-    for row in eligible:
+    all_players=sorted({str(r["player_id"]) for r in all_eligible})
+    all_teams=sorted({str(r["team_id"]) for r in all_eligible})
+    for row in scoped:
         by_player[str(row["player_id"])].append(row)
         by_team[str(row["team_id"])].append(row)
     roster_events=list(roster_events); role_events=list(role_events); team_events=list(team_events)
@@ -42,7 +42,7 @@ def build_analytics_snapshot(
     for pid,rows in sorted(by_player.items()):
         profile=build_player_stat_profile(rows,player_id=pid,as_of_utc=as_of_utc,
             season_id=season_id,windows=player_windows)
-        career=reconstruct_player_career(eligible,player_id=pid,as_of_utc=as_of_utc,
+        career=reconstruct_player_career(all_eligible,player_id=pid,as_of_utc=as_of_utc,
             roster_events=roster_events,role_events=role_events)
         ctx=advanced_context_by_player.get(pid,{})
         advanced=build_advanced_player_metrics(profile.get("scope_total",{}),
@@ -52,24 +52,23 @@ def build_analytics_snapshot(
             availability=availability_by_player.get(pid),
             team_context=team_context_by_player.get(pid),as_of_utc=as_of_utc)
         players[pid]=profile; careers[pid]=career; features[pid]=feature
-    teams=build_team_game_boxscores(eligible)
-    games=reconstruct_game_history(eligible)
+    teams=build_team_game_boxscores(scoped)
+    games=reconstruct_game_history(scoped)
     team_histories={
-        tid: reconstruct_team_history(eligible,team_id=tid,as_of_utc=as_of_utc,team_events=team_events)
-        for tid in sorted(by_team)
+        tid:reconstruct_team_history(all_eligible,team_id=tid,as_of_utc=as_of_utc,team_events=team_events)
+        for tid in all_teams
     }
     return {
-        "snapshot_version":"jupiter-1.0.0-candidate",
-        "as_of_utc":as_of_utc,"season_filter":season_id,
-        "source_fact_count":len(eligible),
-        "player_count":len(players),"team_count":len(team_histories),
-        "player_profiles":players,"player_careers":careers,
-        "team_game_statistics":teams,"game_histories":games,"team_histories":team_histories,
+        "snapshot_version":"jupiter-1.0.0-candidate","as_of_utc":as_of_utc,
+        "season_filter":season_id,"source_fact_count":len(scoped),
+        "history_fact_count":len(all_eligible),"player_count":len(players),
+        "team_count":len(team_histories),"player_profiles":players,
+        "player_careers":careers,"team_game_statistics":teams,
+        "game_histories":games,"team_histories":team_histories,
         "prediction_feature_candidates":features,
         "data_quality":{
             "historical_coverage":"ONLY_SUPPLIED_VALIDATED_FACTS",
             "league_completeness":"NOT_ESTABLISHED",
             "advanced_metrics":"ONLY_WHEN_CONTEXT_DENOMINATORS_SUPPLIED",
-            "predictive_status":"DESCRIPTIVE_FEATURES_ONLY_NOT_CALIBRATED",
-        },
-    }
+            "career_history":"FULL_AS_OF_HISTORY_NOT_SEASON_FILTERED",
+            "predictive_status":"DESCRIPTIVE_FEATURES_ONLY_NOT_CALIBRATED"}}
