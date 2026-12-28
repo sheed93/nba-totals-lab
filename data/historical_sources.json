@@ -14,7 +14,7 @@
     {
       "provider": "sportsdataverse_nba_stats",
       "role": "PREFERRED_FREE_PRIVATE_RESEARCH_PILOT",
-      "status": "CANDIDATE_NOT_DOWNLOADED",
+      "status": "RAW_PILOT_EXECUTED_EPHEMERAL_CI_NOT_NORMALIZED",
       "domains": [
         "schedule",
         "player_game_boxscore",
@@ -24,7 +24,7 @@
       ],
       "coverage_claims": "Player/team boxscores 1997-2027 per resource docs; schedule master committed; PBP/possessions available 1997-current per overview. Season 2025 player boxscores report 1,321 games built of 1,400 known.",
       "license": "CC-BY-4.0 for SportsDataverse compilation; upstream provider terms remain separate.",
-      "notes": "Publisher states private/personal/academic research is free. Attribution required. No local assets, hashes, mappings, identity crosswalks or coverage audits yet. Commercial/public-display use is not cleared. Player/team game IDs are zero-padded 10-char strings; schedule master contains per-game presence flags. Candidate only; no assets downloaded. Top-level README claims 1994-current for player/team boxscores, while resource-specific docs list 1997-2027; discrepancy unresolved. These NBA Stats-derived resources share upstream stats.nba.com lineage and are not independent providers."
+      "notes": "Publisher states private/personal/academic research is free. Attribution required. No local assets, hashes, mappings, identity crosswalks or coverage audits yet. Commercial/public-display use is not cleared. Player/team game IDs are zero-padded 10-char strings; schedule master contains per-game presence flags. Candidate only; no assets downloaded. Top-level README claims 1994-current for player/team boxscores, while resource-specific docs list 1997-2027; discrepancy unresolved. These NBA Stats-derived resources share upstream stats.nba.com lineage and are not independent providers. 2024-25 raw pilot executed in CI for 2024-10-22 through 2024-11-30: 289 games, 7,699 player rows, 578 team rows; schedule and team audits pass; player minutes retain 16 M:60 rounding-overflow cases for independent review. Raw SQLite archive was ephemeral; zero normalized facts persisted."
     },
     {
       "provider": "nocturnebear_nba_data_2010_2024",
