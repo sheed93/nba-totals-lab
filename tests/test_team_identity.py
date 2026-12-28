@@ -7,7 +7,7 @@ sys.path.insert(0, str(ROOT / "engine"))
 
 from team_identity import (
     TeamIdentityError, add_provider_id, add_team_alias, empty_registry,
-    register_team, resolve_team_id, validate_registry,
+    register_team, resolve_team_id, resolve_team_id_as_of, validate_registry,
 )
 
 
@@ -29,6 +29,19 @@ class TeamIdentityTests(unittest.TestCase):
         self.assertIsNone(resolve_team_id(
             self.registry, provider="team_name", external_id="Golden State Warriors"
         ))
+
+    def test_provider_crosswalk_resolves_only_inside_effective_window(self):
+        add_provider_id(self.registry, self.tid, provider="sportradar",
+                        external_id="team-44", valid_from="2020-01-01", valid_to="2024-12-31")
+        self.assertEqual(resolve_team_id_as_of(self.registry, provider="sportradar",
+            external_id="team-44", effective_date="2023-02-01"), self.tid)
+        self.assertIsNone(resolve_team_id_as_of(self.registry, provider="sportradar",
+            external_id="team-44", effective_date="2025-01-01"))
+
+    def test_provider_crosswalk_requires_valid_event_date(self):
+        with self.assertRaisesRegex(TeamIdentityError, "effective_date"):
+            resolve_team_id_as_of(self.registry, provider="nba_stats",
+                external_id="1610612744", effective_date="not-a-date")
 
     def test_provider_namespace_is_explicit(self):
         add_provider_id(self.registry, self.tid, provider="espn", external_id="9")
