@@ -1,0 +1,7 @@
+{
+  "schema_version":"jupiter-historical-sources-1.0",
+  "status":"UNCONFIGURED",
+  "policy":{"no_unverified_provider_ids":true,"no_synthetic_player_game_rows":true,
+    "raw_payloads_immutable":true,"capture_publication_and_ingestion_timestamps":true,"licensing_review_required":true},
+  "sources":[]
+}
