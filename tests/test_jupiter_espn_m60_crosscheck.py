@@ -150,9 +150,9 @@ class ESPNTeamStealsCrosscheckTests(unittest.TestCase):
             {"game_id": "g1", "team_id": "2", "person_id": "p3", "minutes": "15:00", "comment": "", "steals": 1},
         ]
         self.espn_players = [
-            {"season": 2025, "game_id": "e1", "team_id": "101", "athlete_id": "a1", "minutes": 10.0, "did_not_play": false, "steals": 2},
-            {"season": 2025, "game_id": "e1", "team_id": "101", "athlete_id": "a2", "minutes": 20.0, "did_not_play": false, "steals": 3},
-            {"season": 2025, "game_id": "e1", "team_id": "202", "athlete_id": "a3", "minutes": 15.0, "did_not_play": false, "steals": 1},
+            {"season": 2025, "game_id": "e1", "team_id": "101", "athlete_id": "a1", "minutes": 10.0, "did_not_play": False, "steals": 2},
+            {"season": 2025, "game_id": "e1", "team_id": "101", "athlete_id": "a2", "minutes": 20.0, "did_not_play": False, "steals": 3},
+            {"season": 2025, "game_id": "e1", "team_id": "202", "athlete_id": "a3", "minutes": 15.0, "did_not_play": False, "steals": 1},
         ]
         self.nba_teams = [
             {"game_id": "g1", "team_id": "1", "steals": 5},
