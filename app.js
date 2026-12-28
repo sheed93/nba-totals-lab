@@ -90,7 +90,7 @@ function renderErrorChart(recent){
  const note=document.getElementById('slErrorChartNote');if(note)note.textContent=items.length?items.length+' matchs réglés · erreur absolue en points.':'Aucun règlement prospectif disponible : aucune erreur calculée artificiellement.';
 }
 async function loadPredictionEvents(){
- try{const r=await fetch('data/predictions_ledger.jsonl?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);const raw=await r.text();return raw.split(/\\r?\\n/).filter(Boolean).map(line=>{try{return JSON.parse(line)}catch{return null}}).filter(Boolean)}catch(err){console.warn('Prediction ledger chart unavailable',err);return []}
+ try{const r=await fetch('data/predictions_ledger.jsonl?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);const raw=await r.text();return raw.split(/\r?\n/).filter(Boolean).map(line=>{try{return JSON.parse(line)}catch{return null}}).filter(Boolean)}catch(err){console.warn('Prediction ledger chart unavailable',err);return []}
 }
 async function refreshStatistics(){
  const set=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value};
@@ -112,7 +112,9 @@ async function refreshStatistics(){
   set('slBrier',cell(audit.brier_score));
   statisticsDiagnostics=audit.diagnostics||{};renderDiagnostics();
   set('statsUpdated',audit.generated_at?'RAPPORT '+new Date(audit.generated_at).toLocaleString('fr-CH',{timeZone:'Europe/Zurich'}):'RAPPORT DISPONIBLE');
-  const comparisons=walk.common_cohort?.comparisons||walk.comparisons||{};\n  renderWalkChart(walk.common_cohort?.comparisons||walk.comparisons||{});\n  renderSlateChart(ledgerEvents);
+  const comparisons=walk.common_cohort?.comparisons||walk.comparisons||{};
+  renderWalkChart(walk.common_cohort?.comparisons||walk.comparisons||{});
+  renderSlateChart(ledgerEvents);
   const rows=Object.entries(comparisons).map(([name,x])=>({name,sample:x.sample_size,mae:x.mae,rmse:x.rmse,bias:x.mean_bias})).sort((x,y)=>(x.mae??Infinity)-(y.mae??Infinity));
   const wb=document.getElementById('slWalkRows');
   if(wb)wb.innerHTML=rows.length?rows.map(x=>'<tr><td>'+esc(x.name.replaceAll('_',' '))+'</td><td>'+cell(x.sample)+'</td><td>'+cell(x.mae)+'</td><td>'+cell(x.rmse)+'</td><td>'+cell(x.bias)+'</td></tr>').join(''):'<tr><td colspan="5">Aucune comparaison historique disponible.</td></tr>';
