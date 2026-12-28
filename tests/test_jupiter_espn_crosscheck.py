@@ -193,6 +193,7 @@ class ESPNMinuteCrosscheckTests(unittest.TestCase):
         self.assertEqual(
             result["status_counts"],
             {"TEAM_STEALS_AND_PLAYER_SUMS_RECONCILED": 2},
+            msg=str(result["comparisons"]),
         )
 
     def test_team_steals_disagreement_is_not_resolved_automatically(self):
