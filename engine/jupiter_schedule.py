@@ -43,9 +43,10 @@ def point_in_time_schedule(records: Iterable[Mapping[str,Any]], *, as_of_utc: st
         game=_time(row["game_date_utc"],"game_date_utc")
         ingested=_time(row["ingested_at_utc"],"ingested_at_utc")
         published=_time(row.get("source_published_at") or row.get("source_updated_at") or row["ingested_at_utc"],"source_published_at")
-        if ingested>cutoff or published>cutoff: continue
+        updated=_time(row.get("source_updated_at") or row.get("source_published_at") or row["ingested_at_utc"],"source_updated_at")
+        if ingested>cutoff or published>cutoff or updated>cutoff: continue
         key=(row["source_provider"],row["game_id"])
-        rank=(published,ingested,str(row["source_record_id"]))
+        rank=(updated,published,ingested,str(row["source_record_id"]))
         if key not in latest or rank>latest[key][0]: latest[key]=(rank,row)
     return [item[1] for item in sorted(latest.values(),key=lambda item:(str(item[1]["game_date_utc"]),str(item[1]["game_id"])))]
 
@@ -53,7 +54,8 @@ def schedule_coverage(records: Iterable[Mapping[str,Any]], score_observations: I
                       *, as_of_utc: str, provider: str, season_id: str | None=None) -> dict[str,Any]:
     cutoff=_time(as_of_utc,"as_of_utc")
     schedule=point_in_time_schedule(records,as_of_utc=as_of_utc,provider=provider,season_id=season_id)
-    expected={r["game_id"]:r for r in schedule if r["status"]!="CANCELLED" and _time(r["game_date_utc"],"game_date_utc")<=cutoff}
+    due=[r for r in schedule if _time(r["game_date_utc"],"game_date_utc")<=cutoff]
+    expected={r["game_id"]:r for r in due if r["status"] not in {"CANCELLED","POSTPONED"}}
     observed={}
     for raw in score_observations:
         game_id=str(raw.get("game_id") or "")
@@ -69,7 +71,7 @@ def schedule_coverage(records: Iterable[Mapping[str,Any]], score_observations: I
     missing=set(expected)-set(observed)
     return {"as_of_utc":cutoff.isoformat(),"schedule_provider":provider,
         "season_id":season_id,"expected_games":len(expected),
-        "cancelled_games_excluded":sum(1 for r in schedule if r["status"]=="CANCELLED"),
+        "cancelled_games_excluded":sum(1 for r in due if r["status"]=="CANCELLED"),\n        "postponed_games_excluded":sum(1 for r in due if r["status"]=="POSTPONED"),
         "covered_games_with_two_team_scores":len(covered),
         "partial_score_games":len(partial),"missing_score_games":len(missing),
         "coverage_rate":(len(covered)/len(expected)) if expected else None,
