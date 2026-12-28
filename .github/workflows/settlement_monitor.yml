@@ -1,0 +1,44 @@
+name: NEPTUNE — Frequent ESPN Settlement Monitor
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: neptune-quant-ledger
+  cancel-in-progress: false
+
+jobs:
+  reconcile-results:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run quantitative unit tests
+        run: python -m unittest discover -s tests -v
+      - name: Reconcile completed games against pregame ledger
+        run: python engine/settlement_monitor.py
+      - name: Validate refreshed calibration report
+        run: |
+          python -m json.tool data/backtest_report.json > /dev/null
+          python -c "import json; [json.loads(x) for x in open('data/predictions_ledger.jsonl') if x.strip()]"
+      - name: Commit settlement and calibration updates
+        if: github.ref == 'refs/heads/main'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/
+          if git diff --cached --quiet; then
+            echo "No new settlements to publish."
+          else
+            git commit -m "chore: reconcile NBA results and calibration"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
