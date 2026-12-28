@@ -3,8 +3,7 @@ from engine.jupiter_periods import build_game_scorecards, validate_team_game_sco
 
 def score(team,home,final):
     return {"game_id":"g1","team_id":team,"opponent_team_id":"away" if home else "home",
-      "is_home":home,"game_date_utc":"2026-12-01T00:00:00Z","period_points":[{"period_number":1,"points":25},{"period_number":2,"points":27},
-      {"period_number":3,"points":28},{"period_number":4,"points":30}],"final_points":final,
+      "is_home":home,"game_date_utc":"2026-12-01T00:00:00Z","period_points":([25,27,28,30] if final==110 else [22,24,26,28]),"final_points":final,
       "source_provider":"test","source_record_id":team,"ingested_at_utc":"2026-12-01T00:00:00Z",
       "raw_payload_hash":"a"*64}
 
@@ -13,8 +12,8 @@ class JupiterPeriodTests(unittest.TestCase):
         game=build_game_scorecards([score("home",True,110),score("away",False,100)])["games"][0]
         self.assertEqual(game["combined_final_points"],210)
         self.assertEqual(game["home_minus_away_margin"],10)
-        self.assertEqual(game["combined_first_half_points"],104)
-        self.assertEqual(game["combined_second_half_points"],116)
+        self.assertEqual(game["combined_first_half_points"],98)
+        self.assertEqual(game["combined_second_half_points"],112)
     def test_missing_period_does_not_invent_half(self):
         r=score("home",True,110); r["period_points"]=r["period_points"][:1]
         game=build_game_scorecards([r,score("away",False,100)])["games"][0]
