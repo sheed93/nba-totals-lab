@@ -10,6 +10,7 @@ from typing import Any, Iterable, Mapping
 import hashlib, json
 
 from engine.jupiter_schedule import validate_schedule_observation
+from engine.team_identity import resolve_team_id_as_of
 
 STATUSES={"SCHEDULED","IN_PROGRESS","FINAL","POSTPONED","CANCELLED"}
 
@@ -60,6 +61,7 @@ def validate_schedule_adapter_profile(profile: Mapping[str,Any]) -> dict[str,Any
     return out
 
 def normalize_schedule_records(records: Iterable[Mapping[str,Any]], *, profile: Mapping[str,Any],
+                               team_identity_registry: Mapping[str,Any],
                                ingested_at_utc: str, raw_payload_hash: str) -> dict[str,Any]:
     """Normalize records only through explicit profile paths and value maps."""
     profile=validate_schedule_adapter_profile(profile)
@@ -89,9 +91,24 @@ def normalize_schedule_records(records: Iterable[Mapping[str,Any]], *, profile: 
         if status not in STATUSES:
             quarantined.append({"row_index":index,"reason":"UNMAPPED_PROVIDER_STATUS","provider_status":status_key})
             continue
+        event_date=game_date[:10]
+        try:
+            home_id=resolve_team_id_as_of(team_identity_registry,provider=provider,
+                external_id=str(raw["home_team_id"]),effective_date=event_date)
+            away_id=resolve_team_id_as_of(team_identity_registry,provider=provider,
+                external_id=str(raw["away_team_id"]),effective_date=event_date)
+        except ValueError as exc:
+            quarantined.append({"row_index":index,"reason":"TEAM_CROSSWALK_ERROR","detail":str(exc)})
+            continue
+        if not home_id or not away_id:
+            quarantined.append({"row_index":index,"reason":"UNRESOLVED_TEAM_CROSSWALK",
+                "home_provider_team_id":str(raw["home_team_id"]),"away_provider_team_id":str(raw["away_team_id"]),
+                "home_resolved":bool(home_id),"away_resolved":bool(away_id)})
+            continue
         row={"game_id":str(raw["game_id"]),"season_id":str(raw["season_id"]),
             "competition":str(raw["competition"]),"game_date_utc":game_date,
-            "home_team_id":str(raw["home_team_id"]),"away_team_id":str(raw["away_team_id"]),
+            "home_team_id":home_id,"away_team_id":away_id,
+            "source_home_team_id":str(raw["home_team_id"]),"source_away_team_id":str(raw["away_team_id"]),
             "status":status,"source_provider":provider,"source_record_id":str(raw["source_record_id"]),
             "source_published_at":published,"source_updated_at":updated,
             "ingested_at_utc":ingested,"raw_payload_hash":raw_payload_hash.lower(),
