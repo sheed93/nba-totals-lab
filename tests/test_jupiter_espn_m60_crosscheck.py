@@ -42,6 +42,7 @@ class ESPNMinuteCrosscheckTests(unittest.TestCase):
             "schedule_crosswalk": self.schedule,
             "player_crosswalk": self.players,
             "team_crosswalk": self.teams,
+            "nba_schedule_rows": self.nba_schedule,
             "season": 2025,
         }
         args.update(overrides)
@@ -166,6 +167,9 @@ class ESPNTeamStealsCrosscheckTests(unittest.TestCase):
             "season": 2025, "nba_game_id": "g1", "espn_game_id": "e1",
             "match_method": "EXACT", "match_confidence": 1.0,
         }]
+        self.nba_schedule = [{
+            "game_id": "g1", "home_team_id": "1", "away_team_id": "2",
+        }]
         self.teams = [
             {"season": 2025, "nba_team_id": "1", "espn_team_id": "101",
              "match_method": "EXACT", "match_confidence": 1.0},
@@ -203,6 +207,18 @@ class ESPNTeamStealsCrosscheckTests(unittest.TestCase):
         self.assertIsNone(first["nba_player_sum_steals"])
         self.assertEqual(first["nba_player_rows_missing_steals"], 1)
         self.assertEqual(first["status"], "PLAYER_STEALS_SUM_INCOMPLETE")
+
+    def test_missing_team_box_row_is_found_using_schedule_expected_pair(self):
+        result = self.audit(nba_team_rows=[self.nba_teams[0]])
+        away = next(row for row in result["comparisons"] if row["nba_team_id"] == "2")
+        self.assertEqual(away["status"], "TEAM_BOX_MISSING_OR_DUPLICATED")
+        self.assertEqual(away["nba_team_box_row_count"], 0)
+        self.assertEqual(result["expected_pairing_basis"], "NBA_STATS_SCHEDULE_HOME_AWAY_IDS")
+
+    def test_missing_schedule_row_is_counted_not_dropped(self):
+        result = self.audit(nba_schedule_rows=[])
+        self.assertEqual(result["games_missing_schedule_team_pairing"], ["g1"])
+        self.assertEqual(result["status_counts"]["M60_GAME_MISSING_SCHEDULE_TEAM_PAIRING"], 1)
 
     def test_team_boxscore_duplicate_rows_are_not_collapsed(self):
         result = self.audit(nba_team_rows=self.nba_teams + [dict(self.nba_teams[0])])
