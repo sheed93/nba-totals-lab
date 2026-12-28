@@ -176,3 +176,18 @@ The comparison is exact-ID only. The NBA schedule/game and player/team crosswalk
 The first target is every NBA Stats M:60 row in the 2024-25 regular season, with a separate count for the original 2024-10-22 to 2024-11-30 pilot window. The report also compares points, rebounds, assists, steals, blocks, 3PM and 3PA. A candidate minute rounding match is evidence for review only; it does not rewrite the NBA Stats value or select a winning source.
 
 The CI runner archives the four exact ESPN raw assets into the same SQLite archive as the NBA Stats pilot. In CI that archive is ephemeral. The JSON report and source manifest are published as workflow artifacts; a persistent local archive requires running the documented scripts locally.
+
+
+## Team-level steals reconciliation — completed 2026-12-28
+
+For all 50 game-team pairs containing an M:60 player row, JUPITER compared NBA Stats team boxscores and ESPN team boxscores, and independently summed player steals within each provider.
+
+- 49/50 affected team-game pairs reconcile: NBA team steals = ESPN team steals, and each provider's player sum equals its own team boxscore.
+- One conflict remains for NBA game 0022400802 / team 1610612759 (ESPN game 401705368 / team 24):
+  - NBA Stats team box: 12 steals; NBA player sum: 12.
+  - ESPN team box: 11 steals; ESPN player sum: 11.
+  - The player-level difference is NBA Stats 2 vs ESPN 1 for player 1630572 / ESPN athlete 4278580.
+
+Both providers are internally consistent for this game, but disagree with each other by one team steal. JUPITER therefore does not choose a winner. The conflict is now isolated to a specific player, game and field and is ready for event-level play-by-play review.
+
+CI: https://github.com/sheed93/nba-totals-lab/actions/runs/52349486336
