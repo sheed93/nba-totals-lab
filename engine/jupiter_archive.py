@@ -13,6 +13,15 @@ from engine.historical_store import validate_player_game_fact, coverage_report
 from engine.jupiter_memory import validate_timeline_event, build_memory_snapshot
 from engine.jupiter_periods import validate_team_game_score, build_game_scorecards, point_in_time_team_game_scores
 
+def _parse_archive_time(value: Any):
+    from datetime import datetime, timezone
+    if not isinstance(value,str) or not value: return None
+    try:
+        parsed=datetime.fromisoformat(value.replace("Z","+00:00"))
+    except ValueError:
+        return None
+    return parsed if parsed.tzinfo else parsed.replace(tzinfo=timezone.utc)
+
 def _json(value: Any) -> str:
     return json.dumps(value,sort_keys=True,separators=(",",":"),ensure_ascii=False,default=str)
 
@@ -173,6 +182,86 @@ class JupiterArchive:
             "expected_game_denominator":None,
             "league_completeness":"NOT_ESTABLISHED_NO_VERIFIED_SCHEDULE_DENOMINATOR",
             "status":"EMPTY" if not snapshot["facts"] and not eligible_scores else "SCOPED_COVERAGE_AUDIT"}
+
+    def source_coverage_report(self, *, as_of_utc: str) -> dict[str,Any]:
+        """Report observed provider/resource coverage without inventing expected totals."""
+        from datetime import datetime, timezone
+        try:
+            cutoff=datetime.fromisoformat(as_of_utc.replace("Z","+00:00"))
+        except (AttributeError,ValueError):
+            raise ValueError("invalid_as_of_utc")
+        if cutoff.tzinfo is None:
+            raise ValueError("timezone_required:as_of_utc")
+        cutoff_text=cutoff.isoformat()
+        with self._connect() as db:
+            batches=[dict(r) for r in db.execute(
+                "SELECT batch_id,provider,resource,fetched_at_utc,manifest_json FROM ingestion_batches ORDER BY provider,resource,batch_id")]
+            facts=[json.loads(r["fact_json"]) for r in db.execute(
+                "SELECT fact_json FROM player_game_facts")]
+            scores=[json.loads(r["score_json"]) for r in db.execute(
+                "SELECT score_json FROM team_game_scores")]
+            quarantines=[dict(r) for r in db.execute(
+                "SELECT q.batch_id,q.reason FROM quarantined_rows q")]
+        eligible_batches=[]
+        eligible_ids=set()
+        for batch in batches:
+            fetched=_parse_archive_time(batch["fetched_at_utc"])
+            if fetched is None or fetched>cutoff: continue
+            manifest=json.loads(batch["manifest_json"])
+            eligible_batches.append((batch,manifest)); eligible_ids.add(batch["batch_id"])
+        groups={}
+        for batch,manifest in eligible_batches:
+            key=(batch["provider"],batch["resource"])
+            item=groups.setdefault(key,{"provider":key[0],"resource":key[1],
+                "batch_count":0,"manifest_record_count":0,"accepted_player_game_facts":0,
+                "team_game_score_observations":0,"quarantined_rows":0,
+                "first_fetch_at_utc":None,"last_fetch_at_utc":None,
+                "first_game_date_utc":None,"last_game_date_utc":None,
+                "batch_statuses":{}})
+            item["batch_count"]+=1
+            item["manifest_record_count"]+=int(manifest.get("record_count",0))
+            item["batch_statuses"][manifest.get("status","UNKNOWN")]=item["batch_statuses"].get(manifest.get("status","UNKNOWN"),0)+1
+            fetched=batch["fetched_at_utc"]
+            item["first_fetch_at_utc"]=min(filter(None,[item["first_fetch_at_utc"],fetched]),default=fetched)
+            item["last_fetch_at_utc"]=max(filter(None,[item["last_fetch_at_utc"],fetched]),default=fetched)
+        batch_to_group={b["batch_id"]:(b["provider"],b["resource"]) for b,m in eligible_batches}
+        def add_game_date(item,value):
+            parsed=_parse_archive_time(value)
+            if parsed is None or parsed>cutoff: return
+            iso=parsed.isoformat()
+            item["first_game_date_utc"]=min(filter(None,[item["first_game_date_utc"],iso]),default=iso)
+            item["last_game_date_utc"]=max(filter(None,[item["last_game_date_utc"],iso]),default=iso)
+        for fact in facts:
+            batch_id=str(fact.get("batch_id") or "")
+            if batch_id not in batch_to_group: continue
+            ingested=_parse_archive_time(fact.get("ingested_at_utc"))
+            published=_parse_archive_time(fact.get("source_published_at") or fact.get("source_updated_at") or fact.get("ingested_at_utc"))
+            game_at=_parse_archive_time(fact.get("game_date_utc"))
+            if not ingested or not published or not game_at or max(ingested,published,game_at)>cutoff: continue
+            item=groups[batch_to_group[batch_id]]
+            item["accepted_player_game_facts"]+=1
+            add_game_date(item,fact.get("game_date_utc"))
+        for score in scores:
+            batch_id=str(score.get("batch_id") or "")
+            if batch_id not in batch_to_group: continue
+            ingested=_parse_archive_time(score.get("ingested_at_utc"))
+            published=_parse_archive_time(score.get("source_published_at") or score.get("source_updated_at") or score.get("ingested_at_utc"))
+            game_at=_parse_archive_time(score.get("game_date_utc"))
+            if not ingested or not published or not game_at or max(ingested,published,game_at)>cutoff: continue
+            item=groups[batch_to_group[batch_id]]
+            item["team_game_score_observations"]+=1
+            add_game_date(item,score.get("game_date_utc"))
+        for row in quarantines:
+            batch_id=str(row.get("batch_id") or "")
+            if batch_id in batch_to_group:
+                groups[batch_to_group[batch_id]]["quarantined_rows"]+=1
+        reports=sorted(groups.values(),key=lambda x:(x["provider"],x["resource"]))
+        return {"as_of_utc":cutoff.isoformat(),"provider_resources":reports,
+            "provider_count":len({x["provider"] for x in reports}),
+            "resource_count":len(reports),
+            "expected_game_denominator":None,
+            "completeness":"NOT_ESTABLISHED_WITHOUT_VERIFIED_SCHEDULE_DENOMINATOR",
+            "policy":"OBSERVED_COVERAGE_ONLY_NO_INFERRED_COMPLETENESS"}
 
     def audit(self) -> dict[str,Any]:
         with self._connect() as db:
