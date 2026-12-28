@@ -1,7 +1,8 @@
-"""Download the pinned public SportsDataverse 2024-25 pilot assets.
+"""Download reviewed public SportsDataverse 2024-25 pilot assets.
 
-No API key, scraping, or third-party package is required. The Git blob SHA-1
-pins each source file; a separate SHA-256 is recorded for JUPITER provenance.
+No API key, scraping, or third-party package is required. The schedule master
+is pinned by Git blob SHA-1. Release assets are identified by official tag and
+their exact SHA-256/Git blob SHA-1 are captured at retrieval.
 """
 from __future__ import annotations
 
@@ -69,6 +70,10 @@ def download_asset(asset: dict, output_dir: Path, *, force: bool = False,
             "path": str(destination.resolve()),
             "byte_count": len(payload),
             "git_blob_sha1": actual_git_sha,
+            "repository_blob_sha1_matches": (
+                actual_git_sha == asset["repository_blob_sha1_reference"]
+                if asset.get("repository_blob_sha1_reference") else None
+            ),
             "sha256": actual_sha256,
             "download_status": "ALREADY_PRESENT_VERIFIED",
             "downloaded_at_utc": previous.get("downloaded_at_utc"),
@@ -101,13 +106,17 @@ def download_asset(asset: dict, output_dir: Path, *, force: bool = False,
     temporary.replace(destination)
     return {
         **asset,
-        "path": str(destination.relative_to(ROOT)),
+        "path": str(destination.resolve()),
         "final_url": final_url,
         "etag": etag,
         "last_modified": last_modified,
         "content_length_header": content_length,
         "byte_count": len(payload),
         "git_blob_sha1": actual_git_sha,
+        "repository_blob_sha1_matches": (
+            actual_git_sha == asset["repository_blob_sha1_reference"]
+            if asset.get("repository_blob_sha1_reference") else None
+        ),
         "sha256": hashlib.sha256(payload).hexdigest(),
         "downloaded_at_utc": datetime.now(timezone.utc).isoformat(),
         "download_status": "DOWNLOADED_AND_HASH_VERIFIED",
@@ -117,7 +126,7 @@ def download_asset(asset: dict, output_dir: Path, *, force: bool = False,
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output-dir", type=Path, default=OUTPUT)
-    parser.add_argument("--force", action="store_true", help="replace existing files only after verifying the pinned source hash")
+    parser.add_argument("--force", action="store_true", help="redownload assets; pinned schedule hash and Parquet format are still enforced")
     args = parser.parse_args()
 
     old_manifest_path = args.output_dir / "download_manifest.json"
