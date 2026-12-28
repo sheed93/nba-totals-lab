@@ -16,6 +16,7 @@ def ingest_player_game_batch(
     rows: Sequence[Mapping[str, Any]], field_map: Mapping[str, Any],
     player_registry: Mapping[str, Any], team_registry: Mapping[str, Any],
     archive: Any | None=None, timeline_events: Sequence[Mapping[str,Any]]=(),
+    team_game_scores: Sequence[Mapping[str,Any]]=(),
 ) -> dict[str, Any]:
     checked = validate_ingestion_manifest(manifest)
     if not isinstance(raw_payload_bytes, bytes):
@@ -38,13 +39,14 @@ def ingest_player_game_batch(
     archive_receipt = None
     if archive is not None:
         archive_receipt = archive.ingest_batch(manifest=checked, raw_payload=raw_payload_bytes,
-            facts=deduped["facts"], events=timeline_events, source_record_count=len(rows))
+            facts=deduped["facts"], events=timeline_events, team_game_scores=team_game_scores,
+            quarantine_rows=parsed["rejected_rows"]+deduped["rejected"], source_record_count=len(rows))
     return {
         "batch_id": checked["batch_id"],
         "ingestion_status": "ACCEPTED" if not parsed["rejected_rows"] and not deduped["conflicts"] else "REVIEW_REQUIRED",
         "facts": deduped["facts"],
         "accepted_rows": parsed["accepted_rows"],
-        "quarantined_rows": parsed["rejected_rows"],
+        "quarantined_rows": parsed["rejected_rows"]+deduped["rejected"],
         "duplicate_conflicts": deduped["conflicts"],
         "coverage_audit": audit,
         "archive_receipt": archive_receipt,
