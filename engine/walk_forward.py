@@ -59,6 +59,7 @@ def evaluate_archive(archive):
     """For each target, use only strictly earlier games to build every feature."""
     histories = {code: [] for code in ALIASES}
     output = {(window, method): [] for window in WINDOWS for method in METHODS}
+    common_output = {(window, method): [] for window in WINDOWS for method in METHODS}
     ordered = sorted(archive.get("games", {}).values(),
                      key=lambda x: x["event"].get("date") or "")
     for item in ordered:
@@ -86,11 +87,16 @@ def evaluate_archive(archive):
                 away_eff = adjusted_efficiency(a["ortg"], h["drtg"], league, method)
                 if home_eff is None or away_eff is None:
                     continue
-                output[(window, method)].append({
+                prediction = {
                     "game_id": str(event["id"]), "date": event["date"],
                     "home": home, "away": away, "actual_total": actual,
                     "projected_total": pace * (home_eff + away_eff) / 100
-                })
+                }
+                output[(window, method)].append(prediction)
+                # Fair model selection: score every window/method on the same
+                # targets, each of which has at least the maximum 15-game history.
+                if len(prior_h) >= max(WINDOWS) and len(prior_a) >= max(WINDOWS):
+                    common_output[(window, method)].append(prediction)
         # Target game is added only after all its predictions are computed.
         for code in (home, away):
             row = _team_row(event, stats, code)
@@ -104,8 +110,20 @@ def evaluate_archive(archive):
             "first_target": rows[0]["date"] if rows else None,
             "last_target": rows[-1]["date"] if rows else None
         }
+    common_comparisons = {}
+    for (window, method), rows in common_output.items():
+        metrics = forecast_metrics(rows)
+        common_comparisons[f"last_{window}_{method}"] = {
+            **metrics, "window": window, "adjustment": method,
+            "first_target": rows[0]["date"] if rows else None,
+            "last_target": rows[-1]["date"] if rows else None
+        }
+    common_sizes = {v["sample_size"] for v in common_comparisons.values()}
+    common_dates = { (v["first_target"], v["last_target"]) for v in common_comparisons.values() }
+    common_is_comparable = len(common_sizes) <= 1 and len(common_dates) <= 1
     ranked = sorted(
-        (v for v in comparisons.values() if v["sample_size"] >= 20 and v["mae"] is not None),
+        (v for v in common_comparisons.values()
+         if common_is_comparable and v["sample_size"] >= 20 and v["mae"] is not None),
         key=lambda v: v["mae"]
     )
     return {
@@ -114,6 +132,14 @@ def evaluate_archive(archive):
         "methodology": "Walk-forward: each game is forecast using only strictly earlier completed games; at least the full selected window of prior games per team (5, 10 or 15). Pace and efficiency use exactly that rolling window. League ORtg is calculated from prior observations only.",
         "windows": list(WINDOWS), "minimum_prior_games_per_team": "equal_to_each_tested_window", "adjustments": list(METHODS),
         "games_archived": len(ordered), "comparisons": comparisons,
+        "common_cohort": {
+            "definition": "All nine window/adjustment combinations are evaluated on the same targets, each with at least 15 prior games per team.",
+            "sample_size": next(iter(common_sizes)) if len(common_sizes) == 1 else 0,
+            "first_target": next(iter(common_dates))[0] if len(common_dates) == 1 else None,
+            "last_target": next(iter(common_dates))[1] if len(common_dates) == 1 else None,
+            "comparable": common_is_comparable,
+            "comparisons": common_comparisons
+        },
         "best_by_mae": ranked[0] if ranked else None,
         "limitations": [
             "No historical Polymarket lines or prices are reconstructed; ROI, win rate and CLV are not evaluated.",
