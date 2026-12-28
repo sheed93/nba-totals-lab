@@ -223,7 +223,7 @@
     }
   },
   "pbp_conflict_probe": {
-    "status": "PBP_SCHEMA_PROBE_PENDING_AFTER_REBUILT_SCHEDULE_PIN",
+    "status": "NBA_PERSON_ID_DETECTION_FIXED_CI_RERUN_PENDING",
     "target": {
       "nba_game_id": "0022400802",
       "nba_player_id": "1630572",
@@ -242,6 +242,21 @@
       }
     },
     "purpose": "Inspect actual source event schemas and target-game events before defining any steal-event attribution logic.",
-    "policy": "Raw-only probe; no normalization, no inferred player credit, no source winner."
+    "policy": "Raw-only probe; no normalization, no inferred player credit, no source winner.",
+    "initial_probe": {
+      "nba_stats": {
+        "total_rows": 689823,
+        "target_game_rows": 501,
+        "steal_text_rows": 20,
+        "player_id_field_detection": "person_id_not_in_initial_candidate_set"
+      },
+      "espn": {
+        "total_rows": 624997,
+        "target_game_rows": 476,
+        "target_athlete_event_rows": 37,
+        "steal_text_rows": 19
+      },
+      "note": "PBP event counts differ by provider; do not treat event row counts as a scoring or steals disagreement. Next probe prints player and steal event samples."
+    }
   }
 }
