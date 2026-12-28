@@ -41,7 +41,7 @@ def _minutes_seconds(value: Any) -> int | None:
             mins, secs = int(parts[0]), int(parts[1])
         except ValueError:
             return None
-        if mins < 0 or not 0 <= secs < 60:
+        if mins < 0 or not 0 <= secs <= 60:
             return None
         return mins * 60 + secs
     iso_duration = re.fullmatch(r"PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+(?:\.\d+)?)S)?", raw.upper())
@@ -86,8 +86,12 @@ def audit_sportsdataverse_player_boxscores(rows: Iterable[Mapping[str, Any]]) ->
     audit = _common_audit(records, PLAYER_REQUIRED,
                           ("game_id", "person_id", "season", "season_type_id"))
     dnp = []
+    dnd = []
+    nwt = []
+    inactive = []
     zero_minute_without_status = []
     invalid_minutes = []
+    rounding_overflow = []
     minute_formats = Counter()
     comment_counts = Counter()
     for index, row in enumerate(records):
@@ -100,7 +104,12 @@ def audit_sportsdataverse_player_boxscores(rows: Iterable[Mapping[str, Any]]) ->
         if _blank(raw_minutes):
             minute_formats["BLANK"] += 1
         elif ":" in str(raw_minutes):
-            minute_formats["MM_SS"] += 1
+            parts = str(raw_minutes).split(":")
+            if len(parts) == 2 and parts[1].strip() == "60":
+                minute_formats["MM_SS_ROUNDING_OVERFLOW"] += 1
+                rounding_overflow.append(index)
+            else:
+                minute_formats["MM_SS"] += 1
         elif str(raw_minutes).strip().upper().startswith("PT"):
             minute_formats["ISO_8601_DURATION"] += 1
         else:
@@ -109,8 +118,15 @@ def audit_sportsdataverse_player_boxscores(rows: Iterable[Mapping[str, Any]]) ->
                 minute_formats["NUMERIC"] += 1
             except (TypeError, ValueError):
                 minute_formats["UNRECOGNIZED"] += 1
-        if comment.startswith(("DNP", "DND")) or comment in {"INACTIVE", "NOT WITH TEAM"}:
+
+        if comment.startswith("DNP"):
             dnp.append(index)
+        elif comment.startswith("DND"):
+            dnd.append(index)
+        elif comment.startswith("NWT") or comment == "NOT WITH TEAM":
+            nwt.append(index)
+        elif comment == "INACTIVE":
+            inactive.append(index)
         elif _blank(raw_minutes) or minutes == 0:
             zero_minute_without_status.append(index)
         elif minutes is None:
@@ -123,11 +139,19 @@ def audit_sportsdataverse_player_boxscores(rows: Iterable[Mapping[str, Any]]) ->
 
     audit.update({
         "explicit_dnp_row_count": len(dnp),
-        "explicit_dnp_sample": sample_rows(dnp),
+        "explicit_dnp_samples": sample_rows(dnp),
+        "explicit_dnd_row_count": len(dnd),
+        "explicit_dnd_samples": sample_rows(dnd),
+        "explicit_nwt_row_count": len(nwt),
+        "explicit_nwt_samples": sample_rows(nwt),
+        "explicit_inactive_row_count": len(inactive),
+        "explicit_nonparticipation_row_count": len(dnp) + len(dnd) + len(nwt) + len(inactive),
         "blank_minutes_without_explicit_status_count": len(zero_minute_without_status),
         "blank_minutes_without_explicit_status_samples": sample_rows(zero_minute_without_status),
         "invalid_minutes_count": len(invalid_minutes),
         "invalid_minutes_samples": sample_rows(invalid_minutes),
+        "minutes_rounding_overflow_count": len(rounding_overflow),
+        "minutes_rounding_overflow_samples": sample_rows(rounding_overflow),
         "minutes_format_counts": dict(sorted(minute_formats.items())),
         "most_common_comment_values": comment_counts.most_common(20),
         "normalization_performed": False,
@@ -135,7 +159,7 @@ def audit_sportsdataverse_player_boxscores(rows: Iterable[Mapping[str, Any]]) ->
     })
     if audit["missing_required_columns"] or audit["rows_missing_key_fields"] or invalid_minutes or audit["duplicate_keys"]:
         audit["status"] = "QUARANTINE_OR_REVIEW_REQUIRED"
-    elif zero_minute_without_status:
+    elif zero_minute_without_status or rounding_overflow:
         audit["status"] = "PARTIAL_SEMANTIC_REVIEW_REQUIRED"
     else:
         audit["status"] = "RAW_SCHEMA_AUDIT_PASSED"
