@@ -1,0 +1,104 @@
+import unittest
+
+from engine.jupiter_espn_crosscheck import audit_m60_minute_crosscheck
+
+
+class ESPNMinuteCrosscheckTests(unittest.TestCase):
+    def setUp(self):
+        self.nba = [{
+            "game_id": "0022400001",
+            "person_id": "123",
+            "team_id": "1610612747",
+            "minutes": "13:60",
+            "points": 18,
+            "rebounds_total": 5,
+            "assists": 4,
+            "steals": 1,
+            "blocks": 0,
+            "three_pointers_made": 2,
+            "three_pointers_attempted": 5,
+        }]
+        self.schedule = [{
+            "season": 2025,
+            "nba_game_id": "0022400001",
+            "espn_game_id": "401000001",
+            "match_method": "EXACT_CROSSWALK",
+            "match_confidence": 1.0,
+        }]
+        self.players = [{
+            "season": 2025,
+            "nba_player_id": "123",
+            "espn_athlete_id": "999",
+            "match_method": "EXACT_CROSSWALK",
+            "match_confidence": 1.0,
+        }]
+        self.espn = [{
+            "season": 2025,
+            "game_id": 401000001,
+            "athlete_id": 999,
+            "minutes": 14.0,
+            "did_not_play": False,
+            "reason": "COACH'S DECISION",
+            "points": 18,
+            "rebounds": 5,
+            "assists": 4,
+            "steals": 1,
+            "blocks": 0,
+            "three_point_field_goals_made": 2,
+            "three_point_field_goals_attempted": 5,
+        }]
+
+    def test_exact_id_match_flags_rounded_up_candidate_without_rewriting(self):
+        result = audit_m60_minute_crosscheck(
+            self.nba, self.espn, self.schedule, self.players
+        )
+        row = result["comparisons"][0]
+        self.assertEqual(row["comparison_status"], "ESPN_MATCHES_ROUNDED_UP_CANDIDATE")
+        self.assertEqual(row["nba_minutes_raw"], "13:60")
+        self.assertEqual(row["espn_minutes"], 14.0)
+        self.assertTrue(row["points_match"])
+        self.assertEqual(row["schedule_crosswalk_match_confidences"], [1.0])
+        self.assertEqual(result["status"], "COMPARISON_ONLY_NO_SOURCE_WINNER_NO_NORMALIZATION")
+
+    def test_missing_crosswalk_is_not_replaced_by_name_matching(self):
+        result = audit_m60_minute_crosscheck(self.nba, self.espn, [], self.players)
+        self.assertEqual(result["comparisons"][0]["comparison_status"], "NO_GAME_CROSSWALK")
+
+    def test_ambiguous_player_crosswalk_is_held(self):
+        ambiguous = self.players + [{
+            "season": 2025,
+            "nba_player_id": "123",
+            "espn_athlete_id": "998",
+            "match_method": "ALTERNATE",
+            "match_confidence": 0.5,
+        }]
+        result = audit_m60_minute_crosscheck(
+            self.nba, self.espn, self.schedule, ambiguous
+        )
+        self.assertEqual(
+            result["comparisons"][0]["comparison_status"],
+            "AMBIGUOUS_PLAYER_CROSSWALK",
+        )
+
+    def test_minutes_disagreement_is_preserved(self):
+        self.espn[0]["minutes"] = 13.5
+        result = audit_m60_minute_crosscheck(
+            self.nba, self.espn, self.schedule, self.players
+        )
+        self.assertEqual(
+            result["comparisons"][0]["comparison_status"],
+            "MINUTES_DISAGREEMENT_REQUIRES_REVIEW",
+        )
+
+    def test_duplicate_espn_player_box_rows_are_not_selected(self):
+        result = audit_m60_minute_crosscheck(
+            self.nba, self.espn + self.espn, self.schedule, self.players
+        )
+        self.assertEqual(
+            result["comparisons"][0]["comparison_status"],
+            "DUPLICATE_ESPN_PLAYER_BOX_ROWS",
+        )
+
+
+if __name__ == "__main__":
+    unittest.main()
