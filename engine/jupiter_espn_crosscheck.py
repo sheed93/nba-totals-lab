@@ -457,6 +457,7 @@ def audit_team_steals_for_m60_games(
     team_crosswalk: Iterable[Mapping[str, Any]],
     *,
     nba_schedule_rows: Iterable[Mapping[str, Any]] | None = None,
+    player_crosswalk: Iterable[Mapping[str, Any]] | None = None,
     season: int = 2025,
 ) -> dict[str, Any]:
     """Compare team steals and player-sum reconciliation for teams in M:60 games."""
@@ -469,6 +470,10 @@ def audit_team_steals_for_m60_games(
     teams = _season_rows(team_crosswalk, season)
     game_map = _mapping(schedules, "nba_game_id", "espn_game_id")
     team_map = _mapping(teams, "nba_team_id", "espn_team_id")
+    player_maps = (
+        _mapping(_season_rows(player_crosswalk, season), "espn_athlete_id", "nba_player_id")
+        if player_crosswalk is not None else {}
+    )
 
     m60_game_ids = {
         _key(row.get("game_id")) for row in m60 if _key(row.get("game_id"))
@@ -542,6 +547,63 @@ def audit_team_steals_for_m60_games(
                     espn_players, "game_id", "team_id", "athlete_id", espn_game_id, espn_team_id, "steals",
                     source_kind="espn"
                 )
+                unknown_participation_crosschecks = []
+                for unknown in espn_player_sum["unknown_participation_samples"]:
+                    espn_athlete_id = _key(unknown.get("player_id"))
+                    player_mapping = player_maps.get(espn_athlete_id) if espn_athlete_id else None
+                    if player_crosswalk is None:
+                        crosscheck = {
+                            **unknown,
+                            "status": "NOT_CHECKED_NO_PLAYER_CROSSWALK",
+                        }
+                    elif player_mapping is None:
+                        crosscheck = {
+                            **unknown,
+                            "status": "NO_PLAYER_CROSSWALK",
+                        }
+                    elif "target_id" not in player_mapping:
+                        crosscheck = {
+                            **unknown,
+                            "player_crosswalk_targets": player_mapping.get("target_ids", []),
+                            "status": "AMBIGUOUS_PLAYER_CROSSWALK",
+                        }
+                    else:
+                        nba_player_id = player_mapping["target_id"]
+                        nba_candidates = [
+                            row for row in nba_players
+                            if _key(row.get("game_id")) == nba_game_id
+                            and _key(row.get("team_id")) == nba_team_id
+                            and _key(row.get("person_id")) == nba_player_id
+                        ]
+                        crosscheck = {
+                            **unknown,
+                            "nba_player_id": nba_player_id,
+                            "player_crosswalk_match_methods": player_mapping.get("match_methods", []),
+                            "player_crosswalk_match_confidences": player_mapping.get("match_confidences", []),
+                            "nba_player_game_row_count": len(nba_candidates),
+                        }
+                        if not nba_candidates:
+                            crosscheck["status"] = "NO_NBA_PLAYER_GAME_ROW"
+                        elif len(nba_candidates) > 1:
+                            crosscheck["status"] = "DUPLICATE_NBA_PLAYER_GAME_ROWS"
+                        else:
+                            nba_candidate = nba_candidates[0]
+                            nba_minutes = nba_candidate.get("minutes")
+                            nba_comment = nba_candidate.get("comment")
+                            crosscheck.update({
+                                "nba_minutes_raw": nba_minutes,
+                                "nba_comment": nba_comment,
+                                "nba_steals": nba_candidate.get("steals"),
+                            })
+                            parsed_nba_minutes = _minutes_seconds(nba_minutes)
+                            if _is_nonparticipation_comment(nba_comment) or parsed_nba_minutes == 0:
+                                crosscheck["status"] = "NBA_EXPLICIT_NONPARTICIPATION_ESPN_FLAG_FALSE"
+                            elif parsed_nba_minutes is not None and parsed_nba_minutes > 0:
+                                crosscheck["status"] = "NBA_SAYS_PLAYED_ESPN_MINUTES_MISSING"
+                            else:
+                                crosscheck["status"] = "NBA_PARTICIPATION_UNKNOWN"
+                    unknown_participation_crosschecks.append(crosscheck)
+
                 item.update({
                     "nba_team_box_steals": nba_team_steals,
                     "espn_team_box_steals": espn_team_steals,
@@ -559,6 +621,7 @@ def audit_team_steals_for_m60_games(
                     "espn_participation_conflicts": espn_player_sum["participation_conflict_count"],
                     "nba_unknown_participation_samples": nba_player_sum["unknown_participation_samples"],
                     "espn_unknown_participation_samples": espn_player_sum["unknown_participation_samples"],
+                    "espn_unknown_participation_crosschecks": unknown_participation_crosschecks,
                     "nba_player_rows_missing_steals": nba_player_sum["missing_value_count"],
                     "espn_player_rows_missing_steals": espn_player_sum["missing_value_count"],
                     "nba_player_rows_missing_ids": nba_player_sum["missing_player_id_count"],
