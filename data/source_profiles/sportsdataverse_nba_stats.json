@@ -14,9 +14,9 @@
     "upstream_rights": "NOT_GRANTED_BY_SPORTSDATAVERSE_LICENSE"
   },
   "coverage_claims_from_repository_readme": {
-    "player_boxscores": "1997-2027 as of repository documentation published 2026-12-12",
-    "team_boxscores": "1997-2027 as of repository documentation published 2026-12-12",
-    "schedules": "schedule master includes the schedule-known games; per-season coverage must be audited",
+    "player_boxscores": "1997-2027 per dataset-specific player_boxscores.md (last published 2026-12-12); top-level repository README separately claims 1994-to-current",
+    "team_boxscores": "1997-2027 per dataset-specific team_boxscores.md (last published 2026-12-12); top-level repository README separately claims 1994-to-current",
+    "schedules": "1997-to-current per repository overview; schedule master is a separate current compiled snapshot",
     "play_by_play": "1997-to-current per repository overview",
     "possessions": "1997-to-current per repository overview"
   },
@@ -105,7 +105,10 @@
     "Release assets can be replaced when a season is rebuilt; capture release tag, asset URL, update time and SHA-256 for each downloaded file.",
     "Historical source publication and correction timestamps must be inspected per resource; do not assume release timestamp equals original publication timestamp.",
     "CSV availability is resource-dependent; Parquet is also published. Local Parquet support must be verified before using a Parquet asset.",
-    "The repository player-boxscore documentation reports 1,321 games built versus 1,400 games known for season 2025, so source completeness must be measured game by game; do not assume the release is complete."
+    "The repository player-boxscore documentation reports 1,321 games built versus 1,400 games known for season 2025, so source completeness must be measured game by game; do not assume the release is complete.",
+    "Coverage discrepancy: top-level README claims player/team boxscores from 1994-current, while the dataset-specific player_boxscores.md and team_boxscores.md tables list 1997-2027. Resolve the discrepancy before any broad historical backfill.",
+    "Player/team boxscores, schedule master, play-by-play and possessions are all compiled from the stats.nba.com raw-data pipeline; these are complementary resources, not independent providers.",
+    "The schedule master is a current compiled snapshot and the historical release files do not by themselves provide complete historical as-of revisions or original publication timestamps."
   ],
   "pilot_plan": {
     "season": "2024-25",
