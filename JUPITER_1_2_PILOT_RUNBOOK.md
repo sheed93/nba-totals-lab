@@ -165,8 +165,9 @@ CI: https://github.com/sheed93/nba-totals-lab/actions/runs/52348919353
 
 ## ESPN cross-check execution
 
-The next controlled CI pass downloads only four ESPN assets for the 2024-25 ending-year season:
+The next controlled CI pass downloads five ESPN assets for the 2024-25 ending-year season:
 - ESPN player boxscores;
+- ESPN team boxscores;
 - NBA↔ESPN schedule crosswalk;
 - NBA↔ESPN player crosswalk;
 - NBA↔ESPN team crosswalk.
@@ -218,3 +219,6 @@ Steals are selected as the first team-level control because the ESPN team-box do
 The first pilot's schedule master was an older compiled snapshot. The upstream repository subsequently rebuilt it from the raw `scheduleleaguev2` store, replacing a frozen/incomplete R-era schedule family. The rebuild documents 42,291 games across 31 seasons, including previously missing 2023-24 and 2024-25 schedules and 90 omitted 2022-23 playoff/play-in games, with no duplicate game IDs.
 
 JUPITER now pins the rebuilt master to upstream commit `344a1e8391a12f2acb446c8f56f4197f8f840226` and Git blob SHA-1 `8a65d70bb02ff46643868515eff2659dbc97e1a1`. The old pin `773e70166b30a8685eb7464662b4b454ee482d6e` is retired. The 2024-25 pilot must be rerun against this corrected schedule denominator before any coverage conclusion is reused.
+
+
+The team-steals consistency audit is intentionally limited to games containing one of the identified M:60 rows. It uses the NBA Stats schedule as the expected two-team denominator, not the set of team rows that happen to be present. The runner passes the full season player and team tables into the audit; the audit narrows by exact game/team IDs. This prevents missing opponent rows from disappearing from the denominator.
