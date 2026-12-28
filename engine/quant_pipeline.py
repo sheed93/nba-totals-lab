@@ -12,7 +12,8 @@ from model_factory import probabilities as mixture_probabilities, overtime_proba
 ROOT=Path(__file__).resolve().parents[1]
 DATA=ROOT/"data"; OUT=DATA/"market_feed.json"; CACHE=DATA/"team_ratings_cache.json"; BACKTEST=DATA/"backtest_report.json"; LEDGER=DATA/"predictions_ledger.jsonl"; SNAPSHOTS=DATA/"market_snapshots.jsonl"
 ESPN="https://site.api.espn.com/apis/site/v2/sports/basketball/nba"
-GAMMA="https://gamma-api.polymarket.com/markets?active=true&closed=false&limit=500&order=volume24hr&ascending=false"
+# NBA tag (745) limits the scan to basketball markets instead of global volume leaders.
+GAMMA="https://gamma-api.polymarket.com/markets?tag_id=745&active=true&closed=false&limit=500&order=volume24hr&ascending=false"
 SEASON_START="20261001"; CACHE_HOURS=12; SIGMA=18.5
 ALIASES={"ATL":["atlanta hawks","hawks"],"BOS":["boston celtics","celtics"],"BKN":["brooklyn nets","nets"],"CHA":["charlotte hornets","hornets"],"CHI":["chicago bulls","bulls"],"CLE":["cleveland cavaliers","cavaliers"],"DAL":["dallas mavericks","mavericks"],"DEN":["denver nuggets","nuggets"],"DET":["detroit pistons","pistons"],"GSW":["golden state warriors","warriors"],"HOU":["houston rockets","rockets"],"IND":["indiana pacers","pacers"],"LAC":["la clippers","los angeles clippers","clippers"],"LAL":["los angeles lakers","lakers"],"MEM":["memphis grizzlies","grizzlies"],"MIA":["miami heat"],"MIL":["milwaukee bucks","bucks"],"MIN":["minnesota timberwolves","timberwolves"],"NOP":["new orleans pelicans","pelicans"],"NYK":["new york knicks","knicks"],"OKC":["oklahoma city thunder","thunder"],"ORL":["orlando magic"],"PHI":["philadelphia 76ers","76ers"],"PHX":["phoenix suns","suns"],"POR":["portland trail blazers","trail blazers"],"SAC":["sacramento kings","kings"],"SAS":["san antonio spurs","spurs"],"TOR":["toronto raptors","raptors"],"UTA":["utah jazz"],"WAS":["washington wizards","wizards"]}
 def get_json(url,timeout=18):
@@ -60,19 +61,36 @@ def scoreboard_season(start, end, chunk_days=1):
         raise RuntimeError("ESPN scoreboard returned no events across daily requests. " + detail)
     return events, failures
 
+ESPN_TO_NBA={"GS":"GSW","NO":"NOP","NY":"NYK","UTAH":"UTA"}
+def canonical_code(code):
+    return ESPN_TO_NBA.get(str(code or "").upper(),str(code or "").upper())
+
 def market_for(markets,home,away):
+    home_aliases=ALIASES.get(canonical_code(home),[])
+    away_aliases=ALIASES.get(canonical_code(away),[])
     found=[]
     for m in markets:
-        q=str(m.get("question") or ""); txt=(q+" "+str(m.get("slug") or "")).lower()
-        if not any(a in txt for a in ALIASES.get(home,[])) or not any(a in txt for a in ALIASES.get(away,[])):continue
-        if not re.search(r"\b(total|over|under|points|o/u)\b",txt):continue
-        mt=re.search(r"(?<!\d)(1\d{2}|2\d{2}|3\d{2}(?:\.5)?)(?!\d)",q)
-        if mt:found.append((float(m.get("volume24hr") or m.get("volume") or 0),m,float(mt.group(1))))
+        q=str(m.get("question") or "")
+        slug=str(m.get("slug") or "")
+        txt=(q+" "+slug+" "+str(m.get("description") or "")).lower()
+        if not any(a in txt for a in home_aliases) or not any(a in txt for a in away_aliases):
+            continue
+        sports=m.get("sports") or {}
+        market_type=str(sports.get("sportsMarketType") or sports.get("sports_market_type") or m.get("sportsMarketType") or "").lower()
+        is_total=any(x in market_type for x in ("total","over_under","over-under"))
+        is_total=is_total or bool(re.search(r"\b(total|over|under|points|o/u)\b",txt))
+        if not is_total: continue
+        mt=re.search(r"(?<!\d)(1\d{2}(?:\.5)?|2\d{2}(?:\.5)?|3\d{2}(?:\.5)?)(?!\d)",q)
+        if not mt: mt=re.search(r"(?<!\d)(1\d{2}(?:\.5)?|2\d{2}(?:\.5)?|3\d{2}(?:\.5)?)(?!\d)",slug)
+        if not mt: continue
+        if re.search(r"\b(1st|2nd|3rd|4th|quarter|half|player|points by)\b",txt): continue
+        found.append((float(m.get("volume24hr") or m.get("volume") or 0),m,float(mt.group(1))))
     if not found:return None
-    _,m,line=max(found,key=lambda x:x[0]); outcomes,prices=parse_array(m.get("outcomes")),parse_array(m.get("outcomePrices"))
+    _,m,line=max(found,key=lambda x:x[0])
+    outcomes,prices=parse_array(m.get("outcomes")),parse_array(m.get("outcomePrices"))
     over=None
     if len(outcomes)==len(prices):
-        ix=next((i for i,x in enumerate(outcomes) if str(x).lower()=="over"),None)
+        ix=next((i for i,x in enumerate(outcomes) if str(x).strip().lower()=="over"),None)
         if ix is not None:
             try:over=float(prices[ix])*100
             except (ValueError,TypeError):pass
@@ -107,10 +125,27 @@ def pick(d,*keys):
     for k in keys:
         if k in d:return d[k]
     return None
+def _split_made_attempted(stats,combined_key,attempt_key):
+    if stats.get(attempt_key) is not None:return
+    raw=stats.get(combined_key)
+    if raw is None:return
+    match=re.search(r"(\d+)\s*[-/]\s*(\d+)",str(raw))
+    if match:stats[attempt_key]=float(match.group(2))
+
+def normalize_team_stats(stats):
+    # ESPN team summaries encode FGM-FGA and FTM-FTA as combined display values.
+    stats=dict(stats or {})
+    _split_made_attempted(stats,"fieldgoalsmade-fieldgoalsattempted","fieldgoalsattempted")
+    _split_made_attempted(stats,"freethrowsmade-freethrowsattempted","freethrowsattempted")
+    if stats.get("turnovers") is None and stats.get("totalturnovers") is not None:
+        stats["turnovers"]=stats["totalturnovers"]
+    return stats
+
 def possessions(stats):
+    stats=normalize_team_stats(stats)
     fga=pick(stats,"fieldgoalsattempted","fieldgoalattempts","fga")
     oreb=pick(stats,"offensiverebounds","offensiverebound","oreb")
-    tov=pick(stats,"turnovers","totalturnovers","to")
+    tov=pick(stats,"turnovers","totalturnovers","to","teamturnovers")
     fta=pick(stats,"freethrowsattempted","freethrowattempts","fta")
     if None in (fga,oreb,tov,fta):return None
     return max(1.0,fga-oreb+tov+0.44*fta)
@@ -127,7 +162,7 @@ def fetch_game(ev):
                     k=str(x.get("name") or x.get("abbreviation") or "").lower().replace(" ","")
                     try:stats[k]=float(x.get("displayValue",x.get("value")))
                     except (TypeError,ValueError):pass
-                result[code]=stats
+                result[canonical_code(code)]=normalize_team_stats(stats)
         return ev,result
     except Exception:return ev,{}
 def build_team_cache(events,old):
@@ -149,8 +184,8 @@ def build_team_cache(events,old):
         for ev in arr:
             got=results.get(ev["id"])
             if not got:continue
-            _,st=got; home=code==ev["homeCode"]; own=st.get(code,{})
-            opp=st.get(ev["awayCode"] if home else ev["homeCode"],{})
+            _,st=got; home=code==ev["homeCode"]; own=st.get(canonical_code(code),{})
+            opp=st.get(canonical_code(ev["awayCode"] if home else ev["homeCode"]),{})
             pts=ev["homeScore"] if home else ev["awayScore"]; opppts=ev["awayScore"] if home else ev["homeScore"]
             poss=possessions(own); oppposs=possessions(opp)
             rows.append({"date":ev["date"],"home":home,"points":pts,"opp_points":opppts,"possessions":poss,"opp_possessions":oppposs,
