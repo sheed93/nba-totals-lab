@@ -41,6 +41,9 @@ def update_archive(events):
     except Exception:
         archive = {}
     games = archive.get("games", {})
+    # Re-apply the season filter to previously archived rows as well as new rows.
+    games = {key: value for key, value in games.items()
+             if is_regular_season_event(value.get("event", {}))}
     completed = [e for e in events if e.get("completed") and e.get("date")
                  and is_regular_season_event(e)
                  and e.get("homeCode") in ALIASES and e.get("awayCode") in ALIASES]
