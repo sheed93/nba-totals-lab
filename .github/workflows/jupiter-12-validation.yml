@@ -1,0 +1,25 @@
+name: JUPITER 1.2 validation
+
+on:
+  push:
+    branches:
+      - jupiter-1.2-data-flow
+  pull_request:
+    branches:
+      - jupiter-1.2-data-flow
+
+permissions:
+  contents: read
+
+jobs:
+  jupiter-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run JUPITER regression suite
+        run: python -m unittest discover -s tests -v
