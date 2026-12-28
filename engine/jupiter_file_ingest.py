@@ -1,4 +1,4 @@
-"""Local JSON/CSV payload reader for JUPITER 1.2.
+"""Local CSV/JSON/Parquet payload reader for JUPITER 1.2.
 It parses user-supplied or lawfully exported files only; no network access or
 provider-specific assumptions. Exact input bytes are hashed before decoding.
 """
@@ -17,7 +17,11 @@ def _aware_iso(value: str) -> str:
 def parse_local_payload(raw_payload: bytes, *, file_format: str, ingested_at_utc: str,
                          provider_label: str, resource: str, file_name: str,
                          records_path: str | None = None) -> dict[str, Any]:
-    """Parse CSV rows or a JSON array/path and create an immutable batch manifest."""
+    """Parse CSV/JSON/Parquet rows and create an immutable batch manifest.
+
+    Parquet support is optional and requires pyarrow. All formats preserve the
+    exact original bytes; parsing never normalizes provider fields.
+    """
     if not isinstance(raw_payload, bytes): raise TypeError("raw_payload_must_be_bytes")
     if not raw_payload: raise ValueError("empty_payload_bytes")
     provider_label = str(provider_label).strip()
@@ -26,8 +30,10 @@ def parse_local_payload(raw_payload: bytes, *, file_format: str, ingested_at_utc
     if not provider_label or not resource or not file_name: raise ValueError("provider_resource_filename_required")
     fetched = _aware_iso(ingested_at_utc)
     fmt = file_format.lower().strip()
-    try: decoded = raw_payload.decode("utf-8-sig")
-    except UnicodeDecodeError as exc: raise ValueError("payload_must_be_utf8") from exc
+    decoded = None
+    if fmt in {"csv", "json"}:
+        try: decoded = raw_payload.decode("utf-8-sig")
+        except UnicodeDecodeError as exc: raise ValueError("payload_must_be_utf8") from exc
     if fmt == "csv":
         reader = csv.DictReader(io.StringIO(decoded, newline=""))
         if not reader.fieldnames or any(not str(h or "").strip() for h in reader.fieldnames):
