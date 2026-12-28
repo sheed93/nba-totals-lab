@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sqlite3
 import sys
 from datetime import datetime
@@ -29,6 +30,10 @@ REPORT = ROOT / "data" / "reports" / "jupiter_espn_m60_crosscheck_2024_25.json"
 
 def _rows(path: Path) -> list[dict[str, Any]]:
     return pq.read_table(path).to_pylist()
+
+
+def _is_m60(row: dict[str, Any]) -> bool:
+    return re.fullmatch(r"\\d+:60", str(row.get("minutes") or "").strip()) is not None
 
 
 def _archive_raw(archive: JupiterArchive, path: Path, provider: str,
@@ -139,7 +144,7 @@ def run(*, ingested_at_utc: str, start_date: str, end_date: str) -> dict[str, An
     nba_players_window = [
         row for row in nba_player_rows
         if str(row.get("game_id")) in window_game_ids
-        and str(row.get("minutes") or "").strip().endswith(":60")
+        and _is_m60(row)
     ]
     nba_players_full_season = [
         row for row in nba_player_rows
