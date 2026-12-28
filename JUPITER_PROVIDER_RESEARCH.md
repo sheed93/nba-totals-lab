@@ -25,6 +25,12 @@ Documented characteristics:
 - Daily injury, transfer and change-log feeds are listed among historical-capable feeds.
 - Historical data may be enhanced; some statistics may be unavailable in older seasons
   or API versions. Past-season changes can be monitored through the daily change log.
+- The current documentation confirms a game boxscore feed with top-level team scores by
+  quarter, and describes the broader API as providing schedules, player/team statistics,
+  injuries, transactions, substitutions and live event data.
+- Official documentation is clear that authentication is required; exact subscription
+  tiers, backfill rights, archival retention and downstream commercial rights still need
+  written confirmation.
 - API authentication is required. Provider documentation describes a B2B service;
   credentials must be kept server-side.
 
@@ -53,13 +59,18 @@ Documented characteristics:
   partially populated.
 - Historical rosters are overwritten each season; provider documentation recommends
   using player statistics to identify which team a player recorded stats for.
+- SportsDataIO's historical integration guide states that its archive retains captured
+  past live coverage, but does not retain prior record versions, correction logs or
+  point-in-time snapshots; historical records are treated as stable after the season.
 - The provider states its historical archive covers more than ten years generally;
   NBA coverage page advertises historical season stats/boxscores back to 2008-09 and
   play-by-play from 2014-15 onward. Exact endpoint-level availability must be verified.
 
 JUPITER interpretation:
 - Useful comparison candidate for player-game boxscores and a longer advertised NBA
-  archive window.
+  archive window. Its stated lack of historical record-version snapshots is a major
+  limitation for JUPITER's exact as-of replay requirement; preserve our own raw captures
+  prospectively if its license permits.
 - The overwritten roster limitation means it cannot be treated as a standalone
   historical roster-stint database.
 - Verify Vault entitlement, full historical player-game coverage, source timestamps,
