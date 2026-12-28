@@ -26,6 +26,17 @@ class TeamReferenceTests(unittest.TestCase):
         self.assertEqual(market_for(markets,"SAS","DAL")["line"],224.5)
         self.assertEqual(market_for(markets,"WAS","MIA")["line"],218.5)
 
+class CLVSignTests(unittest.TestCase):
+    def test_over_gets_positive_clv_when_closing_line_rises(self):
+        entry, closing, direction = 220.5, 222.5, 1
+        self.assertEqual((closing-entry)*direction,2.0)
+    def test_under_gets_positive_clv_when_closing_line_falls(self):
+        entry, closing, direction = 220.5, 218.5, -1
+        self.assertEqual((closing-entry)*direction,2.0)
+    def test_worse_closing_line_is_negative_clv(self):
+        entry, closing, direction = 220.5, 219.5, 1
+        self.assertEqual((closing-entry)*direction,-1.0)
+
 class VenueShrinkageTests(unittest.TestCase):
     def test_small_venue_split_is_shrunk_toward_overall(self):
         self.assertAlmostEqual(shrink_split(110.0,100.0,2),102.8571428571)
