@@ -536,3 +536,34 @@ body{
  #tab-statistics .stats-panel-head h3{font-size:14px}
  #tab-statistics .stats-bottom-line{font-size:7px}
 }
+
+
+/* NEPTUNE Statistics Lab — responsive live charts */
+#tab-statistics .stats-chart-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0 23px}
+#tab-statistics .stats-chart-card{min-width:0;margin:0}
+#tab-statistics .stats-chart-wide{grid-column:1/-1}
+#tab-statistics .stats-chart-unit{padding:5px 7px;border-radius:6px;background:#f0f5f7;color:#7c8d9b;font:8px var(--mono);letter-spacing:.7px;white-space:nowrap}
+#tab-statistics .stats-chart-area{min-height:115px;margin-top:18px}
+#tab-statistics .stats-chart-empty{display:grid;place-items:center;min-height:105px;padding:18px;border:1px dashed #dce5eb;border-radius:11px;background:#fafcfd;color:#8795a3;font-size:10px;line-height:1.6;text-align:center}
+#tab-statistics .stats-bars{display:grid;gap:12px}
+#tab-statistics .stats-bar-row{display:grid;grid-template-columns:minmax(88px,132px) minmax(40px,1fr) 48px;gap:9px;align-items:center}
+#tab-statistics .stats-bar-label{overflow:hidden;color:#586d80;font-size:9px;text-overflow:ellipsis;text-transform:capitalize;white-space:nowrap}
+#tab-statistics .stats-bar-track{height:10px;overflow:hidden;border-radius:20px;background:#edf2f5}
+#tab-statistics .stats-bar-track span{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#1a8e87,#6dc8b6)}
+#tab-statistics .stats-bar-value{color:#29455a;font:10px var(--mono);text-align:right}
+#tab-statistics .stats-legend{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:15px;color:#738396;font-size:9px}
+#tab-statistics .stats-legend span{display:flex;align-items:center;gap:6px}
+#tab-statistics .stats-legend i{width:8px;height:8px;border-radius:50%}
+#tab-statistics .legend-model{background:#158f84}
+#tab-statistics .legend-market{background:#8a9cb0}
+#tab-statistics .stats-slate-rows{display:grid;gap:13px}
+#tab-statistics .stats-slate-row{display:grid;grid-template-columns:76px minmax(80px,1fr) 92px;gap:10px;align-items:center}
+#tab-statistics .stats-slate-match{color:#536b7f;font-size:9px;font-weight:700}
+#tab-statistics .stats-slate-track{position:relative;height:12px;border-radius:10px;background:linear-gradient(90deg,#f1f5f7,#f7f9fa)}
+#tab-statistics .stats-slate-link{position:absolute;top:5px;height:2px;background:#b7c5cf}
+#tab-statistics .stats-slate-dot{position:absolute;top:2px;width:8px;height:8px;margin-left:-4px;border:1.5px solid #fff;border-radius:50%;box-shadow:0 0 0 1px #c8d4dc}
+#tab-statistics .stats-slate-dot.model{background:#158f84}
+#tab-statistics .stats-slate-dot.market{background:#8a9cb0}
+#tab-statistics .stats-slate-values{display:flex;justify-content:flex-end;gap:8px;color:#8492a0;font:9px var(--mono)}
+#tab-statistics .stats-slate-values b{color:#168f83;font-weight:700}
+@media(max-width:700px){#tab-statistics .stats-chart-grid{grid-template-columns:minmax(0,1fr)}#tab-statistics .stats-chart-wide{grid-column:auto}#tab-statistics .stats-bar-row{grid-template-columns:100px minmax(30px,1fr) 42px;gap:6px}#tab-statistics .stats-slate-row{grid-template-columns:62px minmax(60px,1fr) 83px;gap:7px}#tab-statistics .stats-slate-values{gap:5px;font-size:8px}}
