@@ -59,13 +59,25 @@ def _archive_raw(archive: JupiterArchive, path: Path, provider: str,
     if existing:
         if existing[0] != parsed["manifest"]["raw_payload_sha256"]:
             raise ValueError("existing_batch_payload_hash_mismatch:" + path.name)
-        return {"batch_id": batch_id, "status": "ALREADY_ARCHIVED_VERIFIED"}
-    return archive.ingest_batch(
+        return {
+            "batch_id": batch_id,
+            "status": "ALREADY_ARCHIVED_VERIFIED",
+            "record_count": parsed["manifest"]["record_count"],
+            "raw_payload_sha256": parsed["manifest"]["raw_payload_sha256"],
+            "source_file": path.name,
+        }
+    receipt = archive.ingest_batch(
         manifest=parsed["manifest"],
         raw_payload=raw,
         facts=(),
         source_record_count=parsed["manifest"]["record_count"],
     )
+    return {
+        **receipt,
+        "record_count": parsed["manifest"]["record_count"],
+        "raw_payload_sha256": parsed["manifest"]["raw_payload_sha256"],
+        "source_file": path.name,
+    }
 
 
 def _schedule_window(rows: list[dict[str, Any]], start: str, end: str) -> list[dict[str, Any]]:
