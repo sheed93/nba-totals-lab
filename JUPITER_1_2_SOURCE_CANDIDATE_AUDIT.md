@@ -21,9 +21,28 @@ It offers complementary player boxscores, team boxscores, a schedule master, pla
 
 The player-boxscore dataset documentation reports, for ending-year season 2025, **1,321 games built versus 1,400 games known**. That is a source-published coverage gap, not a JUPITER estimate. JUPITER must use the schedule master and per-game flags to identify exactly which games are present or missing; it must not treat the season as complete.
 
-### Activation status
+### First pilot execution — 2026-12-28
 
-No assets have been downloaded into JUPITER. No adapter is enabled. No local sample hashes, full-file row counts, identity crosswalks or JUPITER archive receipts exist yet. The profile is a candidate record, not evidence of an imported archive.
+The pinned 2024-25 assets were downloaded from the official release tags, hashed, and imported as raw payloads into an ephemeral CI SQLite archive. The pilot window 2024-10-22 through 2024-11-30 returned:
+- 289 scheduled games, all FINAL;
+- 7,699 player-boxscore rows and 578 team-boxscore rows;
+- schedule master flags player and team boxscores present for all 289 games;
+- exactly two distinct team IDs per game;
+- zero duplicate player-game or team-game keys;
+- player participation comments: 1,255 DNP, 139 DND and 11 NWT;
+- zero blank-minute rows without an explicit participation status;
+- 16 minute values in the non-canonical form M:60.
+
+Schedule and team audits pass. Player audit remains PARTIAL_SEMANTIC_REVIEW_REQUIRED because the 16 M:60 values need independent validation. No minutes are silently corrected. No normalized facts or predictions were produced.
+
+Raw SQLite archive receipts (ephemeral CI only):
+- Schedule master SHA-256: bfcd9aa430fb4a5d1832350d5efe3cab3c37dc830d3066980215e88fa19ad1aa
+- Player boxscores SHA-256: 414480718d58be6eb88db2c642d3d6469ee3be6320eb3bec3631667c7ded966d
+- Team boxscores SHA-256: 00146a2abf0350296ad8e4e81a28a6213a48b80deb1e48282dbe0daadf58af0b
+
+Workflow: https://github.com/sheed93/nba-totals-lab/actions/runs/52344043935
+
+The raw database was not retained as a repository artifact; only the download manifest and metadata audit report were published. There is still no persistent local JUPITER archive, no normalized player facts, no identity crosswalk activation and no forecast release.
 
 ## Secondary comparison source: NocturneBear NBA Data 2010–2024
 
