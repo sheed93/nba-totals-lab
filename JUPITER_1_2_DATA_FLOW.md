@@ -47,7 +47,7 @@ The 2024-25 pilot is pinned to three public Parquet assets:
 - Player boxscores, ending-year 2025: `player_boxscores_2025.parquet` (Git blob SHA-1 `f4039f9c172d8052dc250552c3a51aeedecde78a`).
 - Team boxscores, ending-year 2025: `team_boxscores_2025.parquet` (Git blob SHA-1 `f100e08ff6f050aa2fb51afbe6246c90c0711ede`).
 
-The downloader verifies the pinned Git blob SHA-1 before saving and records SHA-256, size, retrieval time, ETag and Last-Modified. Local raw assets and SQLite archives are gitignored. The raw-only pilot runner:
+The downloader verifies the pinned Git blob SHA-1 for the schedule master; for the official release assets it records the actual Git blob SHA-1 and SHA-256 at retrieval, then checks existing local bytes against the prior manifest on reruns. It also records size, retrieval time, ETag and Last-Modified. Local raw assets and SQLite archives are gitignored. The raw-only pilot runner:
 1. imports the exact Parquet bytes into the append-only SQLite archive with zero normalized facts;
 2. filters the schedule master to a small UTC date window in regular season 2024-25;
 3. audits player/team schemas, DNP semantics, duplicate keys, team pairing and schedule coverage flags;
