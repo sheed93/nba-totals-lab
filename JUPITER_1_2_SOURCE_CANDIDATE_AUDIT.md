@@ -1,25 +1,38 @@
 # JUPITER 1.2 — Public historical source candidate audit
 
 ## Preferred free private-research pilot: SportsDataverse / hoopR NBA Stats
+
 - Data repository: https://github.com/sportsdataverse/hoopR-nba-stats-data
 - Data-use statement: https://github.com/sportsdataverse/sportsdataverse-data/blob/main/DATA-USE.md
 - The publisher states its compilation is CC BY 4.0 and private/personal/academic research downloads and analysis are free without permission from SportsDataverse. Attribution is required: Data: SportsDataverse (sportsdataverse.org), CC BY 4.0.
-- Critical boundary: SportsDataverse explicitly says upstream provider terms apply separately and it cannot grant rights held by the NBA or other upstream providers. This is suitable as the first **private research technical pilot**, not a blanket commercial/public-display clearance.
-- README coverage: player and team boxscores from 1994 to current; schedules, play-by-play and possessions from 1997 to current. Release assets are versioned and can be replaced when seasons are rebuilt; record the release tag, asset URL, update time and SHA-256.
+- Critical boundary: SportsDataverse explicitly says upstream provider terms apply separately and it cannot grant rights held by the NBA or other upstream providers. This is a suitable candidate for a private research technical pilot, not a blanket commercial/public-display clearance.
+- Dataset-specific docs report player and team boxscores from 1997–2027 (last published 2026-12-12), not 1994 as the broader overview had previously suggested. Use the per-resource docs as the coverage authority.
+- The repository publishes player and team assets as player_boxscores_{season}.{parquet,csv,rds} and team_boxscores_{season}.{parquet,csv,rds}; season is the ending year (2025 = 2024-25).
+- The committed schedule master is nba_stats/nba_stats_schedule_master.parquet. It includes game_id, season, season_type_id, game_date_time_utc, home/away team IDs, status and per-game availability flags in_player_boxscores, in_team_boxscores and in_pbp.
+- Player and team game IDs are 10-character zero-padded strings. Never cast them to integers or strip leading zeros.
+- The play-by-play resource carries period_number and running home_score/away_score fields, which may support period reconstruction after a separate schema and consistency audit.
 
 ### Why it is the preferred pilot
-It offers several complementary resources in one documented ecosystem: player boxscores, team boxscores, schedules, play-by-play and possessions. This is a much better first research source than relying on player logs alone. Play-by-play can potentially support quarter/period reconstruction, while the schedule provides a denominator candidate. Each capability still requires sample-level validation.
+
+It offers complementary player boxscores, team boxscores, a schedule master, play-by-play and possession datasets in one documented ecosystem. This is stronger than a player-log-only source and enables measured coverage by game.
+
+### Important measured incompleteness
+
+The player-boxscore dataset documentation reports, for ending-year season 2025, **1,321 games built versus 1,400 games known**. That is a source-published coverage gap, not a JUPITER estimate. JUPITER must use the schedule master and per-game flags to identify exactly which games are present or missing; it must not treat the season as complete.
 
 ### Activation status
-No assets have been downloaded into JUPITER. No adapter is enabled. No sample hashes, mappings, identity crosswalks or coverage counts have been verified. The profile is a candidate record, not evidence of an imported archive.
+
+No assets have been downloaded into JUPITER. No adapter is enabled. No local sample hashes, full-file row counts, identity crosswalks or JUPITER archive receipts exist yet. The profile is a candidate record, not evidence of an imported archive.
 
 ## Secondary comparison source: NocturneBear NBA Data 2010–2024
+
 - Repository: https://github.com/NocturneBear/NBA-Data-2010-2024
 - Declared repository license: MIT (LICENSE inspected).
 - README documents regular-season and playoff player boxscores plus team-game totals, with coverage described as 2010–2024.
 - The repository's MIT license does not by itself establish rights in underlying NBA-origin data or commercial reuse.
 
 ### Fields and sample findings
+
 Player rows document game/date/team/player identifiers, minutes, points, rebounds, assists, steals, blocks, turnovers, field-goal and free-throw attempts/makes, three-point attempts/makes and plus-minus. Team totals document game/team identifiers, date, matchup, final points and team boxscore statistics.
 
 1. Player rows include comment values such as DNP - Coach's Decision; those rows have blank minutes and zero counting stats. These must be classified as DNP, not treated as a played performance with zero points.
@@ -29,13 +42,13 @@ Player rows document game/date/team/player identifiers, minutes, points, rebound
 5. Quarter/period scoring is absent from the documented resources.
 
 ## Pilot protocol
-Start with SportsDataverse, season 2024-25, and a small fixed date range. Preserve exact original bytes and hashes. The first pass is raw import plus schema/quality audit only. Verify:
-- asset release tag, URL, last-updated time, digest and declared attribution;
-- exact columns, data types, row counts, date ranges and duplicate keys;
-- game, team and player identifier stability and crosswalks;
-- player rows versus team totals, including DNP/zero/null semantics;
-- one schedule row per expected game and postponed/cancelled/revised statuses;
-- whether play-by-play reconstructs period and final scores consistently;
-- publication/correction timestamps and whether point-in-time replay is possible.
 
-Do not run a full-season backfill or model calculations until the pilot passes. No forecast release follows automatically from a successful import. Keep NocturneBear as an independent comparison source only after its ID and semantic differences are resolved.
+1. Acquire only the 2024-25 ending-year 2025 player-boxscore and team-boxscore assets plus the schedule master. Record the exact release/tag or repository commit, URL, file size, retrieval timestamp and SHA-256.
+2. Start with a small fixed date window (October/November 2024) selected from schedule master game_date_time_utc. Keep the full schedule master only as the denominator reference; do not import all seasons.
+3. Preserve exact original bytes. Run raw schema and coverage audits first; do not normalize identities or write derived facts yet.
+4. Verify duplicate keys, missing columns, null rates, game/player/team IDs, DNP/zero/null semantics and the schedule flags for player/team/PBP availability.
+5. Compare player aggregates to team boxscores for matched games, then compare a sample against NocturneBear where exact game and player identity matching is independently proven.
+6. Reconstruct period scores from play-by-play only after the player/team pilot passes; reconcile final PBP score to team/schedule final score.
+7. Record all missing games, quarantined rows, and disagreements. No fuzzy matching, no inferred values, and no source winner.
+
+Do not run a full-season backfill or model calculations until the pilot passes. No forecast release follows automatically from a successful import. Period scores and point-in-time revision history still require their own validation.
