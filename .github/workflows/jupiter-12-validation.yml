@@ -47,7 +47,7 @@ jobs:
         run: python scripts/jupiter_download_espn_crosscheck.py
       - name: Run exact-ID ESPN minute cross-check
         run: |
-          python scripts/jupiter_espn_m60_crosscheck.py \\
+          python scripts/jupiter_espn_m60_crosscheck.py \
             --ingested-at-utc "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
       - name: Publish pilot metadata and cross-check reports
         uses: actions/upload-artifact@v4
