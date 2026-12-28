@@ -7,6 +7,8 @@ No source wins automatically and no source values are rewritten.
 from __future__ import annotations
 
 from collections import Counter, defaultdict
+import math
+import re
 from typing import Any, Iterable, Mapping
 
 
@@ -18,6 +20,60 @@ def _key(value: Any) -> str | None:
 
 def _season_rows(rows: Iterable[Mapping[str, Any]], season: int) -> list[dict[str, Any]]:
     return [dict(row) for row in rows if _key(row.get("season")) == str(season)]
+
+
+def _safe_confidence(value: Any) -> float | None:
+    if value in (None, ""):
+        return None
+    try:
+        number = float(value)
+    except (TypeError, ValueError):
+        return None
+    return number if math.isfinite(number) else None
+
+
+def _same_count(left: Any, right: Any) -> bool | None:
+    if left in (None, "") or right in (None, ""):
+        return None
+    try:
+        left_number, right_number = float(left), float(right)
+    except (TypeError, ValueError):
+        return None
+    if not math.isfinite(left_number) or not math.isfinite(right_number):
+        return None
+    return left_number == right_number
+
+
+def _crosswalk_audit(rows: list[dict[str, Any]], source_field: str, target_field: str) -> dict[str, Any]:
+    pair_counts = Counter(
+        (_key(row.get(source_field)), _key(row.get(target_field)))
+        for row in rows
+        if _key(row.get(source_field)) is not None and _key(row.get(target_field)) is not None
+    )
+    invalid_confidence = [
+        index for index, row in enumerate(rows)
+        if row.get("match_confidence") not in (None, "")
+        and _safe_confidence(row.get("match_confidence")) is None
+    ]
+    out_of_range_confidence = [
+        index for index, row in enumerate(rows)
+        if _safe_confidence(row.get("match_confidence")) is not None
+        and not 0.0 <= _safe_confidence(row.get("match_confidence")) <= 1.0
+    ]
+    return {
+        "row_count": len(rows),
+        "rows_missing_source_id": sum(_key(row.get(source_field)) is None for row in rows),
+        "rows_missing_target_id": sum(_key(row.get(target_field)) is None for row in rows),
+        "rows_missing_match_method": sum(_key(row.get("match_method")) is None for row in rows),
+        "rows_missing_match_confidence": sum(row.get("match_confidence") in (None, "") for row in rows),
+        "invalid_match_confidence_rows": invalid_confidence,
+        "out_of_range_match_confidence_rows": out_of_range_confidence,
+        "duplicate_exact_pair_count": sum(count - 1 for count in pair_counts.values() if count > 1),
+        "ambiguous_source_key_count": len({
+            source for source in {pair[0] for pair in pair_counts}
+            if len({target for pair_source, target in pair_counts if pair_source == source}) > 1
+        }),
+    }
 
 
 def _mapping(rows: list[dict[str, Any]], source_field: str, target_field: str):
@@ -35,9 +91,14 @@ def _mapping(rows: list[dict[str, Any]], source_field: str, target_field: str):
                 "crosswalk_rows": entries,
                 "match_methods": sorted({str(r.get("match_method") or "UNKNOWN") for r in entries}),
                 "match_confidences": sorted({
-                    float(r["match_confidence"]) for r in entries
-                    if r.get("match_confidence") not in (None, "")
+                    confidence for r in entries
+                    if (confidence := _safe_confidence(r.get("match_confidence"))) is not None
                 }),
+                "invalid_match_confidence_count": sum(
+                    r.get("match_confidence") not in (None, "")
+                    and _safe_confidence(r.get("match_confidence")) is None
+                    for r in entries
+                ),
             }
         else:
             result[source] = {"ambiguous_target_ids": targets, "crosswalk_rows": entries}
@@ -54,7 +115,10 @@ def audit_m60_minute_crosscheck(
     season: int = 2025,
 ) -> dict[str, Any]:
     """Compare M:60 rows using game/player crosswalks plus team-ID corroboration."""
-    nba = [dict(r) for r in nba_rows if str(r.get("minutes") or "").strip().endswith(":60")]
+    nba = [
+        dict(r) for r in nba_rows
+        if re.fullmatch(r"\d+:60", str(r.get("minutes") or "").strip())
+    ]
     espn = _season_rows(espn_rows, season)
     schedules = _season_rows(schedule_crosswalk, season)
     players = _season_rows(player_crosswalk, season)
@@ -63,6 +127,12 @@ def audit_m60_minute_crosscheck(
     game_map = _mapping(schedules, "nba_game_id", "espn_game_id")
     player_map = _mapping(players, "nba_player_id", "espn_athlete_id")
     team_map = _mapping(teams, "nba_team_id", "espn_team_id")
+
+    crosswalk_audits = {
+        "schedule": _crosswalk_audit(schedules, "nba_game_id", "espn_game_id"),
+        "player": _crosswalk_audit(players, "nba_player_id", "espn_athlete_id"),
+        "team": _crosswalk_audit(teams, "nba_team_id", "espn_team_id"),
+    }
 
     espn_index: dict[tuple[str, str], list[dict[str, Any]]] = defaultdict(list)
     for row in espn:
@@ -150,10 +220,7 @@ def audit_m60_minute_crosscheck(
                         item["comparison_status"] = "ESPN_BOX_TEAM_ID_DISAGREEMENT"
                     else:
                         item["identity_crosscheck_status"] = "TEAM_ID_CROSSCHECK_PASSED"
-                        try:
-                            espn_minutes = float(source.get("minutes"))
-                        except (TypeError, ValueError):
-                            espn_minutes = None
+                        espn_minutes = _safe_confidence(source.get("minutes"))
                         item.update({
                             "espn_minutes": espn_minutes,
                             "espn_did_not_play": source.get("did_not_play"),
@@ -172,6 +239,13 @@ def audit_m60_minute_crosscheck(
                         except (TypeError, ValueError):
                             rounded_candidate = None
                         item["nba_minutes_if_rounded_up_candidate"] = rounded_candidate
+                        if source.get("did_not_play") is True:
+                            item["participation_comparison_status"] = "ESPN_SAYS_DID_NOT_PLAY"
+                        elif source.get("did_not_play") is False:
+                            item["participation_comparison_status"] = "CONSISTENT_PLAYED"
+                        else:
+                            item["participation_comparison_status"] = "ESPN_PARTICIPATION_STATUS_MISSING"
+
                         if espn_minutes is None:
                             item["minutes_comparison_status"] = "ESPN_MINUTES_MISSING_OR_INVALID"
                         elif rounded_candidate is not None and abs(espn_minutes - rounded_candidate) <= 0.01:
@@ -189,10 +263,7 @@ def audit_m60_minute_crosscheck(
                             ("three_pointers_attempted", "three_point_field_goals_attempted", "3pa"),
                         ):
                             left, right = row.get(nba_field), source.get(espn_field)
-                            item[label + "_match"] = (
-                                None if left in (None, "") or right in (None, "")
-                                else str(left) == str(right)
-                            )
+                            item[label + "_match"] = _same_count(left, right)
 
                         stat_labels = ("points", "rebounds", "assists", "steals", "blocks", "3pm", "3pa")
                         conflicts = [label for label in stat_labels if item.get(label + "_match") is False]
@@ -202,7 +273,9 @@ def audit_m60_minute_crosscheck(
                         for label in conflicts:
                             stat_conflict_counts[label] += 1
                         if item["minutes_comparison_status"] == "ESPN_MATCHES_ROUNDED_UP_CANDIDATE":
-                            if conflicts:
+                            if item["participation_comparison_status"] == "ESPN_SAYS_DID_NOT_PLAY":
+                                item["comparison_status"] = "MINUTES_MATCH_WITH_PARTICIPATION_CONFLICT"
+                            elif conflicts:
                                 item["comparison_status"] = "MINUTES_MATCH_WITH_PLAYER_STAT_CONFLICTS"
                             elif incomplete:
                                 item["comparison_status"] = "MINUTES_MATCH_WITH_INCOMPLETE_PLAYER_STATS"
@@ -227,6 +300,12 @@ def audit_m60_minute_crosscheck(
         "unique_game_crosswalk_keys": len(game_map),
         "unique_player_crosswalk_keys": len(player_map),
         "unique_team_crosswalk_keys": len(team_map),
+        "crosswalk_audits": crosswalk_audits,
+        "ambiguous_crosswalk_key_counts": {
+            "schedule": sum("target_id" not in value for value in game_map.values()),
+            "player": sum("target_id" not in value for value in player_map.values()),
+            "team": sum("target_id" not in value for value in team_map.values()),
+        },
         "espn_player_game_keys": len(espn_index),
         "identity_crosscheck_counts": dict(sorted(identity_counts.items())),
         "player_stat_conflict_counts": dict(sorted(stat_conflict_counts.items())),
