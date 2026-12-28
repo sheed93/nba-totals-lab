@@ -20,7 +20,7 @@ TEAM_REQUIRED = (
     "three_pointers_made", "three_pointers_attempted", "rebounds_total",
     "assists", "steals", "blocks", "turnovers",
 )
-SCHEDULE_REQUIRED = ("game_id", "season", "game_date", "home_team_id",
+SCHEDULE_REQUIRED = ("game_id", "season", "game_date_time_utc", "home_team_id",
                      "away_team_id", "game_status")
 
 
@@ -135,8 +135,15 @@ def audit_sportsdataverse_team_boxscores(rows: Iterable[Mapping[str, Any]]) -> d
 def audit_sportsdataverse_schedule(rows: Iterable[Mapping[str, Any]]) -> dict[str, Any]:
     records = list(rows)
     audit = _common_audit(records, SCHEDULE_REQUIRED, ("game_id", "season"))
-    statuses = Counter(str(row.get("game_status") or "UNKNOWN").upper() for row in records)
+    status_labels = {"1": "SCHEDULED", "2": "IN_PROGRESS", "3": "FINAL"}
+    statuses = Counter(status_labels.get(str(row.get("game_status") or ""), "UNKNOWN")
+                       for row in records)
     audit["status_counts"] = dict(sorted(statuses.items()))
+    for flag in ("in_player_boxscores", "in_team_boxscores", "in_pbp"):
+        if records and any(flag in row for row in records):
+            present = sum(row.get(flag) is True for row in records)
+            audit[flag + "_games_present"] = present
+            audit[flag + "_coverage_fraction"] = present / len(records)
     audit["normalization_performed"] = False
     audit["archive_write_performed"] = False
     if audit["missing_required_columns"] or audit["rows_missing_key_fields"] or audit["duplicate_keys"]:
