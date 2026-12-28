@@ -245,6 +245,15 @@ def backtest_report():
     # Therefore ROI and market-side win rate are deliberately null.
     return {"generated_at":datetime.now(timezone.utc).isoformat(),"status":"insufficient_historical_market_archive","sample_size":0,"model_mae":None,"model_rmse":None,"market_win_rate":None,"theoretical_roi":None,"calibration_curve":[],"note":"Aucune archive historique des lignes/prix Polymarket ni ledger de prédictions pré-match horodatées. ROI et win rate de paris non calculables sans inventer des lignes ou prix. À partir de cette version, les snapshots futurs permettront de constituer un ledger prospectif."}
 
+def calculate_clv_points(entry_line, closing_line, projected_total):
+    """Return positive CLV when the entry line beats the close for the model side."""
+    try:
+        entry=float(entry_line); close=float(closing_line); projection=float(projected_total)
+    except (TypeError,ValueError):
+        return None
+    direction=1 if projection>entry else -1 if projection<entry else 0
+    return (close-entry)*direction if direction else None
+
 def capture_ledger(games, now):
     """Append-only intraday snapshots, pregame predictions and settlement events."""
     hour=now.hour
@@ -284,9 +293,7 @@ def capture_ledger(games, now):
             # CLV is measured relative to opening/entry line, using captured closing line.
             close=[x for x in snaps if x.get("match_id")==mid and x.get("window")=="closing"]
             closing_line=close[-1].get("market_line") if close else None
-            direction=1 if projected>line else -1 if projected<line else 0
-            # Positive CLV means the entry line was better than the closing line for the model's side.
-            clv=(float(closing_line)-line)*direction if closing_line is not None and direction!=0 else None
+            clv=calculate_clv_points(line,closing_line,projected)
             probability=pred.get("probability_over")
             outcome=1 if actual>line else 0 if actual<line else None
             row={"event_type":"settlement","match_id":mid,"window":"settlement","capture_date":day,"settled_at":now.isoformat(),
