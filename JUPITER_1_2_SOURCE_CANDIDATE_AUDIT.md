@@ -89,3 +89,14 @@ Do not run a full-season backfill or model calculations until the pilot passes. 
 First, resolve the 16 NBA Stats M:60 minute cases using exact schedule/player crosswalk IDs and ESPN Float64 minutes. Compare DNP/DND/NWT states using player_box.did_not_play/reason and game_rosters, without treating ESPN active as a general availability flag. Then compare the same canonical games' player points, rebounds, assists, steals, blocks and 3PM/3PA. Later compare final team scores and period reconstruction from ESPN PBP with NBA Stats PBP. Preserve match_method, match_confidence and every mismatch; no automatic winner.
 
 NocturneBear remains a tertiary static CSV comparison candidate. Its source packaging and schema are useful, but upstream provenance and exact game-ID equivalence remain unresolved.
+
+
+### Team-ID corroboration added to the targeted cross-check
+
+The Phase 2 bundle now includes `nba_team_crosswalk_2025.parquet`. A player mapping is not considered matched unless:
+1. the NBA player ID maps to one ESPN athlete ID;
+2. the NBA team ID maps to one ESPN team ID;
+3. the player crosswalk's ESPN team ID agrees with that team mapping; and
+4. the ESPN player-box row's actual team ID agrees as well.
+
+This deliberately tests the published player crosswalk's candidate identity mapping with a second, independent key. A crosswalk confidence of 1.0 is retained as source metadata, not interpreted as a guarantee.
