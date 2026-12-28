@@ -32,3 +32,12 @@ This commit adds scorecard computation, schema contract, append-only persistence
 ## Verification
 
 The repository's quantitative workflow must include tests/test_jupiter_periods.py, schema validation and existing regression tests.
+
+
+## Multi-source and prediction philosophy
+
+JUPITER 1.1 uses Sportradar as the first pilot candidate, with SportsDataIO and ESPN as independent comparison sources and NBA Stats as a supplementary reference. No source is connected or licensed yet. See `JUPITER_1_1_MULTISOURCE_ARCHITECTURE.md`.
+
+The engine separates past historical memory, the exact present state known at prediction cutoff, and future player/team/game distributions. It borrows NEPTUNE's methodological lessons—possession-based pace, offensive/defensive efficiency, opponent matchup, venue shrinkage, measured rest, overtime mixtures, market snapshots, walk-forward calibration and CLV—but implements them natively in JUPITER. No NEPTUNE pipeline code or database is imported.
+
+Multi-source disagreements remain visible; source weights are not assigned from provider popularity or row volume. Probabilities and betting edges remain disabled until point-in-time coverage, chronological backtests and calibration gates are passed.
