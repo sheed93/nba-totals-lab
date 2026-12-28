@@ -210,3 +210,12 @@ VÉNUS remains frozen. NEPTUNE remains independent. JUPITER work stays on
 - 1.0: walk-forward calibration, reliability reports and guarded live output.
 
 Do not skip data coverage gates to reach a higher version number.
+
+
+## Candidate implementation map
+
+- `engine/jupiter_temporal.py`: temporal eligibility, player intelligence, age-on-date features, recent form, availability, return-ramp descriptor, minute-share continuity, research total simulation and calibration diagnostics.
+- `schemas/player_game_fact.schema.json`: provenance-rich normalized player-game observation contract.
+- `tests/test_jupiter_temporal.py`: tests for age, future injury leakage, form cutoff, unknown injury state, minute-share continuity, return-ramp honesty, simulation determinism and calibration metrics.
+
+This is a coherent 1.0 candidate implementation, not a declaration that every data source and model layer is production-ready. Historical player logs, transactions, injury snapshots, rotation/coach history, learned age curves and out-of-sample calibration remain explicit ingestion/validation gates.
