@@ -57,7 +57,7 @@ def download_asset(asset: dict, output_dir: Path, *, force: bool = False) -> dic
             raise RuntimeError("existing_file_hash_mismatch:" + asset["name"])
         return {
             **asset,
-            "path": str(destination.relative_to(ROOT)),
+            "path": str(destination.resolve()),
             "byte_count": len(payload),
             "git_blob_sha1": actual_git_sha,
             "sha256": hashlib.sha256(payload).hexdigest(),
