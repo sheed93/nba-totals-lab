@@ -47,7 +47,21 @@
       ],
       "important_note": "game_date is calendar date US Eastern; game_date_time_utc is the UTC datetime. Preserve game_id as zero-padded 10-character string.",
       "source_kind": "pinned_public_repository_file",
-      "repository_path": "nba_stats/nba_stats_schedule_master.parquet"
+      "repository_path": "nba_stats/nba_stats_schedule_master.parquet",
+      "schedule_master_pin": {
+        "repository": "sportsdataverse/hoopR-nba-stats-data",
+        "path": "nba_stats/nba_stats_schedule_master.parquet",
+        "commit_sha": "344a1e8391a12f2acb446c8f56f4197f8f840226",
+        "git_blob_sha1": "8a65d70bb02ff46643868515eff2659dbc97e1a1",
+        "status": "COMMIT_PINNED_REBUILT_FROM_RAW_SCHEDULELEAGUEV2",
+        "previous_git_blob_sha1": "773e70166b30a8685eb7464662b4b454ee482d6e",
+        "documented_coverage": {
+          "games": 42291,
+          "seasons": 31,
+          "duplicate_game_ids": 0
+        },
+        "caveat": "Previous R-era schedule family was frozen/incomplete; 2023-24 and 2024-25 were missing and 2022-23 lacked 90 playoff/play-in games."
+      }
     },
     "nba_stats_player_boxscores": {
       "resource": "player_game_boxscore",
@@ -200,7 +214,7 @@
     "first_asset_downloaded_at_utc": "2026-12-28T17:08:28.735849+00:00"
   },
   "pbp_conflict_probe": {
-    "status": "TARGETED_2024_25_PBP_SCHEMA_PROBE_CI_PENDING",
+    "status": "TARGETED_2024_25_PBP_SCHEMA_PROBE_PENDING_AFTER_SCHEDULE_PIN_REFRESH",
     "target": {
       "nba_game_id": "0022400802",
       "nba_player_id": "1630572",
