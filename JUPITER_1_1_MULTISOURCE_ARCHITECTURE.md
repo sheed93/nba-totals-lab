@@ -97,7 +97,8 @@ certificate or provider reliability score.
 `engine/jupiter_schedule_adapters.py` converts provider records only through
 explicit dotted-path mappings and explicit provider-status maps. It does not
 guess field names, infer status semantics, invent canonical team IDs or assume
-a provider response format. Unmapped/missing fields are quarantined with a
+a provider response format. Provider team IDs must resolve through the effective-dated
+JUPITER team crosswalk on the game date; unresolved or out-of-window IDs are quarantined. Unmapped/missing fields are quarantined with a
 row index and reason. Naive timestamps are accepted only when the profile
 explicitly declares UTC; numeric epoch timestamps require a future explicit
 unit-aware parser and are currently rejected.
