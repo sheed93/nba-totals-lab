@@ -24,27 +24,46 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - name: Run quantitative unit tests
         run: python -m unittest discover -s tests -v
-      - name: Reconcile completed games against pregame ledger
-        run: python engine/settlement_monitor.py
-      - name: Validate refreshed calibration report
-        run: |
-          python -m json.tool data/backtest_report.json > /dev/null
-          python -c "import json; [json.loads(x) for x in open('data/predictions_ledger.jsonl') if x.strip()]"
-      - name: Commit settlement and calibration updates
+      - name: Reconcile and publish without stale-report conflicts
         if: github.ref == 'refs/heads/main'
         run: |
+          set -e
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/
-          if git diff --cached --quiet; then
-            echo "No new settlements to publish."
-          else
+
+          for attempt in 1 2 3; do
+            echo "Settlement publish attempt ${attempt}/3"
+            git fetch origin main
+            git reset --hard origin/main
+
+            python engine/settlement_monitor.py
+            python -m json.tool data/backtest_report.json > /dev/null
+            python -c "import json; [json.loads(x) for x in open('data/predictions_ledger.jsonl') if x.strip()]"
+
+            # The monitor refreshes report timestamps on every run. Publish only
+            # when the append-only ledger actually gained a settlement event.
+            if git diff --quiet -- data/predictions_ledger.jsonl; then
+              echo "No new settlement events; no data commit required."
+              exit 0
+            fi
+
+            git add data/predictions_ledger.jsonl data/backtest_report.json
             git commit -m "chore: reconcile NBA results and calibration"
-            git pull --rebase origin main
-            git push origin HEAD:main
-          fi
+
+            if git push origin HEAD:main; then
+              echo "Settlement ledger published successfully."
+              exit 0
+            fi
+
+            echo "Main advanced during publication; refreshing and retrying."
+          done
+
+          echo "Could not publish settlement updates after 3 attempts."
+          exit 1
