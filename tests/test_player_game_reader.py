@@ -71,9 +71,6 @@ class PlayerGameReaderTests(unittest.TestCase):
                 "adapter_version":"test","status":"EMPTY"},raw_payload_bytes=b"[]",rows=[],
                 field_map=self.mapping,player_registry=self.players,team_registry=self.teams)
 
-if __name__ == "__main__":
-    unittest.main()
-
     def test_negative_plus_minus_is_valid_in_normalized_fact(self):
         row = dict(self.row, pts="12")
         mapping = dict(self.mapping, stats={"points":"pts", "plus_minus":"pm"})
@@ -82,3 +79,6 @@ if __name__ == "__main__":
             field_map=mapping, player_registry=self.players, team_registry=self.teams,
             ingested_at_utc="2026-12-02T00:00:00Z", raw_payload_hash="a"*64)
         self.assertEqual(result["facts"][0]["stats"]["plus_minus"], -6.0)
+
+if __name__ == "__main__":
+    unittest.main()
