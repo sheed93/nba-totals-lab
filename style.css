@@ -202,3 +202,16 @@ button{font-size:12px}
  .decision-confidence small{width:100%;margin-left:0}
  .pick-main strong{font-size:23px}
 }
+
+
+/* NEPTUNE VALUE / PAYOUT READABILITY */
+.pick-strength{display:inline-flex;margin-top:10px;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.72);font-size:10px;font-weight:800;letter-spacing:.08em}
+.value-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 12px}
+.value-grid>div{display:flex;flex-direction:column;gap:5px;padding:12px;border-radius:14px;background:rgba(255,255,255,.72);min-width:0}
+.value-grid span{font-size:9px;font-weight:800;letter-spacing:.07em;color:var(--muted,#75808e)}
+.value-grid b{font-size:18px;line-height:1.15;font-weight:850;color:var(--ink,#18202b);overflow-wrap:anywhere}
+.payout-line{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 14px;border-radius:13px;background:#edf4f0;margin-bottom:9px}
+.payout-line span{font-size:11px;color:#53645a}
+.payout-line b{font-size:13px;text-align:right;color:#173f2c}
+.decision-confidence>small{display:block;line-height:1.45;color:var(--muted,#75808e)}
+@media(max-width:560px){.value-grid{gap:6px}.value-grid>div{padding:9px}.value-grid b{font-size:15px}.payout-line{align-items:flex-start;flex-direction:column}.payout-line b{text-align:left}}
