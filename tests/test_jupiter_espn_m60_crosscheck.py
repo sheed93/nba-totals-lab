@@ -226,6 +226,24 @@ class ESPNTeamStealsCrosscheckTests(unittest.TestCase):
         self.assertEqual(first["status"], "TEAM_BOX_MISSING_OR_DUPLICATED")
         self.assertEqual(first["nba_team_box_row_count"], 2)
 
+    def test_duplicate_player_rows_block_team_sum_reconciliation(self):
+        duplicate = dict(self.nba_players[0])
+        rows = self.nba_players + [duplicate]
+        result = self.audit(nba_player_rows=rows)
+        first = next(row for row in result["comparisons"] if row["nba_team_id"] == "1")
+        self.assertIsNone(first["nba_player_sum_steals"])
+        self.assertEqual(first["nba_duplicate_player_game_keys"], 1)
+        self.assertEqual(first["status"], "PLAYER_STEALS_SUM_INCOMPLETE")
+
+    def test_missing_player_identity_blocks_team_sum_reconciliation(self):
+        rows = [dict(row) for row in self.espn_players]
+        rows[0]["athlete_id"] = None
+        result = self.audit(espn_player_rows=rows)
+        first = next(row for row in result["comparisons"] if row["nba_team_id"] == "1")
+        self.assertIsNone(first["espn_player_sum_steals"])
+        self.assertEqual(first["espn_player_rows_missing_ids"], 1)
+        self.assertEqual(first["status"], "PLAYER_STEALS_SUM_INCOMPLETE")
+
     def test_team_steals_source_conflict_is_preserved(self):
         rows = [dict(row) for row in self.espn_teams]
         rows[0]["steals"] = 6
