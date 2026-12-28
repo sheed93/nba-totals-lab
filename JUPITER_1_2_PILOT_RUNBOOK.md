@@ -230,3 +230,17 @@ The team-steals report stores each provider's player-row count, missing player-I
 ### Participation-aware team aggregation
 
 Player-to-team reconciliation now distinguishes played rows from explicit non-participation. NBA Stats DNP/DND/NWT comments and ESPN did_not_play flags are retained as explicit exclusion evidence; zero-minute rows are not added to a team total. A positive-minutes row that is simultaneously marked DNP is a participation conflict. Missing minutes with no reliable status remain unknown and block a complete sum. This avoids treating null DNP statistics as missing played-player statistics or silently filling them with zero.
+
+
+## First ESPN comparison findings — 2026-12-28
+
+The first full-season 2024-25 exact-ID pass found 50 NBA Stats M:60 player rows: 16 in the initial October 22–November 30 pilot window and 50 across the complete 2024-25 regular-season file. ESPN comparison outcomes were 49 MINUTES_AND_PLAYER_STATS_MATCH and one MINUTES_MATCH_WITH_PLAYER_STAT_CONFLICTS; the only player-stat conflict was steals.
+
+The team-steals control covered 96 expected game-team pairs across the games containing those M:60 rows:
+- 92 pairs reconciled across provider team boxscores and each provider's complete played-player sum;
+- 3 pairs remain incomplete because ESPN has one row with unresolved participation/minutes semantics in each case (no missing player IDs or steals values in the played rows);
+- 1 pair is a source conflict.
+
+The source conflict is Spurs vs Detroit, NBA Stats game 0022400802 / ESPN game 401705368. For San Antonio, NBA Stats reports 12 team steals and its player rows sum to 12; ESPN reports 11 and its player rows sum to 11. Both providers are internally consistent, but disagree with one another.
+
+The initial play-by-play probe found 20 NBA Stats steal-flag events versus 19 ESPN steal-flag events in that game. NBA Stats has two target-player steal candidates, while ESPN has one explicit steal_player_id credit. The shared candidate is at 4th-quarter 3:29. NBA Stats has an additional target-player candidate at 4th-quarter 9:50. This is evidence of where to investigate, not proof of which source is correct. The next probe preserves all events at both clock points from both providers so the 9:50 context can be inspected before any resolution.
