@@ -8,6 +8,9 @@ on:
   push:
     paths:
       - "engine/**"
+      - "app.js"
+      - "index.html"
+      - "style.css"
       - ".github/workflows/auto_sync.yml"
 permissions:
   contents: write
