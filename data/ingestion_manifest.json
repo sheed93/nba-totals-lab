@@ -1,0 +1,6 @@
+{
+  "manifest_version": "1.0",
+  "status": "UNPOPULATED",
+  "batches": [],
+  "policy": "No batch is recorded until an immutable raw payload has been captured and hashed. Empty means confirmed zero records; missing means not fetched."
+}\n
