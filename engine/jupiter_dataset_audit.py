@@ -44,7 +44,7 @@ def _minutes_seconds(value: Any) -> int | None:
         if mins < 0 or not 0 <= secs < 60:
             return None
         return mins * 60 + secs
-    iso_duration = re.fullmatch(String.raw`PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+(?:\.\d+)?)S)?`, raw.upper())
+    iso_duration = re.fullmatch(r"PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+(?:\.\d+)?)S)?", raw.upper())
     if iso_duration and any(iso_duration.groups()):
         hours = int(iso_duration.group(1) or 0)
         mins = int(iso_duration.group(2) or 0)
