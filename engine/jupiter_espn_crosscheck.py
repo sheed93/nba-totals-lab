@@ -323,27 +323,98 @@ def _int_or_none(value: Any) -> int | None:
     return int(number)
 
 
+def _minutes_seconds(value: Any) -> float | None:
+    if value in (None, ""):
+        return None
+    raw = str(value).strip()
+    if ":" in raw:
+        parts = raw.split(":")
+        if len(parts) != 2:
+            return None
+        try:
+            minutes, seconds = int(parts[0]), int(parts[1])
+        except ValueError:
+            return None
+        if minutes < 0 or not 0 <= seconds <= 60:
+            return None
+        return float(minutes * 60 + seconds)
+    number = _finite_number(value)
+    return number * 60.0 if number is not None and number >= 0 else None
+
+
+def _is_nonparticipation_comment(value: Any) -> bool:
+    comment = str(value or "").strip().upper()
+    return (
+        comment.startswith(("DNP", "DND", "NWT"))
+        or comment in {"INACTIVE", "NOT WITH TEAM"}
+    )
+
+
 def _sum_player_stat(rows: list[dict[str, Any]], game_field: str, team_field: str,
                      player_field: str, game_id: str, team_id: str,
-                     stat_field: str) -> dict[str, Any]:
+                     stat_field: str, *, source_kind: str,
+                     minutes_field: str = "minutes") -> dict[str, Any]:
     selected = [
         row for row in rows
         if _key(row.get(game_field)) == game_id and _key(row.get(team_field)) == team_id
     ]
-    values = [_int_or_none(row.get(stat_field)) for row in selected]
-    player_ids = [_key(row.get(player_field)) for row in selected]
+    played_rows = []
+    excluded_nonparticipation = 0
+    unknown_participation = 0
+    participation_conflicts = 0
+    for row in selected:
+        minutes = _minutes_seconds(row.get(minutes_field))
+        if source_kind == "espn":
+            did_not_play = row.get("did_not_play")
+            if did_not_play is True:
+                if minutes is not None and minutes > 0:
+                    participation_conflicts += 1
+                    unknown_participation += 1
+                else:
+                    excluded_nonparticipation += 1
+                continue
+            if minutes == 0:
+                excluded_nonparticipation += 1
+                continue
+            if minutes is None:
+                unknown_participation += 1
+                continue
+        else:
+            nonparticipation = _is_nonparticipation_comment(row.get("comment"))
+            if nonparticipation:
+                if minutes is not None and minutes > 0:
+                    participation_conflicts += 1
+                    unknown_participation += 1
+                else:
+                    excluded_nonparticipation += 1
+                continue
+            if minutes == 0:
+                excluded_nonparticipation += 1
+                continue
+            if minutes is None:
+                unknown_participation += 1
+                continue
+        played_rows.append(row)
+
+    values = [_int_or_none(row.get(stat_field)) for row in played_rows]
+    player_ids = [_key(row.get(player_field)) for row in played_rows]
     id_counts = Counter(player_id for player_id in player_ids if player_id is not None)
     missing_id_count = sum(player_id is None for player_id in player_ids)
     duplicate_key_count = sum(count - 1 for count in id_counts.values() if count > 1)
     missing_value_count = sum(value is None for value in values)
     complete = (
-        bool(selected)
+        bool(played_rows)
+        and unknown_participation == 0
         and missing_id_count == 0
         and duplicate_key_count == 0
         and missing_value_count == 0
     )
     return {
         "row_count": len(selected),
+        "played_row_count": len(played_rows),
+        "excluded_nonparticipation_count": excluded_nonparticipation,
+        "unknown_participation_count": unknown_participation,
+        "participation_conflict_count": participation_conflicts,
         "missing_player_id_count": missing_id_count,
         "duplicate_player_key_count": duplicate_key_count,
         "missing_value_count": missing_value_count,
@@ -439,10 +510,12 @@ def audit_team_steals_for_m60_games(
                 nba_team_steals = _int_or_none(nba_box[0].get("steals"))
                 espn_team_steals = _int_or_none(espn_box[0].get("steals"))
                 nba_player_sum = _sum_player_stat(
-                    nba_players, "game_id", "team_id", "person_id", nba_game_id, nba_team_id, "steals"
+                    nba_players, "game_id", "team_id", "person_id", nba_game_id, nba_team_id, "steals",
+                    source_kind="nba_stats"
                 )
                 espn_player_sum = _sum_player_stat(
-                    espn_players, "game_id", "team_id", "athlete_id", espn_game_id, espn_team_id, "steals"
+                    espn_players, "game_id", "team_id", "athlete_id", espn_game_id, espn_team_id, "steals",
+                    source_kind="espn"
                 )
                 item.update({
                     "nba_team_box_steals": nba_team_steals,
@@ -451,6 +524,14 @@ def audit_team_steals_for_m60_games(
                     "espn_player_sum_steals": espn_player_sum["sum"],
                     "nba_player_row_count": nba_player_sum["row_count"],
                     "espn_player_row_count": espn_player_sum["row_count"],
+                    "nba_played_player_row_count": nba_player_sum["played_row_count"],
+                    "espn_played_player_row_count": espn_player_sum["played_row_count"],
+                    "nba_excluded_nonparticipation_rows": nba_player_sum["excluded_nonparticipation_count"],
+                    "espn_excluded_nonparticipation_rows": espn_player_sum["excluded_nonparticipation_count"],
+                    "nba_unknown_participation_rows": nba_player_sum["unknown_participation_count"],
+                    "espn_unknown_participation_rows": espn_player_sum["unknown_participation_count"],
+                    "nba_participation_conflicts": nba_player_sum["participation_conflict_count"],
+                    "espn_participation_conflicts": espn_player_sum["participation_conflict_count"],
                     "nba_player_rows_missing_steals": nba_player_sum["missing_value_count"],
                     "espn_player_rows_missing_steals": espn_player_sum["missing_value_count"],
                     "nba_player_rows_missing_ids": nba_player_sum["missing_player_id_count"],
