@@ -16,7 +16,6 @@ from model_comparison import rolling_mean, adjusted_efficiency, forecast_metrics
 ARCHIVE = ROOT / "data" / "game_history.json"
 REPORT = ROOT / "data" / "walk_forward_report.json"
 WINDOWS = (5, 10, 15)
-MIN_HISTORY_GAMES = 5
 METHODS = ("blend", "additive", "multiplicative")
 
 
