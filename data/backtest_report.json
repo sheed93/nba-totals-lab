@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-28T14:52:53.302795+00:00",
+  "generated_at": "2026-12-28T14:56:49.949845+00:00",
   "status": "calibration",
   "sample_size": 0,
   "edge_thresholds": {
@@ -8,8 +8,8 @@
     "b": null
   },
   "settled_matches": 0,
-  "prediction_count": 4,
-  "snapshot_count": 7,
+  "prediction_count": 8,
+  "snapshot_count": 556,
   "model_mae": null,
   "model_rmse": null,
   "mean_bias": null,
