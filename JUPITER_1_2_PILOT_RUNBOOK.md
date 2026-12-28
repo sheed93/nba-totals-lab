@@ -204,3 +204,10 @@ The ESPN exact-ID comparison now reports, separately for schedule, player and te
 Duplicate copies of the same ID pair are measured but do not create a false ambiguity. Multiple target IDs for one source ID block the join. The comparison also requires the ESPN player-box team ID to agree with both the player crosswalk's ESPN team and the NBA-to-ESPN team crosswalk. An ESPN DNP flag against a nonzero NBA minutes row is retained as a participation conflict.
 
 Integer statistics compare by numeric value, so 18 and 18.0 are equivalent. Missing or nonnumeric values remain incomplete rather than being forced to zero. These checks do not promote a source or normalize a canonical fact.
+
+
+### Team-level consistency check
+
+The ESPN Phase 2 bundle also includes the 2024-25 team boxscore asset. For every NBA Stats game containing an M:60 player row, JUPITER uses the NBA Stats schedule's home and away team IDs to require both expected team-game rows. It then compares team steals across NBA Stats and ESPN and checks each provider's player-level steals sum against its own team boxscore. Missing player values, missing team rows, duplicate team rows, missing schedule pairings and source disagreements remain separate outcomes. Partial player sums cannot pass as reconciled.
+
+Steals are selected as the first team-level control because the ESPN team-box documentation identifies historical turnover and rebound anomalies, including season-specific repairs. Those fields are deliberately not the first cross-source reconciliation target. The pilot window is 2024-25; the documented 2002-2012 turnover and 2007-08 rebound issues are retained as future historical mapping constraints.
