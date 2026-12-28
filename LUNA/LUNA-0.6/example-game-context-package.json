@@ -1,0 +1,94 @@
+{
+  "package_id": "example-gcp-2026-12-28-game-demo",
+  "package_revision": 1,
+  "schema_version": "0.6.0",
+  "mapping_version": "1.0",
+  "created_at_utc": "2026-12-28T18:00:00Z",
+  "information_cutoff_utc": "2026-12-28T17:55:00Z",
+  "game": {
+    "game_id": "DEMO_GAME_ID",
+    "scheduled_start_utc": "2026-12-28T23:00:00Z",
+    "home_team_id": "DEMO_HOME",
+    "away_team_id": "DEMO_AWAY"
+  },
+  "status": "ready_with_warnings",
+  "coverage": {
+    "modules_assessed": [
+      "Player Condition",
+      "Team Dynamics",
+      "Physical Rhythm",
+      "Human Intelligence",
+      "Game Environment",
+      "Trend Detection"
+    ],
+    "modules_with_usable_evidence": [
+      "Player Condition",
+      "Physical Rhythm"
+    ],
+    "known_gaps": [
+      "Illustrative fixture only; no live sources queried.",
+      "Team rotation evidence not supplied."
+    ]
+  },
+  "summary": "Illustrative contract example only. One hypothetical availability designation is represented as a qualified signal; no numerical basketball effect is asserted.",
+  "signals": [
+    {
+      "signal_id": "SIG-DEMO-001",
+      "module": "Player Condition",
+      "signal_type": "availability_status",
+      "information_class": "fact",
+      "subject_id": "DEMO_PLAYER_ID",
+      "claim": "Illustrative official designation: questionable; not a real player or current injury report.",
+      "direction": "unknown",
+      "observed_at_utc": "2026-12-28T17:40:00Z",
+      "published_at_utc": "2026-12-28T17:35:00Z",
+      "valid_from_utc": "2026-12-28T17:35:00Z",
+      "valid_until_utc": null,
+      "qualification_status": "qualified",
+      "confidence": 0.95,
+      "uncertainty_note": "Demonstration value only; actual source evidence would be required in production.",
+      "source_event_refs": [
+        "SRC-DEMO-001"
+      ],
+      "deduplication_cluster_id": "CLUSTER-DEMO-001"
+    }
+  ],
+  "influences": [
+    {
+      "influence_id": "INF-DEMO-001",
+      "mechanism": "Potential rotation redistribution if player availability changes; minutes allocation cannot be inferred from status alone.",
+      "scope_id": "DEMO_HOME",
+      "target_variable": "replacement_minutes_share",
+      "unit": "share_0_to_1",
+      "linked_signal_ids": [
+        "SIG-DEMO-001"
+      ],
+      "status": "not_estimable",
+      "direction": "unknown",
+      "estimate": null,
+      "lower_bound": null,
+      "upper_bound": null,
+      "distribution_ref": null,
+      "method": "Not estimated: no verified rotation, role or substitution evidence supplied.",
+      "baseline_window": "Not available",
+      "uncertainty": "unquantified",
+      "evidence_confidence": 0.95,
+      "validation_maturity": "not_validated",
+      "overlap_group_id": null,
+      "not_estimable_reason": "Availability designation alone does not establish who receives minutes or by how much."
+    }
+  ],
+  "quality": {
+    "freshness_state": "fresh",
+    "evidence_quality": "moderate",
+    "uncertainty_state": "high",
+    "validation_maturity": "not_validated"
+  },
+  "exclusions": [
+    {
+      "item_ref": "SOCIAL-DEMO-001",
+      "reason_code": "MECHANISM_UNVALIDATED",
+      "note": "Hypothetical social attention is not eligible for direct basketball impact."
+    }
+  ]
+}
