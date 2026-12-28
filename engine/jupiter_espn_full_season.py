@@ -121,7 +121,6 @@ def audit_full_season_player_boxscores(
     method_counts = {name: Counter() for name in ("schedule", "player", "team")}
     participation_counts = {"nba_comment": Counter(), "espn_did_not_play": Counter()}
     conflicts = []
-    m60_total = 0
     m60_round_up_match = 0
     m60_round_up_mismatch = 0
     matched_rows = 0
@@ -132,8 +131,10 @@ def audit_full_season_player_boxscores(
         game, player, team = _id(row.get("game_id")), _id(row.get("person_id")), _id(row.get("team_id"))
         key = (game, player, team)
         nba_seen[key] += 1
-        if nba_seen[key] > 1:
+        if nba_key_counts[key] > 1:
             duplicate_nba_keys[key] += 1
+            counts["DUPLICATE_NBA_PLAYER_GAME_TEAM_KEY"] += 1
+            continue
         gm, pm, tm = game_map.get(game or ""), player_map.get(player or ""), team_map.get(team or "")
         if not gm:
             counts["NO_GAME_CROSSWALK"] += 1
@@ -216,7 +217,6 @@ def audit_full_season_player_boxscores(
         else:
             field_counts["minutes"]["MISMATCH"] += 1
         if str(row.get("minutes") or "").strip().endswith(":60"):
-            m60_total += 1
             if espn_min is not None and nba_min is not None and abs(nba_min - espn_min) <= Decimal("0.01"):
                 m60_round_up_match += 1
             else:
