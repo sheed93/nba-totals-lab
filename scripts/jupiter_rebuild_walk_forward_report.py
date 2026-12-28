@@ -5,10 +5,12 @@ the current archived game set through the leakage-safe JUPITER evaluator.
 """
 from __future__ import annotations
 import json
+import sys
 from pathlib import Path
 from engine.walk_forward import evaluate_archive
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
 ARCHIVE = ROOT / "data" / "game_history.json"
 REPORT = ROOT / "data" / "walk_forward_report.json"
 
