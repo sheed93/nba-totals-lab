@@ -127,3 +127,10 @@ The 50 affected game-team pairs were compared against both providers' team boxsc
 - One game/team remains a genuine cross-provider conflict: NBA Stats team steals 12 vs ESPN 11; their player sums also match their respective team totals. The player attribution differs by one steal (NBA Stats 2 vs ESPN 1).
 
 This rules out a simple player-row aggregation bug for that case: both sources are internally consistent but disagree across providers. Keep the field conflict open for targeted play-by-play review; do not choose a source automatically.
+
+
+### Implemented Phase 2 validation code (not yet executed)
+
+The ESPN cross-check branch now includes a five-asset raw bundle: player boxscores, team boxscores and the schedule/player/team crosswalks. The targeted M:60 comparison audits crosswalk missingness, duplicate exact pairs, ambiguity, confidence validity, team-ID agreement, duplicate ESPN player-game rows, minutes, participation status and seven player boxscore statistics. A second control compares team steals between providers and reconciles each provider's player-level steals sum to its own team boxscore.
+
+The team-steals denominator comes from both home/away team IDs in the NBA Stats schedule for every affected game. A missing team boxscore row cannot disappear by being absent from the observed table. Player sums are withheld if any player ID is missing, a player-game key is duplicated, or a player steals value is missing/non-integral. No source values are rewritten. These new checks are implemented and regression cases are added; the updated ESPN download and comparison workflow has not yet produced a confirmed CI run.
