@@ -58,3 +58,14 @@ games and games with no score observation. It reports the exact missing game IDs
 It does not select a schedule provider automatically and does not certify league-wide
 completeness unless the chosen schedule source and its rights/coverage have been
 independently verified.
+
+## Schedule adapter milestone
+
+A provider-neutral adapter now normalizes schedule records only through explicit,
+versioned field paths and status maps. Unmapped or incomplete records are
+quarantined with row-level reasons. Candidate Sportradar, SportsDataIO, ESPN
+and NBA Stats profiles remain intentionally unconfigured until documented,
+licensed sample payloads and provider semantics have been verified. No vendor
+endpoint or payload shape is guessed. See
+`engine/jupiter_schedule_adapters.py` and
+`data/schedule_adapter_profiles.json`.
