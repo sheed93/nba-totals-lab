@@ -10,6 +10,7 @@ def fact(**overrides):
 
 class HistoricalStoreTests(unittest.TestCase):
     def test_missing_stat_is_not_zero(self): self.assertIsNone(validate_player_game_fact(fact())["stats"]["rebounds"])
+    def test_plus_minus_can_be_negative(self): self.assertEqual(validate_player_game_fact(fact(stats={"plus_minus":-7}))["stats"]["plus_minus"],-7.0)
     def test_invalid_fact_rejected(self):
         with self.assertRaises(ValueError): validate_player_game_fact(fact(minutes_seconds=-1))
     def test_late_published_observation_excluded(self):
