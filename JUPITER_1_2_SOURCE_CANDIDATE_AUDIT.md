@@ -53,3 +53,19 @@ Player rows document game/date/team/player identifiers, minutes, points, rebound
 7. Record all missing games, quarantined rows, and disagreements. No fuzzy matching, no inferred values, and no source winner.
 
 Do not run a full-season backfill or model calculations until the pilot passes. No forecast release follows automatically from a successful import. Period scores and point-in-time revision history still require their own validation.
+
+## Independent cross-check candidate: SportsDataverse / ESPN NBA
+
+- Repository: https://github.com/sportsdataverse/hoopR-nba-data
+- This is a separate upstream lineage: the repository documents ESPN game data collected by hoopR-nba-raw, then compiled into versioned SportsDataverse releases.
+- Coverage in the repository overview: schedules, player boxscores, team boxscores and game rosters from 1994 to current; play-by-play from 2002 to current.
+- ESPN player boxscores contain player and team IDs, game date/time, minutes, shooting, rebounds, assists, steals, blocks, turnovers, points, starter, ejected, did_not_play, reason, active, team_score and opponent_team_score.
+- ESPN schedules expose home/away scores and linescores, plus per-game PBP/team_box/player_box availability flags.
+- Published schedule, player and team crosswalks map ESPN game/player/team IDs to NBA Stats/Fox/Yahoo ID spaces. They are valuable candidate mappings, but must be audited and versioned before use.
+- The same SportsDataverse private-research terms apply on the compilation side; ESPN upstream terms remain separate.
+- This is the preferred independent comparison source for **Phase 2**, after the NBA Stats raw pilot. It is not included in the first import slice to keep the initial validation narrow.
+
+### Phase 2 comparison targets
+Use exactly the same canonical games and compare schedule/time, home/away, final team scores, player boxscore totals and DNP states. Then compare period/final score reconstruction from ESPN PBP with NBA Stats PBP. Preserve every mismatch as a source conflict; no automatic winner.
+
+NocturneBear remains a tertiary static CSV comparison candidate. Its source packaging and schema are useful, but upstream provenance and exact game-ID equivalence remain unresolved.
