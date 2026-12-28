@@ -29,6 +29,12 @@ ASSETS = (
         "resource": "espn_schedule_crosswalk",
     },
     {
+        "name": "nba_team_crosswalk_2025.parquet",
+        "url": "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_crosswalk/nba_team_crosswalk_2025.parquet",
+        "release_tag": "nba_crosswalk",
+        "resource": "espn_team_crosswalk",
+    },
+    {
         "name": "nba_player_crosswalk_2025.parquet",
         "url": "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_crosswalk/nba_player_crosswalk_2025.parquet",
         "release_tag": "nba_crosswalk",
