@@ -158,7 +158,7 @@ function marketCard(g){
  <div class="teams"><div class="team"><div class="team-logo">${esc(g.awayCode)}</div><div class="team-name">${esc(g.awayName)}</div></div><span class="versus">@</span><div class="team"><div class="team-logo">${esc(g.homeCode)}</div><div class="team-name">${esc(g.homeName)}</div></div></div>
  <div class="metrics"><div class="metric"><span>SCORE</span><b>${s==='upcoming'?'—':`${g.awayScore} : ${g.homeScore}`}</b></div><div class="metric"><span>MARKET TOTAL</span><b>${g.marketLine??'—'}</b></div><div class="metric"><span>LIVE PACE PROJ.</span><b class="${live?.projected?'mint':'muted'}">${live?.projected?fmt(live.projected):'—'}</b></div></div>
  <div class="metrics model-metrics"><div class="metric"><span>${g.bridgeOverride?'BASE MODEL':'MODEL TOTAL'}</span><b>${(g.baseModel||g.model)?.available?fmt((g.baseModel||g.model).projected_total):'—'}</b></div><div class="metric"><span>${g.bridgeOverride?'LIVE-ADJUSTED':'MODEL P(OVER)'}</span><b>${g.bridgeOverride?fmt(g.model.projected_total):g.model?.over_probability_normal_pct!=null?fmt(g.model.over_probability_normal_pct)+'%':'—'}</b></div><div class="metric"><span>${g.bridgeOverride?'ADJUSTED P(OVER)':'MARKET P(OVER)'}</span><b>${g.bridgeOverride&&g.model?.over_probability_normal_pct!=null?fmt(g.model.over_probability_normal_pct)+'%':p==null?'—':fmt(p)+'%'}</b></div></div>
- <div class="model-note">${g.bridgeOverride?`<span class="bridge-tag">LIVE BRIDGE · NON VÉRIFIÉ${g.liveOverAsk!=null?' · ASK '+fmt(g.liveOverAsk*100)+'%':''}</span> `:''}${g.model?.available?`Expected pace ${fmt(g.model.expected_pace)} · P(OT) ${g.model.p_ot!=null?fmt(g.model.p_ot*100)+'%':'6.0% prior'} · Edge ${g.model.edge_points>0?'+':''}${fmt(g.model.edge_points)} pts · <span class="tag">${esc(g.model.tier||"MODE CALIBRATION")}</span>`:'Projection indisponible : '+esc(g.model?.reason||'stats insuffisantes')}</div>
+ <div class="model-note">${g.bridgeOverride?`<span class="bridge-tag">LIVE BRIDGE · NON VÉRIFIÉ${g.liveOverAsk!=null?' · ASK '+fmt(g.liveOverAsk*100)+'%':''}</span> `:''}${g.model?.available?`Expected pace ${fmt(g.model.expected_pace)} · P(OT) ${g.model.p_ot!=null?fmt(g.model.p_ot*100)+'%':'6.0% prior'} · LECTURE ${g.model.edge_points>=3.5?'OVER':g.model.edge_points<=-3.5?'UNDER':'NEUTRE'} · ÉCART ${g.model.edge_points>0?'+':''}${fmt(g.model.edge_points)} pts · <span class="tag">${esc(g.model.tier||"MODE CALIBRATION")}</span>`:'Projection indisponible : '+esc(g.model?.reason||'stats insuffisantes')}</div>
  <div class="binary"><div class="binary-side over"><b class="mint">OVER · ${p===null||p===undefined?'—':Math.round(p)+'%'}</b><span>${p===null||p===undefined?'Prix non disponible':'Prix implicite Gamma'}</span><div class="prob-bar"><i style="width:${p??0}%"></i></div></div><div class="binary-side under"><b class="coral">UNDER · ${p===null||p===undefined?'—':Math.round(100-p)+'%'}</b><span>${p===null||p===undefined?'Prix non disponible':'Prix implicite complémentaire'}</span><div class="prob-bar"><i style="width:${p===null||p===undefined?0:100-p}%"></i></div></div></div>
  <div class="market-actions"><button class="track-btn ${tracked?'on':''}" data-track="${esc(g.id)}">${tracked?'✓ Suivi actif':'＋ Suivre le match'}</button>${g.marketUrl?`<a class="market-link" href="${esc(g.marketUrl)}" target="_blank" rel="noopener">Open market ↗</a>`:'<span class="market-link">No verified market match</span>'}${g.bridgeOverride&&g.model?.over_probability_normal_pct!=null?`<button class="market-link" data-bridge-kelly="${esc(g.id)}">Simuler Kelly* ↗</button>`:''}</div></article>`;
 }
@@ -172,7 +172,9 @@ function render(){
  $('#statLive').textContent=live.length;$('#statMarkets').textContent=matched.length;$('#statTracked').textContent=positions.length;
  const settled=positions.filter(p=>p.result==='won'||p.result==='lost'),wins=settled.filter(p=>p.result==='won').length;
  const roi=settled.reduce((s,p)=>s+(Number(p.pnl)||0),0);$('#statRoi').textContent=settled.length?fmt(roi)+' CHF':'—';
- const top=[...games].filter(g=>g.marketMatched).sort((a,b)=>(b.volume||0)-(a.volume||0)).slice(0,4);
+ const upcoming=games.filter(g=>status(g)==='upcoming').sort((a,b)=>new Date(a.date)-new Date(b.date));
+ const top=upcoming.filter(g=>g.marketMatched&&g.model?.available&&g.marketLine!==null).sort((a,b)=>Math.abs(Number(b.model.edge_points)||0)-Math.abs(Number(a.model.edge_points)||0)).slice(0,6);
+ const session=$('#sessionDate');if(session)session.textContent=new Date().toLocaleDateString('fr-CH',{timeZone:'Europe/Zurich',weekday:'long',day:'numeric',month:'long'});
  $('#topMarkets').innerHTML=top.length?top.map(marketCard).join(''):'<div class="empty">Aucun marché de total vérifié n’a été apparié. Aucun prix ou edge n’est inventé.</div>';
  $('#overviewLive').innerHTML=live.length?live.map(liveCard).join(''):'<div class="empty">Aucun match en cours à cet instant.</div>';
  $('#liveGames').innerHTML=live.length?live.map(liveCard).join(''):'<div class="empty">Aucun match en cours. Le radar se met à jour automatiquement toutes les 30 secondes lorsque cette page reste active.</div>';
@@ -194,10 +196,10 @@ function renderOmegaAudit(bt){
 }
 
 function renderBoard(){
- let list=[...games],q=$('#search').value.toLowerCase(),f=$('#marketFilter').value,sort=$('#marketSort').value;
+ let list=games.filter(g=>status(g)==='upcoming'),q=$('#search').value.toLowerCase(),f=$('#marketFilter').value,sort=$('#marketSort').value;
  if(q)list=list.filter(g=>(g.homeName+' '+g.awayName+' '+g.homeCode+' '+g.awayCode).toLowerCase().includes(q));
- if(f==='market')list=list.filter(g=>g.marketMatched);if(f==='live')list=list.filter(g=>status(g)==='live');if(f==='upcoming')list=list.filter(g=>status(g)==='upcoming');if(f==='final')list=list.filter(g=>status(g)==='final');
- list.sort((a,b)=>sort==='volume'?(b.volume||0)-(a.volume||0):sort==='pace'?(liveCalc(b)?.projected||0)-(liveCalc(a)?.projected||0):new Date(a.date)-new Date(b.date));
+ if(f==='market')list=list.filter(g=>g.marketMatched);
+ list.sort((a,b)=>sort==='edge'?Math.abs(Number(b.model?.edge_points)||0)-Math.abs(Number(a.model?.edge_points)||0):sort==='volume'?(b.volume||0)-(a.volume||0):new Date(a.date)-new Date(b.date));
  $('#boardCount').textContent=list.length+' matchs';$('#marketBoard').innerHTML=list.length?list.map(marketCard).join(''):'<div class="empty">Aucun match pour ces filtres.</div>';bindTrack($('#marketBoard'));bindTrack($('#topMarkets'));
 }
 function bindTrack(root){
