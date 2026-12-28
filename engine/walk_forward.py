@@ -1,0 +1,138 @@
+"""Leakage-safe chronological NBA totals backtest from archived ESPN box scores."""
+from __future__ import annotations
+
+import json
+import math
+import sys
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "engine"))
+from quant_pipeline import ALIASES, ESPN, fetch_game, possessions, canonical_code
+from model_comparison import rolling_mean, adjusted_efficiency, forecast_metrics
+
+ARCHIVE = ROOT / "data" / "game_history.json"
+REPORT = ROOT / "data" / "walk_forward_report.json"
+WINDOWS = (5, 10, 15)
+METHODS = ("blend", "additive", "multiplicative")
+
+
+def _team_row(event, stats, code):
+    home = code == event["homeCode"]
+    opponent = event["awayCode"] if home else event["homeCode"]
+    own, opp = stats.get(code, {}), stats.get(opponent, {})
+    pace, opp_pace = possessions(own), possessions(opp)
+    points = event["homeScore"] if home else event["awayScore"]
+    opp_points = event["awayScore"] if home else event["homeScore"]
+    if not pace or not opp_pace:
+        return None
+    return {"date": event["date"], "home": home, "points": points,
+            "opp_points": opp_points, "pace": pace,
+            "ortg": points / pace * 100, "drtg": opp_points / opp_pace * 100}
+
+
+def update_archive(events):
+    """Fetch only missing completed ESPN summaries; retain raw box-score inputs."""
+    ARCHIVE.parent.mkdir(exist_ok=True)
+    try:
+        archive = json.loads(ARCHIVE.read_text()) if ARCHIVE.exists() else {}
+    except Exception:
+        archive = {}
+    games = archive.get("games", {})
+    completed = [e for e in events if e.get("completed") and e.get("date")
+                 and e.get("homeCode") in ALIASES and e.get("awayCode") in ALIASES]
+    missing = [e for e in completed if str(e["id"]) not in games]
+    with ThreadPoolExecutor(max_workers=5) as pool:
+        for event, stats in pool.map(fetch_game, missing):
+            if stats and event.get("homeCode") in stats and event.get("awayCode") in stats:
+                games[str(event["id"])] = {"event": event, "stats": stats}
+    archive = {"generated_at": datetime.now(timezone.utc).isoformat(),
+               "source": "ESPN completed-game summaries; raw team box scores",
+               "games": games}
+    ARCHIVE.write_text(json.dumps(archive, separators=(",", ":")) + "\n")
+    return archive
+
+
+def evaluate_archive(archive):
+    """For each target, use only strictly earlier games to build every feature."""
+    histories = {code: [] for code in ALIASES}
+    output = {(window, method): [] for window in WINDOWS for method in METHODS}
+    ordered = sorted(archive.get("games", {}).values(),
+                     key=lambda x: x["event"].get("date") or "")
+    for item in ordered:
+        event, stats = item["event"], item["stats"]
+        home, away = event["homeCode"], event["awayCode"]
+        actual = float(event["homeScore"]) + float(event["awayScore"])
+        prior_h, prior_a = histories[home], histories[away]
+        for window in WINDOWS:
+            if len(prior_h) < 5 or len(prior_a) < 5:
+                continue
+            h = {k: rolling_mean(prior_h, k, window, minimum=5)
+                 for k in ("pace", "ortg", "drtg")}
+            a = {k: rolling_mean(prior_a, k, window, minimum=5)
+                 for k in ("pace", "ortg", "drtg")}
+            if any(v is None for v in (*h.values(), *a.values())):
+                continue
+            league_values = [r["ortg"] for rows in histories.values()
+                             for r in rows if isinstance(r.get("ortg"), (int, float))]
+            league = sum(league_values) / len(league_values) if league_values else None
+            if not league:
+                continue
+            pace = (h["pace"] + a["pace"]) / 2
+            for method in METHODS:
+                home_eff = adjusted_efficiency(h["ortg"], a["drtg"], league, method)
+                away_eff = adjusted_efficiency(a["ortg"], h["drtg"], league, method)
+                if home_eff is None or away_eff is None:
+                    continue
+                output[(window, method)].append({
+                    "game_id": str(event["id"]), "date": event["date"],
+                    "home": home, "away": away, "actual_total": actual,
+                    "projected_total": pace * (home_eff + away_eff) / 100
+                })
+        # Target game is added only after all its predictions are computed.
+        for code in (home, away):
+            row = _team_row(event, stats, code)
+            if row:
+                histories[code].insert(0, row)
+    comparisons = {}
+    for (window, method), rows in output.items():
+        metrics = forecast_metrics(rows)
+        comparisons[f"last_{window}_{method}"] = {
+            **metrics, "window": window, "adjustment": method,
+            "first_target": rows[0]["date"] if rows else None,
+            "last_target": rows[-1]["date"] if rows else None
+        }
+    ranked = sorted(
+        (v for v in comparisons.values() if v["sample_size"] >= 20 and v["mae"] is not None),
+        key=lambda v: v["mae"]
+    )
+    return {
+        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "status": "evaluated" if ranked else "insufficient_sample",
+        "methodology": "Walk-forward: each game is forecast using only strictly earlier completed games; minimum 5 prior games per team. Pace and efficiency use the selected rolling window. League ORtg is calculated from prior observations only.",
+        "windows": list(WINDOWS), "adjustments": list(METHODS),
+        "games_archived": len(ordered), "comparisons": comparisons,
+        "best_by_mae": ranked[0] if ranked else None,
+        "limitations": [
+            "No historical Polymarket lines or prices are reconstructed; ROI, win rate and CLV are not evaluated.",
+            "No venue split, rest adjustment, injury or lineup data in this research baseline.",
+            "This is an initial ESPN-boxscore research comparison, not proof of betting profitability."
+        ]
+    }
+
+
+def run(events):
+    archive = update_archive(events)
+    report = evaluate_archive(archive)
+    REPORT.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
+    print("Walk-forward:", report["status"], "archived:", report["games_archived"])
+    return report
+
+
+if __name__ == "__main__":
+    from quant_pipeline import scoreboard_season, extract_events, SEASON_START
+    end = datetime.now(timezone.utc).strftime("%Y%m%d")
+    raw, failures = scoreboard_season(SEASON_START, end)
+    run(extract_events({"events": raw}))
