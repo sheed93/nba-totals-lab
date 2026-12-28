@@ -3,9 +3,9 @@
   "project": "JUPITER",
   "release": "1.3",
   "branch": "jupiter-1.3-vault",
-  "operational_state": "ENCRYPTED_LOCAL_VAULT_IMPLEMENTED_REMOTE_PRIVATE_STORAGE_PENDING",
+  "operational_state": "VAULT_IMPLEMENTED_AND_TESTED; REMOTE_PRIVATE_STORAGE_AND_HISTORICAL_BACKFILL_PENDING",
   "historical_archive": {
-    "population": "EPHEMERAL_RAW_PILOT_ONLY_PERSISTENT_ARCHIVE_NOT_POPULATED",
+    "population": "EPHEMERAL_PILOT_ONLY; PERSISTENT_ARCHIVE_NOT_POPULATED",
     "expected_game_denominator": null,
     "league_completeness": "NOT_ESTABLISHED",
     "persistent_raw_payloads_loaded": null,
@@ -31,7 +31,7 @@
   ],
   "prediction_release_gate": "CLOSED_UNTIL_CHRONOLOGICAL_BACKTEST_AND_CALIBRATION",
   "network_requests_made_by_jupiter_1_2_planner": 0,
-  "notes": "Raw NBA Stats and ESPN assets were archived only in ephemeral CI SQLite. No persistent local archive or normalized facts exist. All 50 2024-25 M:60 rows match ESPN next-minute values and team-ID corroboration; one steals conflict remains open. Team-level steals check: 49/50 affected game-team pairs reconcile; one team-level 12 vs 11 conflict is internally consistent within both sources and remains open. Corrected schedule master pinned to upstream commit 344a1e8391a12f2acb446c8f56f4197f8f840226 and used in latest CI. Team-level steals audit now covers 96 pairs (92 reconciled, 3 incomplete due unknown ESPN participation, 1 conflict). PBP event review confirms NBA Stats 2 vs ESPN 1 for the one conflict; no source winner or normalization. JUPITER 1.3 adds AES-256-GCM encrypted SQLite backup/restore with Scrypt key derivation and SHA-256/SQLite integrity checks. Repository is public; no raw database or plaintext data is committed. Remote private Box storage awaits user connection; no remote backup is claimed.",
+  "notes": "Raw NBA Stats and ESPN assets were archived only in ephemeral CI SQLite. No persistent local archive or normalized facts exist. All 50 2024-25 M:60 rows match ESPN next-minute values and team-ID corroboration; one steals conflict remains open. Team-level steals check: 49/50 affected game-team pairs reconcile; one team-level 12 vs 11 conflict is internally consistent within both sources and remains open. Corrected schedule master pinned to upstream commit 344a1e8391a12f2acb446c8f56f4197f8f840226 and used in latest CI. Team-level steals audit now covers 96 pairs (92 reconciled, 3 incomplete due unknown ESPN participation, 1 conflict). PBP event review confirms NBA Stats 2 vs ESPN 1 for the one conflict; no source winner or normalization. JUPITER 1.3 adds AES-256-GCM encrypted SQLite backup/restore with Scrypt key derivation and SHA-256/SQLite integrity checks. Repository is public; no raw database or plaintext data is committed. Remote private Box storage awaits user connection; no remote backup is claimed. JUPITER 1.3 vault unit tests passed. Walk-forward now filters regular-season games and forecasts all games on the same UTC date before adding that date's results to team histories. The 544-game committed 2026-27 research archive includes preseason rows; these are excluded by the new evaluation filter. Player/team internal identity registries remain empty. No complete multi-season backfill or historical market archive is claimed. The public GitHub repository is code/research-report storage only; do not commit raw SQLite databases or plaintext source archives.",
   "pilot_execution": {
     "workflow_run_id": 52344043935,
     "date_window_utc": {
@@ -126,9 +126,9 @@
   },
   "regression_tests": {
     "status": "PASS",
-    "count": 260,
-    "workflow_run_id": 52352783562,
-    "workflow_run_url": "https://github.com/sheed93/nba-totals-lab/actions/runs/52352783562"
+    "count": 276,
+    "workflow_run_id": 52354735062,
+    "workflow_run_url": "https://github.com/sheed93/nba-totals-lab/actions/runs/52354735062"
   },
   "source_conflict_ledger": {
     "path": "data/jupiter_1_2_source_conflicts.json",
@@ -146,6 +146,32 @@
     "remote_storage_provider": "BOX_PRIVATE_FOLDER",
     "remote_connection": "PENDING_USER_AUTHORIZATION",
     "remote_backup_uploaded": false,
-    "restore_test": "PENDING_CI_VALIDATION_AND_REMOTE_UPLOAD"
+    "restore_test": "PENDING_CI_VALIDATION_AND_REMOTE_UPLOAD",
+    "ci_validation": {
+      "status": "PASS",
+      "tests_included": 6,
+      "workflow_run_id": 52354735062,
+      "workflow_run_url": "https://github.com/sheed93/nba-totals-lab/actions/runs/52354735062"
+    }
+  },
+  "walk_forward": {
+    "regular_season_filter": "IMPLEMENTED",
+    "same_utc_date_batch_isolation": "IMPLEMENTED_AND_UNIT_TESTED",
+    "same_day_leakage_regression_test": "PASS",
+    "offline_report_rebuild_command": "scripts/jupiter_rebuild_walk_forward_report.py",
+    "latest_full_archive_replay": "PENDING_SUCCESSFUL_CI_RUN",
+    "existing_archive_game_count": 544,
+    "archive_season_scope": "2026-27 season calendar; preseason rows excluded from evaluation",
+    "limitations": [
+      "No historical market-line archive",
+      "No calibration sample from settled prediction ledger"
+    ]
+  },
+  "identity_status": {
+    "player_registry_entries": 0,
+    "team_registry_entries": 0,
+    "provider_crosswalk_policy": "NAMESPACED_PROVIDER_IDS_ONLY",
+    "unresolved_identity_rows": "QUARANTINE",
+    "status": "CONTRACTS_AND_AUDIT_TOOLS_PRESENT; CANONICAL_REGISTRIES_NOT_POPULATED"
   }
 }
