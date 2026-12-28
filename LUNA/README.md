@@ -93,3 +93,26 @@ Start with player availability and its measurable consequences for minutes, role
 
 ### Version boundary
 LUNA 0.2 defines the source ecosystem and quantitative bridge. Automated live collection, numerical score/total adjustments, and communication with JUPITER remain future work and require separate validation.
+
+
+## LUNA 0.3 — Collection Pipeline
+Defines source adapters, ingestion gates, immutable raw event storage, normalization, deduplication, relevance filtering, human review, operational metrics, resilience and governance. Includes `LUNA-0.3/normalized-event-schema.json`.
+
+## LUNA 0.4 — Historical Testing
+Defines immutable pre-game snapshots, chronological replay, availability pilot, baseline comparisons, leakage controls, evaluation metrics and promotion gates. Includes an initial feature registry in `LUNA-0.4/feature-registry.csv`.
+
+## LUNA 0.5 — Quantitative Influence Engine
+Defines how qualified evidence can be mapped to basketball mechanisms and measured variables, with uncertainty and explicit no-estimate conditions. Includes `LUNA-0.5/influence-output-schema.json` and a deliberately non-numeric example record.
+
+## LUNA 0.1–0.5 completion boundary
+These releases establish architecture, source strategy, implementation specifications, schemas, testing protocol and influence-output contracts. They do **not** mean that production API credentials are connected, live ingestion is running, historical backtests have been executed, or numerical effects have been validated. Those are separate engineering and research tasks.
+
+## External platform references reviewed
+- X API overview: https://docs.x.com/x-api/introduction
+- X API search: https://docs.x.com/x-api/posts/search/introduction
+- X API current pricing: https://docs.x.com/x-api/getting-started/pricing
+- Bluesky Jetstream: https://bsky.network/docs/jetstream/
+- Bluesky protocol services: https://bsky.network/docs/protocol-services/
+- Reddit Data API terms: https://redditinc.com/policies/data-api-terms
+
+Platform access, pricing, retention and commercial-use conditions can change. Re-check them immediately before implementation. In particular, X uses pay-per-use pricing; Bluesky Jetstream offers public filtered streams; Reddit automated commercial ingestion requires a separate permission/terms review. No platform scraping or access-control circumvention is permitted.
