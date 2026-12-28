@@ -1,6 +1,5 @@
 'use strict';
 const ESPN='https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard';
-const GAMMA='https://gamma-api.polymarket.com/markets?active=true&closed=false&limit=500&order=volume_24hr&ascending=false';
 const TRACK_KEY='ntl_apex_positions_v1', BANK_KEY='ntl_apex_bankroll_v1', BRIDGE_KEY='ntl_neptune_live_overrides_v1';
 let feed={games:[],sources:{}},games=[],positions=loadPositions(),deferredInstall=null,refreshBusy=false;
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -33,18 +32,6 @@ function normalizeESPN(data){
 const ALIASES={ATL:['atlanta hawks','hawks'],BOS:['boston celtics','celtics'],BKN:['brooklyn nets','nets'],CHA:['charlotte hornets','hornets'],CHI:['chicago bulls','bulls'],CLE:['cleveland cavaliers','cavaliers'],DAL:['dallas mavericks','mavericks'],DEN:['denver nuggets','nuggets'],DET:['detroit pistons','pistons'],GSW:['golden state warriors','warriors'],HOU:['houston rockets','rockets'],IND:['indiana pacers','pacers'],LAC:['la clippers','los angeles clippers','clippers'],LAL:['los angeles lakers','lakers'],MEM:['memphis grizzlies','grizzlies'],MIA:['miami heat'],MIL:['milwaukee bucks','bucks'],MIN:['minnesota timberwolves','timberwolves'],NOP:['new orleans pelicans','pelicans'],NYK:['new york knicks','knicks'],OKC:['oklahoma city thunder','thunder'],ORL:['orlando magic'],PHI:['philadelphia 76ers','76ers'],PHX:['phoenix suns','suns'],POR:['portland trail blazers','trail blazers'],SAC:['sacramento kings','kings'],SAS:['san antonio spurs','spurs'],TOR:['toronto raptors','raptors'],UTA:['utah jazz'],WAS:['washington wizards','wizards']};
 function hasTeam(text,code){return (ALIASES[code]||[]).some(a=>text.toLowerCase().includes(a))}
 function parseArray(v){if(Array.isArray(v))return v;try{return JSON.parse(v||'[]')}catch{return []}}
-function attachMarkets(markets){
- for(const g of games){
-  const matches=markets.filter(m=>{const q=(m.question||'')+' '+(m.slug||'');const l=q.toLowerCase();return hasTeam(l,g.homeCode)&&hasTeam(l,g.awayCode)&&/\b(total|over|under|points|o\/u)\b/.test(l)&&/(1\d{2}|2\d{2}|3\d{2})/.test(m.question||'')});
-  if(!matches.length)continue;
-  const m=matches.sort((a,b)=>Number(b.volume24hr||b.volume||0)-Number(a.volume24hr||a.volume||0))[0];
-  const q=m.question||'',lineMatch=q.match(/(?<!\d)(1\d{2}|2\d{2}|3\d{2}(?:\.5)?)(?!\d)/);
-  if(!lineMatch)continue;
-  g.marketLine=Number(lineMatch[1]);g.marketName=q;g.marketUrl=m.slug?'https://polymarket.com/event/'+m.slug:null;g.volume=Number(m.volume24hr||m.volume||0)||null;g.marketMatched=true;
-  const outs=parseArray(m.outcomes),prices=parseArray(m.outcomePrices);
-  if(outs.length===prices.length){const i=outs.findIndex(x=>String(x).toLowerCase()==='over');if(i>=0&&Number.isFinite(Number(prices[i])))g.overProbability=Number(prices[i])*100;}
- }
-}
 async function fetchJSON(url,timeout=8000){const c=new AbortController(),t=setTimeout(()=>c.abort(),timeout);try{const r=await fetch(url,{cache:'no-store',signal:c.signal});if(!r.ok)throw Error('HTTP '+r.status);return await r.json()}finally{clearTimeout(t)}}
 
 async function refreshAudit(){
@@ -67,32 +54,51 @@ async function refreshAudit(){
 }
 async function refresh(){
  if(refreshBusy)return;refreshBusy=true;let eOK=false,pOK=false;
- try{const j=await fetchJSON('data/market_feed.json');if(Array.isArray(j.games)){feed=j;games=j.games.map(g=>({...g}));pOK=feed.sources?.polymarket?.status==='connected';eOK=feed.sources?.espn?.status==='connected';}}
- catch(err){console.warn('Snapshot unavailable',err)}
- try{const j=await fetchJSON(ESPN);const fresh=normalizeESPN(j);if(fresh.length){const old=new Map(games.map(g=>[g.id,g]));games=fresh.map(g=>({...g,...(old.get(g.id)||{}),...g,marketLine:old.get(g.id)?.marketLine??null,overProbability:old.get(g.id)?.overProbability??null,marketName:old.get(g.id)?.marketName??null,marketUrl:old.get(g.id)?.marketUrl??null,volume:old.get(g.id)?.volume??null,marketMatched:old.get(g.id)?.marketMatched??false}));eOK=true;}}
- catch(err){console.warn('ESPN direct refresh failed; keeping snapshot',err)}
- try{const j=await fetchJSON(GAMMA,7000);if(Array.isArray(j)){attachMarkets(j);pOK=true;}}
- catch(err){
-  // CORS/network fallback: fetch a fresh same-origin snapshot without blocking the UI.
-  try{
-   const snap=await fetchJSON('data/market_feed.json?t='+Date.now(),8000);
-   if(Array.isArray(snap.games)){
-    feed=snap;
-    const byId=new Map(snap.games.map(x=>[String(x.id),x]));
-    games=games.map(g=>{const cached=byId.get(String(g.id));return cached?{...g,marketLine:cached.marketLine??g.marketLine,overProbability:cached.overProbability??g.overProbability,marketName:cached.marketName??g.marketName,marketUrl:cached.marketUrl??g.marketUrl,volume:cached.volume??g.volume,marketMatched:cached.marketMatched??g.marketMatched}:g});
+ try{
+  const snapshot=await fetchJSON('data/market_feed.json?t='+Date.now(),10000);
+  if(Array.isArray(snapshot.games)){
+   feed=snapshot;
+   games=snapshot.games.map(g=>({...g}));
+   eOK=snapshot.sources?.espn?.status==='connected';
+   pOK=snapshot.sources?.polymarket?.status==='connected';
+  }
+ }catch(err){console.warn('Verified market snapshot unavailable',err)}
+ // ESPN may refresh scores/status, but the generated snapshot remains the sole
+ // authority for model outputs and Polymarket matching.
+ try{
+  const board=await fetchJSON(ESPN,8000);
+  const fresh=normalizeESPN(board);
+  if(fresh.length){
+   const byId=new Map(games.map(g=>[String(g.id),g]));
+   for(const update of fresh){
+    const id=String(update.id),prior=byId.get(id);
+    if(prior){
+     byId.set(id,{...prior,...update,
+      marketLine:prior.marketLine??null,overProbability:prior.overProbability??null,
+      marketName:prior.marketName??null,marketUrl:prior.marketUrl??null,
+      volume:prior.volume??null,market_id:prior.market_id??null,
+      marketMatched:prior.marketMatched===true,model:prior.model??{available:false,reason:'Projection absente du snapshot.'}});
+    }else{
+     byId.set(id,{...update,marketLine:null,overProbability:null,marketName:null,
+      marketUrl:null,volume:null,market_id:null,marketMatched:false,
+      model:{available:false,reason:'Match absent du dernier snapshot quantitatif.'}});
+    }
    }
-  }catch(fallbackError){console.warn('Market snapshot fallback unavailable',fallbackError)}
-  console.info('Polymarket direct feed unavailable; same-origin snapshot retained.');
- }
+   games=[...byId.values()].sort((a,b)=>new Date(a.date)-new Date(b.date));
+   eOK=true;
+  }
+ }catch(err){console.warn('ESPN direct refresh failed; verified snapshot retained',err)}
  await refreshAudit();
  settlePositions();render();
- const dot=$('#connectionDot'),label=$('#connectionLabel');dot.className=eOK?'live':(pOK?'':'down');label.textContent=eOK?(pOK?'ESPN + POLYMARKET':'ESPN LIVE · MARKET FALLBACK'):(pOK?'POLYMARKET · ESPN FALLBACK':'OFFLINE / SNAPSHOT');
+ const dot=$('#connectionDot'),label=$('#connectionLabel');
+ dot.className=eOK?'live':(pOK?'':'down');
+ label.textContent=eOK?(pOK?'ESPN + POLYMARKET SNAPSHOT':'ESPN LIVE · MARKET SNAPSHOT'):(pOK?'POLYMARKET SNAPSHOT · ESPN FALLBACK':'OFFLINE / SNAPSHOT');
  $('#lastUpdate').textContent='LAST SYNC '+new Date().toLocaleTimeString('fr-CH',{timeZone:'Europe/Zurich'});
- $('#espnStatus').textContent=eOK?'Connected / fallback':'Unavailable';$('#polyStatus').textContent=pOK?'Connected / fallback':'Unavailable';
+ $('#espnStatus').textContent=eOK?'Connected / fallback':'Unavailable';
+ $('#polyStatus').textContent=pOK?'Verified snapshot':'Unavailable';
  $('#feedTimestamp').textContent=feed.generated_at?new Date(feed.generated_at).toLocaleString('fr-CH',{timeZone:'Europe/Zurich'}):'Client refresh '+new Date().toLocaleTimeString('fr-CH',{timeZone:'Europe/Zurich'});
  refreshBusy=false;
 }
-
 // LIVE_INTEL_BRIDGE: external context is local-only and never treated as verified source data.
 function loadBridge(){try{const v=JSON.parse(localStorage.getItem(BRIDGE_KEY)||'{}');return v&&typeof v==='object'?v:{}}catch{return {}}}
 let bridgeOverrides=loadBridge();
