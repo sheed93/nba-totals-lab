@@ -379,6 +379,7 @@ def audit_full_season_player_boxscores(
     espn_unmatched_samples = []
     espn_reverse_matched_rows = 0
     espn_reverse_keys = Counter()
+    unmatched_espn_player_ids = set()
     for row in espn:
         espn_game = _id(row.get("game_id"))
         espn_player = _id(row.get("athlete_id"))
@@ -446,6 +447,8 @@ def audit_full_season_player_boxscores(
             espn_reverse_matched_rows += 1
         else:
             espn_unmatched_counts[status] += 1
+            if status == "NO_NBA_PLAYER_CROSSWALK" and espn_player:
+                unmatched_espn_player_ids.add(espn_player)
             if len(espn_unmatched_samples) < conflict_sample_limit:
                 espn_unmatched_samples.append({
                     "status": status,
@@ -458,11 +461,6 @@ def audit_full_season_player_boxscores(
                     "points": row.get("points"),
                     "steals": row.get("steals"),
                 })
-    unmatched_espn_player_ids = {
-        sample["espn_athlete_id"]
-        for sample in espn_unmatched_samples
-        if sample["status"] == "NO_NBA_PLAYER_CROSSWALK" and sample["espn_athlete_id"] is not None
-    }
     duplicate_espn_reverse_keys = {
         "duplicate_key_count": sum(count - 1 for count in espn_reverse_keys.values() if count > 1),
         "duplicate_key_samples": [
