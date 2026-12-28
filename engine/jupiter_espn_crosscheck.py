@@ -235,3 +235,127 @@ def audit_m60_minute_crosscheck(
         "join_policy": "EXACT_NBA_ID_TO_ESPN_ID_CROSSWALKS_WITH_TEAM_ID_CORROBORATION_NO_NAME_JOIN",
         "source_policy": "PRESERVE_BOTH_SOURCES_NO_AUTOMATIC_WINNER_NO_VALUE_REWRITE",
     }
+
+
+def _int_or_none(value: Any) -> int | None:
+    if value in (None, ""):
+        return None
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        return None
+
+
+def _sum_player_stat(rows: list[dict[str, Any]], game_field: str, team_field: str,
+                     game_id: str, team_id: str, stat_field: str) -> int | None:
+    selected = [
+        row for row in rows
+        if _key(row.get(game_field)) == game_id and _key(row.get(team_field)) == team_id
+    ]
+    values = [_int_or_none(row.get(stat_field)) for row in selected]
+    values = [value for value in values if value is not None]
+    return sum(values) if values else None
+
+
+def audit_team_steals_for_m60_games(
+    nba_m60_rows: Iterable[Mapping[str, Any]],
+    nba_player_rows: Iterable[Mapping[str, Any]],
+    espn_player_rows: Iterable[Mapping[str, Any]],
+    nba_team_rows: Iterable[Mapping[str, Any]],
+    espn_team_rows: Iterable[Mapping[str, Any]],
+    schedule_crosswalk: Iterable[Mapping[str, Any]],
+    team_crosswalk: Iterable[Mapping[str, Any]],
+    *,
+    season: int = 2025,
+) -> dict[str, Any]:
+    """Compare team steals and player-sum reconciliation for teams in M:60 games."""
+    m60 = [dict(r) for r in nba_m60_rows]
+    nba_players = [dict(r) for r in nba_player_rows]
+    espn_players = _season_rows(espn_player_rows, season)
+    nba_teams = [dict(r) for r in nba_team_rows]
+    espn_teams = _season_rows(espn_team_rows, season)
+    schedules = _season_rows(schedule_crosswalk, season)
+    teams = _season_rows(team_crosswalk, season)
+    game_map = _mapping(schedules, "nba_game_id", "espn_game_id")
+    team_map = _mapping(teams, "nba_team_id", "espn_team_id")
+
+    pairs = sorted({
+        (_key(row.get("game_id")), _key(row.get("team_id")))
+        for row in m60 if _key(row.get("game_id")) and _key(row.get("team_id"))
+    })
+    results = []
+    statuses = Counter()
+    for nba_game_id, nba_team_id in pairs:
+        gm, tm = game_map.get(nba_game_id), team_map.get(nba_team_id)
+        item = {"nba_game_id": nba_game_id, "nba_team_id": nba_team_id}
+        if not gm or "target_id" not in gm:
+            item["status"] = "GAME_CROSSWALK_MISSING_OR_AMBIGUOUS"
+        elif not tm or "target_id" not in tm:
+            item["status"] = "TEAM_CROSSWALK_MISSING_OR_AMBIGUOUS"
+        else:
+            espn_game_id, espn_team_id = gm["target_id"], tm["target_id"]
+            item.update({
+                "espn_game_id": espn_game_id,
+                "espn_team_id": espn_team_id,
+                "schedule_match_methods": gm["match_methods"],
+                "schedule_match_confidences": gm["match_confidences"],
+                "team_match_methods": tm["match_methods"],
+                "team_match_confidences": tm["match_confidences"],
+            })
+            nba_box = [
+                r for r in nba_teams
+                if _key(r.get("game_id")) == nba_game_id and _key(r.get("team_id")) == nba_team_id
+            ]
+            espn_box = [
+                r for r in espn_teams
+                if _key(r.get("game_id")) == espn_game_id and _key(r.get("team_id")) == espn_team_id
+            ]
+            if len(nba_box) != 1 or len(espn_box) != 1:
+                item["nba_team_box_row_count"] = len(nba_box)
+                item["espn_team_box_row_count"] = len(espn_box)
+                item["status"] = "TEAM_BOX_MISSING_OR_DUPLICATED"
+            else:
+                nba_team_steals = _int_or_none(nba_box[0].get("steals"))
+                espn_team_steals = _int_or_none(espn_box[0].get("steals"))
+                nba_player_sum = _sum_player_stat(
+                    nba_players, "game_id", "team_id", nba_game_id, nba_team_id, "steals"
+                )
+                espn_player_sum = _sum_player_stat(
+                    espn_players, "game_id", "team_id", espn_game_id, espn_team_id, "steals"
+                )
+                item.update({
+                    "nba_team_box_steals": nba_team_steals,
+                    "espn_team_box_steals": espn_team_steals,
+                    "nba_player_sum_steals": nba_player_sum,
+                    "espn_player_sum_steals": espn_player_sum,
+                    "team_steals_match": (
+                        None if nba_team_steals is None or espn_team_steals is None
+                        else nba_team_steals == espn_team_steals
+                    ),
+                    "nba_player_sum_matches_team_box": (
+                        None if nba_player_sum is None or nba_team_steals is None
+                        else nba_player_sum == nba_team_steals
+                    ),
+                    "espn_player_sum_matches_team_box": (
+                        None if espn_player_sum is None or espn_team_steals is None
+                        else espn_player_sum == espn_team_steals
+                    ),
+                })
+                if item["team_steals_match"] is False:
+                    item["status"] = "TEAM_STEALS_SOURCE_CONFLICT"
+                elif item["nba_player_sum_matches_team_box"] is False or item["espn_player_sum_matches_team_box"] is False:
+                    item["status"] = "PLAYER_SUM_VS_TEAM_BOX_CONFLICT"
+                elif item["team_steals_match"] is True:
+                    item["status"] = "TEAM_STEALS_AND_PLAYER_SUMS_RECONCILED"
+                else:
+                    item["status"] = "TEAM_STEALS_PARTIAL_DATA"
+        statuses[item["status"]] += 1
+        results.append(item)
+
+    return {
+        "status": "TEAM_LEVEL_STEALS_CROSSCHECK_ONLY_NO_SOURCE_WINNER",
+        "affected_game_team_pairs": len(pairs),
+        "status_counts": dict(sorted(statuses.items())),
+        "comparisons": results,
+        "join_policy": "EXACT_GAME_AND_TEAM_ID_CROSSWALKS_ONLY",
+    }
