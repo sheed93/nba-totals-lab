@@ -190,11 +190,24 @@ def merge_duplicate(
     if source is None or target is None or source.get("status") == "merged" or target.get("status") == "merged":
         raise IdentityError("merge_requires_two_existing_unmerged_players")
     for mapping in source.get("provider_ids", []):
-        add_provider_id(
-            registry, target_player_id, provider=mapping["provider"],
-            external_id=mapping["external_id"], valid_from=mapping.get("valid_from"),
-            valid_to=mapping.get("valid_to"), source="duplicate_merge:" + mapping.get("source", "unknown"),
+        # A mapping already owned by the source is allowed to move to the target;
+        # a mapping owned by any third player remains a hard conflict.
+        for player in registry["players"]:
+            if player["player_id"] in {source_player_id, target_player_id}:
+                continue
+            if any(item["provider"] == mapping["provider"] and
+                   item["external_id"] == mapping["external_id"]
+                   for item in player.get("provider_ids", [])):
+                raise IdentityError("provider_id_conflict_during_merge")
+        existing = any(
+            item["provider"] == mapping["provider"] and item["external_id"] == mapping["external_id"]
+            for item in target.get("provider_ids", [])
         )
+        if not existing:
+            target.setdefault("provider_ids", []).append({
+                **mapping,
+                "source": "duplicate_merge:" + mapping.get("source", "unknown"),
+            })
     for alias in source.get("name_aliases", []):
         if alias not in target.setdefault("name_aliases", []):
             target["name_aliases"].append(dict(alias))
