@@ -106,3 +106,16 @@ The initial 1,405 blank-minute player rows were not all an unknown state. The co
 - NWT — not with team.
 
 The remaining 16 non-canonical minute strings have the form M:60 (for example 13:60). The audit preserves the raw string, records it as a rounding-overflow case, and keeps the player layer in review status. It does not silently convert M:60 to the next whole minute. The next validation compares these rows with the independent ESPN boxscore source before any canonical minutes mapping is approved.
+
+
+### Final audited counts for this pilot window
+
+The refined second-pass audit classifies all 1,405 blank-minute rows explicitly:
+- 1,255 DNP;
+- 139 DND;
+- 11 NWT;
+- 0 blank-minute rows without an explicit status.
+
+Among rows with minute values, 6,278 use ordinary MM:SS and 16 use M:60. The 16 are retained as raw values and flagged as rounding overflow; they are not converted. The player audit therefore remains PARTIAL_SEMANTIC_REVIEW_REQUIRED, while the schedule and team audits pass. This is a measured data-quality issue, not a reason to discard the entire source.
+
+CI run: https://github.com/sheed93/nba-totals-lab/actions/runs/52344043935
