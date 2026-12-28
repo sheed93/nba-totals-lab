@@ -139,6 +139,12 @@ class JupiterArchive:
                 db.execute("INSERT INTO timeline_events VALUES(?,?,?,?,?,?)",
                   (e["event_hash"],checked["batch_id"],str(e["event_id"]),
                    str(e["source_provider"]),str(e["source_record_id"]),_json(e)))
+            for s in schedule_rows:
+                schedule=dict(s,batch_id=checked["batch_id"])
+                sh=hashlib.sha256(_json(schedule).encode()).hexdigest()
+                db.execute("INSERT INTO schedule_observations VALUES(?,?,?,?,?,?)",
+                  (sh,checked["batch_id"],str(s["game_id"]),str(s["source_provider"]),
+                   str(s["season_id"]),_json(schedule)))
             for s in score_rows:
                 score=dict(s,batch_id=checked["batch_id"])
                 sh=hashlib.sha256(_json(score).encode()).hexdigest()
