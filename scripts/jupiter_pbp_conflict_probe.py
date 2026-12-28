@@ -72,21 +72,21 @@ def _archive_raw(archive: JupiterArchive, path: Path, provider: str,
     )
 
 
-def _clock_label(value: Any) -> str | None:
+def _clock_seconds(value: Any) -> int | None:
     if value in (None, ""):
         return None
     raw = str(value).strip()
     simple = re.fullmatch(r"(\d{1,2}):(\d{2})", raw)
     if simple:
-        return f"{int(simple.group(1))}:{int(simple.group(2)):02d}"
+        minutes, seconds = int(simple.group(1)), int(simple.group(2))
+        return minutes * 60 + seconds if seconds < 60 else None
     iso = re.fullmatch(r"PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+(?:\.\d+)?)S)?", raw.upper())
     if iso and any(iso.groups()):
-        total = int(round(
+        return int(round(
             int(iso.group(1) or 0) * 3600
             + int(iso.group(2) or 0) * 60
             + float(iso.group(3) or 0)
         ))
-        return f"{total // 60}:{total % 60:02d}"
     return None
 
 
@@ -130,7 +130,8 @@ def _probe(path: Path, game_id: str, player_id: str) -> dict[str, Any]:
     steal_flag_rows = []
     target_steal_credit_rows = []
     clock_context_rows = []
-    clock_targets = {"9:50", "3:29"}
+    clock_targets = {"9:50": 590, "3:29": 209}
+    clock_context_tolerance_seconds = 5
     for row in game_rows:
         player_hit = any(str(row.get(field)) == str(player_id) for field in player_fields)
         steal_flag = any(row.get(field) is True for field in steal_flag_fields)
@@ -158,9 +159,20 @@ def _probe(path: Path, game_id: str, player_id: str) -> dict[str, Any]:
             period_number = int(period_value) if period_value is not None else None
         except (TypeError, ValueError):
             period_number = None
-        clock_labels = {_clock_label(row.get(field)) for field in clock_fields}
-        if period_number == 4 and clock_labels.intersection(clock_targets):
-            clock_context_rows.append(row)
+        row_clock_seconds = {
+            seconds for field in clock_fields
+            if (seconds := _clock_seconds(row.get(field))) is not None
+        }
+        matched_clock_targets = [
+            label for label, target_seconds in clock_targets.items()
+            if any(abs(seconds - target_seconds) <= clock_context_tolerance_seconds
+                   for seconds in row_clock_seconds)
+        ]
+        if period_number == 4 and matched_clock_targets:
+            clock_context_rows.append({
+                **row,
+                "_matched_target_clocks": matched_clock_targets,
+            })
 
     def compact(rows: list[dict[str, Any]], limit: int = 100) -> list[dict[str, Any]]:
         return [{key: value for key, value in row.items()
@@ -181,6 +193,7 @@ def _probe(path: Path, game_id: str, player_id: str) -> dict[str, Any]:
         "period_field": period_field,
         "clock_fields": clock_fields,
         "clock_context_targets_period_4": sorted(clock_targets),
+        "clock_context_tolerance_seconds": clock_context_tolerance_seconds,
         "clock_context_row_count": len(clock_context_rows),
         "clock_context_samples": compact(clock_context_rows, limit=100), 
         "target_game_row_count": len(game_rows),
