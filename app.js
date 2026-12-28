@@ -157,12 +157,13 @@ function pickSignal(g){
   return {side:'WAIT',label:'PAS DE PARI',prob:null,marketProb:null,edge:null,price:null,reason:!g.marketMatched?'Marché total non reconnu':!m.available?'Projection indisponible':'Probabilité ou prix manquant'};
  const overEdge=modelOver-marketOver,underEdge=-overEdge;
  const side=overEdge>=5?'OVER':underEdge>=5?'UNDER':'WAIT';
- const prob=side==='OVER'?modelOver:side==='UNDER'?100-modelOver:null;
- const marketProb=side==='OVER'?marketOver:side==='UNDER'?100-marketOver:null;
- const edge=side==='OVER'?overEdge:side==='UNDER'?underEdge:Math.abs(overEdge);
+ const leanSide=overEdge>=0?'OVER':'UNDER';
+ const prob=leanSide==='OVER'?modelOver:100-modelOver;
+ const marketProb=leanSide==='OVER'?marketOver:100-marketOver;
+ const edge=Math.abs(overEdge);
  const price=marketProb/100,payout=price>0?10/price:null,profit=payout===null?null:payout-10;
  const strength=edge>=8?'SIGNAL FORT':edge>=5?'VALEUR À ÉTUDIER':'PAS DE VALEUR SUFFISANTE';
- return {side,label:side==='OVER'?'JOUER OVER':side==='UNDER'?'JOUER UNDER':'PAS DE PARI',prob,marketProb,edge,price,payout,profit,strength,reason:side==='WAIT'?'Le prix du marché absorbe presque tout l’avantage estimé.':'Avantage estimé de '+edge.toFixed(1)+' points face au prix indicatif du marché.'};
+ return {side,label:side==='OVER'?'JOUER OVER':side==='UNDER'?'JOUER UNDER':'PAS DE PARI',prob,marketProb,edge,price,payout,profit,strength,reason:side==='WAIT'?'Tendance '+leanSide+' : le prix du marché absorbe presque tout l’avantage estimé.':'Avantage estimé de '+edge.toFixed(1)+' points face au prix indicatif du marché.'};
 }
 function marketCard(g){
  g=effectiveGame(g);
