@@ -84,7 +84,7 @@ def audit_sportsdataverse_player_boxscores(rows: Iterable[Mapping[str, Any]]) ->
         minutes = _minutes_seconds(row.get("minutes"))
         if comment.startswith("DNP") or comment in {"INACTIVE", "NOT WITH TEAM"}:
             dnp.append(index)
-        elif _blank(row.get("minutes")):
+        elif _blank(row.get("minutes")) or minutes == 0:
             zero_minute_without_status.append(index)
         elif minutes is None:
             invalid_minutes.append(index)
@@ -96,7 +96,7 @@ def audit_sportsdataverse_player_boxscores(rows: Iterable[Mapping[str, Any]]) ->
         "normalization_performed": False,
         "archive_write_performed": False,
     })
-    if audit["missing_required_columns"] or audit["rows_missing_key_fields"] or invalid_minutes:
+    if audit["missing_required_columns"] or audit["rows_missing_key_fields"] or invalid_minutes or audit["duplicate_keys"]:
         audit["status"] = "QUARANTINE_OR_REVIEW_REQUIRED"
     elif zero_minute_without_status:
         audit["status"] = "PARTIAL_SEMANTIC_REVIEW_REQUIRED"
@@ -123,7 +123,7 @@ def audit_sportsdataverse_team_boxscores(rows: Iterable[Mapping[str, Any]]) -> d
     ]
     audit["normalization_performed"] = False
     audit["archive_write_performed"] = False
-    if audit["missing_required_columns"] or audit["rows_missing_key_fields"]:
+    if audit["missing_required_columns"] or audit["rows_missing_key_fields"] or audit["duplicate_keys"]:
         audit["status"] = "QUARANTINE_OR_REVIEW_REQUIRED"
     elif audit["games_not_containing_exactly_two_team_ids"]:
         audit["status"] = "TEAM_PAIRING_REVIEW_REQUIRED"
@@ -139,7 +139,7 @@ def audit_sportsdataverse_schedule(rows: Iterable[Mapping[str, Any]]) -> dict[st
     audit["status_counts"] = dict(sorted(statuses.items()))
     audit["normalization_performed"] = False
     audit["archive_write_performed"] = False
-    if audit["missing_required_columns"] or audit["rows_missing_key_fields"]:
+    if audit["missing_required_columns"] or audit["rows_missing_key_fields"] or audit["duplicate_keys"]:
         audit["status"] = "QUARANTINE_OR_REVIEW_REQUIRED"
     else:
         audit["status"] = "RAW_SCHEMA_AUDIT_PASSED"
