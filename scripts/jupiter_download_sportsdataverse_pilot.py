@@ -19,9 +19,10 @@ OUTPUT = ROOT / "data" / "raw" / "sportsdataverse" / "pilot_2024_25"
 ASSETS = (
     {
         "name": "nba_stats_schedule_master.parquet",
-        "url": "https://raw.githubusercontent.com/sportsdataverse/hoopR-nba-stats-data/main/nba_stats/nba_stats_schedule_master.parquet",
-        "source_kind": "pinned_repository_file",
-        "expected_git_blob_sha1": "773e70166b30a8685eb7464662b4b454ee482d6e",
+        "url": "https://raw.githubusercontent.com/sportsdataverse/hoopR-nba-stats-data/344a1e8391a12f2acb446c8f56f4197f8f840226/nba_stats/nba_stats_schedule_master.parquet",
+        "source_kind": "commit_pinned_repository_file",
+        "source_commit_sha": "344a1e8391a12f2acb446c8f56f4197f8f840226",
+        "expected_git_blob_sha1": "8a65d70bb02ff46643868515eff2659dbc97e1a1",
         "resource": "schedule_master",
     },
     {
