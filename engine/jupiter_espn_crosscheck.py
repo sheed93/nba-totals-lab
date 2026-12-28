@@ -338,6 +338,13 @@ def _minutes_seconds(value: Any) -> float | None:
         if minutes < 0 or not 0 <= seconds <= 60:
             return None
         return float(minutes * 60 + seconds)
+    iso = re.fullmatch(r"PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+(?:\.\d+)?)S)?", raw.upper())
+    if iso and any(iso.groups()):
+        return (
+            int(iso.group(1) or 0) * 3600
+            + int(iso.group(2) or 0) * 60
+            + float(iso.group(3) or 0)
+        )
     number = _finite_number(value)
     return number * 60.0 if number is not None and number >= 0 else None
 
