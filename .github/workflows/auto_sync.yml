@@ -37,6 +37,8 @@ jobs:
         run: |
           python -m json.tool data/market_feed.json > /dev/null
           python -m json.tool data/backtest_report.json > /dev/null
+          python -m json.tool data/walk_forward_report.json > /dev/null
+          python -c "import json; d=json.load(open('data/game_history.json')); assert isinstance(d.get('games'), dict)"
           python -c "import json; [json.loads(x) for x in open('data/predictions_ledger.jsonl') if x.strip()]"
           python -c "import json; [json.loads(x) for x in open('data/market_snapshots.jsonl') if x.strip()]"
       - name: Commit data ledger and snapshots
