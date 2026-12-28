@@ -44,7 +44,7 @@ jobs:
           python scripts/jupiter_sportsdataverse_pilot.py \
             --ingested-at-utc "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
       - name: Download independent ESPN cross-check assets
-        run: python scripts/jupiter_download_espn_crosscheck.py
+        run: python scripts/jupiter_download_espn_crosscheck.py --force
       - name: Run exact-ID ESPN minute cross-check
         run: |
           python scripts/jupiter_espn_m60_crosscheck.py \
