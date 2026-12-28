@@ -3,12 +3,12 @@
   "$id":"https://nba-totals-lab.local/schemas/team_game_score.schema.json",
   "title":"JUPITER 1.1 sourced team-game score and period facts",
   "type":"object",
-  "required":["game_id","team_id","period_points","source_provider","source_record_id","ingested_at_utc","raw_payload_hash"],
+  "required":["game_id","team_id","game_date_utc","period_points","source_provider","source_record_id","ingested_at_utc","raw_payload_hash"],
   "properties":{
     "game_id":{"type":"string","minLength":1},
     "team_id":{"type":"string","minLength":1},
     "opponent_team_id":{"type":["string","null"]},
-    "game_date_utc":{"type":["string","null"],"format":"date-time"},
+    "game_date_utc":{"type":"string","format":"date-time"},
     "season_id":{"type":["string","null"]},
     "is_home":{"type":["boolean","null"]},
     "period_points":{"type":"array","minItems":1,"items":{"type":"object","required":["period_number","points"],"properties":{
