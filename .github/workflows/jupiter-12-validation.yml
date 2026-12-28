@@ -49,6 +49,10 @@ jobs:
         run: |
           python scripts/jupiter_espn_m60_crosscheck.py \
             --ingested-at-utc "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+      - name: Probe NBA Stats and ESPN play-by-play for the open steals conflict
+        run: |
+          python scripts/jupiter_pbp_conflict_probe.py \\
+            --ingested-at-utc "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
       - name: Publish pilot metadata and cross-check reports
         uses: actions/upload-artifact@v4
         with:
@@ -58,5 +62,6 @@ jobs:
             data/raw/sportsdataverse/espn_crosscheck_2024_25/download_manifest.json
             data/reports/jupiter_sportsdataverse_pilot_2024_25.json
             data/reports/jupiter_espn_m60_crosscheck_2024_25.json
+            data/reports/jupiter_pbp_conflict_probe_2024_25.json
           if-no-files-found: error
           retention-days: 14
