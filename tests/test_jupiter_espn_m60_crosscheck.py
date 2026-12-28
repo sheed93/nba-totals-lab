@@ -175,6 +175,14 @@ class ESPNTeamStealsCrosscheckTests(unittest.TestCase):
             {"season": 2025, "nba_team_id": "2", "espn_team_id": "202",
              "match_method": "EXACT", "match_confidence": 1.0},
         ]
+        self.player_crosswalk = [
+            {"season": 2025, "nba_player_id": "p1", "espn_athlete_id": "a1",
+             "match_method": "EXACT", "match_confidence": 1.0},
+            {"season": 2025, "nba_player_id": "p2", "espn_athlete_id": "a2",
+             "match_method": "EXACT", "match_confidence": 1.0},
+            {"season": 2025, "nba_player_id": "p3", "espn_athlete_id": "a3",
+             "match_method": "EXACT", "match_confidence": 1.0},
+        ]
 
     def audit(self, **overrides):
         args = {
@@ -186,6 +194,7 @@ class ESPNTeamStealsCrosscheckTests(unittest.TestCase):
             "schedule_crosswalk": self.schedule,
             "team_crosswalk": self.teams,
             "nba_schedule_rows": self.nba_schedule,
+            "player_crosswalk": self.player_crosswalk,
             "season": 2025,
         }
         args.update(overrides)
@@ -285,7 +294,22 @@ class ESPNTeamStealsCrosscheckTests(unittest.TestCase):
         self.assertIsNone(first["espn_player_sum_steals"])
         self.assertEqual(first["espn_unknown_participation_rows"], 1)
         self.assertEqual(first["espn_unknown_participation_samples"][0]["player_id"], "a1")
+        self.assertEqual(
+            first["espn_unknown_participation_crosschecks"][0]["status"],
+            "NBA_SAYS_PLAYED_ESPN_MINUTES_MISSING",
+        )
         self.assertEqual(first["status"], "PLAYER_STEALS_SUM_INCOMPLETE")
+
+    def test_nba_dnp_comment_is_crosschecked_against_espn_false_flag(self):
+        nba_rows = [dict(row) for row in self.nba_players]
+        nba_rows[0]["minutes"] = ""
+        nba_rows[0]["comment"] = "DNP - Coach's Decision"
+        result = self.audit(nba_player_rows=nba_rows)
+        first = next(row for row in result["comparisons"] if row["nba_team_id"] == "1")
+        self.assertEqual(
+            first["espn_unknown_participation_crosschecks"][0]["status"],
+            "NBA_EXPLICIT_NONPARTICIPATION_ESPN_FLAG_FALSE",
+        )
 
     def test_dnp_with_positive_minutes_is_a_participation_conflict(self):
         rows = [dict(row) for row in self.espn_players]
