@@ -116,3 +116,22 @@ These releases establish architecture, source strategy, implementation specifica
 - Reddit Data API terms: https://redditinc.com/policies/data-api-terms
 
 Platform access, pricing, retention and commercial-use conditions can change. Re-check them immediately before implementation. In particular, X uses pay-per-use pricing; Bluesky Jetstream offers public filtered streams; Reddit automated commercial ingestion requires a separate permission/terms review. No platform scraping or access-control circumvention is permitted.
+
+
+## LUNA 0.6 — JUPITER Handoff Preparation
+
+**Status:** Interface preparation specification. No live connection or JUPITER dependency is enabled.
+
+LUNA 0.6 is the packing phase before any journey toward JUPITER. It defines how game-specific contextual intelligence is assembled into a consumer-neutral, versioned Game Context Package (GCP), preserving provenance, cutoff time, uncertainty, coverage, validation maturity and explicit exclusions.
+
+### Deliverables
+- `LUNA-0.6/handoff-contract.md`: exchange unit, required envelope, signal/influence records, time rules, readiness states and future consumer obligations.
+- `LUNA-0.6/handoff-schema.json`: machine-readable package schema.
+- `LUNA-0.6/translation-catalog.csv`: controlled mapping from contextual concepts to measurable basketball variables and their units/eligibility.
+- `LUNA-0.6/readiness-and-validation.md`: structural, temporal, evidence, mapping, replay and compatibility acceptance tests.
+
+### Core principle
+LUNA does not send a raw pile of news or a black-box adjustment. It prepares a traceable package explaining what is known, what it may influence, how that influence is measured, how uncertain it is, and what remains unknown. No direct point adjustment or JUPITER-specific feature mapping is authorized.
+
+### 0.6 boundary
+The rocket is being prepared; it has not launched. No live transport, API, shared database, JUPITER read/write, coefficient transfer, score/total adjustment or betting decision is part of this release. Any actual connection must be separately designed, authorized, tested in shadow mode and versioned.
