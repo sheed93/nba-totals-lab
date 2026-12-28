@@ -99,10 +99,12 @@ def _window_metrics(rows: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
                        if total is not None and total_minutes > 0 and n == count else None)
         vals = [_finite((r.get("stats") or {}).get(stat)) for r in rows]
         volatility[stat] = _sample_sd([v for v in vals if v is not None])
-    fgm, fga = totals["field_goals_made"], totals["field_goals_attempted"]
-    tpm, tpa = totals["three_pointers_made"], totals["three_pointers_attempted"]
-    ftm, fta = totals["free_throws_made"], totals["free_throws_attempted"]
-    points = totals["points"]
+    def complete(stat: str) -> float | None:
+        return totals[stat] if observed[stat] == count else None
+    fgm, fga = complete("field_goals_made"), complete("field_goals_attempted")
+    tpm, tpa = complete("three_pointers_made"), complete("three_pointers_attempted")
+    ftm, fta = complete("free_throws_made"), complete("free_throws_attempted")
+    points = complete("points")
     fg_pct = _ratio(fgm, fga)
     three_pct = _ratio(tpm, tpa)
     ft_pct = _ratio(ftm, fta)
