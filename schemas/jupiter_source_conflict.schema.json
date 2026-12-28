@@ -7,6 +7,9 @@
     "schema_version",
     "updated_at_utc",
     "scope",
+    "evidence_workflow_run_id",
+    "evidence_workflow_url",
+    "evidence_artifact",
     "conflicts"
   ],
   "properties": {
