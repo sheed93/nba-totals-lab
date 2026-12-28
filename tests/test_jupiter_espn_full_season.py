@@ -72,10 +72,50 @@ class FullSeasonPlayerReconciliationTests(unittest.TestCase):
         self.assertEqual(result["matched_exact_id_and_team_rows"], 1)
         self.assertEqual(result["m60_rows"], 1)
         self.assertEqual(result["m60_round_up_matches"], 1)
-        self.assertEqual(result["field_comparison_counts"]["minutes"]["MATCH"], 1)
+        self.assertEqual(result["field_comparison_counts"]["minutes"]["EXACT_DECIMAL_MATCH"], 1)
         self.assertEqual(result["field_comparison_counts"]["points"]["MATCH"], 1)
         self.assertEqual(result["field_comparison_counts"]["steals"]["MISMATCH"], 1)
         self.assertEqual(result["player_stat_conflict_sample"][0]["field"], "steals")
+
+    def test_espn_integer_minutes_are_compared_as_precision_candidates(self):
+        nba = [dict(self.nba[0], minutes="13:30")]
+        espn = [dict(self.espn[0], minutes=14.0)]
+        result = self.audit(nba=nba, espn=espn)
+        self.assertEqual(
+            result["field_comparison_counts"]["minutes"]["WHOLE_MINUTE_CANDIDATE_MATCH"],
+            1,
+        )
+        self.assertEqual(
+            result["minute_precision_diagnostics"]["candidate_match_counts"]["NEAREST_HALF_UP"],
+            1,
+        )
+        self.assertEqual(
+            result["minute_precision_diagnostics"]["candidate_match_counts"]["CEILING"],
+            1,
+        )
+        self.assertEqual(
+            result["minute_precision_diagnostics"]["comparison_basis"],
+            "NBA_STATS_MM_SS_EXACT_DECIMAL_AND_WHOLE_MINUTE_CANDIDATES; NO_ROUNDING_RULE_SELECTED",
+        )
+
+    def test_fractional_espn_minutes_compare_to_exact_mmss(self):
+        nba = [dict(self.nba[0], minutes="13:30")]
+        espn = [dict(self.espn[0], minutes=13.5)]
+        result = self.audit(nba=nba, espn=espn)
+        self.assertEqual(
+            result["field_comparison_counts"]["minutes"]["EXACT_DECIMAL_MATCH"],
+            1,
+        )
+
+    def test_minutes_outside_all_whole_minute_candidates_remain_mismatch(self):
+        nba = [dict(self.nba[0], minutes="13:30")]
+        espn = [dict(self.espn[0], minutes=16.0)]
+        result = self.audit(nba=nba, espn=espn)
+        self.assertEqual(
+            result["field_comparison_counts"]["minutes"]["MISMATCH_AFTER_WHOLE_MINUTE_CANDIDATES"],
+            1,
+        )
+        self.assertEqual(len(result["minute_precision_diagnostics"]["mismatch_samples"]), 1)
 
     def test_missing_player_crosswalk_is_not_replaced_by_name_join(self):
         result = self.audit(players=[])
