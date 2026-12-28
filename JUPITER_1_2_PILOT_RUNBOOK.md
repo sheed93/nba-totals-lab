@@ -96,3 +96,13 @@ The first CI pilot successfully downloaded and immutably archived all three raw 
 The first player-minute audit found 1,255 explicit DNP rows, 150 rows with blank/zero minutes and no explicit participation status, and 16 minute strings not understood by the initial parser. This correctly held normalization closed. The audit now recognizes ISO-8601 duration strings and records representative ambiguous/invalid rows for the next pass. The pilot must be rerun before any decision about player participation semantics.
 
 The CI run stores the SQLite raw archive only on the ephemeral runner; it publishes the metadata report and download manifest, not bulk source data. For a persistent local archive, run the same pilot script locally as described above.
+
+
+## Player-minute and participation semantics — second audit pass
+
+The initial 1,405 blank-minute player rows were not all an unknown state. The comment values split into explicit source statuses: DNP, DND and NWT. The audit now reports these separately rather than merging them:
+- DNP — did not play;
+- DND — did not dress;
+- NWT — not with team.
+
+The remaining 16 non-canonical minute strings have the form M:60 (for example 13:60). The audit preserves the raw string, records it as a rounding-overflow case, and keeps the player layer in review status. It does not silently convert M:60 to the next whole minute. The next validation compares these rows with the independent ESPN boxscore source before any canonical minutes mapping is approved.
