@@ -317,12 +317,10 @@ def audit_m60_minute_crosscheck(
 
 
 def _int_or_none(value: Any) -> int | None:
-    if value in (None, ""):
+    number = _finite_number(value)
+    if number is None or not number.is_integer():
         return None
-    try:
-        return int(value)
-    except (TypeError, ValueError):
-        return None
+    return int(number)
 
 
 def _sum_player_stat(rows: list[dict[str, Any]], game_field: str, team_field: str,
