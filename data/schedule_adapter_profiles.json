@@ -1,0 +1,10 @@
+{
+  "schema_version":"jupiter-schedule-adapter-profiles-1.1",
+  "policy":"NO_PROVIDER_PROFILE_ENABLED_UNTIL_API_DOCS_SAMPLE_PAYLOAD_AND_LICENSE_ARE_VERIFIED",
+  "profiles":[
+    {"provider":"sportradar","status":"AWAITING_VERIFIED_MAPPING","profile_version":null,"fields":{},"status_map":{},"required_checks":["licensed_endpoint","sample_payload","pagination","timezone_semantics","schedule_revision_semantics","team_id_crosswalk","retention_and_derived_use_rights"]},
+    {"provider":"sportsdataio","status":"AWAITING_VERIFIED_MAPPING","profile_version":null,"fields":{},"status_map":{},"required_checks":["licensed_endpoint","sample_payload","pagination","timezone_semantics","schedule_revision_semantics","team_id_crosswalk","retention_and_derived_use_rights"]},
+    {"provider":"espn","status":"AWAITING_VERIFIED_MAPPING","profile_version":null,"fields":{},"status_map":{},"required_checks":["documented_or_observed_payload","historical_depth","timezone_semantics","schedule_revision_semantics","team_id_crosswalk","permitted_use"]},
+    {"provider":"nba_stats","status":"REFERENCE_ONLY_UNVERIFIED","profile_version":null,"fields":{},"status_map":{},"required_checks":["availability","stable_response_shape","historical_depth","timezone_semantics","permitted_use"]}
+  ]
+}
