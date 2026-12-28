@@ -38,7 +38,7 @@ ASSETS = (
 
 
 def git_blob_sha1(payload: bytes) -> str:
-    header = b"blob " + str(len(payload)).encode("ascii") + b"\\0"
+    header = b"blob " + str(len(payload)).encode("ascii") + b"\0"
     return hashlib.sha1(header + payload).hexdigest()
 
 
@@ -121,7 +121,7 @@ def main() -> int:
         "network_access_performed": True,
         "assets": assets,
     }
-    manifest_path.write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\\n", encoding="utf-8")
+    manifest_path.write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(json.dumps({"manifest_path": str(manifest_path), "assets": assets}, indent=2))
     return 0
 
