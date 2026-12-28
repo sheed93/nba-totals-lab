@@ -99,6 +99,35 @@ class ESPNMinuteCrosscheckTests(unittest.TestCase):
         self.assertEqual(result["nba_m60_rows"], 0)
         self.assertEqual(result["comparisons"], [])
 
+    def test_invalid_crosswalk_confidence_is_reported_without_crashing(self):
+        bad_schedule = [dict(self.schedule[0], match_confidence="not-a-number")]
+        result = self.audit(schedule_crosswalk=bad_schedule)
+        self.assertEqual(result["crosswalk_audits"]["schedule"]["invalid_match_confidence_rows"], [0])
+        self.assertEqual(result["comparisons"][0]["schedule_crosswalk_match_confidences"], [])
+
+    def test_out_of_range_crosswalk_confidence_is_reported(self):
+        bad_schedule = [dict(self.schedule[0], match_confidence=1.2)]
+        result = self.audit(schedule_crosswalk=bad_schedule)
+        self.assertEqual(result["crosswalk_audits"]["schedule"]["out_of_range_match_confidence_rows"], [0])
+
+    def test_duplicate_exact_crosswalk_pair_is_measured_not_called_ambiguous(self):
+        result = self.audit(schedule_crosswalk=self.schedule + [dict(self.schedule[0])])
+        self.assertEqual(result["crosswalk_audits"]["schedule"]["duplicate_exact_pair_count"], 1)
+        self.assertEqual(result["ambiguous_crosswalk_key_counts"]["schedule"], 0)
+        self.assertEqual(result["comparisons"][0]["comparison_status"], "MINUTES_AND_PLAYER_STATS_MATCH")
+
+    def test_espn_did_not_play_conflicts_with_nonzero_nba_minutes(self):
+        did_not_play = dict(self.espn_row, did_not_play=True)
+        result = self.audit(espn_rows=[did_not_play])
+        row = result["comparisons"][0]
+        self.assertEqual(row["participation_comparison_status"], "ESPN_SAYS_DID_NOT_PLAY")
+        self.assertEqual(row["comparison_status"], "MINUTES_MATCH_WITH_PARTICIPATION_CONFLICT")
+
+    def test_numeric_stat_types_compare_by_value_not_string_representation(self):
+        numeric = dict(self.espn_row, points=18.0)
+        result = self.audit(espn_rows=[numeric])
+        self.assertTrue(result["comparisons"][0]["points_match"])
+
     def test_other_seasons_are_excluded(self):
         old_espn = dict(self.espn_row, season=2024)
         result = self.audit(espn_rows=[old_espn])
