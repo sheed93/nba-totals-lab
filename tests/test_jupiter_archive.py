@@ -105,4 +105,31 @@ class JupiterArchiveTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,"timezone_required"):
             self.archive.source_coverage_report(as_of_utc="2026-12-28T00:00:00")
 
+
+    def test_archive_schedule_observations_and_coverage_denominator(self):
+        m,raw,facts=setup_batch()
+        m["record_count"]=3
+        from engine.jupiter_schedule import validate_schedule_observation
+        schedule_rows=[]
+        for game in ("g1","g2"):
+            schedule_rows.append({"game_id":game,"season_id":"2026-27","competition":"NBA_REGULAR_SEASON",
+                "game_date_utc":"2026-12-01T00:00:00Z","home_team_id":"home-"+game,"away_team_id":"away-"+game,
+                "status":"FINAL","source_provider":"schedule_ref","source_record_id":"schedule-"+game,
+                "source_published_at":"2026-12-02T00:00:00Z","ingested_at_utc":"2026-12-03T00:00:00Z",
+                "raw_payload_hash":m["raw_payload_sha256"]})
+        scores=[]
+        for game,team in (("g1","home-g1"),("g1","away-g1"),("g2","home-g2")):
+            scores.append({"game_id":game,"team_id":team,"game_date_utc":"2026-12-01T00:00:00Z",
+                "final_points":100,"period_points":[{"period_number":i,"points":25} for i in range(1,5)],
+                "source_provider":"score_ref","source_record_id":game+"-"+team,
+                "ingested_at_utc":"2026-12-03T00:00:00Z","raw_payload_hash":m["raw_payload_sha256"]})
+        self.archive.ingest_batch(manifest=m,raw_payload=raw,facts=facts,
+            schedule_observations=schedule_rows,team_game_scores=scores,source_record_count=3)
+        report=self.archive.schedule_coverage_report(as_of_utc="2026-12-05T00:00:00Z",
+            schedule_provider="schedule_ref",season_id="2026-27")
+        self.assertEqual(report["expected_games"],2)
+        self.assertEqual(report["covered_games_with_two_team_scores"],1)
+        self.assertEqual(report["partial_score_games"],1)
+        self.assertEqual(self.archive.audit()["counts"]["schedule_observations"],2)
+
 if __name__=="__main__": unittest.main()
