@@ -45,7 +45,9 @@
         "in_team_boxscores",
         "in_pbp"
       ],
-      "important_note": "game_date is calendar date US Eastern; game_date_time_utc is the UTC datetime. Preserve game_id as zero-padded 10-character string."
+      "important_note": "game_date is calendar date US Eastern; game_date_time_utc is the UTC datetime. Preserve game_id as zero-padded 10-character string.",
+      "source_kind": "pinned_public_repository_file",
+      "repository_path": "nba_stats/nba_stats_schedule_master.parquet"
     },
     "nba_stats_player_boxscores": {
       "resource": "player_game_boxscore",
@@ -56,7 +58,9 @@
         "player_boxscores_{season}.parquet",
         "player_boxscores_{season}.csv",
         "player_boxscores_{season}.rds"
-      ]
+      ],
+      "source_kind": "official_github_release_asset",
+      "release_tag": "nba_stats_player_boxscores"
     },
     "nba_stats_team_boxscores": {
       "resource": "team_game_score",
@@ -68,7 +72,9 @@
       ],
       "format": "Parquet_and_CSV_and_RDS",
       "role": "team_boxscore_candidate",
-      "important_note": "game_id is a zero-padded 10-character string; never round-trip through integer."
+      "important_note": "game_id is a zero-padded 10-character string; never round-trip through integer.",
+      "source_kind": "official_github_release_asset",
+      "release_tag": "nba_stats_team_boxscores"
     },
     "nba_stats_pbp": {
       "resource": "play_by_play",
