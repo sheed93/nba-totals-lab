@@ -8,7 +8,7 @@ from engine.team_game_stats import build_team_game_boxscores
 from engine.jupiter_longitudinal import reconstruct_player_career, reconstruct_team_history
 from engine.jupiter_advanced import build_advanced_player_metrics
 from engine.jupiter_features import build_player_prediction_features
-from engine.jupiter_game_history import reconstruct_game_history
+from engine.jupiter_game_history import reconstruct_game_history\nfrom engine.jupiter_memory import build_memory_snapshot
 
 def build_analytics_snapshot(
     facts: Iterable[Mapping[str,Any]], *, as_of_utc: str,
@@ -25,7 +25,7 @@ def build_analytics_snapshot(
     A season filter narrows current-season player/team/game outputs but never
     truncates the career reconstruction used as historical context.
     """
-    all_eligible=point_in_time_facts(facts,as_of_utc=as_of_utc)
+    facts=list(facts)\n    events=list(roster_events)+list(role_events)+list(team_events)\n    memory=build_memory_snapshot(facts,events=events,as_of_utc=as_of_utc)\n    all_eligible=memory["facts"]
     scoped=([r for r in all_eligible if str(r.get("season_id"))==str(season_id)]
             if season_id is not None else list(all_eligible))
     by_player=defaultdict(list); by_team=defaultdict(list)
@@ -64,7 +64,7 @@ def build_analytics_snapshot(
         "history_fact_count":len(all_eligible),"player_count":len(players),
         "team_count":len(team_histories),"player_profiles":players,
         "player_careers":careers,"team_game_statistics":teams,
-        "game_histories":games,"team_histories":team_histories,
+        "game_histories":games,"team_histories":team_histories,\n        "memory_snapshot":{k:v for k,v in memory.items() if k not in {"facts","events"}},\n        "timeline_events":memory["events"],
         "prediction_feature_candidates":features,
         "data_quality":{
             "historical_coverage":"ONLY_SUPPLIED_VALIDATED_FACTS",
