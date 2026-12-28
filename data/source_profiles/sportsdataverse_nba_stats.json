@@ -1,0 +1,94 @@
+{
+  "profile_schema_version": "jupiter-source-profile-1.0",
+  "provider": "sportsdataverse_nba_stats",
+  "display_name": "SportsDataverse — hoopR NBA Stats",
+  "source_url": "https://github.com/sportsdataverse/hoopR-nba-stats-data",
+  "data_use_policy_url": "https://github.com/sportsdataverse/sportsdataverse-data/blob/main/DATA-USE.md",
+  "source_type": "public_versioned_release_assets",
+  "candidate_status": "PREFERRED_PRIVATE_RESEARCH_PILOT_NOT_YET_DOWNLOADED",
+  "declared_compilation_license": "CC-BY-4.0",
+  "attribution_required": "Data: SportsDataverse (sportsdataverse.org), CC BY 4.0",
+  "publisher_use_statement": {
+    "private_personal_or_academic_research": "FREE_NO_PERMISSION_REQUIRED_FROM_SPORTSDATAVERSE",
+    "commercial_use": "NOT_CLEARED_BY_SPORTSDATAVERSE; REVIEW_UPSTREAM_PROVIDER_TERMS",
+    "upstream_rights": "NOT_GRANTED_BY_SPORTSDATAVERSE_LICENSE"
+  },
+  "coverage_claims_from_repository_readme": {
+    "player_boxscores": "1994_to_current",
+    "team_boxscores": "1994_to_current",
+    "schedules": "1997_to_current",
+    "play_by_play": "1997_to_current",
+    "possessions": "1997_to_current"
+  },
+  "available_resources": {
+    "nba_stats_schedules": {
+      "resource": "schedule",
+      "coverage": "1997_to_current",
+      "format": "Parquet_and_CSV_where_published",
+      "role": "schedule_denominator_candidate"
+    },
+    "nba_stats_player_boxscores": {
+      "resource": "player_game_boxscore",
+      "coverage": "1994_to_current",
+      "format": "Parquet_and_CSV_where_published",
+      "role": "primary_player_fact_candidate"
+    },
+    "nba_stats_team_boxscores": {
+      "resource": "team_game_score",
+      "coverage": "1994_to_current",
+      "format": "Parquet_and_CSV_where_published",
+      "role": "team_boxscore_candidate"
+    },
+    "nba_stats_pbp": {
+      "resource": "play_by_play",
+      "coverage": "1997_to_current",
+      "format": "Parquet_and_CSV_where_published",
+      "role": "period_score_reconstruction_and_game_event_audit_candidate"
+    },
+    "nba_stats_possessions": {
+      "resource": "possessions",
+      "coverage": "1997_to_current",
+      "format": "Parquet_and_CSV_where_published",
+      "role": "pace_and_possession_crosscheck_candidate"
+    }
+  },
+  "activation": {
+    "provider_connected": false,
+    "adapter_enabled": false,
+    "local_assets_downloaded": false,
+    "sample_hash_verified": false,
+    "field_mapping_verified": false,
+    "identity_crosswalk_verified": false,
+    "publication_revision_semantics_verified": false,
+    "full_file_coverage_audited": false
+  },
+  "known_limits": [
+    "Repository's CC BY 4.0 covers SportsDataverse's compilation work; upstream provider terms and rights remain separate.",
+    "Release assets can be replaced when a season is rebuilt; capture release tag, asset URL, update time and SHA-256 for each downloaded file.",
+    "Historical source publication and correction timestamps must be inspected per resource; do not assume release timestamp equals original publication timestamp.",
+    "CSV availability is resource-dependent; Parquet is also published. Local Parquet support must be verified before using a Parquet asset."
+  ],
+  "pilot_plan": {
+    "season": "2024-25",
+    "scope": "one regular-season month, fixed date range, or one team-week after asset inventory",
+    "first_resources": [
+      "nba_stats_schedules",
+      "nba_stats_player_boxscores",
+      "nba_stats_team_boxscores"
+    ],
+    "second_wave_resources": [
+      "nba_stats_pbp",
+      "nba_stats_possessions"
+    ],
+    "sequence": [
+      "download and preserve release assets",
+      "hash and record immutable manifests",
+      "inspect schemas and row counts",
+      "verify game/player/team IDs",
+      "compare team and player aggregates",
+      "audit period score reconstruction",
+      "only then normalize and append to archive"
+    ],
+    "no_bulk_backfill": true
+  }
+}
