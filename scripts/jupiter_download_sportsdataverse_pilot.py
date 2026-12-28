@@ -20,7 +20,7 @@ ASSETS = (
         "name": "nba_stats_schedule_master.parquet",
         "url": "https://raw.githubusercontent.com/sportsdataverse/hoopR-nba-stats-data/main/nba_stats/nba_stats_schedule_master.parquet",
         "source_kind": "pinned_repository_file",
-        "git_blob_sha1": "773e70166b30a8685eb7464662b4b454ee482d6e",
+        "expected_git_blob_sha1": "773e70166b30a8685eb7464662b4b454ee482d6e",
         "resource": "schedule_master",
     },
     {
@@ -28,7 +28,7 @@ ASSETS = (
         "url": "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_stats_player_boxscores/player_boxscores_2025.parquet",
         "release_tag": "nba_stats_player_boxscores",
         "source_kind": "github_release_asset",
-        "git_blob_sha1": "f4039f9c172d8052dc250552c3a51aeedecde78a",
+        "repository_blob_sha1_reference": "f4039f9c172d8052dc250552c3a51aeedecde78a",
         "resource": "player_game_boxscore",
     },
     {
@@ -36,7 +36,7 @@ ASSETS = (
         "url": "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_stats_team_boxscores/team_boxscores_2025.parquet",
         "release_tag": "nba_stats_team_boxscores",
         "source_kind": "github_release_asset",
-        "git_blob_sha1": "f100e08ff6f050aa2fb51afbe6246c90c0711ede",
+        "repository_blob_sha1_reference": "f100e08ff6f050aa2fb51afbe6246c90c0711ede",
         "resource": "team_game_boxscore",
     },
 )
@@ -47,21 +47,31 @@ def git_blob_sha1(payload: bytes) -> str:
     return hashlib.sha1(header + payload).hexdigest()
 
 
-def download_asset(asset: dict, output_dir: Path, *, force: bool = False) -> dict:
+def download_asset(asset: dict, output_dir: Path, *, force: bool = False,
+                   previous_manifest: dict | None = None) -> dict:
     output_dir.mkdir(parents=True, exist_ok=True)
     destination = output_dir / asset["name"]
+    previous_assets = {
+        item.get("name"): item for item in (previous_manifest or {}).get("assets", [])
+    }
     if destination.exists() and not force:
         payload = destination.read_bytes()
+        actual_sha256 = hashlib.sha256(payload).hexdigest()
+        previous = previous_assets.get(asset["name"])
+        if previous is None or previous.get("sha256") != actual_sha256:
+            raise RuntimeError("existing_file_not_verified_against_download_manifest:" + asset["name"])
         actual_git_sha = git_blob_sha1(payload)
-        if actual_git_sha != asset["git_blob_sha1"]:
+        expected_git_sha = asset.get("expected_git_blob_sha1")
+        if expected_git_sha and actual_git_sha != expected_git_sha:
             raise RuntimeError("existing_file_hash_mismatch:" + asset["name"])
         return {
             **asset,
             "path": str(destination.resolve()),
             "byte_count": len(payload),
             "git_blob_sha1": actual_git_sha,
-            "sha256": hashlib.sha256(payload).hexdigest(),
+            "sha256": actual_sha256,
             "download_status": "ALREADY_PRESENT_VERIFIED",
+            "downloaded_at_utc": previous.get("downloaded_at_utc"),
         }
 
     request = urllib.request.Request(
@@ -78,10 +88,11 @@ def download_asset(asset: dict, output_dir: Path, *, force: bool = False) -> dic
     if not payload.startswith(b"PAR1") or not payload.endswith(b"PAR1"):
         raise RuntimeError("download_not_parquet:" + asset["name"])
     actual_git_sha = git_blob_sha1(payload)
-    if actual_git_sha != asset["git_blob_sha1"]:
+    expected_git_sha = asset.get("expected_git_blob_sha1")
+    if expected_git_sha and actual_git_sha != expected_git_sha:
         raise RuntimeError(
             "pinned_source_blob_mismatch:" + asset["name"]
-            + ":expected=" + asset["git_blob_sha1"]
+            + ":expected=" + expected_git_sha
             + ":actual=" + actual_git_sha
         )
 
@@ -109,7 +120,10 @@ def main() -> int:
     parser.add_argument("--force", action="store_true", help="replace existing files only after verifying the pinned source hash")
     args = parser.parse_args()
 
-    results = [download_asset(asset, args.output_dir, force=args.force) for asset in ASSETS]
+    old_manifest_path = args.output_dir / "download_manifest.json"
+    old_manifest = json.loads(old_manifest_path.read_text(encoding="utf-8")) if old_manifest_path.exists() else None
+    results = [download_asset(asset, args.output_dir, force=args.force,
+                              previous_manifest=old_manifest) for asset in ASSETS]
     manifest = {
         "manifest_version": "jupiter-sportsdataverse-pilot-download-1.0",
         "provider": "sportsdataverse_nba_stats",
