@@ -218,11 +218,11 @@ function render(){
  const settled=positions.filter(p=>p.result==='won'||p.result==='lost'),wins=settled.filter(p=>p.result==='won').length;
  const roi=settled.reduce((s,p)=>s+(Number(p.pnl)||0),0);$('#statRoi').textContent=settled.length?fmt(roi)+' CHF':'—';
  const upcoming=games.filter(g=>status(g)==='upcoming').sort((a,b)=>new Date(a.date)-new Date(b.date));
- const top=upcoming.filter(g=>g.marketMatched&&g.model?.available&&g.marketLine!==null).sort((a,b)=>Math.abs(Number(b.model.edge_points)||0)-Math.abs(Number(a.model.edge_points)||0)).slice(0,6);
+ const top=upcoming.filter(g=>g.marketMatched&&g.model?.available&&g.marketLine!==null).sort((a,b)=>Math.abs(Number(b.model.edge_points)||0)-Math.abs(Number(a.model.edge_points)||0)).slice(0,3);
  const session=$('#sessionDate');if(session)session.textContent=new Date().toLocaleDateString('fr-CH',{timeZone:'Europe/Zurich',weekday:'long',day:'numeric',month:'long'});
  $('#topMarkets').innerHTML=top.length?top.map(marketCard).join(''):'<div class="empty">Aucun marché de total vérifié n’a été apparié. Aucun prix ou edge n’est inventé.</div>';
  $('#overviewLive').innerHTML=live.length?live.map(liveCard).join(''):'<div class="empty">Aucun match en cours à cet instant.</div>';
- $('#liveGames').innerHTML=live.length?live.map(liveCard).join(''):'<div class="empty">Aucun match en cours. Le radar se met à jour automatiquement toutes les 30 secondes lorsque cette page reste active.</div>';
+ if($('#liveGames'))$('#liveGames').innerHTML=live.length?live.map(liveCard).join(''):'<div class="empty">Aucun match en cours. Les scores se mettent à jour automatiquement.</div>';
  const bt=feed.backtest||{};if($('#btSample')){$('#btSample').textContent=bt.sample_size??0;$('#btWin').textContent=bt.market_win_rate==null?'—':fmt(bt.market_win_rate)+'%';$('#btRoi').textContent=bt.theoretical_roi==null?'—':fmt(bt.theoretical_roi)+'%';$('#btNote').textContent=bt.note||'Rapport de backtest indisponible.';}
  renderBoard();renderPortfolio();renderOmegaAudit(bt);renderBridgeOverrides();
 }
