@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nba-totals-lab.local/schemas/player_availability.schema.json",
+  "title": "JUPITER Player Availability Snapshot",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "player_id",
+    "game_id",
+    "status",
+    "observed_at_utc",
+    "published_at_utc",
+    "ingested_at_utc",
+    "source_provider",
+    "source_record_id"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "player_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "game_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "uuid"
+    },
+    "status": {
+      "enum": [
+        "available",
+        "probable",
+        "questionable",
+        "doubtful",
+        "out",
+        "inactive",
+        "minutes_limit",
+        "return_ramp",
+        "unknown"
+      ]
+    },
+    "reason": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "expected_minutes_limit": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 48
+    },
+    "observed_at_utc": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "published_at_utc": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "ingested_at_utc": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "source_provider": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_record_id": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}
