@@ -126,11 +126,12 @@ CI run: https://github.com/sheed93/nba-totals-lab/actions/runs/52344043935
 The next narrow validation is not a season backfill. It downloads three 2024-25 ESPN/SportsDataverse Parquet assets:
 - `player_box_2025.parquet` from release tag `espn_nba_player_boxscores`;
 - `nba_schedule_crosswalk_2025.parquet` from `nba_crosswalk`;
-- `nba_player_crosswalk_2025.parquet` from `nba_crosswalk`.
+- `nba_player_crosswalk_2025.parquet` from `nba_crosswalk`;
+- `nba_team_crosswalk_2025.parquet` from `nba_crosswalk`.
 
-The cross-check joins NBA Stats game/player IDs to ESPN IDs only through these crosswalks. It preserves `match_method` and `match_confidence`, refuses ambiguous mappings and duplicate ESPN player-game rows, and never uses names as join keys.
+The cross-check joins NBA Stats game/player IDs to ESPN IDs only through these crosswalks. It preserves `match_method` and `match_confidence`, refuses ambiguous mappings and duplicate ESPN player-game rows, and never uses names as join keys. The player crosswalk itself includes `exact_name` as its matching method, so it is treated only as a candidate mapping: the mapped ESPN team ID must also agree with the independent NBA-to-ESPN team crosswalk and the actual ESPN player-box team ID.
 
-For each of the 16 M:60 NBA Stats rows in the pilot date window, it compares ESPN Float64 minutes and player points, rebounds, assists, steals, blocks, 3PM and 3PA. A result where ESPN minutes equal the next whole minute is labeled `ESPN_MATCHES_ROUNDED_UP_CANDIDATE`; this is evidence for review, not an automatic correction or source winner. Any mismatch stays explicit.
+For each of the 16 M:60 NBA Stats rows in the pilot date window, it compares ESPN Float64 minutes and player points, rebounds, assists, steals, blocks, 3PM and 3PA. A result where ESPN minutes equal the next whole minute is labeled `ESPN_MATCHES_ROUNDED_UP_CANDIDATE`; this is evidence for review, not an automatic correction or source winner. Team-ID corroboration is a prerequisite before player statistics are compared. Any mismatch stays explicit.
 
 The ESPN raw files and manifests are appended as raw payloads to the same JUPITER SQLite archive. No normalized player facts are written. The CI workflow publishes the cross-check report and both source manifests; the SQLite file remains ephemeral in CI.
 
