@@ -46,7 +46,7 @@ def validate_timeline_event(event: Mapping[str,Any]) -> dict[str,Any]:
         if isinstance(c,bool) or not isinstance(c,(int,float)) or not 0<=c<=1:
             raise ValueError("invalid_event_confidence")
     out=dict(event)
-    out["event_hash"]=_hash({k:v for k,v in event.items() if k!="event_hash"})
+    out["event_hash"]=_hash({k:v for k,v in event.items() if k not in {"event_hash","batch_id"}})
     return out
 
 def point_in_time_events(events: Iterable[Mapping[str,Any]], *, as_of_utc: str,
