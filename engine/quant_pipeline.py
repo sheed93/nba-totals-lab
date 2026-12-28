@@ -187,7 +187,7 @@ def build_team_cache(events,old):
             code=canonical_code(code)
             if code not in ALIASES: continue  # Exclude preseason/exhibition opponents (e.g. London Lions).
             per.setdefault(code,[])
-            if len(per[code])<10:per[code].append(e)
+            if len(per[code])<15:per[code].append(e)
     chosen={e["id"]:e for arr in per.values() for e in arr}
     results={}
     with concurrent.futures.ThreadPoolExecutor(max_workers=5) as pool:
@@ -204,14 +204,16 @@ def build_team_cache(events,old):
             poss=possessions(own); oppposs=possessions(opp)
             rows.append({"date":ev["date"],"home":home,"points":pts,"opp_points":opppts,"possessions":poss,"opp_possessions":oppposs,
               "ortg":pts/poss*100 if poss else None,"drtg":opppts/oppposs*100 if oppposs else None})
+        # Keep the production rating fixed at last 10; retain 15 raw rows for research.
+        model_rows=rows[:10]
         def avg(key,subset=None):
-            vals=[r[key] for r in (subset if subset is not None else rows) if r.get(key) is not None]
+            vals=[r[key] for r in (subset if subset is not None else model_rows) if r.get(key) is not None]
             return sum(vals)/len(vals) if vals else None
-        home=[r for r in rows if r["home"]]; away=[r for r in rows if not r["home"]]
-        valid=[r for r in rows if r.get("possessions") is not None and r.get("opp_possessions") is not None and r.get("ortg") is not None and r.get("drtg") is not None]
+        home=[r for r in model_rows if r["home"]]; away=[r for r in model_rows if not r["home"]]
+        valid=[r for r in model_rows if r.get("possessions") is not None and r.get("opp_possessions") is not None and r.get("ortg") is not None and r.get("drtg") is not None]
         valid_home=[r for r in valid if r["home"]]; valid_away=[r for r in valid if not r["home"]]
-        teams[code]={"games_sampled":len(rows),"boxscore_games_sampled":len(valid),"sample_window":"last_10_completed","points_for":avg("points"),"points_against":avg("opp_points"),"pace":avg("possessions"),"ortg":avg("ortg"),"drtg":avg("drtg"),"home":{"ortg":avg("ortg",valid_home),"drtg":avg("drtg",valid_home),"pace":avg("possessions",valid_home),"games":len(home),"boxscore_games":len(valid_home)},"away":{"ortg":avg("ortg",valid_away),"drtg":avg("drtg",valid_away),"pace":avg("possessions",valid_away),"games":len(away),"boxscore_games":len(valid_away)},"last_game_date":rows[0]["date"] if rows else None,"data_quality":"boxscore_derived" if valid else "points_only"}
-    return {"generated_at":datetime.now(timezone.utc).isoformat(),"source":"ESPN game summaries/boxscores","stats_parser_version":4,"season_start":SEASON_START,"teams":teams}
+        teams[code]={"games_sampled":len(model_rows),"boxscore_games_sampled":len(valid),"sample_window":"last_10_completed","recent_games":rows[:15],"points_for":avg("points"),"points_against":avg("opp_points"),"pace":avg("possessions"),"ortg":avg("ortg"),"drtg":avg("drtg"),"home":{"ortg":avg("ortg",valid_home),"drtg":avg("drtg",valid_home),"pace":avg("possessions",valid_home),"games":len(home),"boxscore_games":len(valid_home)},"away":{"ortg":avg("ortg",valid_away),"drtg":avg("drtg",valid_away),"pace":avg("possessions",valid_away),"games":len(away),"boxscore_games":len(valid_away)},"last_game_date":rows[0]["date"] if rows else None,"data_quality":"boxscore_derived" if valid else "points_only"}
+    return {"generated_at":datetime.now(timezone.utc).isoformat(),"source":"ESPN game summaries/boxscores","stats_parser_version":5,"season_start":SEASON_START,"teams":teams}
 def rest_days(team,date,completed):
     prior=[e for e in completed if team in (e["homeCode"],e["awayCode"]) and e["date"]<date]
     if not prior:return None
@@ -334,7 +336,7 @@ def build():
     try:
         age=(now-datetime.fromisoformat(cache.get("generated_at","1970-01-01T00:00:00+00:00"))).total_seconds()/3600
     except Exception:age=999
-    if not cache.get("teams") or cache.get("stats_parser_version")!=4 or age>CACHE_HOURS:
+    if not cache.get("teams") or cache.get("stats_parser_version")!=5 or age>CACHE_HOURS:
         try:cache=build_team_cache(events,cache);CACHE.write_text(json.dumps(cache,indent=2)+"\n");fresh=True
         except Exception as ex:src["team_stats"]={"status":"error","error":str(ex)[:200]}
     src["team_stats"]={"status":"connected" if cache.get("teams") else "unavailable","teams":len(cache.get("teams",{})),"cache_refreshed":fresh}

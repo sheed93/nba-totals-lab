@@ -104,4 +104,22 @@ class EndToEndLifecycleTests(unittest.TestCase):
             finally:
                 calibration.LEDGER,calibration.REPORT=old_ledger,old_report
 
+
+class RollingWindowModelLabTests(unittest.TestCase):
+    def test_rolling_mean_uses_requested_recent_window(self):
+        from model_comparison import rolling_mean
+        self.assertEqual(rolling_mean([{"ortg":120.0},{"ortg":100.0},{"ortg":80.0}],"ortg",2),110.0)
+    def test_rolling_mean_minimum_sample(self):
+        from model_comparison import rolling_mean
+        self.assertIsNone(rolling_mean([{"ortg":120.0},{"ortg":None}],"ortg",2,minimum=2))
+    def test_adjustment_variants(self):
+        from model_comparison import adjusted_efficiency
+        self.assertAlmostEqual(adjusted_efficiency(115,110,112,"multiplicative"),112.9464285714)
+        self.assertEqual(adjusted_efficiency(115,110,112,"additive"),113)
+        self.assertEqual(adjusted_efficiency(115,110,112,"blend"),112.5)
+    def test_forecast_metrics(self):
+        from model_comparison import forecast_metrics
+        out=forecast_metrics([{"projected_total":220,"actual_total":218},{"projected_total":224,"actual_total":226}])
+        self.assertEqual((out["sample_size"],out["mae"],out["rmse"],out["mean_bias"]),(2,2.0,2.0,0.0))
+
 if __name__=="__main__": unittest.main()
