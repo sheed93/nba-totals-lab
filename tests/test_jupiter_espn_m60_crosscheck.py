@@ -244,6 +244,15 @@ class ESPNTeamStealsCrosscheckTests(unittest.TestCase):
         self.assertEqual(first["espn_player_rows_missing_ids"], 1)
         self.assertEqual(first["status"], "PLAYER_STEALS_SUM_INCOMPLETE")
 
+    def test_fractional_player_steals_are_not_truncated(self):
+        rows = [dict(row) for row in self.espn_players]
+        rows[0]["steals"] = 2.5
+        result = self.audit(espn_player_rows=rows)
+        first = next(row for row in result["comparisons"] if row["nba_team_id"] == "1")
+        self.assertIsNone(first["espn_player_sum_steals"])
+        self.assertEqual(first["espn_player_rows_missing_steals"], 1)
+        self.assertEqual(first["status"], "PLAYER_STEALS_SUM_INCOMPLETE")
+
     def test_team_steals_source_conflict_is_preserved(self):
         rows = [dict(row) for row in self.espn_teams]
         rows[0]["steals"] = 6
