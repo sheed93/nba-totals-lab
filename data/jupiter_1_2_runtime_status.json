@@ -3,7 +3,7 @@
   "project": "JUPITER",
   "release": "1.3",
   "branch": "jupiter-1.3-vault",
-  "operational_state": "VAULT_IMPLEMENTED_AND_TESTED; REMOTE_PRIVATE_STORAGE_AND_HISTORICAL_BACKFILL_PENDING",
+  "operational_state": "VAULT_IMPLEMENTED_AND_TESTED; BOX_CONNECTED_FOLDER_READY; ENCRYPTED_REMOTE_UPLOAD_AND_HISTORICAL_BACKFILL_PENDING",
   "historical_archive": {
     "population": "EPHEMERAL_PILOT_ONLY; PERSISTENT_ARCHIVE_NOT_POPULATED",
     "expected_game_denominator": null,
@@ -144,15 +144,19 @@
     "integrity_checks": "SHA256_AND_SQLITE_QUICK_CHECK",
     "passphrase_storage": "NEVER_STORED_IN_REPOSITORY_OR_BACKUP",
     "remote_storage_provider": "BOX_PRIVATE_FOLDER",
-    "remote_connection": "PENDING_USER_AUTHORIZATION",
+    "remote_connection": "CONNECTED_BOX_ACCOUNT_AND_DEDICATED_FOLDER_CREATED",
     "remote_backup_uploaded": false,
-    "restore_test": "PENDING_CI_VALIDATION_AND_REMOTE_UPLOAD",
+    "restore_test": "PENDING_ENCRYPTED_BINARY_UPLOAD",
     "ci_validation": {
       "status": "PASS",
       "tests_included": 6,
       "workflow_run_id": 52354735062,
       "workflow_run_url": "https://github.com/sheed93/nba-totals-lab/actions/runs/52354735062"
-    }
+    },
+    "remote_folder": "NBA Totals Lab - JUPITER 1.3",
+    "remote_folder_id": "452053432308",
+    "remote_folder_contents": "EMPTY_VERIFIED",
+    "upload_blocker": "Available Box upload actions do not support direct binary upload from repository/CI; user-attached binary or text-only upload."
   },
   "walk_forward": {
     "regular_season_filter": "IMPLEMENTED",
