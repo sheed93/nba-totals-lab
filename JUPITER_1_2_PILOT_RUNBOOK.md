@@ -271,3 +271,6 @@ Latest PBP run: https://github.com/sheed93/nba-totals-lab/actions/runs/523514249
 Regression tests: 256 passed in run https://github.com/sheed93/nba-totals-lab/actions/runs/52351708252
 
 Raw PBP and boxscore archives are still ephemeral CI-only. The committed conflict ledger stores evidence metadata, not the bulk Parquet payloads.
+
+
+The latest diagnostic pass adds representative rows for the three unresolved ESPN participation cases and clock-aligned play-by-play context for both 4th-quarter candidate times (9:50 and 3:29). The NBA Stats and ESPN PBP event counts are retained as source observations; no player-credit attribution is inferred from generic event text. The PBP report remains raw evidence only.
