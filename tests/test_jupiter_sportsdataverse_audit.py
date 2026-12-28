@@ -56,6 +56,23 @@ class SportsDataverseRawAuditTests(unittest.TestCase):
         self.assertEqual(result["invalid_minutes_samples"][0]["minutes"], "not-a-duration")
         self.assertEqual(result["status"], "QUARANTINE_OR_REVIEW_REQUIRED")
 
+    def test_dnd_and_nwt_are_separate_explicit_statuses(self):
+        rows = [
+            self.player(person_id=21, comment="DND - Injury/Illness", minutes=""),
+            self.player(person_id=22, comment="NWT - Not With Team", minutes=""),
+        ]
+        result = audit_sportsdataverse_player_boxscores(rows)
+        self.assertEqual(result["explicit_dnp_row_count"], 0)
+        self.assertEqual(result["explicit_dnd_row_count"], 1)
+        self.assertEqual(result["explicit_nwt_row_count"], 1)
+        self.assertEqual(result["blank_minutes_without_explicit_status_count"], 0)
+
+    def test_sixty_second_minute_overflow_is_flagged_not_silently_fixed(self):
+        result = audit_sportsdataverse_player_boxscores([self.player(minutes="13:60")])
+        self.assertEqual(result["invalid_minutes_count"], 0)
+        self.assertEqual(result["minutes_rounding_overflow_count"], 1)
+        self.assertEqual(result["status"], "PARTIAL_SEMANTIC_REVIEW_REQUIRED")
+
     def test_schedule_missing_status_is_visible(self):
         row = {"game_id": "g1", "season": 2025, "game_date_time_utc": "2024-10-22T23:30:00Z",
                "home_team_id": 1, "away_team_id": 2, "game_status": 3,
