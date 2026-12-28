@@ -289,3 +289,6 @@ The five-second clock-window report now shows the sequence around the disputed 4
 This narrows the one-steal discrepancy to an event present in the NBA Stats feed but not represented as a steal/turnover in ESPN's nearby sequence. It remains an unresolved source discrepancy, not an adjudication.
 
 The three remaining incomplete team sums are each caused by an ESPN player row with did_not_play=false, minutes=null and steals=0. JUPITER now maps those exact ESPN athlete IDs through the published player crosswalk to the NBA Stats player-game row. The result is diagnostic only: it will report whether NBA Stats records positive minutes, explicit non-participation, no matching row or an ambiguous mapping. It will not silently change ESPN participation status or force the team sum to pass.
+
+
+The exact-ID participation diagnostic is now wired to the ESPN→NBA player crosswalk. For each ESPN row with unknown participation, JUPITER checks the corresponding NBA Stats player-game row and reports explicit nonparticipation, positive NBA minutes, missing/duplicate row or ambiguous crosswalk. This is a diagnostic only; the ESPN sum remains incomplete until the ESPN-side participation evidence is resolved. The regression suite now contains 267 tests covering this logic.
