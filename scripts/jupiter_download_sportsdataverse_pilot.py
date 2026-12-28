@@ -1,0 +1,124 @@
+"""Download the pinned public SportsDataverse 2024-25 pilot assets.
+
+No API key, scraping, or third-party package is required. The Git blob SHA-1
+pins each source file; a separate SHA-256 is recorded for JUPITER provenance.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import urllib.request
+from datetime import datetime, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+OUTPUT = ROOT / "data" / "raw" / "sportsdataverse" / "pilot_2024_25"
+
+ASSETS = (
+    {
+        "name": "nba_stats_schedule_master.parquet",
+        "url": "https://raw.githubusercontent.com/sportsdataverse/hoopR-nba-stats-data/main/nba_stats/nba_stats_schedule_master.parquet",
+        "git_blob_sha1": "773e70166b30a8685eb7464662b4b454ee482d6e",
+        "resource": "schedule_master",
+    },
+    {
+        "name": "player_boxscores_2025.parquet",
+        "url": "https://raw.githubusercontent.com/sportsdataverse/hoopR-nba-stats-data/main/nba_stats/player_boxscores/parquet/player_boxscores_2025.parquet",
+        "git_blob_sha1": "f4039f9c172d8052dc250552c3a51aeedecde78a",
+        "resource": "player_game_boxscore",
+    },
+    {
+        "name": "team_boxscores_2025.parquet",
+        "url": "https://raw.githubusercontent.com/sportsdataverse/hoopR-nba-stats-data/main/nba_stats/team_boxscores/parquet/team_boxscores_2025.parquet",
+        "git_blob_sha1": "f100e08ff6f050aa2fb51afbe6246c90c0711ede",
+        "resource": "team_game_boxscore",
+    },
+)
+
+
+def git_blob_sha1(payload: bytes) -> str:
+    header = b"blob " + str(len(payload)).encode("ascii") + b"\\0"
+    return hashlib.sha1(header + payload).hexdigest()
+
+
+def download_asset(asset: dict, output_dir: Path, *, force: bool = False) -> dict:
+    output_dir.mkdir(parents=True, exist_ok=True)
+    destination = output_dir / asset["name"]
+    if destination.exists() and not force:
+        payload = destination.read_bytes()
+        actual_git_sha = git_blob_sha1(payload)
+        if actual_git_sha != asset["git_blob_sha1"]:
+            raise RuntimeError("existing_file_hash_mismatch:" + asset["name"])
+        return {
+            **asset,
+            "path": str(destination.relative_to(ROOT)),
+            "byte_count": len(payload),
+            "git_blob_sha1": actual_git_sha,
+            "sha256": hashlib.sha256(payload).hexdigest(),
+            "download_status": "ALREADY_PRESENT_VERIFIED",
+        }
+
+    request = urllib.request.Request(
+        asset["url"],
+        headers={"User-Agent": "JUPITER-1.2-historical-research-pilot/1.0"},
+    )
+    with urllib.request.urlopen(request, timeout=120) as response:
+        payload = response.read()
+        final_url = response.geturl()
+        etag = response.headers.get("ETag")
+        last_modified = response.headers.get("Last-Modified")
+        content_length = response.headers.get("Content-Length")
+
+    if not payload.startswith(b"PAR1") or not payload.endswith(b"PAR1"):
+        raise RuntimeError("download_not_parquet:" + asset["name"])
+    actual_git_sha = git_blob_sha1(payload)
+    if actual_git_sha != asset["git_blob_sha1"]:
+        raise RuntimeError(
+            "pinned_source_blob_mismatch:" + asset["name"]
+            + ":expected=" + asset["git_blob_sha1"]
+            + ":actual=" + actual_git_sha
+        )
+
+    temporary = destination.with_suffix(destination.suffix + ".part")
+    temporary.write_bytes(payload)
+    temporary.replace(destination)
+    return {
+        **asset,
+        "path": str(destination.relative_to(ROOT)),
+        "final_url": final_url,
+        "etag": etag,
+        "last_modified": last_modified,
+        "content_length_header": content_length,
+        "byte_count": len(payload),
+        "git_blob_sha1": actual_git_sha,
+        "sha256": hashlib.sha256(payload).hexdigest(),
+        "downloaded_at_utc": datetime.now(timezone.utc).isoformat(),
+        "download_status": "DOWNLOADED_AND_HASH_VERIFIED",
+    }
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output-dir", type=Path, default=OUTPUT)
+    parser.add_argument("--force", action="store_true", help="replace existing files only after verifying the pinned source hash")
+    args = parser.parse_args()
+
+    results = [download_asset(asset, args.output_dir, force=args.force) for asset in ASSETS]
+    manifest = {
+        "manifest_version": "jupiter-sportsdataverse-pilot-download-1.0",
+        "provider": "sportsdataverse_nba_stats",
+        "season_ending_year": 2025,
+        "attribution": "Data: SportsDataverse (sportsdataverse.org), CC BY 4.0",
+        "use_scope": "private_personal_research; upstream provider terms remain separate",
+        "network_access_performed": True,
+        "assets": results,
+    }
+    manifest_path = args.output_dir / "download_manifest.json"
+    manifest_path.write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\\n", encoding="utf-8")
+    print(json.dumps({"manifest_path": str(manifest_path), "assets": results}, indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
