@@ -192,7 +192,7 @@
     "no_bulk_backfill": true
   },
   "phase2_minute_validation": {
-    "status": "FULL_SEASON_2024_25_M60_SCAN_CI_PENDING",
+    "status": "FULL_SEASON_SCAN_FIELD_LEVEL_CONFLICT_LEDGER_CI_PENDING",
     "exact_match_keys": [
       "schedule_crosswalk.nba_game_id_to_espn_game_id",
       "player_crosswalk.nba_player_id_to_espn_athlete_id"
@@ -232,6 +232,24 @@
       "all_seven_player_stat_fields_match_for_all_rows": true,
       "no_normalization_applied": true
     },
-    "expansion": "Scan every 2024-25 regular-season M:60 row, not only the initial October-November pilot window."
+    "expansion": "Scan every 2024-25 regular-season M:60 row, not only the initial October-November pilot window.",
+    "observed_full_season_preliminary": {
+      "nba_stats_m60_rows": 50,
+      "espn_minutes_round_up_candidates": 50,
+      "team_id_corroboration_passed": 50,
+      "player_stat_field_match_counts": {
+        "points": 50,
+        "rebounds": 50,
+        "assists": 50,
+        "steals": 49,
+        "blocks": 50,
+        "three_point_made": 50,
+        "three_point_attempted": 50
+      },
+      "unresolved_field_conflicts": {
+        "steals": 1
+      },
+      "normalization_applied": false
+    }
   }
 }
