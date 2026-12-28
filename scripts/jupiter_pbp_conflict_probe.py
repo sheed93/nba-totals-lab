@@ -76,10 +76,10 @@ def _clock_label(value: Any) -> str | None:
     if value in (None, ""):
         return None
     raw = str(value).strip()
-    simple = re.fullmatch(r"(\\d{1,2}):(\\d{2})", raw)
+    simple = re.fullmatch(r"(\d{1,2}):(\d{2})", raw)
     if simple:
         return f"{int(simple.group(1))}:{int(simple.group(2)):02d}"
-    iso = re.fullmatch(r"PT(?:(\\d+)H)?(?:(\\d+)M)?(?:(\\d+(?:\\.\\d+)?)S)?", raw.upper())
+    iso = re.fullmatch(r"PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+(?:\.\d+)?)S)?", raw.upper())
     if iso and any(iso.groups()):
         total = int(round(
             int(iso.group(1) or 0) * 3600
