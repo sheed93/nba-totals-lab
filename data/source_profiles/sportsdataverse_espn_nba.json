@@ -192,7 +192,7 @@
     "no_bulk_backfill": true
   },
   "phase2_minute_validation": {
-    "status": "PLANNED_NOT_STARTED",
+    "status": "IMPLEMENTED_TEAM_ID_CORROBORATION_CI_RERUN_PENDING",
     "exact_match_keys": [
       "schedule_crosswalk.nba_game_id_to_espn_game_id",
       "player_crosswalk.nba_player_id_to_espn_athlete_id"
@@ -210,6 +210,15 @@
       "three_point_field_goals_attempted"
     ],
     "scope": "Only the 16 NBA Stats M:60 rows plus a small sample of matched player-game rows in the same 2024-10-22 to 2024-11-30 window.",
-    "policy": "Preserve match_method and match_confidence; no name-based joins; no automatic winner; retain source disagreements."
+    "policy": "Preserve match_method and match_confidence; no name-based joins; no automatic winner; retain source disagreements.",
+    "required_assets": [
+      "player_box_2025.parquet",
+      "nba_schedule_crosswalk_2025.parquet",
+      "nba_player_crosswalk_2025.parquet",
+      "nba_team_crosswalk_2025.parquet"
+    ],
+    "identity_policy": "Player crosswalk match_method is preserved (including exact_name); it is a candidate mapping, not standalone identity proof. Require NBA team ID -> ESPN team ID crosswalk to agree with player crosswalk espn_team_id and the ESPN player_box team_id before considering a player row matched.",
+    "no_name_join": true,
+    "no_automatic_winner": true
   }
 }
