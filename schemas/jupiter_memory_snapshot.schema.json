@@ -1,0 +1,23 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "$id":"https://nba-totals-lab.local/schemas/jupiter_memory_snapshot.schema.json",
+  "title":"JUPITER 1.0 reproducible point-in-time memory snapshot",
+  "type":"object",
+  "required":["memory_version","as_of_utc","fact_count","event_count","fact_hashes","event_hashes","source_manifest_ids","feature_set_version","snapshot_fingerprint","quality"],
+  "properties":{
+    "memory_version":{"const":"jupiter-memory-1.0"},
+    "as_of_utc":{"type":"string","format":"date-time"},
+    "fact_count":{"type":"integer","minimum":0},
+    "event_count":{"type":"integer","minimum":0},
+    "fact_hashes":{"type":"array","items":{"type":"string","pattern":"^[a-f0-9]{64}$"}},
+    "event_hashes":{"type":"array","items":{"type":"string","pattern":"^[a-f0-9]{64}$"}},
+    "source_manifest_ids":{"type":"array","items":{"type":"string"}},
+    "feature_set_version":{"type":"string"},
+    "snapshot_fingerprint":{"type":"string","pattern":"^[a-f0-9]{64}$"},
+    "quality":{"type":"object","required":["scope","league_completeness","event_conflicts","rejected_events"],
+      "properties":{"scope":{"type":"string"},"league_completeness":{"const":"NOT_ESTABLISHED"},
+        "event_conflicts":{"type":"integer","minimum":0},"rejected_events":{"type":"integer","minimum":0}},
+      "additionalProperties":true}
+  },
+  "additionalProperties":true
+}
