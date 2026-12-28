@@ -1,34 +1,100 @@
 {
   "schema_version": 3,
-  "generated_at": null,
+  "generated_at": "2026-12-28T12:43:02.090284+00:00",
   "timezone": "UTC",
   "sources": {
     "espn": {
-      "status": "not_fetched"
+      "status": "error",
+      "error": "HTTP Error 400: Bad Request"
     },
     "polymarket": {
-      "status": "not_fetched"
+      "status": "connected",
+      "markets_scanned": 100
     },
     "team_stats": {
-      "status": "not_fetched"
+      "status": "unavailable",
+      "teams": 0,
+      "cache_refreshed": true
     }
   },
   "games": [],
   "team_ratings": {},
   "backtest": {
-    "status": "insufficient_historical_market_archive",
+    "generated_at": "2026-12-28T12:43:02.538222+00:00",
+    "status": "calibration",
     "sample_size": 0,
+    "edge_thresholds": {
+      "s": null,
+      "a": null,
+      "b": null
+    },
+    "settled_matches": 0,
     "model_mae": null,
-    "model_rmse": null,
+    "mean_bias": null,
+    "clv_mean": null,
+    "brier_score": null,
     "market_win_rate": null,
+    "flat_roi_pct": null,
     "theoretical_roi": null,
-    "calibration_curve": [],
-    "note": "ROI et win rate indisponibles sans archive historique des prix et des prédictions horodatées."
+    "quarter_kelly_roi_pct": null,
+    "calibration_curve": [
+      {
+        "range": "50-55%",
+        "count": 0,
+        "predicted_mean": null,
+        "observed_rate": null
+      },
+      {
+        "range": "55-60%",
+        "count": 0,
+        "predicted_mean": null,
+        "observed_rate": null
+      },
+      {
+        "range": "60-65%",
+        "count": 0,
+        "predicted_mean": null,
+        "observed_rate": null
+      },
+      {
+        "range": "65-100%",
+        "count": 0,
+        "predicted_mean": null,
+        "observed_rate": null
+      }
+    ],
+    "sigma_empirical": null,
+    "sigma_shrunk": 18.5,
+    "b2b_sample_size": 0,
+    "rested_sample_size": 0,
+    "b2b_mean_residual": null,
+    "rested_mean_residual": null,
+    "b2b_residual_difference": null,
+    "readiness": {
+      "ready": false,
+      "settled_matches": 0,
+      "required_matches": 20,
+      "progress_pct": 0.0,
+      "mae": null,
+      "mean_bias": null,
+      "clv_mean": null,
+      "brier_score": null,
+      "gating": {
+        "min_matches": false,
+        "positive_clv": false,
+        "mae_below_15": false,
+        "brier_below_0_25": false
+      },
+      "status": "calibration"
+    },
+    "recent_ledger": [],
+    "note": "Mesures prospectives issues des enregistrements append-only. ROI calculé sur un pari OVER à prix capturé uniquement lorsque le prix est disponible; quarter Kelly non publié sans bankroll et politique de mise figées."
   },
   "model": {
     "pregame_projection": "ESPN_boxscore_derived_last10",
     "probability": "regulation_overtime_mixture_prior_not_empirically_calibrated",
+    "live_pace": "score_extrapolation_only",
     "tier_status": "disabled_until_walk_forward_validation",
-    "note": "NEPTUNE starts with no synthetic games or team ratings. Model probabilities remain prior-based until sufficient chronological settlement data validates calibration."
+    "note": "Probabilité issue du mélange réglementation/OT, prior non calibré empiriquement. Rest days mesurés; effet de fatigue nul tant qu'il n'est pas estimé hors échantillon. Aucun ROI historique sans archive de prix Polymarket."
   }
 }
