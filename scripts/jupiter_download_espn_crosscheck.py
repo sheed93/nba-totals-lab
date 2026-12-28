@@ -17,6 +17,12 @@ OUTPUT = ROOT / "data" / "raw" / "sportsdataverse" / "espn_crosscheck_2024_25"
 
 ASSETS = (
     {
+        "name": "play_by_play_2025.parquet",
+        "url": "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_nba_pbp/play_by_play_2025.parquet",
+        "release_tag": "espn_nba_pbp",
+        "resource": "espn_play_by_play",
+    },
+    {
         "name": "player_box_2025.parquet",
         "url": "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_nba_player_boxscores/player_box_2025.parquet",
         "release_tag": "espn_nba_player_boxscores",
