@@ -108,10 +108,23 @@ def run(*, ingested_at_utc: str, start_date: str, end_date: str) -> dict[str, An
 
     nba_schedule = _rows(nba_schedule_path)
     selected_schedule = _schedule_window(nba_schedule, start_date, end_date)
-    game_ids = {str(row["game_id"]) for row in selected_schedule if row.get("game_id") not in (None, "")}
-    nba_players = [
-        row for row in _rows(nba_player_path)
-        if str(row.get("game_id")) in game_ids
+    season_schedule = [
+        row for row in nba_schedule
+        if str(row.get("season")) == "2025" and str(row.get("season_type_id")) == "2"
+    ]
+    window_game_ids = {str(row["game_id"]) for row in selected_schedule
+                       if row.get("game_id") not in (None, "")}
+    season_game_ids = {str(row["game_id"]) for row in season_schedule
+                       if row.get("game_id") not in (None, "")}
+    nba_player_rows = _rows(nba_player_path)
+    nba_players_window = [
+        row for row in nba_player_rows
+        if str(row.get("game_id")) in window_game_ids
+        and str(row.get("minutes") or "").strip().endswith(":60")
+    ]
+    nba_players_full_season = [
+        row for row in nba_player_rows
+        if str(row.get("game_id")) in season_game_ids
         and str(row.get("minutes") or "").strip().endswith(":60")
     ]
 
@@ -121,7 +134,7 @@ def run(*, ingested_at_utc: str, start_date: str, end_date: str) -> dict[str, An
     team_crosswalk = _rows(team_crosswalk_path)
     selected_game_crosswalk = [
         row for row in schedule_crosswalk
-        if str(row.get("nba_game_id")) in game_ids and str(row.get("season")) == "2025"
+        if str(row.get("nba_game_id")) in season_game_ids and str(row.get("season")) == "2025"
     ]
     espn_game_ids = {str(row.get("espn_game_id")) for row in selected_game_crosswalk
                      if row.get("espn_game_id") not in (None, "")}
@@ -130,7 +143,7 @@ def run(*, ingested_at_utc: str, start_date: str, end_date: str) -> dict[str, An
     ]
 
     comparison = audit_m60_minute_crosscheck(
-        nba_players,
+        nba_players_full_season,
         espn_players_window,
         selected_game_crosswalk,
         player_crosswalk,
@@ -144,7 +157,10 @@ def run(*, ingested_at_utc: str, start_date: str, end_date: str) -> dict[str, An
         "date_window_utc": {"start": start_date, "end": end_date},
         "raw_archive_receipts": receipts,
         "nba_stats_schedule_games_in_window": len(selected_schedule),
-        "nba_stats_m60_rows_in_window": len(nba_players),
+        "nba_stats_schedule_games_full_season": len(season_schedule),
+        "nba_stats_m60_rows_in_window": len(nba_players_window),
+        "nba_stats_m60_rows_full_season": len(nba_players_full_season),
+        "crosscheck_scope": "ALL_2024_25_REGULAR_SEASON_M60_ROWS",
         "espn_game_ids_selected": len(espn_game_ids),
         "comparison": comparison,
         "decision": "NO_NORMALIZATION_NO_SOURCE_WINNER_PENDING_REVIEW",
@@ -165,7 +181,8 @@ def main() -> int:
                  start_date=args.start_date, end_date=args.end_date)
     print(json.dumps({
         "report_path": str(REPORT),
-        "nba_stats_m60_rows": report["nba_stats_m60_rows_in_window"],
+        "nba_stats_m60_rows_in_window": report["nba_stats_m60_rows_in_window"],
+        "nba_stats_m60_rows_full_season": report["nba_stats_m60_rows_full_season"],
         "outcome_counts": report["comparison"]["outcome_counts"],
         "comparisons": report["comparison"]["comparisons"],
         "decision": report["decision"],
