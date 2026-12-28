@@ -54,6 +54,7 @@ class JupiterArchive:
               event_hash TEXT NOT NULL, batch_id TEXT NOT NULL,
               event_id TEXT NOT NULL, source_provider TEXT NOT NULL,
               source_record_id TEXT NOT NULL, event_json TEXT NOT NULL,
+              PRIMARY KEY(event_hash,batch_id),
               FOREIGN KEY(batch_id) REFERENCES ingestion_batches(batch_id));
             CREATE INDEX IF NOT EXISTS idx_facts_player_game ON player_game_facts(player_id,game_id);
             CREATE INDEX IF NOT EXISTS idx_facts_game ON player_game_facts(game_id);
