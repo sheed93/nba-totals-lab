@@ -118,3 +118,12 @@ Player stat comparisons:
 One unresolved steals conflict is retained: NBA Stats 2 vs ESPN 1 for game 0022400802 / player 1630572 (ESPN game 401705368 / athlete 4278580). It requires targeted event-level or third-source review.
 
 This supports a provider/season-specific display-rounding hypothesis for M:60 but does not yet authorize a global parser change or source winner. No normalized facts have been written.
+
+
+### Team-level steals reconciliation
+
+The 50 affected game-team pairs were compared against both providers' team boxscores and player-level sums:
+- 49/50 pairs reconcile at team level, with each provider's player sum matching its own team box.
+- One game/team remains a genuine cross-provider conflict: NBA Stats team steals 12 vs ESPN 11; their player sums also match their respective team totals. The player attribution differs by one steal (NBA Stats 2 vs ESPN 1).
+
+This rules out a simple player-row aggregation bug for that case: both sources are internally consistent but disagree across providers. Keep the field conflict open for targeted play-by-play review; do not choose a source automatically.
