@@ -33,6 +33,18 @@ def reconstruct_player_career(facts: Iterable[Mapping[str,Any]], *,
         by_team[str(r["team_id"])].append(r)
         by_season[str(r.get("season_id") or "UNKNOWN")].append(r)
         team_dates[str(r["team_id"])].append(r["_game"])
+    def stat_summary(items):
+        stat_keys=sorted({k for r in items for k in (r.get("stats") or {})})
+        summary={}
+        total_minutes=sum((r.get("minutes_seconds") or 0)/60 for r in items)
+        for stat in stat_keys:
+            values=[(r.get("stats") or {}).get(stat) for r in items]
+            known=[float(v) for v in values if isinstance(v,(int,float)) and not isinstance(v,bool)]
+            summary[stat]={"total":sum(known) if known else None,
+                "observations":len(known),"games":len(items),
+                "per_observed_game":sum(known)/len(known) if known else None,
+                "per36":(sum(known)/total_minutes*36 if len(known)==len(items) and total_minutes>0 else None)}
+        return summary
     def segment(items):
         mins=sum((r.get("minutes_seconds") or 0)/60 for r in items)
         return {"games":len(items),"minutes":mins,
@@ -66,6 +78,9 @@ def reconstruct_player_career(facts: Iterable[Mapping[str,Any]], *,
       "team_stints":{k:segment(v) for k,v in sorted(by_team.items())},
       "chronological_team_stints":chronological_stints,
       "season_stints":{k:segment(v) for k,v in sorted(by_season.items())},
+      "season_stat_history":{k:stat_summary(v) for k,v in sorted(by_season.items())},
+      "team_stat_history":{k:stat_summary(v) for k,v in sorted(by_team.items())},
+      "career_stat_history":stat_summary(rows),
       "team_timeline":[{"team_id":k,"first_game":min(v).isoformat(),"last_game":max(v).isoformat(),
                        "games":len(v)} for k,v in sorted(team_dates.items())],
       "verified_roster_events":sorted(roster,key=lambda e:str(e.get("effective_at") or e.get("valid_from"))),
