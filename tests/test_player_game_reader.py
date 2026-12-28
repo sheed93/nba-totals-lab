@@ -29,7 +29,8 @@ class PlayerGameReaderTests(unittest.TestCase):
         fact=result["facts"][0]
         self.assertEqual(fact["player_id"],self.pid)
         self.assertEqual(fact["team_id"],self.tid)
-        self.assertEqual(fact["minutes_seconds"],1950)\n        self.assertTrue(fact["is_home"])
+        self.assertEqual(fact["minutes_seconds"],1950)
+        self.assertTrue(fact["is_home"])
         self.assertIsNone(fact["stats"]["assists"])
     def test_unknown_player_quarantined_not_fuzzy_matched(self):
         row=dict(self.row,pid="unknown")
