@@ -1,6 +1,9 @@
 import unittest
 
-from engine.jupiter_espn_crosscheck import audit_m60_minute_crosscheck
+from engine.jupiter_espn_crosscheck import (
+    audit_m60_minute_crosscheck,
+    audit_team_steals_for_m60_games,
+)
 
 
 class ESPNMinuteCrosscheckTests(unittest.TestCase):
@@ -136,3 +139,89 @@ class ESPNMinuteCrosscheckTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ESPNTeamStealsCrosscheckTests(unittest.TestCase):
+    def setUp(self):
+        self.m60 = [{"game_id": "g1", "team_id": "1", "minutes": "13:60"}]
+        self.nba_players = [
+            {"game_id": "g1", "team_id": "1", "person_id": "p1", "steals": 2},
+            {"game_id": "g1", "team_id": "1", "person_id": "p2", "steals": 3},
+            {"game_id": "g1", "team_id": "2", "person_id": "p3", "steals": 1},
+        ]
+        self.espn_players = [
+            {"season": 2025, "game_id": "e1", "team_id": "101", "athlete_id": "a1", "steals": 2},
+            {"season": 2025, "game_id": "e1", "team_id": "101", "athlete_id": "a2", "steals": 3},
+            {"season": 2025, "game_id": "e1", "team_id": "202", "athlete_id": "a3", "steals": 1},
+        ]
+        self.nba_teams = [
+            {"game_id": "g1", "team_id": "1", "steals": 5},
+            {"game_id": "g1", "team_id": "2", "steals": 1},
+        ]
+        self.espn_teams = [
+            {"season": 2025, "game_id": "e1", "team_id": "101", "steals": 5},
+            {"season": 2025, "game_id": "e1", "team_id": "202", "steals": 1},
+        ]
+        self.schedule = [{
+            "season": 2025, "nba_game_id": "g1", "espn_game_id": "e1",
+            "match_method": "EXACT", "match_confidence": 1.0,
+        }]
+        self.teams = [
+            {"season": 2025, "nba_team_id": "1", "espn_team_id": "101",
+             "match_method": "EXACT", "match_confidence": 1.0},
+            {"season": 2025, "nba_team_id": "2", "espn_team_id": "202",
+             "match_method": "EXACT", "match_confidence": 1.0},
+        ]
+
+    def audit(self, **overrides):
+        args = {
+            "nba_m60_rows": self.m60,
+            "nba_player_rows": self.nba_players,
+            "espn_player_rows": self.espn_players,
+            "nba_team_rows": self.nba_teams,
+            "espn_team_rows": self.espn_teams,
+            "schedule_crosswalk": self.schedule,
+            "team_crosswalk": self.teams,
+            "season": 2025,
+        }
+        args.update(overrides)
+        return audit_team_steals_for_m60_games(**args)
+
+    def test_both_teams_in_affected_game_are_reconciled(self):
+        result = self.audit()
+        self.assertEqual(result["affected_game_team_pairs"], 2)
+        self.assertEqual(
+            result["status_counts"],
+            {"TEAM_STEALS_AND_PLAYER_SUMS_RECONCILED": 2},
+        )
+
+    def test_missing_player_steals_blocks_partial_sum_from_passing(self):
+        rows = [dict(row) for row in self.nba_players]
+        rows[1]["steals"] = None
+        result = self.audit(nba_player_rows=rows)
+        first = next(row for row in result["comparisons"] if row["nba_team_id"] == "1")
+        self.assertIsNone(first["nba_player_sum_steals"])
+        self.assertEqual(first["nba_player_rows_missing_steals"], 1)
+        self.assertEqual(first["status"], "PLAYER_STEALS_SUM_INCOMPLETE")
+
+    def test_team_boxscore_duplicate_rows_are_not_collapsed(self):
+        result = self.audit(nba_team_rows=self.nba_teams + [dict(self.nba_teams[0])])
+        first = next(row for row in result["comparisons"] if row["nba_team_id"] == "1")
+        self.assertEqual(first["status"], "TEAM_BOX_MISSING_OR_DUPLICATED")
+        self.assertEqual(first["nba_team_box_row_count"], 2)
+
+    def test_team_steals_source_conflict_is_preserved(self):
+        rows = [dict(row) for row in self.espn_teams]
+        rows[0]["steals"] = 6
+        result = self.audit(espn_team_rows=rows)
+        first = next(row for row in result["comparisons"] if row["nba_team_id"] == "1")
+        self.assertEqual(first["status"], "TEAM_STEALS_SOURCE_CONFLICT")
+        self.assertFalse(first["team_steals_match"])
+
+    def test_player_sum_vs_team_box_conflict_is_preserved(self):
+        rows = [dict(row) for row in self.espn_players]
+        rows[0]["steals"] = 4
+        result = self.audit(espn_player_rows=rows)
+        first = next(row for row in result["comparisons"] if row["nba_team_id"] == "1")
+        self.assertEqual(first["status"], "PLAYER_SUM_VS_TEAM_BOX_CONFLICT")
+        self.assertFalse(first["espn_player_sum_matches_team_box"])
