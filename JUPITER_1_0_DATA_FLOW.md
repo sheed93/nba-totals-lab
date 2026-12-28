@@ -35,3 +35,10 @@ This work remains inside JUPITER 1.0 candidate scope. It does not change VÉNUS 
 
 ## Statistical semantics hardening
 The normalized fact schema now includes participation status and a broader boxscore stat vocabulary. Plus-minus is signed and may be negative; all count statistics remain non-negative. Missing values remain null. This distinction is tested in the historical store.
+
+## Statistical analytics layers
+After normalized player-game facts, `engine/jupiter_stats.py` computes descriptive player profiles: per-game counts, total counts, aggregate shooting percentages, effective field-goal percentage, true-shooting percentage, shot/FT attempt rates, assist-to-turnover ratio, per-36 production, volatility, 5/10/20/30-game windows and recent-versus-prior trend descriptors. Efficiency rates require complete numerator and denominator observations in the selected window.
+
+`engine/team_game_stats.py` aggregates player rows into team-game boxscores. A team total is withheld if any PLAYED row lacks that statistic. Estimated possessions and offensive rating are emitted only when all required inputs exist and are explicitly labeled estimates.
+
+`engine/jupiter_analytics.py` joins the layers into a point-in-time, read-only analytics snapshot. It applies as-of filters before calculating player and team outputs. It does not fetch data, write production records, or produce calibrated probabilities.
