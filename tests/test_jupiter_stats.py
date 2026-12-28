@@ -15,6 +15,15 @@ class JupiterStatsTests(unittest.TestCase):
         self.assertAlmostEqual(s["field_goal_pct"],.5)
         self.assertAlmostEqual(s["effective_field_goal_pct"],.6)
         self.assertAlmostEqual(s["true_shooting_pct"],30/(2*(20+.44*6)))
+    def test_shooting_efficiency_withheld_when_window_has_missing_inputs(self):
+        rows=[fact("g1","2026-12-01",{"points":20,"field_goals_made":8,"field_goals_attempted":16,
+              "three_pointers_made":2,"three_pointers_attempted":5,"free_throws_made":2,"free_throws_attempted":2}),
+              fact("g2","2026-12-02",{"points":None,"field_goals_made":None,"field_goals_attempted":None,
+              "three_pointers_made":None,"three_pointers_attempted":None,"free_throws_made":None,"free_throws_attempted":None})]
+        p=build_player_stat_profile(rows,player_id="p1",as_of_utc="2026-12-30T00:00:00Z")
+        self.assertIsNone(p["scope_total"]["shooting"]["field_goal_pct"])
+        self.assertEqual(p["scope_total"]["observations"]["field_goals_attempted"],1)
+
     def test_rates_use_aggregate_minutes(self):
         rows=[fact("g1","2026-12-01",{"points":10},minutes=600),
               fact("g2","2026-12-02",{"points":30},minutes=2400)]
