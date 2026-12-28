@@ -71,7 +71,8 @@ def schedule_coverage(records: Iterable[Mapping[str,Any]], score_observations: I
     missing=set(expected)-set(observed)
     return {"as_of_utc":cutoff.isoformat(),"schedule_provider":provider,
         "season_id":season_id,"expected_games":len(expected),
-        "cancelled_games_excluded":sum(1 for r in due if r["status"]=="CANCELLED"),\n        "postponed_games_excluded":sum(1 for r in due if r["status"]=="POSTPONED"),
+        "cancelled_games_excluded":sum(1 for r in due if r["status"]=="CANCELLED"),
+        "postponed_games_excluded":sum(1 for r in due if r["status"]=="POSTPONED"),
         "covered_games_with_two_team_scores":len(covered),
         "partial_score_games":len(partial),"missing_score_games":len(missing),
         "coverage_rate":(len(covered)/len(expected)) if expected else None,
