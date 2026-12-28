@@ -25,6 +25,13 @@ ASSETS = (
         "resource": "schedule_master",
     },
     {
+        "name": "nba_play_by_play_2025.parquet",
+        "url": "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_stats_pbp/nba_play_by_play_2025.parquet",
+        "release_tag": "nba_stats_pbp",
+        "source_kind": "github_release_asset",
+        "resource": "play_by_play",
+    },
+    {
         "name": "player_boxscores_2025.parquet",
         "url": "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_stats_player_boxscores/player_boxscores_2025.parquet",
         "release_tag": "nba_stats_player_boxscores",
