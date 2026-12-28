@@ -3,9 +3,23 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"engine"))
 from model_factory import mixture_cdf, mixture_quantile, probabilities, project_total, overtime_probability
-from quant_pipeline import canonical_code, market_for, shrink_split, calculate_clv_points
+from quant_pipeline import canonical_code, market_for, shrink_split, calculate_clv_points, possessions, is_regular_season_event
 from market_engine import binary_kelly
 import calibration_engine as calibration
+
+class Jupiter13DataRulesTests(unittest.TestCase):
+    def test_total_team_turnovers_take_precedence_without_double_counting(self):
+        stats = {"fieldgoalsattempted": 80, "offensiverebounds": 10,
+                 "turnovers": 12, "totalturnovers": 15, "freethrowsattempted": 20}
+        self.assertAlmostEqual(possessions(stats), 80 - 10 + 15 + 0.44 * 20)
+
+    def test_regular_season_filter_uses_season_type_and_safe_fallback(self):
+        self.assertTrue(is_regular_season_event({"seasonType": 2, "date": "2026-10-22T00:00:00Z"}))
+        self.assertFalse(is_regular_season_event({"seasonType": 1, "date": "2026-10-10T00:00:00Z"}))
+        self.assertFalse(is_regular_season_event({"seasonType": 3, "date": "2027-04-20T00:00:00Z"}))
+        self.assertFalse(is_regular_season_event({"date": "2026-10-05T00:00:00Z"}))
+        self.assertTrue(is_regular_season_event({"date": "2026-10-22T00:00:00Z"}))
+
 
 class TeamReferenceTests(unittest.TestCase):
     def test_espn_abbreviations_normalize_to_nba_franchises(self):
@@ -124,6 +138,32 @@ class RollingWindowModelLabTests(unittest.TestCase):
 
 
 class WalkForwardTests(unittest.TestCase):
+    def test_same_utc_date_games_share_the_same_prior_history(self):
+        from walk_forward import evaluate_archive
+        games = {}
+        for i in range(15):
+            event = {"id": str(i), "date": f"2026-11-{i+1:02d}T00:00:00Z",
+                     "homeCode": "ATL", "awayCode": "BOS",
+                     "homeScore": 105 + i, "awayScore": 100 + i}
+            stats = {
+                "ATL": {"fieldgoalsattempted": 80, "offensiverebounds": 10,
+                        "turnovers": 12, "freethrowsattempted": 20},
+                "BOS": {"fieldgoalsattempted": 82, "offensiverebounds": 11,
+                        "turnovers": 13, "freethrowsattempted": 21}
+            }
+            games[str(i)] = {"event": event, "stats": stats}
+        for game_id, score in (("same-day-a", 120), ("same-day-b", 95)):
+            event = {"id": game_id, "date": "2026-11-16T02:00:00Z",
+                     "homeCode": "ATL", "awayCode": "BOS",
+                     "homeScore": score, "awayScore": 100}
+            games[game_id] = {"event": event, "stats": stats}
+        report = evaluate_archive({"games": games})
+        same_day = [row for row in report["predictions"]
+                    if row["date"].startswith("2026-11-16") and row["window"] == 5 and row["adjustment"] == "blend"]
+        self.assertEqual(len(same_day), 2)
+        self.assertEqual({row["prior_games_home"] for row in same_day}, {15})
+        self.assertEqual({row["prior_games_away"] for row in same_day}, {15})
+
     def test_predictions_use_only_prior_games_and_require_five(self):
         from walk_forward import evaluate_archive
         games = {}
