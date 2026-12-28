@@ -1,9 +1,10 @@
-name: JUPITER 1.2 validation
+name: JUPITER 1.3 validation
 
 on:
   push:
     branches:
       - jupiter-1.2-data-flow
+      - jupiter-1.3-vault
   pull_request:
     branches:
       - jupiter-1.2-data-flow
