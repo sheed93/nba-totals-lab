@@ -1,0 +1,100 @@
+{
+  "schema_version": "jupiter-source-conflict-ledger-1.0",
+  "updated_at_utc": "2026-12-28T17:50:56Z",
+  "scope": "2024-25 regular season; one field-level conflict independently checked at player box, team box and play-by-play levels",
+  "conflicts": [
+    {
+      "conflict_id": "JUPITER-2024-25-0022400802-1630572-STEALS",
+      "conflict_group_id": "JUPITER-2024-25-0022400802-TEAM-STEALS",
+      "entity_type": "PLAYER_GAME",
+      "canonical_game_id": null,
+      "game_date": "2025-02-21",
+      "nba_stats_game_id": "0022400802",
+      "espn_game_id": "401705368",
+      "nba_player_id": "1630572",
+      "espn_athlete_id": "4278580",
+      "player_name_as_reported": "Sandro Mamukelashvili",
+      "field": "steals",
+      "source_observations": [
+        {
+          "provider": "sportsdataverse_nba_stats",
+          "resource": "player_game_boxscore",
+          "value": 2
+        },
+        {
+          "provider": "sportsdataverse_espn_nba",
+          "resource": "espn_player_boxscore",
+          "value": 1
+        }
+      ],
+      "team_box_reconciliation": {
+        "nba_team_id": "1610612759",
+        "espn_team_id": "24",
+        "nba_stats_team_box_steals": 12,
+        "nba_stats_player_sum_steals": 12,
+        "espn_team_box_steals": 11,
+        "espn_player_sum_steals": 11,
+        "both_sources_internally_reconcile": true,
+        "cross_provider_team_total_matches": false
+      },
+      "identity_evidence": {
+        "schedule_crosswalk": {
+          "match_method": "both",
+          "match_confidence": 1
+        },
+        "player_crosswalk": {
+          "match_method": "exact_name",
+          "match_confidence": 1
+        },
+        "team_crosswalk": {
+          "match_method": "game_dates",
+          "match_confidence": 0.9879518072289156
+        },
+        "team_id_corroboration_passed": true,
+        "name_join_performed_by_jupiter": false
+      },
+      "play_by_play_evidence": {
+        "nba_stats": {
+          "credited_steal_event_count": 2,
+          "events": [
+            {
+              "period": 4,
+              "clock": "09:50",
+              "action_number": 701,
+              "action_id": 397,
+              "description": "Mamukelashvili STEAL (1 STL)"
+            },
+            {
+              "period": 4,
+              "clock": "03:29",
+              "action_number": 642,
+              "action_id": 464,
+              "description": "Mamukelashvili STEAL (2 STL)"
+            }
+          ]
+        },
+        "espn": {
+          "credited_steal_event_count": 1,
+          "events": [
+            {
+              "period": 4,
+              "clock": "03:29",
+              "game_play_number": 437,
+              "v3_action_number": 642,
+              "text": "Cade Cunningham bad pass (Sandro Mamukelashvili steals)",
+              "steal_player_id": "4278580"
+            }
+          ]
+        },
+        "shared_event_clock": "Q4 03:29",
+        "additional_nba_stats_event_clock": "Q4 09:50",
+        "event_level_disagreement_confirmed": true,
+        "event_level_winner": "UNRESOLVED"
+      },
+      "status": "OPEN_SOURCE_EVENT_DISAGREEMENT",
+      "resolution": "UNRESOLVED_NO_SOURCE_WINNER",
+      "normalization_effect": "PRESERVE_BOTH_VALUES_NO_AUTOMATIC_CORRECTION",
+      "persistence": "METADATA_LEDGER_COMMITTED; RAW_SOURCE_ARCHIVES_EPHEMERAL_CI_ONLY"
+    }
+  ]
+}
