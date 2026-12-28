@@ -192,7 +192,7 @@
     "no_bulk_backfill": true
   },
   "phase2_minute_validation": {
-    "status": "FULL_SEASON_2024_25_CROSSCHECK_COMPLETED_ONE_STEALS_CONFLICT_OPEN",
+    "status": "TEAM_LEVEL_STEALS_RECONCILIATION_CI_PENDING",
     "exact_match_keys": [
       "schedule_crosswalk.nba_game_id_to_espn_game_id",
       "player_crosswalk.nba_player_id_to_espn_athlete_id"
@@ -295,6 +295,8 @@
       "normalization_applied": false,
       "unresolved_conflict_resolution": "PENDING_THIRD_SOURCE_OR_PLAY_BY_PLAY_REVIEW"
     },
-    "policy_after_scan": "M:60 -> next whole minute is strongly corroborated for this 2024-25 season sample, but no global parser rule or source override is approved until conflict and other seasons are audited."
+    "policy_after_scan": "M:60 -> next whole minute is strongly corroborated for this 2024-25 season sample, but no global parser rule or source override is approved until conflict and other seasons are audited.",
+    "next_check": "TEAM_LEVEL_STEALS_AND_PLAYER_SUM_RECONCILIATION",
+    "next_check_scope": "All 50 affected game-team pairs, comparing NBA Stats team steals, ESPN team steals, NBA player steals sums and ESPN player steals sums."
   }
 }
