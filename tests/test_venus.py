@@ -122,4 +122,27 @@ class RollingWindowModelLabTests(unittest.TestCase):
         out=forecast_metrics([{"projected_total":220,"actual_total":218},{"projected_total":224,"actual_total":226}])
         self.assertEqual((out["sample_size"],out["mae"],out["rmse"],out["mean_bias"]),(2,2.0,2.0,0.0))
 
+
+class WalkForwardTests(unittest.TestCase):
+    def test_predictions_use_only_prior_games_and_require_five(self):
+        from walk_forward import evaluate_archive
+        games = {}
+        for i in range(6):
+            event = {"id": str(i), "date": f"2026-11-{i+1:02d}T00:00:00Z",
+                     "homeCode": "ATL", "awayCode": "BOS",
+                     "homeScore": 105 + i, "awayScore": 100 + i}
+            stats = {
+                "ATL": {"fieldgoalsattempted": 80, "offensiverebounds": 10,
+                        "turnovers": 12, "freethrowsattempted": 20},
+                "BOS": {"fieldgoalsattempted": 82, "offensiverebounds": 11,
+                        "turnovers": 13, "freethrowsattempted": 21}
+            }
+            games[str(i)] = {"event": event, "stats": stats}
+        report = evaluate_archive({"games": games})
+        self.assertEqual(report["games_archived"], 6)
+        self.assertEqual(report["comparisons"]["last_5_blend"]["sample_size"], 1)
+        self.assertEqual(report["comparisons"]["last_10_blend"]["sample_size"], 0)
+        self.assertEqual(report["comparisons"]["last_5_blend"]["first_target"],
+                         "2026-11-06T00:00:00Z")
+
 if __name__=="__main__": unittest.main()
