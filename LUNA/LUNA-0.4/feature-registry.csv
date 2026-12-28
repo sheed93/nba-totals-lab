@@ -1,0 +1,16 @@
+feature_id,module,feature_name,definition,unit,availability_cutoff,source_tier_min,initial_status,notes
+AVAIL_001,player_condition,official_status,Official player availability designation,categorical,T-60m,A,descriptive,Preserve each official designation separately
+AVAIL_002,player_condition,expected_minutes,Pre-game expected player minutes,minutes,T-60m,E,exploratory,Estimate using only historical pre-cutoff information
+AVAIL_003,player_condition,replacement_minutes_share,Expected replacement minutes divided by team rotation minutes,ratio,T-60m,E,exploratory,Do not assume all absent minutes transfer to one player
+AVAIL_004,player_condition,returning_player_flag,Player returning after absence,boolean,T-60m,A,descriptive,Separate return-from-injury from normal availability
+LOAD_001,physical_rhythm,rest_days,Days since previous game,days,T-60m,A,descriptive,Derived from official schedule
+LOAD_002,physical_rhythm,back_to_back,Team played previous calendar day,boolean,T-60m,A,descriptive,Use local game dates and schedule
+LOAD_003,physical_rhythm,rolling_minutes_load,Player minutes over prior 3/5/10 days,minutes,T-60m,E,exploratory,Define windows and account for overtime
+TEAM_001,team_dynamics,rotation_continuity,Share of expected rotation minutes from recurring lineup group,ratio,T-60m,E,exploratory,Lineup definition must be versioned
+TREND_001,trend_detection,rolling_pace,Possessions per 48 minutes over fixed window,possessions,T-60m,E,descriptive,Record window and opponent adjustment
+TREND_002,trend_detection,rolling_ortg,Points scored per 100 possessions over fixed window,points/100,T-60m,E,descriptive,Opponent and lineup context matter
+TREND_003,trend_detection,rolling_drtg,Points allowed per 100 possessions over fixed window,points/100,T-60m,E,descriptive,Opponent and lineup context matter
+SOC_001,human_intelligence,social_topic_velocity,Unique relevant authors per time window,authors/hour,T-60m,D,discovery_only,Attention metric only; no direct score effect
+SOC_002,human_intelligence,independent_report_count,Independent source clusters reporting the same claim,count,T-60m,B,descriptive,Do not count reposts as independent corroboration
+SOC_003,human_intelligence,source_mix_quality,Distribution of source tiers for a topic,distribution,T-60m,D,exploratory,Not a truth score
+MEDIA_001,human_intelligence,coach_statement_topic,Verified coach statement mapped to predefined topic,categorical,T-60m,C,review_required,Requires quote attribution and human context review
