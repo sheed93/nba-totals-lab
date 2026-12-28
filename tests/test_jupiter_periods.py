@@ -3,7 +3,7 @@ from engine.jupiter_periods import build_game_scorecards, validate_team_game_sco
 
 def score(team,home,final):
     return {"game_id":"g1","team_id":team,"opponent_team_id":"away" if home else "home",
-      "is_home":home,"game_date_utc":"2026-12-01T00:00:00Z","period_points":([25,27,28,30] if final==110 else [22,24,26,28]),"final_points":final,
+      "is_home":home,"game_date_utc":"2026-12-01T00:00:00Z","period_points":[{"period_number":i+1,"points":v} for i,v in enumerate([25,27,28,30] if final==110 else [22,24,26,28])],"final_points":final,
       "source_provider":"test","source_record_id":team,"ingested_at_utc":"2026-12-01T00:00:00Z",
       "raw_payload_hash":"a"*64}
 
