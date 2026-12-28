@@ -372,12 +372,87 @@ def audit_full_season_player_boxscores(
             else:
                 m60_round_up_mismatch += 1
 
+    reverse_game_map = _map(schedules, "espn_game_id", "nba_game_id")
+    reverse_player_map = _map(players, "espn_athlete_id", "nba_player_id")
+    reverse_team_map = _map(teams, "espn_team_id", "nba_team_id")
+    espn_unmatched_counts = Counter()
+    espn_unmatched_samples = []
+    espn_reverse_matched_rows = 0
+    espn_reverse_keys = Counter()
+    for row in espn:
+        espn_game = _id(row.get("game_id"))
+        espn_player = _id(row.get("athlete_id"))
+        espn_team = _id(row.get("team_id"))
+        if not espn_game or not espn_player or not espn_team:
+            status = "ESPN_PLAYER_ROW_MISSING_ID"
+        else:
+            gm = reverse_game_map.get(espn_game)
+            pm = reverse_player_map.get(espn_player)
+            tm = reverse_team_map.get(espn_team)
+            if not gm:
+                status = "NO_NBA_GAME_CROSSWALK"
+            elif "target" not in gm:
+                status = "AMBIGUOUS_NBA_GAME_CROSSWALK"
+            elif not pm:
+                status = "NO_NBA_PLAYER_CROSSWALK"
+            elif "target" not in pm:
+                status = "AMBIGUOUS_NBA_PLAYER_CROSSWALK"
+            elif not tm:
+                status = "NO_NBA_TEAM_CROSSWALK"
+            elif "target" not in tm:
+                status = "AMBIGUOUS_NBA_TEAM_CROSSWALK"
+            else:
+                player_team_ids = {
+                    _id(crosswalk_row.get("espn_team_id"))
+                    for crosswalk_row in pm["rows"]
+                    if _id(crosswalk_row.get("espn_team_id")) is not None
+                }
+                if espn_team not in player_team_ids:
+                    status = "ESPN_PLAYER_TEAM_CROSSWALK_DISAGREEMENT"
+                else:
+                    nba_key = (gm["target"], pm["target"], tm["target"])
+                    espn_reverse_keys[nba_key] += 1
+                    nba_count = nba_key_counts[nba_key]
+                    if nba_count == 0:
+                        status = "ESPN_PLAYER_GAME_ROW_NO_NBA_COUNTERPART"
+                    elif nba_count > 1:
+                        status = "DUPLICATE_NBA_COUNTERPART_PLAYER_GAME_TEAM_KEY"
+                    else:
+                        status = "MATCHED_UNIQUE_NBA_COUNTERPART"
+        if status == "MATCHED_UNIQUE_NBA_COUNTERPART":
+            espn_reverse_matched_rows += 1
+        else:
+            espn_unmatched_counts[status] += 1
+            if len(espn_unmatched_samples) < conflict_sample_limit:
+                espn_unmatched_samples.append({
+                    "status": status,
+                    "espn_game_id": espn_game,
+                    "espn_athlete_id": espn_player,
+                    "espn_team_id": espn_team,
+                    "minutes": row.get("minutes"),
+                    "did_not_play": row.get("did_not_play"),
+                    "reason": row.get("reason"),
+                    "points": row.get("points"),
+                    "steals": row.get("steals"),
+                })
+    duplicate_espn_reverse_keys = {
+        "duplicate_key_count": sum(count - 1 for count in espn_reverse_keys.values() if count > 1),
+        "duplicate_key_samples": [
+            {"nba_game_id": key[0], "nba_player_id": key[1], "nba_team_id": key[2], "row_count": count}
+            for key, count in espn_reverse_keys.items() if count > 1
+        ][:20],
+    }
+
     return {
         "status": "FULL_SEASON_SOURCE_RECONCILIATION_NO_NORMALIZATION",
         "season": season,
         "nba_player_game_rows": len(nba),
         "espn_player_game_rows": len(espn),
         "matched_exact_id_and_team_rows": matched_rows,
+        "espn_reverse_matched_unique_nba_counterpart_rows": espn_reverse_matched_rows,
+        "unmatched_espn_player_game_row_counts": dict(sorted(espn_unmatched_counts.items())),
+        "unmatched_espn_player_game_row_samples": espn_unmatched_samples,
+        "duplicate_espn_reverse_player_game_team_keys": duplicate_espn_reverse_keys,
         "unmatched_or_ambiguous_counts": dict(sorted(counts.items())),
         "field_comparison_counts": {
             field: dict(sorted(values.items())) for field, values in field_counts.items()
