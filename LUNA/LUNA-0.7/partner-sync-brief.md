@@ -25,8 +25,79 @@
 ### Existing quantitative path (high-level)
 `index.html / app.js / bridge_core.js` provide the PWA/UI and isolated browser-side bridge; `engine/quant_pipeline.py` orchestrates the quantitative data pipeline, using supporting modules such as `model_factory.py`, `calibration_engine.py`, `market_engine.py`, and `walk_forward.py`. Data artifacts are stored in `data/`. GitHub Actions run scheduled/batch workflows; this is not a persistent real-time backend.
 
-## 2. Exact current repository tree (main, recursive Git tree)
+## 2. Exact current repository tree (main, recursive Git tree; 70 entries)
 
+```text
+[dir] .github
+[dir] .github/workflows
+[file] .github/workflows/auto_sync.yml
+[file] .github/workflows/settlement_monitor.yml
+[file] DEPLOYMENT_GUIDE.md
+[dir] LUNA
+[dir] LUNA/LUNA-0.2
+[file] LUNA/LUNA-0.2/influence-mapping.md
+[file] LUNA/LUNA-0.2/source-registry.md
+[file] LUNA/LUNA-0.2/validation-and-measurement.md
+[dir] LUNA/LUNA-0.3
+[file] LUNA/LUNA-0.3/collection-pipeline.md
+[file] LUNA/LUNA-0.3/normalized-event-schema.json
+[dir] LUNA/LUNA-0.4
+[file] LUNA/LUNA-0.4/feature-registry.csv
+[file] LUNA/LUNA-0.4/historical-testing-protocol.md
+[dir] LUNA/LUNA-0.5
+[file] LUNA/LUNA-0.5/example-availability-influence.json
+[file] LUNA/LUNA-0.5/influence-engine.md
+[file] LUNA/LUNA-0.5/influence-output-schema.json
+[dir] LUNA/LUNA-0.6
+[file] LUNA/LUNA-0.6/README.md
+[file] LUNA/LUNA-0.6/example-game-context-package.json
+[file] LUNA/LUNA-0.6/handoff-contract.md
+[file] LUNA/LUNA-0.6/handoff-schema.json
+[file] LUNA/LUNA-0.6/readiness-and-validation.md
+[file] LUNA/LUNA-0.6/translation-catalog.csv
+[dir] LUNA/LUNA-0.7
+[file] LUNA/LUNA-0.7/README.md
+[file] LUNA/LUNA-0.7/conflict-resolution.md
+[file] LUNA/LUNA-0.7/impact-matrix.csv
+[file] LUNA/LUNA-0.7/partner-sync-brief.md
+[file] LUNA/LUNA-0.7/requirements.txt
+[file] LUNA/LUNA-0.7/validate_handoff.py
+[file] LUNA/README.md
+[file] LUNA/architecture.md
+[file] LUNA/collection-and-qualification.md
+[file] LUNA/signal-schema.json
+[file] README_DEPLOY.md
+[file] RELEASE_NOTES.md
+[file] app.js
+[dir] assets
+[file] assets/icon.svg
+[file] bridge_core.js
+[dir] data
+[file] data/backtest_report.json
+[file] data/game_history.json
+[file] data/market_feed.json
+[file] data/market_snapshots.jsonl
+[file] data/predictions_ledger.jsonl
+[file] data/team_ratings_cache.json
+[file] data/walk_forward_report.json
+[dir] engine
+[file] engine/backtest_lab.py
+[file] engine/calibration_engine.py
+[file] engine/market_engine.py
+[file] engine/model_comparison.py
+[file] engine/model_factory.py
+[file] engine/quant_pipeline.py
+[file] engine/settlement_monitor.py
+[file] engine/walk_forward.py
+[file] index.html
+[file] manifest.json
+[file] style.css
+[file] sw.js
+[dir] tests
+[file] tests/test_bridge_core.js
+[file] tests/test_observatory.py
+[file] tests/test_singularity_x.py
+[file] tests/test_venus.py
 ```text
 [dir] .github
 [dir] .github/workflows
