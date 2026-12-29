@@ -83,9 +83,14 @@ def build_intraday(now=None):
             "markets_scanned": len(markets),
             "scan_sample": [
                 {"id": str(item.get("id") or ""), "question": item.get("question"),
-                 "slug": item.get("slug"), "active": item.get("active"), "closed": item.get("closed")}
-                for item in markets[:12]
-            ],
+                 "slug": item.get("slug"), "active": item.get("active"), "closed": item.get("closed"),
+                 "sportsMarketType": (item.get("sports") or {}).get("sportsMarketType") or item.get("sportsMarketType"),
+                 "outcomes": item.get("outcomes"), "outcomePrices": item.get("outcomePrices")}
+                for item in markets
+                if "total" in str(item.get("slug") or "").lower()
+                or "over" in str(item.get("question") or "").lower()
+                or "under" in str(item.get("question") or "").lower()
+            ][:30],
         }
     except Exception as exc:
         source_status["polymarket"] = {"status": "error", "error": str(exc)[:180]}
