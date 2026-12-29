@@ -1,4 +1,4 @@
-name: LUNA 0.7 — Handoff Contract Tests
+name: LUNA 0.7–0.8 — Handoff Contract Tests
 
 on:
   push:
@@ -31,24 +31,12 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install validator dependency
-        run: python -m pip install -r LUNA/LUNA-0.7/requirements.txt
-
-      - name: Validate reference package
-        run: python LUNA/LUNA-0.7/validate_handoff.py
-
-      - name: Build local-only JUPITER shadow envelope
-        run: python LUNA/LUNA-0.8/build_shadow_handoff.py --output /tmp/luna-jupiter-shadow-envelope.json
+      - name: Run complete LUNA 0.7–0.8 verification
+        run: bash LUNA/LUNA-0.8/run_local_checks.sh
 
       - name: Archive generated shadow envelope for inspection
         uses: actions/upload-artifact@v4
         with:
           name: luna-0.8-shadow-envelope
-          path: /tmp/luna-jupiter-shadow-envelope.json
+          path: /tmp/luna-shadow-check/example-jupiter-shadow-envelope.json
           retention-days: 7
-
-      - name: Run LUNA 0.7 positive and negative contract tests
-        run: python -m unittest discover -s LUNA/LUNA-0.7/tests -v
-
-      - name: Run LUNA 0.8 shadow adapter tests
-        run: python -m unittest discover -s LUNA/LUNA-0.8/tests -v
