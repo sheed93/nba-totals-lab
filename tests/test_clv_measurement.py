@@ -38,8 +38,8 @@ class CLVMeasurementTests(unittest.TestCase):
         rows=[{**BASE,"projected_total":220,"forecast_captured_at":"2026-12-29T10:00:00Z"},{**BASE,"projected_total":221,"forecast_captured_at":"2026-12-29T11:00:00Z"},{**BASE,"projected_total":999,"forecast_captured_at":TIP}]
         self.assertEqual(select_forecast(rows,game_id="g1",market_id=MID,source="polymarket",tipoff_at=TIP)["projected_total"],221)
     def test_clv_06_first_valid_entry_snapshot(self):
-        rows=[snap("2026-12-29T19:00:00Z"),snap("2026-12-29T10:00:00Z")]
-        self.assertEqual(select_entry_snapshot(rows,game_id="g1",market_id=MID,source="polymarket",tipoff_at=TIP)["captured_at"],"2026-12-29T10:00:00Z")
+        rows=[snap("2026-12-29T22:00:00Z"),snap("2026-12-29T21:00:00Z")]
+        self.assertEqual(select_entry_snapshot(rows,game_id="g1",market_id=MID,source="polymarket",tipoff_at=TIP)["captured_at"],"2026-12-29T21:00:00Z")
     def test_clv_07_entry_window_inclusive_bounds(self):
         start,end=entry_window(TIP)
         self.assertEqual((start.isoformat(),end.isoformat()),("2026-12-29T20:00:00+00:00","2026-12-30T19:00:00+00:00"))
