@@ -185,10 +185,10 @@ async function refresh(){
       marketLine:prior.marketLine??null,overProbability:prior.overProbability??null,
       marketName:prior.marketName??null,marketUrl:prior.marketUrl??null,
       volume:prior.volume??null,market_id:prior.market_id??null,
-      marketMatched:prior.marketMatched===true,marketMatchStatus:prior.marketMatchStatus??'unverified',marketDate:prior.marketDate??null,model:prior.model??{available:false,reason:'Projection absente du snapshot.'}});
+      marketMatched:prior.marketMatched===true,marketMatchStatus:prior.marketMatchStatus??'unverified',marketDate:prior.marketDate??null,marketUpdatedAt:prior.marketUpdatedAt??null,priceSource:prior.priceSource??null,priceSourceTimestampUtc:prior.priceSourceTimestampUtc??null,model:prior.model??{available:false,reason:'Projection absente du snapshot.'}});
     }else{
      byId.set(id,{...update,marketLine:null,overProbability:null,marketName:null,
-      marketUrl:null,volume:null,market_id:null,marketMatched:false,marketMatchStatus:'unmatched',marketDate:null,
+      marketUrl:null,volume:null,market_id:null,marketMatched:false,marketMatchStatus:'unmatched',marketDate:null,marketUpdatedAt:null,priceSource:null,priceSourceTimestampUtc:null,
       model:{available:false,reason:'Match absent du dernier snapshot quantitatif.'}});
     }
    }
@@ -254,7 +254,7 @@ function applyBridge(){
  }catch(e){$('#bridgeStatus').textContent='Erreur : '+e.message;toast('Contexte non appliqué.')}
 }
 async function copyLiveState(){
- const payload={schema:'ntl.live-bridge.export.v1',exported_at_utc:new Date().toISOString(),timezone:'Europe/Zurich',data_status:'OBSERVED_FEED_PLUS_UNVERIFIED_EXTERNAL_OVERRIDES',games:games.map(g=>{const x=effectiveGame(g);return{game_id:x.id,away:x.awayName,home:x.homeName,start_utc:x.date,state:status(x),score:{away:x.awayScore,home:x.homeScore},market:{line:x.marketLine,over_price:x.overProbability===null?null:x.overProbability/100,matched:x.marketMatched===true,match_status:x.marketMatchStatus??'unverified',market_date:x.marketDate??null,market_id:x.market_id??null},model:{projected_total:x.model?.projected_total??null,over_probability_pct:x.model?.over_probability_normal_pct??null,edge_points:x.model?.edge_points??null,status:x.model?.probability_status??'unavailable'},external_override:x.bridgeOverride??null}}),open_positions:positions.filter(p=>p.result==='open').map(p=>({game_id:p.id,selection:p.selection,stake:p.stake??null,entry_price:p.entryPrice??null}))};
+ const payload={schema:'ntl.live-bridge.export.v1',exported_at_utc:new Date().toISOString(),timezone:'Europe/Zurich',data_status:'OBSERVED_FEED_PLUS_UNVERIFIED_EXTERNAL_OVERRIDES',games:games.map(g=>{const x=effectiveGame(g);return{game_id:x.id,away:x.awayName,home:x.homeName,start_utc:x.date,state:status(x),score:{away:x.awayScore,home:x.homeScore},market:{line:x.marketLine,over_price:x.overProbability===null?null:x.overProbability/100,matched:x.marketMatched===true,match_status:x.marketMatchStatus??'unverified',market_date:x.marketDate??null,market_id:x.market_id??null,source_updated_at:x.marketUpdatedAt??null,price_source:x.priceSource??null,price_source_timestamp_utc:x.priceSourceTimestampUtc??null},model:{projected_total:x.model?.projected_total??null,over_probability_pct:x.model?.over_probability_normal_pct??null,edge_points:x.model?.edge_points??null,status:x.model?.probability_status??'unavailable'},external_override:x.bridgeOverride??null}}),open_positions:positions.filter(p=>p.result==='open').map(p=>({game_id:p.id,selection:p.selection,stake:p.stake??null,entry_price:p.entryPrice??null}))};
  const text=JSON.stringify(payload,null,2);
  try{if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(text)}else{const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove()}toast('État copié pour Live Cockpit AI.')}catch{download('nba-totals-live-bridge.json',text,'application/json');toast('Clipboard indisponible : export JSON téléchargé.')}
 }
