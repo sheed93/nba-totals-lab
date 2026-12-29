@@ -45,6 +45,14 @@ def _base(record: dict, record_type: str) -> list[str]:
     return errors
 
 
+def fixture_identity_key(record: dict) -> tuple[str, str, str, str] | None:
+    """Ordered fixture identity; home/away reversal is intentionally distinct."""
+    if not isinstance(record, dict):
+        return None
+    fields = (record.get("sport"), record.get("season"), record.get("home_team"), record.get("away_team"))
+    return tuple(fields) if all(isinstance(x, str) and x for x in fields) else None
+
+
 def validate_fixture(record: dict) -> list[str]:
     errors = _base(record, "fixture")
     if errors and not isinstance(record, dict):
@@ -142,7 +150,9 @@ def validate_candidate_set(record: dict) -> list[str]:
         if len(eligible) < 1:
             errors.append("SELECTED_WITHOUT_ELIGIBLE_CANDIDATE")
         volumes = [c.get("volume_24h") for c in eligible]
-        if all(_is_number(v) for v in volumes):
+        if not all(_is_number(v) for v in volumes):
+            errors.append("SELECTION_VOLUME_INCOMPLETE")
+        else:
             maximum = max(volumes)
             winners = [c for c in eligible if c["volume_24h"] == maximum]
             if len(winners) != 1 or winners[0].get("provider_market_id") != selected:
