@@ -135,10 +135,6 @@ def validate_semantics(package: dict[str, Any]) -> list[str]:
             elif field == "valid_until_utc" and parsed <= cutoff:
                 errors.append(f"{label}: signal has expired at or before the package information cutoff.")
 
-        if signal["qualification_status"] == "provisional":
-            # Provisional signals may be shown for review but must not support a quantitative influence.
-            signal["_luna_provisional"] = True
-
     for index, influence in enumerate(influences):
         label = f"influences[{index}]"
         linked = influence["linked_signal_ids"]
@@ -191,9 +187,6 @@ def validate_semantics(package: dict[str, Any]) -> list[str]:
     if package["status"] == "ready" and package["quality"]["evidence_quality"] == "insufficient":
         errors.append("Package cannot be status=ready while quality.evidence_quality=insufficient.")
 
-    # Remove the private validation marker; it is never serialized or returned.
-    for signal in signals:
-        signal.pop("_luna_provisional", None)
     return errors
 
 
