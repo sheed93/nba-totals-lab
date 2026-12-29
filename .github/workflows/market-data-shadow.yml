@@ -6,6 +6,7 @@ on:
       - "engine/market_data_contracts.py"
       - "tests/test_market_data_contracts.py"
       - "docs/market-data-foundation-v0.1*.md"
+      - "docs/market-data-shadow-test-runbook*.md"
       - ".github/workflows/market-data-shadow.yml"
   push:
     branches:
