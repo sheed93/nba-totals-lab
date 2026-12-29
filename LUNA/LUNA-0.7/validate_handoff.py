@@ -92,6 +92,17 @@ def validate_semantics(package: dict[str, Any]) -> list[str]:
     if game["home_team_id"] == game["away_team_id"]:
         errors.append("game.home_team_id and game.away_team_id must be different.")
 
+    scheduled_start = parse_utc(
+        game.get("scheduled_start_utc"),
+        "game.scheduled_start_utc",
+        errors,
+    )
+    if cutoff and scheduled_start and cutoff > scheduled_start:
+        errors.append(
+            "information_cutoff_utc must not be after scheduled_start_utc "
+            "for a pregame context package."
+        )
+
     coverage = package["coverage"]
     assessed = set(coverage["modules_assessed"])
     usable = set(coverage["modules_with_usable_evidence"])
@@ -114,8 +125,14 @@ def validate_semantics(package: dict[str, Any]) -> list[str]:
         module = signal["module"]
         if module not in assessed:
             errors.append(f"{label}: module {module!r} is not listed in coverage.modules_assessed.")
-        if module not in usable:
-            errors.append(f"{label}: included signal module {module!r} is not listed in modules_with_usable_evidence.")
+        if (
+            module not in usable
+            and signal["qualification_status"] in ("verified", "qualified")
+        ):
+            errors.append(
+                f"{label}: verified/qualified signal module {module!r} "
+                "is not listed in modules_with_usable_evidence."
+            )
 
         observed = parse_utc(signal["observed_at_utc"], f"{label}.observed_at_utc", errors)
         if cutoff and observed and observed > cutoff:
