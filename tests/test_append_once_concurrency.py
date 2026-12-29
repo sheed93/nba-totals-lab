@@ -1,4 +1,5 @@
 """Cross-process regression tests for atomic JSONL append_once."""
+import inspect
 import multiprocessing
 import tempfile
 import time
@@ -96,6 +97,12 @@ class AppendOnceConcurrencyTests(unittest.TestCase):
             # the race when mutual exclusion is removed.
             self.assertGreater(sum(bool(value) for value in results), 1)
             self.assertGreater(len(rows), 1)
+
+    def test_race_delay_is_test_only_not_in_production_append(self):
+        production_source = inspect.getsource(calibration_engine.append_once)
+        worker_source = inspect.getsource(_append_worker)
+        self.assertNotIn("sleep(", production_source)
+        self.assertIn("time.sleep(0.25)", worker_source)
 
     def test_lock_sidecar_is_created_and_ignored_by_git(self):
         with tempfile.TemporaryDirectory() as directory:
