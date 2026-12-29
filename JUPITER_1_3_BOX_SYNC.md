@@ -21,7 +21,7 @@ Status: draft candidate; no live CCG upload/restore has been performed.
 
 ## Box SDK compatibility
 
-This adapter uses the legacy `boxsdk` interface (`Client`, `CCGAuth`, `folder.upload`, `get_chunked_uploader`). Official Box documentation states that SDK v10 contains only `box_sdk_gen`, while v4 contains both the legacy `boxsdk` and generated `box_sdk_gen` packages. Therefore the candidate pins `boxsdk>=4,<5` and imports the actual legacy classes in CI.
+This adapter uses the legacy `boxsdk` interface (`Client`, `CCGAuth`, `folder.upload`, `get_chunked_uploader`). Official Box documentation states that SDK v10 contains only `box_sdk_gen`, while v4 contains both the legacy `boxsdk` and generated `box_sdk_gen` packages. Therefore the candidate pins `boxsdk[jwt]>=4,<5` and imports the actual legacy classes in CI.
 
 - Direct upload: `folder.upload(file_path=..., file_name=...)`
 - Chunked upload: `folder.get_chunked_uploader(file_path=..., file_name=...).start()`
