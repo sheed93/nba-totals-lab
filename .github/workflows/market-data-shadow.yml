@@ -1,0 +1,51 @@
+name: NEPTUNE — Market Data Shadow Contracts
+
+on:
+  pull_request:
+    paths:
+      - "engine/market_data_contracts.py"
+      - "tests/test_market_data_contracts.py"
+      - "docs/market-data-foundation-v0.1*.md"
+      - ".github/workflows/market-data-shadow.yml"
+  push:
+    branches:
+      - "research/market-data-foundation-v0.1"
+    paths:
+      - "engine/market_data_contracts.py"
+      - "tests/test_market_data_contracts.py"
+      - "docs/market-data-foundation-v0.1*.md"
+      - ".github/workflows/market-data-shadow.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-shadow-contracts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout isolated research branch
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run full repository unit tests
+        run: python -m unittest discover -s tests -v
+      - name: Verify no production pipeline import
+        run: |
+          python - <<'PY'
+          import ast
+          from pathlib import Path
+          tree = ast.parse(Path("engine/market_data_contracts.py").read_text(encoding="utf-8"))
+          imports = []
+          for node in ast.walk(tree):
+              if isinstance(node, ast.Import):
+                  imports.extend(alias.name for alias in node.names)
+              elif isinstance(node, ast.ImportFrom):
+                  imports.append(node.module or "")
+          forbidden = {"quant_pipeline", "intraday_pipeline", "model_factory"}
+          assert not forbidden.intersection(imports), "Shadow validator must remain decoupled from production pipeline"
+          print("SHADOW_ISOLATION_OK")
+          PY
