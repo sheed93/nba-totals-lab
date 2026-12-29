@@ -83,6 +83,8 @@ def classify_influences(
     )
     maturity_tiers = policy["maturity_tiers"]
     non_numeric = policy["non_numeric_or_excluded_targets"]
+    target_units = policy["target_units"]
+    unit_constraints = policy["unit_value_constraints"]
 
     for influence in package["influences"]:
         status = influence["status"]
@@ -135,6 +137,76 @@ def classify_influences(
                 "reason": "Target variable is not approved by the versioned shadow policy.",
             })
             continue
+
+        expected_unit = target_units.get(target)
+        actual_unit = influence.get("unit")
+        if not expected_unit or actual_unit != expected_unit:
+            excluded.append({
+                "influence_id": influence_id,
+                "target_variable": target,
+                "reason_code": "UNIT_MISMATCH_OR_UNDECLARED",
+                "reason": f"Expected unit {expected_unit!r}; received {actual_unit!r}.",
+            })
+            continue
+
+        scope_id = influence.get("scope_id")
+        if not isinstance(scope_id, str) or not scope_id.strip():
+            excluded.append({
+                "influence_id": influence_id,
+                "target_variable": target,
+                "reason_code": "MISSING_SCOPE",
+                "reason": "A numeric influence requires an explicit team/player/lineup scope.",
+            })
+            continue
+
+        if not isinstance(influence.get("method"), str) or not influence["method"].strip():
+            excluded.append({
+                "influence_id": influence_id,
+                "target_variable": target,
+                "reason_code": "MISSING_ESTIMATION_METHOD",
+                "reason": "A numeric influence requires a named estimation method.",
+            })
+            continue
+
+        if not isinstance(influence.get("baseline_window"), str) or not influence["baseline_window"].strip():
+            excluded.append({
+                "influence_id": influence_id,
+                "target_variable": target,
+                "reason_code": "MISSING_BASELINE_WINDOW",
+                "reason": "A numeric influence requires an explicit baseline/sample window.",
+            })
+            continue
+
+        if influence["uncertainty"] == "unquantified":
+            excluded.append({
+                "influence_id": influence_id,
+                "target_variable": target,
+                "reason_code": "UNCERTAINTY_UNQUANTIFIED",
+                "reason": "A numeric feature candidate requires a quantified uncertainty category.",
+            })
+            continue
+
+        constraint = unit_constraints.get(actual_unit)
+        if constraint:
+            for bound_name in ("estimate", "lower_bound", "upper_bound"):
+                value = influence.get(bound_name)
+                if value is not None and not (
+                    constraint["minimum"] <= value <= constraint["maximum"]
+                ):
+                    excluded.append({
+                        "influence_id": influence_id,
+                        "target_variable": target,
+                        "reason_code": "UNIT_VALUE_OUT_OF_RANGE",
+                        "reason": (
+                            f"{bound_name}={value} violates unit {actual_unit} "
+                            f"range [{constraint['minimum']}, {constraint['maximum']}]."
+                        ),
+                    })
+                    break
+            else:
+                pass
+            if excluded and excluded[-1]["influence_id"] == influence_id:
+                continue
 
         maturity = influence["validation_maturity"]
         if maturity not in minimum_maturity:
