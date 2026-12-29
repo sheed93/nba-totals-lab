@@ -97,3 +97,19 @@ For each test run, retain:
 - model version, projection and probability-status label;
 - pass/fail reason codes per fixture;
 - later settlement reference and any valid CLV evidence.
+
+
+## 7. First live shadow smoke result (22:26 UTC)
+
+The existing NEPTUNE intraday workflow was also executed on the isolated research branch. It completed successfully; its production publish step was skipped because the ref was not main.
+
+- Full feed: 19 games.
+- Unique fixture/date market matches: 9.
+- Price fields present on matched records: 9.
+- Duplicate provider market IDs across fixture audit rows: none (the existing workflow assertion passed).
+- All nine matched records still report source price timestamp unavailable. Their market_updated_at field is populated, but that does not replace an explicit price-source timestamp.
+- No live probabilities were promoted; the model status remains an uncalibrated OT-mixture prior.
+
+**Important observed contract-selection change:** CHI @ ATL was selected as provider market 8097935 at line 232.5 in the earlier 22:09 UTC feed. In the 22:26 UTC shadow refresh, the resolver selected provider market 8113389 at line 233.5; 8097935 appeared among the alternatives. The new candidate set contained three candidates. This is an observed selection change, not proof that either contract is the correct main line. It reinforces why candidate sets and exact contract IDs must be retained.
+
+The run proves that the existing intraday pipeline can refresh tonight's cohort in an isolated branch runner and pass its current structural assertions. It does not prove source-price freshness, contract economics, or probability calibration.
