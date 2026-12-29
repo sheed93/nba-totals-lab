@@ -44,14 +44,14 @@ def load_box_client() -> Client:
         enterprise_id=enterprise_id or None,
         user_id=user_id or None,
     )
-    return Client(auth)
+    return Client(auth=auth)
 
 
 def upload_encrypted_file(client: Client, path: Path, folder_id: str) -> Any:
     folder = client.folder(folder_id)
     if path.stat().st_size > CHUNKED_UPLOAD_THRESHOLD:
         LOGGER.info("Using chunked Box upload for archive larger than 50 MiB.")
-        return folder.upload_large(path=str(path), file_name=path.name)
+        return folder.upload_large_file(file_path=str(path), file_name=path.name)
     LOGGER.info("Using standard Box upload.")
     return folder.upload(path=str(path), file_name=path.name)
 
