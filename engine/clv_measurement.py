@@ -140,7 +140,7 @@ def create_entry_record(snapshot: dict[str, Any] | None, *, record_id: str, game
         "entry_over_probability": snapshot.get("over_probability"),
         "entry_under_probability": snapshot.get("under_probability"),
         "entry_captured_at": iso_utc(captured), "entry_created_at": iso_utc(created),
-        "entry_source": entry_source, "entry_is_partial": bool(is_partial),
+        "entry_source": entry_source, "entry_is_partial": bool(is_partial or snapshot.get("market_line") is None),
         "side": side, "tipoff_at": iso_utc(tipoff_at),
     }
 
