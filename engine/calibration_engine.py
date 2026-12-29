@@ -1,9 +1,14 @@
 #!/usr/bin/env python3
 """Append-only ledger analytics and conservative readiness governance."""
 from __future__ import annotations
-import json, math
+import json, math, os
 from pathlib import Path
 from datetime import datetime, timezone
+
+try:
+    import fcntl
+except ImportError:  # pragma: no cover - exercised on non-POSIX platforms
+    fcntl = None
 
 ROOT=Path(__file__).resolve().parents[1]
 DATA=ROOT/"data"
@@ -21,13 +26,36 @@ def read_jsonl(path):
     return rows
 
 def append_once(path, row, key_fields):
-    existing=read_jsonl(path)
-    key=tuple(row.get(k) for k in key_fields)
-    if any(tuple(x.get(k) for k in key_fields)==key for x in existing): return False
-    path.parent.mkdir(parents=True,exist_ok=True)
-    with path.open("a",encoding="utf-8") as f:
-        f.write(json.dumps(row,ensure_ascii=False,separators=(",",":"))+"\n")
-    return True
+    """Append one unique record while serializing cooperating local writers.
+
+    POSIX fcntl locks coordinate processes sharing this filesystem only.
+    Separate GitHub runners are coordinated by workflow concurrency and
+    non-fast-forward push rejection followed by recomputation from latest main.
+    """
+    if fcntl is None:
+        raise RuntimeError(
+            "Atomic JSONL append requires POSIX fcntl; no unsafe fallback is enabled."
+        )
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    lock_path = path.with_name(path.name + ".lock")
+    with lock_path.open("a", encoding="utf-8") as lock:
+        fcntl.flock(lock.fileno(), fcntl.LOCK_EX)
+        try:
+            existing = read_jsonl(path)
+            key = tuple(row.get(k) for k in key_fields)
+            if any(tuple(item.get(k) for k in key_fields) == key for item in existing):
+                return False
+            encoded = json.dumps(
+                row, ensure_ascii=False, separators=(",", ":")
+            ) + "\\n"
+            with path.open("a", encoding="utf-8") as handle:
+                handle.write(encoded)
+                handle.flush()
+                os.fsync(handle.fileno())
+            return True
+        finally:
+            fcntl.flock(lock.fileno(), fcntl.LOCK_UN)
 
 def evaluate_model_readiness(settled):
     # Keep the evidence domains separate: a large forecast sample must not hide
