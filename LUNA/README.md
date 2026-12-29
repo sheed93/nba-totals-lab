@@ -154,6 +154,7 @@ The rocket is being prepared; it has not launched. No live transport, API, share
 
 The 0.8 adapter validates the 0.6 Game Context Package through the 0.7 validator, applies a versioned target allowlist and validation-maturity gate, then creates a deterministic, SHA-256 identified shadow envelope.
 
+- `LUNA-0.8/consumer-contract.md`: proposed downstream consumer contract and prerequisites for any real JUPITER connection.
 - `LUNA-0.8/jupiter-shadow-policy.json`: allowed numeric targets, excluded concepts, target units and validation maturity thresholds.
 - `LUNA-0.8/jupiter-shadow-envelope.schema.json`: strict output contract for the shadow envelope.
 - `LUNA-0.8/build_shadow_handoff.py`: local CLI adapter; no network calls.
