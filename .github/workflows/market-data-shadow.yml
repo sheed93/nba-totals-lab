@@ -34,6 +34,31 @@ jobs:
           python-version: "3.12"
       - name: Run full repository unit tests
         run: python -m unittest discover -s tests -v
+      - name: Run live intraday smoke refresh in isolated runner workspace
+        run: python engine/intraday_pipeline.py
+      - name: Validate live smoke output
+        run: |
+          python -m json.tool data/market_feed.json > /dev/null
+          python - <<'PY'
+          import json
+          feed = json.load(open('data/market_feed.json', encoding='utf-8'))
+          games = feed.get('games') or []
+          audit = feed.get('market_audit')
+          assert games, 'No NBA games returned by intraday smoke refresh'
+          assert isinstance(audit, list) and len(audit) == len(games), 'Market audit/game count mismatch'
+          ids = [row.get('market_id') for row in audit if row.get('market_id')]
+          assert len(ids) == len(set(ids)), 'One provider market ID maps to multiple fixtures'
+          print(f'LIVE_SMOKE_OK games={len(games)} matched_markets={len(ids)}')
+          print('source_status=', feed.get('source_status'))
+          PY
+      - name: Archive live smoke output (branch runner only)
+        uses: actions/upload-artifact@v4
+        with:
+          name: neptune-live-smoke-feed
+          path: |
+            data/market_feed.json
+            data/backtest_report.json
+          retention-days: 3
       - name: Verify no production pipeline import
         run: |
           python - <<'PY'
