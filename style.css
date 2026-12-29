@@ -567,3 +567,16 @@ body{
 #tab-statistics .stats-slate-values{display:flex;justify-content:flex-end;gap:8px;color:#8492a0;font:9px var(--mono)}
 #tab-statistics .stats-slate-values b{color:#168f83;font-weight:700}
 @media(max-width:700px){#tab-statistics .stats-chart-grid{grid-template-columns:minmax(0,1fr)}#tab-statistics .stats-chart-wide{grid-column:auto}#tab-statistics .stats-bar-row{grid-template-columns:100px minmax(30px,1fr) 42px;gap:6px}#tab-statistics .stats-slate-row{grid-template-columns:62px minmax(60px,1fr) 83px;gap:7px}#tab-statistics .stats-slate-values{gap:5px;font-size:8px}}
+
+/* NEPTUNE prospective match comparison */
+.stats-compare-rows{display:flex;flex-direction:column;gap:13px}
+.stats-compare-row{display:grid;grid-template-columns:minmax(105px,155px) minmax(100px,1fr) 92px;gap:12px;align-items:center}
+.stats-compare-match{font-size:12px;color:var(--muted,#718096);font-weight:650}
+.stats-compare-bars{display:flex;flex-direction:column;gap:4px}
+.stats-compare-bar{height:9px;border-radius:5px;min-width:2px}
+.stats-compare-bar.model{background:#4a9bd6}
+.stats-compare-bar.actual{background:#28a58b}
+.stats-compare-values{display:flex;flex-direction:column;align-items:flex-end;font-size:11px;line-height:1.4;font-variant-numeric:tabular-nums}
+.stats-compare-values b{color:#4a9bd6}.stats-compare-values span{color:#28a58b}
+.stats-market-kpis{margin-top:16px}
+@media(max-width:640px){.stats-compare-row{grid-template-columns:85px minmax(80px,1fr) 62px;gap:7px}.stats-compare-match{font-size:10px}.stats-compare-values{font-size:10px}}
