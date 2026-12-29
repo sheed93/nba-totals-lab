@@ -67,10 +67,17 @@ def canonical_code(code):
     """Normalize ESPN abbreviations to the 30-franchise NBA reference codes."""
     return ESPN_TO_NBA.get(str(code or "").upper(),str(code or "").upper())
 
-def _market_team_match(text, code):
-    aliases = ALIASES.get(canonical_code(code), [])
+def _market_team_match(text, code, slug=""):
+    canonical = canonical_code(code)
+    aliases = ALIASES.get(canonical, [])
     padded = " " + re.sub(r"[^a-z0-9]+", " ", str(text or "").lower()) + " "
-    return any((" " + re.sub(r"[^a-z0-9]+", " ", alias).strip() + " ") in padded for alias in aliases)
+    if any((" " + re.sub(r"[^a-z0-9]+", " ", alias).strip() + " ") in padded for alias in aliases):
+        return True
+    # Polymarket NBA slugs commonly use compact franchise codes (e.g. chi-atl).
+    slug_tokens = set(re.split(r"[^a-z0-9]+", str(slug or "").lower()))
+    slug_codes = {canonical.lower()}
+    slug_codes.update({"gsw": "gs", "nop": "no", "nyk": "ny", "sas": "sa", "uta": "utah", "was": "wsh"}.get(canonical, canonical).split())
+    return bool(slug_tokens.intersection(slug_codes))
 
 
 def _expected_market_date(game_date):
@@ -100,7 +107,7 @@ def market_for(markets, home, away, game_date=None):
         slug = str(market.get("slug") or "")
         description = str(market.get("description") or "")
         text = " ".join((question, slug, description)).lower()
-        if not _market_team_match(text, home) or not _market_team_match(text, away):
+        if not _market_team_match(text, home, slug) or not _market_team_match(text, away, slug):
             continue
         if market.get("closed") is True or market.get("active") is False:
             continue
