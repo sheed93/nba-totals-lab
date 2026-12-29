@@ -35,7 +35,7 @@ def monitor(now=None):
 
     games = extract_events({"events": list(events_by_id.values())})
     completed = [g for g in games if g.get("completed")]
-    report = capture_ledger(games, now)
+    report = capture_ledger(games, now, record_observations=False)
 
     print(
         "Settlement monitor:",
