@@ -1,0 +1,581 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/sheed93/nba-totals-lab/blob/main/LUNA/LUNA-0.8/jupiter-shadow-envelope.schema.json",
+  "title": "LUNA 0.8 JUPITER Shadow Envelope",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "envelope_version",
+    "envelope_id",
+    "payload_sha256",
+    "transport",
+    "package_reference",
+    "game",
+    "quality",
+    "coverage",
+    "summary",
+    "signals",
+    "influence_register",
+    "feature_candidates",
+    "descriptive_influences",
+    "unresolved_influences",
+    "excluded_influences",
+    "overlap_warnings",
+    "consumer_instructions"
+  ],
+  "properties": {
+    "envelope_version": {
+      "const": "0.8.0"
+    },
+    "envelope_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "payload_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "transport": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode",
+        "network_delivery",
+        "production_authorized",
+        "model_mutation",
+        "delivery_state"
+      ],
+      "properties": {
+        "mode": {
+          "const": "local_file_dry_run"
+        },
+        "network_delivery": {
+          "const": false
+        },
+        "production_authorized": {
+          "const": false
+        },
+        "model_mutation": {
+          "const": false
+        },
+        "delivery_state": {
+          "enum": [
+            "shadow_only",
+            "shadow_review_required"
+          ]
+        }
+      }
+    },
+    "package_reference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "package_id",
+        "package_revision",
+        "schema_version",
+        "mapping_version",
+        "information_cutoff_utc",
+        "package_status"
+      ],
+      "properties": {
+        "package_id": {
+          "type": "string"
+        },
+        "package_revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "schema_version": {
+          "const": "0.6.0"
+        },
+        "mapping_version": {
+          "type": "string"
+        },
+        "information_cutoff_utc": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "package_status": {
+          "enum": [
+            "ready",
+            "ready_with_warnings"
+          ]
+        }
+      }
+    },
+    "game": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "game_id",
+        "scheduled_start_utc",
+        "home_team_id",
+        "away_team_id"
+      ],
+      "properties": {
+        "game_id": {
+          "type": "string"
+        },
+        "scheduled_start_utc": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "home_team_id": {
+          "type": "string"
+        },
+        "away_team_id": {
+          "type": "string"
+        }
+      }
+    },
+    "quality": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "freshness_state",
+        "evidence_quality",
+        "uncertainty_state",
+        "validation_maturity"
+      ],
+      "properties": {
+        "freshness_state": {
+          "enum": [
+            "fresh",
+            "mixed",
+            "stale",
+            "unknown"
+          ]
+        },
+        "evidence_quality": {
+          "enum": [
+            "high",
+            "moderate",
+            "low",
+            "insufficient"
+          ]
+        },
+        "uncertainty_state": {
+          "enum": [
+            "low",
+            "moderate",
+            "high",
+            "unquantified"
+          ]
+        },
+        "validation_maturity": {
+          "enum": [
+            "exploratory",
+            "retrospective_tested",
+            "prospective_shadow_tested",
+            "not_validated"
+          ]
+        }
+      }
+    },
+    "coverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "modules_assessed",
+        "modules_with_usable_evidence",
+        "known_gaps"
+      ],
+      "properties": {
+        "modules_assessed": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "modules_with_usable_evidence": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "known_gaps": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "summary": {
+      "type": "string"
+    },
+    "signals": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "influence_register": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "feature_candidates": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/feature"
+      }
+    },
+    "descriptive_influences": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "influence_id",
+          "target_variable",
+          "mechanism",
+          "direction",
+          "uncertainty",
+          "linked_signal_ids",
+          "numeric_value"
+        ],
+        "properties": {
+          "influence_id": {
+            "type": "string"
+          },
+          "target_variable": {
+            "type": "string"
+          },
+          "mechanism": {
+            "type": "string"
+          },
+          "direction": {
+            "enum": [
+              "increase",
+              "decrease",
+              "neutral",
+              "mixed",
+              "unknown"
+            ]
+          },
+          "uncertainty": {
+            "enum": [
+              "low",
+              "moderate",
+              "high",
+              "unquantified"
+            ]
+          },
+          "linked_signal_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "overlap_group_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "numeric_value": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    "unresolved_influences": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "influence_id",
+          "target_variable",
+          "direction",
+          "uncertainty",
+          "reason",
+          "linked_signal_ids",
+          "numeric_value",
+          "consumer_rule"
+        ],
+        "properties": {
+          "influence_id": {
+            "type": "string"
+          },
+          "target_variable": {
+            "type": "string"
+          },
+          "direction": {
+            "enum": [
+              "increase",
+              "decrease",
+              "neutral",
+              "mixed",
+              "unknown"
+            ]
+          },
+          "unit": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "uncertainty": {
+            "enum": [
+              "low",
+              "moderate",
+              "high",
+              "unquantified"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          },
+          "linked_signal_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "overlap_group_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "numeric_value": {
+            "type": "null"
+          },
+          "consumer_rule": {
+            "const": "DO_NOT_IMPUTE_ZERO"
+          }
+        }
+      }
+    },
+    "excluded_influences": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "influence_id",
+          "target_variable",
+          "reason_code",
+          "reason"
+        ],
+        "properties": {
+          "influence_id": {
+            "type": "string"
+          },
+          "target_variable": {
+            "type": "string"
+          },
+          "reason_code": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "overlap_warnings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "overlap_group_id",
+          "influence_ids",
+          "rule"
+        ],
+        "properties": {
+          "overlap_group_id": {
+            "type": "string"
+          },
+          "influence_ids": {
+            "type": "array",
+            "minItems": 2,
+            "items": {
+              "type": "string"
+            }
+          },
+          "rule": {
+            "const": "DO_NOT_SUM_WITHOUT_VALIDATED_CONSUMER_MODEL"
+          }
+        }
+      }
+    },
+    "consumer_instructions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "apply_to_prediction",
+        "treat_estimates_as_point_adjustments",
+        "null_means_zero",
+        "preserve_package_cutoff",
+        "preserve_source_signal_ids",
+        "respect_validation_maturity",
+        "respect_overlap_groups",
+        "reject_not_ready",
+        "require_human_approval_before_production"
+      ],
+      "properties": {
+        "apply_to_prediction": {
+          "const": false
+        },
+        "treat_estimates_as_point_adjustments": {
+          "const": false
+        },
+        "null_means_zero": {
+          "const": false
+        },
+        "preserve_package_cutoff": {
+          "const": true
+        },
+        "preserve_source_signal_ids": {
+          "const": true
+        },
+        "respect_validation_maturity": {
+          "const": true
+        },
+        "respect_overlap_groups": {
+          "const": true
+        },
+        "reject_not_ready": {
+          "const": true
+        },
+        "require_human_approval_before_production": {
+          "const": true
+        }
+      }
+    }
+  },
+  "$defs": {
+    "feature": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "influence_id",
+        "target_variable",
+        "direction",
+        "estimate",
+        "lower_bound",
+        "upper_bound",
+        "distribution_ref",
+        "uncertainty",
+        "evidence_confidence",
+        "validation_maturity",
+        "consumption_tier",
+        "linked_signal_ids",
+        "overlap_group_id",
+        "numeric_value_is_prediction_adjustment"
+      ],
+      "properties": {
+        "influence_id": {
+          "type": "string"
+        },
+        "target_variable": {
+          "type": "string"
+        },
+        "scope_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "unit": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "direction": {
+          "enum": [
+            "increase",
+            "decrease",
+            "neutral",
+            "mixed",
+            "unknown"
+          ]
+        },
+        "estimate": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "lower_bound": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "upper_bound": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "distribution_ref": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "uncertainty": {
+          "enum": [
+            "low",
+            "moderate",
+            "high",
+            "unquantified"
+          ]
+        },
+        "evidence_confidence": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "validation_maturity": {
+          "enum": [
+            "exploratory",
+            "retrospective_tested",
+            "prospective_shadow_tested",
+            "eligible_for_integration_design",
+            "not_validated"
+          ]
+        },
+        "consumption_tier": {
+          "enum": [
+            "research_only",
+            "shadow_only",
+            "integration_design_only"
+          ]
+        },
+        "method": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "baseline_window": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "linked_signal_ids": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          }
+        },
+        "overlap_group_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "numeric_value_is_prediction_adjustment": {
+          "const": false
+        }
+      }
+    }
+  }
+}
