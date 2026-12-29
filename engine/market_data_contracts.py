@@ -45,11 +45,11 @@ def _base(record: dict, record_type: str) -> list[str]:
     return errors
 
 
-def fixture_identity_key(record: dict) -> tuple[str, str, str, str] | None:
+def fixture_identity_key(record: dict) -> tuple[str, str, str, str, str] | None:
     """Ordered fixture identity; home/away reversal is intentionally distinct."""
     if not isinstance(record, dict):
         return None
-    fields = (record.get("sport"), record.get("season"), record.get("home_team"), record.get("away_team"))
+    fields = (record.get("sport"), record.get("season"), record.get("home_team"), record.get("away_team"), record.get("scheduled_start_utc"))
     return tuple(fields) if all(isinstance(x, str) and x for x in fields) else None
 
 
@@ -147,6 +147,8 @@ def validate_candidate_set(record: dict) -> list[str]:
     if status == "selected":
         if not selected or selected not in ids:
             errors.append("SELECTED_CANDIDATE_UNKNOWN")
+        elif not any(c.get("provider_market_id") == selected and c.get("eligible") is True for c in eligible):
+            errors.append("SELECTED_CANDIDATE_NOT_ELIGIBLE")
         if len(eligible) < 1:
             errors.append("SELECTED_WITHOUT_ELIGIBLE_CANDIDATE")
         volumes = [c.get("volume_24h") for c in eligible]
