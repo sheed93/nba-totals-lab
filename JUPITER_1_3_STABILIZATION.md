@@ -27,18 +27,20 @@
 
 ## Evidence and current state
 
-Latest candidate head at the time of this record: `df09fd5bc284195cb7de825c92bc7d10a00b5825`.
+Latest candidate source/test head at the time of this record: `26bf9a45089f73b69da72c219f694f865e17a0be`.
 
-- Dedicated Box validation workflow: run `52500948764` — **success**.
-- JUPITER PR validation workflow: run `52500948673` — test suite and walk-forward report rebuild succeeded; report artifact publication was still running at the time of the check.
-- Dedicated workflow installed Box Python SDK `4.23.0`, successfully imported the real `Client` and `CCGAuth` classes, and ran **289 tests successfully**.
+- Dedicated Box push validation workflow: run `52501123537` — **success**.
+- Dedicated Box PR validation workflow: run `52501130368` — **success**.
+- JUPITER PR validation workflow: run `52501130346` — the 290-test suite and leakage-safe walk-forward report rebuild succeeded; report artifact publication was still running at the time of the check.
+- Dedicated workflow installed Box Python SDK `4.23.0`, successfully imported the real `Client` and `CCGAuth` classes, and ran **290 tests successfully**.
+- A new mocked full-cycle test verifies that the encrypted archive and manifest are both uploaded, both downloaded copies are hash-checked, and the downloaded archive is restored and SQLite-verified. This remains a mock, not a live Box integration test.
 
 | Gate | State | Evidence / remaining proof |
 |---|---|---|
-| Existing JUPITER and candidate regression suite | PASS | 289 tests on current candidate source/test code |
+| Existing JUPITER and candidate regression suite | PASS | 290 tests on current candidate source/test code |
 | Box SDK import compatibility | PASS | Real `boxsdk` v4.23.0 import smoke test in CI |
 | Box adapter API contract | PARTIALLY VERIFIED | Signatures aligned with official v4 legacy API docs; still requires live authenticated upload/download |
-| Box integration unit tests | PASS | Included in 289-test suite; calls mocked except the separate real-import smoke test |
+| Box integration unit tests | PASS | Included in 290-test suite; full transfer orchestration is mocked, with a separate real-import smoke test |
 | Box folder access | Connector reports upload/download permissions | Does not prove CCG application authorization |
 | Box destination folder | Verified empty at last inspection | No encrypted archive has been uploaded |
 | Real encrypted archive transfer | NOT VERIFIED | Requires actual CCG credentials/runtime |
