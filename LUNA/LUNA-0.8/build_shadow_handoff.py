@@ -55,7 +55,7 @@ def validate_input(package: dict[str, Any]) -> None:
     )
     if schema_errors:
         details = [
-            ".".join(map(str, error.absolute_path)) or "<root>"
+            (".".join(map(str, error.absolute_path)) or "<root>")
             + ": " + error.message
             for error in schema_errors
         ]
