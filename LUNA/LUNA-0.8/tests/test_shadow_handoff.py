@@ -166,7 +166,7 @@ class ShadowAdapterTests(unittest.TestCase):
     def test_missing_scope_is_quarantined(self):
         package = fixture()
         item = add_estimable(package)
-        item["scope_id"] = None
+        item.pop("scope_id", None)
         envelope = adapter.build_shadow_envelope(package)
         self.assertEqual(envelope["feature_candidates"], [])
         self.assertEqual(envelope["excluded_influences"][0]["reason_code"], "MISSING_SCOPE")
