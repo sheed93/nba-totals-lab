@@ -10,6 +10,7 @@ import json
 import logging
 import os
 import tempfile
+import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -74,35 +75,36 @@ def validate_manifest(vault_path: Path, manifest_path: Path) -> dict[str, Any]:
 
 
 def verify_restored_database(vault_path: Path, manifest: dict[str, Any],
-                             passphrase: str, temp_root: Path) -> dict[str, Any]:
-    resolved_root = temp_root.resolve(strict=True)
-    restore_path = resolved_root / "restored.sqlite3"
-    if restore_path.exists() or restore_path.is_symlink():
-        raise FileExistsError("Refusing to overwrite an existing restore destination.")
-    if restore_path.parent.resolve(strict=True) != resolved_root:
-        raise ValueError("Restore path escaped its isolated temporary directory.")
-
+                             passphrase: str) -> dict[str, Any]:
+    """Restore and verify only inside a temporary directory owned by this function."""
     from engine.jupiter_vault import decrypt_backup
 
-    decrypt_backup(vault_path, restore_path, passphrase)
-    actual_plaintext_sha = sha256_file(restore_path)
-    expected_plaintext_sha = manifest.get("plaintext_sha256")
-    if not isinstance(expected_plaintext_sha, str) or actual_plaintext_sha != expected_plaintext_sha:
-        raise ValueError("Restored database SHA-256 does not match the vault manifest.")
+    with tempfile.TemporaryDirectory(prefix="jupiter-box-restore-") as restore_dir:
+        restore_root = Path(restore_dir).resolve(strict=True)
+        restore_path = restore_root / "restored.sqlite3"
+        if restore_path.exists() or restore_path.is_symlink():
+            raise FileExistsError("Refusing to overwrite an existing restore destination.")
+        if restore_path.parent.resolve(strict=True) != restore_root:
+            raise ValueError("Restore path escaped its isolated temporary directory.")
 
-    import sqlite3
-    with sqlite3.connect(f"file:{restore_path}?mode=ro", uri=True) as connection:
-        integrity = connection.execute("PRAGMA integrity_check").fetchone()
-    if not integrity or integrity[0].lower() != "ok":
-        raise ValueError("Restored SQLite PRAGMA integrity_check failed.")
+        decrypt_backup(vault_path, restore_path, passphrase)
+        actual_plaintext_sha = sha256_file(restore_path)
+        expected_plaintext_sha = manifest.get("plaintext_sha256")
+        if not isinstance(expected_plaintext_sha, str) or actual_plaintext_sha != expected_plaintext_sha:
+            raise ValueError("Restored database SHA-256 does not match the vault manifest.")
 
-    return {
-        "restored_sha256": actual_plaintext_sha,
-        "expected_plaintext_sha256": expected_plaintext_sha,
-        "sqlite_integrity": "ok",
-        "plaintext_bytes": restore_path.stat().st_size,
-    }
+        import sqlite3
+        with sqlite3.connect(f"file:{restore_path}?mode=ro", uri=True) as connection:
+            integrity = connection.execute("PRAGMA integrity_check").fetchone()
+        if not integrity or integrity[0].lower() != "ok":
+            raise ValueError("Restored SQLite PRAGMA integrity_check failed.")
 
+        return {
+            "restored_sha256": actual_plaintext_sha,
+            "expected_plaintext_sha256": expected_plaintext_sha,
+            "sqlite_integrity": "ok",
+            "plaintext_bytes": restore_path.stat().st_size,
+        }
 
 def _write_audit(path: Path, record: dict[str, Any]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -132,7 +134,8 @@ def execute_backup_cycle(database: Path, vault_dir: Path, audit_path: Path,
             raise RuntimeError("JUPITER_BACKUP_PASSPHRASE must contain at least 12 characters.")
         vault_dir.mkdir(parents=True, exist_ok=True)
         stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-        local_vault = vault_dir / f"jupiter-{stamp}.vault"
+        unique_suffix = uuid.uuid4().hex
+        local_vault = vault_dir / f"jupiter-{stamp}-{unique_suffix}.vault"
         manifest_path = _manifest_path(local_vault)
 
         record["stage"] = "encrypted_backup"
@@ -164,10 +167,7 @@ def execute_backup_cycle(database: Path, vault_dir: Path, audit_path: Path,
             record["downloaded_sha256"] = downloaded_sha
 
             record["stage"] = "isolated_restore"
-            with tempfile.TemporaryDirectory(prefix="jupiter-box-restore-") as restore_dir:
-                record.update(verify_restored_database(
-                    downloaded, manifest, passphrase, Path(restore_dir)
-                ))
+            record.update(verify_restored_database(downloaded, manifest, passphrase))
 
         record["stage"] = "complete"
         record["status"] = "SUCCESS"
