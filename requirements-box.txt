@@ -1,3 +1,3 @@
-# Requirements for JUPITER 1.3 Box backup integration
-boxsdk>=10,<11
+# JUPITER 1.3 Box integration: v4 retains the legacy boxsdk API used by this adapter.
+boxsdk>=4,<5
 cryptography>=41
