@@ -37,7 +37,15 @@ python LUNA/LUNA-0.8/build_shadow_handoff.py \
   --output artifacts/luna-shadow/example-jupiter-shadow-envelope.json
 ```
 
-Run tests:
+Run the complete verification sequence with one command:
+
+```bash
+bash LUNA/LUNA-0.8/run_local_checks.sh
+```
+
+The script installs the validator dependency, validates the reference package, creates a local shadow artifact under the system temporary directory, and runs both test suites.
+
+Run tests individually:
 
 ```bash
 python -m unittest discover -s LUNA/LUNA-0.7/tests -v
