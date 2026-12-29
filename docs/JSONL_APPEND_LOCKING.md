@@ -44,3 +44,14 @@ For PR validation, workflows must run on `pull_request` and the reported
 `head_sha` must equal the PR's current head SHA. A cancelled run, a skipped
 job, or a run against another SHA is not a passing validation. PR jobs must
 not publish generated data; publishing remains restricted to `main`.
+
+## Sidecar cleanup authority
+
+Only a repository maintainer/operator may remove a `.jsonl.lock` sidecar, and
+only during a controlled maintenance window. Before cleanup, disable or stop
+all NEPTUNE scheduled/manual workflows and local writers, then verify that no
+writer process remains active. Remove a sidecar only after every process that
+could have opened it has exited. Never unlink a sidecar to clear a live lock:
+a process holding the old inode and a new process opening a recreated path
+could then hold different locks. Sidecars are persistent runtime coordination
+files; routine operation does not require cleanup.
