@@ -1,12 +1,3 @@
-import sys
-import types
-from unittest.mock import MagicMock
-
-boxsdk_stub = types.ModuleType("boxsdk")
-boxsdk_stub.Client = MagicMock
-boxsdk_stub.CCGAuth = MagicMock
-sys.modules.setdefault("boxsdk", boxsdk_stub)
-
 import json
 import os
 import sqlite3
@@ -94,9 +85,10 @@ class JupiterBoxSyncTests(unittest.TestCase):
         with path.open("wb") as stream:
             stream.truncate(CHUNKED_UPLOAD_THRESHOLD + 1)
         upload_encrypted_file(client, path, "folder")
-        client.folder.return_value.upload_large_file.assert_called_once_with(
+        client.folder.return_value.get_chunked_uploader.assert_called_once_with(
             file_path=str(path), file_name=path.name
         )
+        client.folder.return_value.get_chunked_uploader.return_value.start.assert_called_once_with()
         client.folder.return_value.upload.assert_not_called()
 
     def test_ccg_requires_exactly_one_subject(self):
