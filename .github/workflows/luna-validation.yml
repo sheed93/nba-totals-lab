@@ -1,0 +1,39 @@
+name: LUNA 0.7 — Handoff Contract Tests
+
+on:
+  push:
+    paths:
+      - "LUNA/LUNA-0.6/**"
+      - "LUNA/LUNA-0.7/**"
+      - ".github/workflows/luna-validation.yml"
+  pull_request:
+    paths:
+      - "LUNA/LUNA-0.6/**"
+      - "LUNA/LUNA-0.7/**"
+      - ".github/workflows/luna-validation.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-handoff:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install validator dependency
+        run: python -m pip install -r LUNA/LUNA-0.7/requirements.txt
+
+      - name: Validate reference package
+        run: python LUNA/LUNA-0.7/validate_handoff.py
+
+      - name: Run positive and negative contract tests
+        run: python -m unittest discover -s LUNA/LUNA-0.7/tests -v
