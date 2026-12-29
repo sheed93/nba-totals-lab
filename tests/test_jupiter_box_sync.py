@@ -102,6 +102,60 @@ class JupiterBoxSyncTests(unittest.TestCase):
         client.folder.return_value.get_chunked_uploader.return_value.start.assert_called_once_with()
         client.folder.return_value.upload.assert_not_called()
 
+    def test_complete_backup_cycle_uploads_both_objects_and_verifies_remote_restore(self):
+        from types import SimpleNamespace
+        from engine.jupiter_vault import MAGIC
+
+        remote_objects = {}
+        uploaded_names = []
+
+        def upload(*, file_path, file_name):
+            file_id = f"remote-{len(remote_objects) + 1}"
+            remote_objects[file_id] = Path(file_path).read_bytes()
+            uploaded_names.append(file_name)
+            return SimpleNamespace(id=file_id)
+
+        client = Mock()
+        client.folder.return_value.upload.side_effect = upload
+
+        def remote_file(file_id):
+            item = Mock()
+            item.download_to.side_effect = lambda destination: Path(destination).write_bytes(
+                remote_objects[file_id]
+            )
+            return item
+
+        client.file.side_effect = remote_file
+        env = {
+            "JUPITER_BACKUP_PASSPHRASE": self.password,
+            "BOX_CLIENT_ID": "client",
+            "BOX_CLIENT_SECRET": "secret",
+            "BOX_USER_ID": "user-123",
+        }
+        audit = self.root / "logs" / "cycle.jsonl"
+        with patch.dict(os.environ, env, clear=True), \
+             patch("scripts.jupiter_box_sync.load_box_client", return_value=client):
+            result = execute_backup_cycle(
+                self.db, self.root / "private-vault", audit, folder_id="452053432308"
+            )
+
+        self.assertEqual(result["status"], "SUCCESS")
+        self.assertEqual(result["sqlite_integrity"], "ok")
+        self.assertEqual(result["downloaded_sha256"], result["encrypted_sha256"])
+        self.assertEqual(
+            result["downloaded_manifest_sha256"], result["manifest_sha256"]
+        )
+        self.assertEqual(len(remote_objects), 2)
+        self.assertEqual(len(uploaded_names), 2)
+        self.assertTrue(any(name.endswith(".vault") for name in uploaded_names))
+        self.assertTrue(any(name.endswith(".vault.manifest.json") for name in uploaded_names))
+        self.assertTrue(remote_objects[result["box_file_id"]].startswith(MAGIC))
+        self.assertNotEqual(remote_objects[result["box_file_id"]], self.db.read_bytes())
+        self.assertTrue(audit.is_file())
+        audit_record = json.loads(audit.read_text().splitlines()[0])
+        self.assertEqual(audit_record["status"], "SUCCESS")
+        self.assertEqual(audit_record["box_manifest_file_id"], result["box_manifest_file_id"])
+
     def test_audit_appends_valid_jsonl_and_uses_restricted_permissions(self):
         audit = self.root / "logs" / "audit.jsonl"
         _write_audit(audit, {"status": "SUCCESS", "sequence": 1})
