@@ -80,7 +80,7 @@ def build_intraday(now=None):
         markets = raw if isinstance(raw, list) else raw.get("markets", [])
         source_status["polymarket"] = {
             "status": "connected",
-undefined
+            "markets_scanned": len(markets),
         }
     except Exception as exc:
         source_status["polymarket"] = {"status": "error", "error": str(exc)[:180]}
