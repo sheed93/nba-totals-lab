@@ -43,7 +43,7 @@
 
 ## Box SDK compatibility decision
 
-The candidate originally used the legacy `boxsdk` import surface while installing Box Python SDK v10. Official Box migration documentation states that v10 contains `box_sdk_gen` only; v4 is the combined release that retains both `boxsdk` and `box_sdk_gen`. Because this adapter uses the legacy `Client`, `CCGAuth`, folder upload and chunked uploader interface, the candidate now targets `boxsdk>=4,<5` and verifies the actual import in CI.
+The candidate originally used the legacy `boxsdk` import surface while installing Box Python SDK v10. Official Box migration documentation states that v10 contains `box_sdk_gen` only; v4 is the combined release that retains both `boxsdk` and `box_sdk_gen`. Because this adapter uses the legacy `Client`, `CCGAuth`, folder upload and chunked uploader interface, the candidate now targets `boxsdk[jwt]>=4,<5` and verifies the actual import in CI.
 
 The large-file path uses the legacy chunked uploader (`get_chunked_uploader(...).start()`). The direct-upload path uses `file_path`. CCG user-subject authentication passes `user`, not `user_id`. These API signatures must still be exercised by current CI and a live non-production Box test.
 
