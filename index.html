@@ -66,64 +66,47 @@
  <div id="portfolioList" class="portfolio-list"><div class="empty">Aucun suivi enregistré.</div></div>
 </section>
 <section id="tab-statistics" class="tab-panel">
- <div class="stats-hero">
-  <div class="stats-hero-top"><span class="stats-kicker"><i></i> NEPTUNE / OBSERVATOIRE STATISTIQUE</span><span class="stats-updated" id="statsUpdated">CHARGEMENT…</span></div>
-  <div class="stats-hero-copy"><div><h2>Comprendre le modèle.<br><em>Mesurer ses progrès.</em></h2><p>Un tableau de bord pour suivre la mémoire de NEPTUNE, la précision de ses prévisions et les preuves accumulées au fil des matchs.</p></div><div class="stats-orbit" aria-hidden="true"><span> N </span><i></i><b></b></div></div>
-  <div class="stats-principle"><span>01</span><p><b>Notre règle fondamentale</b> Une prévision enregistrée avant le match ne sera jamais réécrite avec des informations connues après le coup d’envoi.</p></div>
+ <div class="stats-hero stats-hero-compact">
+  <div class="stats-hero-top"><span class="stats-kicker"><i></i> NEPTUNE / STATISTICS LAB</span><span class="stats-updated" id="statsUpdated">CHARGEMENT…</span></div>
+  <div class="stats-hero-copy"><div><h2>Les performances,<br><em>en un regard.</em></h2><p>Un tableau de bord synthétique : ce que le modèle a prédit, ce que les matchs ont produit et ce que les données permettent réellement de conclure.</p></div><div class="stats-orbit" aria-hidden="true"><span> N </span><i></i><b></b></div></div>
+  <div class="stats-principle"><span>!</span><p><b>Règle de fiabilité</b>Les prévisions pré-match restent figées. Historique, résultats prospectifs et données de marché sont mesurés séparément.</p></div>
  </div>
-
- <div class="stats-section-intro"><div><span class="stats-index">01 / MÉMOIRE</span><h3>Ce que NEPTUNE a observé</h3><p>Le volume de données accumulées. Ces compteurs décrivent la base d'observation, pas la qualité du modèle.</p></div><span class="stats-side-note">LA BASE DE CONNAISSANCES</span></div>
+ <div class="stats-section-intro stats-intro-tight"><div><span class="stats-index">01 / ÉTAT DU LABORATOIRE</span><h3>La base de mesure</h3><p>Volume observé — pas une note de performance.</p></div></div>
  <div class="stat-grid stats-volume-grid">
-  <article class="stat stats-card"><span>MATCHS ARCHIVÉS</span><b id="slArchived">—</b><small>Calendrier et résultats ESPN</small><i class="stats-card-mark">01</i></article>
-  <article class="stat stats-card"><span>PRÉVISIONS ENREGISTRÉES</span><b id="slPredictions">—</b><small>Capturées avant le coup d'envoi</small><i class="stats-card-mark">02</i></article>
-  <article class="stat stats-card"><span>MATCHS RÉGLÉS</span><b id="slSettled">—</b><small>Prévision comparée au score final</small><i class="stats-card-mark">03</i></article>
-  <article class="stat stats-card"><span>OBSERVATIONS DE MARCHÉ</span><b id="slSnapshots">—</b><small>Lignes et prix capturés dans le temps</small><i class="stats-card-mark">04</i></article>
+  <article class="stat stats-card"><span>MATCHS ARCHIVÉS</span><b id="slArchived">—</b><small>Historique ESPN</small></article>
+  <article class="stat stats-card"><span>PRÉVISIONS</span><b id="slPredictions">—</b><small>Captures pré-match</small></article>
+  <article class="stat stats-card"><span>MATCHS RÉGLÉS</span><b id="slSettled">—</b><small>Score final disponible</small></article>
+  <article class="stat stats-card"><span>CAPTURES MARCHÉ</span><b id="slSnapshots">—</b><small>Lignes observées</small></article>
  </div>
-
- <div class="stats-section-intro"><div><span class="stats-index">02 / PRÉCISION</span><h3>Est-ce que les prévisions sont justes ?</h3><p>Ces indicateurs mesurent l'écart entre les totaux annoncés et les scores réellement observés.</p></div><span class="stats-side-note">QUALITÉ DES PRÉVISIONS</span></div>
- <div class="stat-grid stats-quality-grid">
-  <article class="stat stats-card quality-card"><span>ERREUR MOYENNE <b class="metric-code">MAE</b></span><b id="slMae">—</b><small>En moyenne, de combien de points la prévision s'écarte du réel. Plus bas = mieux.</small></article>
-  <article class="stat stats-card quality-card"><span>ERREUR PONDÉRÉE <b class="metric-code">RMSE</b></span><b id="slRmse">—</b><small>Pénalise davantage les grosses erreurs. Plus bas = mieux.</small></article>
-  <article class="stat stats-card quality-card"><span>DIRECTION DE L'ERREUR <b class="metric-code">BIAIS</b></span><b id="slBias">—</b><small>Indique si NEPTUNE a tendance à prévoir trop haut ou trop bas.</small></article>
-  <article class="stat stats-card quality-card"><span>FIABILITÉ DES PROBABILITÉS <b class="metric-code">BRIER</b></span><b id="slBrier">—</b><small>Mesure la qualité des probabilités. Plus bas = mieux.</small></article>
+ <div class="stats-section-intro stats-intro-tight"><div><span class="stats-index">02 / QUALITÉ DES PRÉVISIONS</span><h3>Le modèle face au réel</h3><p>Les indicateurs restent vides tant que l'échantillon correspondant n'existe pas.</p></div></div>
+ <div class="stat-grid stats-quality-grid stats-quality-main">
+  <article class="stat stats-card quality-card"><span>ERREUR MOYENNE <b class="metric-code">MAE</b></span><b id="slMae">—</b><small>Écart moyen en points · plus bas = mieux</small></article>
+  <article class="stat stats-card quality-card"><span>GROSSES ERREURS <b class="metric-code">RMSE</b></span><b id="slRmse">—</b><small>Pénalise davantage les écarts importants</small></article>
+  <article class="stat stats-card quality-card"><span>BIAIS</span><b id="slBias">—</b><small>Prévisions trop hautes ou trop basses</small></article>
+  <article class="stat stats-card quality-card"><span>PROBABILITÉS <b class="metric-code">BRIER</b></span><b id="slBrier">—</b><small>Qualité probabiliste · plus bas = mieux</small></article>
  </div>
- <div class="stat-grid stats-quality-grid stats-market-kpis">
-  <article class="stat stats-card quality-card"><span>LECTURE DU MARCHÉ</span><b id="slMarketHitRate">—</b><small>Pronostics Over/Under gagnants parmi les matchs réglés avec une ligne.</small></article>
-  <article class="stat stats-card quality-card"><span>ROI FLAT THÉORIQUE</span><b id="slFlatRoi">—</b><small>Simulation à mise fixe, hors frais et glissement. Pas un rendement réalisé.</small></article>
-  <article class="stat stats-card quality-card"><span>¼ KELLY SIMULÉ</span><b id="slKellyRoi">—</b><small>Simulation indicative avec probabilités non calibrées : à ne pas utiliser comme mise conseillée.</small></article>
+ <div class="stats-reading-guide"><span class="guide-symbol">i</span><div><b>Ne pas confondre volume et validation</b><p>Un historique volumineux ne valide pas à lui seul les prévisions futures. La validation prospective exige des captures antérieures au match, des règlements et un échantillon suffisant.</p></div></div>
+ <div class="stats-section-intro stats-intro-tight"><div><span class="stats-index">03 / GRAPHIQUES</span><h3>Lire les tendances visuellement</h3><p>Les comparaisons historiques et prospectives restent dans des vues séparées.</p></div></div>
+ <div class="stats-chart-grid stats-chart-grid-clean">
+  <article class="panel stats-panel stats-chart-card"><div class="stats-panel-head"><div><span class="stats-index">PROSPECTIF</span><h3>Projection et résultat réel</h3><p>Chaque paire compare la prévision figée au total final.</p></div><span class="stats-chart-unit">POINTS</span></div><div id="slActualChart" class="stats-chart-area"><div class="stats-chart-empty">En attente des premiers règlements.</div></div><p class="stats-footnote" id="slActualChartNote">Prévisions pré-match et scores finaux.</p></article>
+  <article class="panel stats-panel stats-chart-card"><div class="stats-panel-head"><div><span class="stats-index">PROSPECTIF</span><h3>Erreur par match</h3><p>Écart absolu entre la projection et le total final.</p></div><span class="stats-chart-unit">POINTS</span></div><div id="slErrorChart" class="stats-chart-area"><div class="stats-chart-empty">En attente des premiers règlements.</div></div><p class="stats-footnote" id="slErrorChartNote">Aucune erreur n'est inventée.</p></article>
+  <article class="panel stats-panel stats-chart-card"><div class="stats-panel-head"><div><span class="stats-index">HISTORIQUE</span><h3>Comparaison des méthodes</h3><p>Walk-forward sur un groupe de matchs commun.</p></div><span class="stats-chart-unit">MAE</span></div><div id="slWalkChart" class="stats-chart-area"><div class="stats-chart-empty">Chargement des comparaisons historiques…</div></div><p class="stats-footnote" id="slWalkChartNote">Distinct des résultats prospectifs.</p></article>
+  <article class="panel stats-panel stats-chart-card"><div class="stats-panel-head"><div><span class="stats-index">À VENIR</span><h3>Projection et ligne de marché</h3><p>Écart entre la projection actuelle et la ligne capturée.</p></div><span class="stats-chart-unit">POINTS</span></div><div id="slSlateChart" class="stats-chart-area"><div class="stats-chart-empty">Chargement des prévisions…</div></div><p class="stats-footnote" id="slSlateChartNote">Ce graphique ne mesure pas la précision.</p></article>
  </div>
- <p class="stats-footnote">Ces chiffres portent uniquement sur les règlements disponibles. Un échantillon de quatre matchs est beaucoup trop petit pour conclure à une performance durable.</p>
- <div class="stats-reading-guide"><span class="guide-symbol">i</span><div><b>À retenir pendant la phase d'observation</b><p>Au début, certains indicateurs peuvent rester vides : c'est normal. Il faut des matchs réellement terminés et des prévisions capturées à l'avance avant de pouvoir mesurer la précision. Aucun chiffre manquant n'est inventé.</p></div></div>
-
- <div class="stats-section-intro"><div><span class="stats-index">03 / GRAPHIQUES</span><h3>Voir les données, pas seulement les lire</h3><p>Les graphiques se mettent à jour à partir des rapports et des captures réellement enregistrées.</p></div><span class="stats-side-note">VUE VISUELLE</span></div>
- <div class="stats-chart-grid">
-  <article class="panel stats-panel stats-chart-card"><div class="stats-panel-head"><div><span class="stats-index">HISTORIQUE / WALK-FORWARD</span><h3>Erreur moyenne par méthode</h3><p>Comparaison sur le même groupe de matchs historiques. Plus la barre est courte, plus l'erreur moyenne est faible.</p></div><span class="stats-chart-unit">POINTS</span></div><div id="slWalkChart" class="stats-chart-area"><div class="stats-chart-empty">Chargement des comparaisons historiques…</div></div><p class="stats-footnote" id="slWalkChartNote">Données historiques distinctes des résultats prospectifs.</p></article>
-  <article class="panel stats-panel stats-chart-card"><div class="stats-panel-head"><div><span class="stats-index">PRÉVISIONS / MARCHÉ</span><h3>Totaux annoncés et lignes disponibles</h3><p>Pour chaque match à venir, comparaison entre la projection NEPTUNE et la ligne capturée. Ce graphique ne mesure pas encore la précision.</p></div><span class="stats-chart-unit">POINTS</span></div><div id="slSlateChart" class="stats-chart-area"><div class="stats-chart-empty">Chargement des prévisions…</div></div><p class="stats-footnote" id="slSlateChartNote">Dernière capture pré-match par match.</p></article>
-  <article class="panel stats-panel stats-chart-card stats-chart-wide"><div class="stats-panel-head"><div><span class="stats-index">PRÉVISION / RÉALITÉ</span><h3>Projection face au total final</h3><p>Comparaison directe pour chaque match réglé. Les deux barres utilisent la même échelle.</p></div><span class="stats-chart-unit">POINTS</span></div><div id="slActualChart" class="stats-chart-area"><div class="stats-chart-empty">En attente des premiers règlements.</div></div><p class="stats-footnote" id="slActualChartNote">Projection enregistrée avant le match et total final ESPN.</p></article>
-  <article class="panel stats-panel stats-chart-card stats-chart-wide"><div class="stats-panel-head"><div><span class="stats-index">OBSERVATION / RÉSULTATS</span><h3>Erreur constatée après les matchs</h3><p>Chaque barre représente l'écart absolu entre la prévision enregistrée avant le match et le total final.</p></div><span class="stats-chart-unit">POINTS D'ÉCART</span></div><div id="slErrorChart" class="stats-chart-area"><div class="stats-chart-empty">En attente des premiers matchs réglés. Les premières barres apparaîtront automatiquement après les résultats.</div></div><p class="stats-footnote" id="slErrorChartNote">Aucune donnée prospective réglée pour le moment.</p></article>
- </div>
-
- <div class="panel stats-panel">
-  <div class="stats-panel-head"><div><span class="stats-index">03 / DIAGNOSTIC</span><h3>Dans quelles situations le modèle se trompe-t-il ?</h3><p>On peut explorer les erreurs par catégorie. Ces comparaisons servent à observer, pas à modifier automatiquement le modèle.</p></div><span class="stats-panel-icon">⌕</span></div>
-  <label class="stats-filter-label" for="slDiagFilter">Explorer les résultats par</label>
-  <select id="slDiagFilter"><option value="by_team">Équipe à domicile</option><option value="by_model_version">Version du modèle</option><option value="by_pace_band">Rythme prévu</option><option value="by_rest_context">Contexte de repos</option><option value="by_edge_band">Amplitude de l'edge</option></select>
-  <div class="ledger-table-wrap"><table class="ledger-table stats-table"><thead><tr><th>CATÉGORIE</th><th>MATCHS</th><th>ERREUR MOY.</th><th>ERREUR RMSE</th><th>BIAIS</th><th>ÉCHANTILLON</th></tr></thead><tbody id="slDiagRows"><tr><td colspan="6">Chargement des diagnostics…</td></tr></tbody></table></div>
-  <p class="stats-footnote" id="slDiagNote">Lecture descriptive uniquement. Aucune modification automatique des coefficients.</p>
- </div>
-
- <div class="stats-section-intro"><div><span class="stats-index">04 / HISTORIQUE</span><h3>Comparer les méthodes sur le passé</h3><p>Le test chronologique compare différentes fenêtres de calcul sur des matchs historiques.</p></div><span class="stats-side-note">WALK-FORWARD</span></div>
- <div class="panel stats-panel">
-  <p class="stats-context-note" id="slWalkNote">Les résultats historiques sont distincts des prévisions capturées en direct pendant la phase d'observation.</p>
-  <div class="ledger-table-wrap"><table class="ledger-table stats-table"><thead><tr><th>MÉTHODE</th><th>MATCHS</th><th>ERREUR MOY.</th><th>ERREUR RMSE</th><th>BIAIS</th></tr></thead><tbody id="slWalkRows"><tr><td colspan="5">Chargement du rapport historique…</td></tr></tbody></table></div>
-  <div class="stats-caution"><b>Important</b><span>Une bonne performance sur l'historique ne signifie pas que le modèle est déjà validé sur les matchs à venir. La validation prospective reste notre référence.</span></div>
- </div>
-
- <div class="stats-section-intro"><div><span class="stats-index">05 / RÉSULTATS RÉELS</span><h3>Les prévisions confrontées aux matchs</h3><p>Le registre des matchs terminés permet de vérifier chaque estimation, sans modifier la prévision d'origine.</p></div><span class="stats-side-note">REGISTRE PROSPECTIF</span></div>
- <div class="panel stats-panel">
-  <div class="ledger-table-wrap"><table class="ledger-table stats-table"><thead><tr><th>MATCH</th><th>PRÉVU</th><th>SCORE RÉEL</th><th>ÉCART</th><th>LIGNE MARCHÉ</th><th>ISSUE</th></tr></thead><tbody id="slRecentRows"><tr><td colspan="6">Les premiers résultats apparaîtront après les captures pré-match et le règlement des matchs.</td></tr></tbody></table></div>
-  <p class="stats-footnote" id="slDataNote">Les valeurs absentes restent vides. Aucune ligne ou cote n'est reconstruite artificiellement.</p>
- </div>
- <div class="stats-bottom-line"><span>NEPTUNE · PHASE D'OBSERVATION</span><span>MESURER D'ABORD. CONCLURE ENSUITE.</span></div>
+ <details class="panel stats-panel stats-details"><summary><span><b>Diagnostic détaillé</b><small>Segments descriptifs, sans réglage automatique du modèle</small></span><span class="stats-details-plus">＋</span></summary>
+  <label class="stats-filter-label" for="slDiagFilter">Segment à examiner</label><select id="slDiagFilter"><option value="by_team">Équipe à domicile</option><option value="by_model_version">Version du modèle</option><option value="by_pace_band">Rythme prévu</option><option value="by_rest_context">Contexte de repos</option><option value="by_edge_band">Amplitude de l'edge</option></select>
+  <div class="ledger-table-wrap"><table class="ledger-table stats-table"><thead><tr><th>CATÉGORIE</th><th>MATCHS</th><th>MAE</th><th>RMSE</th><th>BIAIS</th><th>ÉCHANTILLON</th></tr></thead><tbody id="slDiagRows"><tr><td colspan="6">Chargement…</td></tr></tbody></table></div><p class="stats-footnote" id="slDiagNote">Lecture descriptive uniquement.</p>
+ </details>
+ <details class="panel stats-panel stats-details"><summary><span><b>Comparaison historique</b><small>Walk-forward · méthodes et fenêtres</small></span><span class="stats-details-plus">＋</span></summary>
+  <p class="stats-context-note" id="slWalkNote">Les résultats historiques sont distincts des prévisions capturées en direct.</p>
+  <div class="ledger-table-wrap"><table class="ledger-table stats-table"><thead><tr><th>MÉTHODE</th><th>MATCHS</th><th>MAE</th><th>RMSE</th><th>BIAIS</th></tr></thead><tbody id="slWalkRows"><tr><td colspan="5">Chargement…</td></tr></tbody></table></div>
+  <div class="stats-caution"><b>Important</b><span>Une bonne performance historique ne signifie pas que le modèle est validé sur les matchs à venir.</span></div>
+ </details>
+ <details class="panel stats-panel stats-details"><summary><span><b>Registre des résultats</b><small>Prévisions enregistrées et scores finaux</small></span><span class="stats-details-plus">＋</span></summary>
+  <div class="ledger-table-wrap"><table class="ledger-table stats-table"><thead><tr><th>MATCH</th><th>PRÉVU</th><th>RÉEL</th><th>ÉCART</th><th>LIGNE</th><th>ISSUE</th></tr></thead><tbody id="slRecentRows"><tr><td colspan="6">En attente des règlements.</td></tr></tbody></table></div><p class="stats-footnote" id="slDataNote">Les données manquantes restent nulles.</p>
+ </details>
+ <div class="stats-legacy-metrics" aria-hidden="true"><span id="slMarketHitRate">—</span><span id="slFlatRoi">—</span><span id="slKellyRoi">—</span></div>
+ <div class="stats-bottom-line"><span>NEPTUNE · OBSERVATOIRE</span><span>MESURER D'ABORD. CONCLURE ENSUITE.</span></div>
 </section>
 <section id="tab-bridge" class="tab-panel">
  <div class="section-head"><div><div class="eyebrow">DUAL-AI CONTEXT CHANNEL</div><h2>Live Intel Bridge</h2></div><span class="small-mono">LOCAL · INSTANT</span></div>
