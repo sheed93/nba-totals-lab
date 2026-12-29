@@ -17,7 +17,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: neptune-intraday-markets
+  group: neptune-quant-ledger
   cancel-in-progress: false
 
 jobs:
