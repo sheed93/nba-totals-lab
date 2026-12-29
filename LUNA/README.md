@@ -1,8 +1,8 @@
-# LUNA 0.1 — Living Intelligence Satellite
+# LUNA — Living Intelligence Satellite
 
-**Status:** Foundation specification  
-**Scope:** LUNA 1.0 (architecture), 1.1 (signal collection), and 1.2 (signal qualification)  
-**Integration:** Deliberately standalone. No connection to JUPITER in this release.
+**Status:** Progressive specification and engineering releases 0.1–0.8  
+**Current stage:** LUNA 0.8 — local, deterministic JUPITER shadow-handoff simulation  
+**Production integration:** Disabled. No live JUPITER endpoint, network transport or model mutation.
 
 ## Mission
 
@@ -21,7 +21,7 @@ The Moon/Earth metaphor is intentional: contextual forces can influence a system
 7. **Traceability.** Every qualified signal must be auditable back to its source.
 8. **Independent first.** LUNA 0.1 does not read, modify, or depend on JUPITER outputs.
 
-## LUNA 0.1 — Three foundation pillars
+## LUNA 0.1 — Foundation Architecture
 
 ### LUNA 1.0 — Architecture
 Defines the domain model, six observation modules, lifecycle, evidence rules, quality controls, and boundaries.
@@ -71,7 +71,7 @@ LUNA 0.1 is considered founded when:
 
 ## Next version boundary
 
-LUNA 0.2 may implement collection tooling and validation. Any later JUPITER connection must be separately designed, tested, and versioned; it is not implied by this foundation.
+LUNA 0.2 expands source intelligence and influence mapping. Collection tooling, historical testing, handoff contracts and downstream transmission are developed in separately versioned releases.
 
 
 ## LUNA 0.2 — Source Intelligence & Influence Mapping
@@ -135,3 +135,44 @@ LUNA does not send a raw pile of news or a black-box adjustment. It prepares a t
 
 ### 0.6 boundary
 The rocket is being prepared; it has not launched. No live transport, API, shared database, JUPITER read/write, coefficient transfer, score/total adjustment or betting decision is part of this release. Any actual connection must be separately designed, authorized, tested in shadow mode and versioned.
+
+
+## LUNA 0.7 — Validation, Filtering & Uncertainty
+
+**Status:** Implemented validator and automated CI tests. No live JUPITER connection.
+
+- `LUNA-0.7/partner-sync-brief.md`: complete partner synchronization brief with the exact 0.6 handoff schema, example package, all 17 translation mappings, repository architecture and tree.
+- `LUNA-0.7/validate_handoff.py`: Draft 2020-12 JSON Schema validation plus semantic validation for UTC/cutoff, game identity, coverage, references, duplicate IDs, expiry, maturity and not-estimable consistency.
+- `LUNA-0.7/impact-matrix.csv`: quantitative relevance and filtering classification for the 17 mappings; Usage Rate is explicitly identified as an unversioned candidate, not an approved mapping.
+- `LUNA-0.7/conflict-resolution.md`: source precedence, unresolved conflict rules and null-based not-estimable representation.
+- `LUNA-0.7/tests/`: positive and negative contract tests.
+- `.github/workflows/luna-validation.yml`: dedicated CI for LUNA 0.7 and 0.8.
+
+## LUNA 0.8 — JUPITER Shadow Handoff
+
+**Status:** Local-only adapter and contract simulation. No network delivery and no production prediction changes.
+
+The 0.8 adapter validates the 0.6 Game Context Package through the 0.7 validator, applies a versioned target allowlist and validation-maturity gate, then creates a deterministic, SHA-256 identified shadow envelope.
+
+- `LUNA-0.8/jupiter-shadow-policy.json`: allowed numeric targets, excluded concepts, target units and validation maturity thresholds.
+- `LUNA-0.8/jupiter-shadow-envelope.schema.json`: strict output contract for the shadow envelope.
+- `LUNA-0.8/build_shadow_handoff.py`: local CLI adapter; no network calls.
+- `LUNA-0.8/tests/`: tests for not-estimable handling, source/maturity filters, unit/scope requirements, overlap groups, determinism and production lockout.
+- `LUNA-0.8/README.md`: setup and execution instructions for macOS.
+
+### Transmission safeguards
+
+- `not_estimable` remains null and is never converted to zero.
+- Only allowlisted scalar variables with exact units, explicit scope, estimation method, baseline window and quantified uncertainty can become shadow candidates.
+- Exploratory and unvalidated estimates are quarantined.
+- Social attention, source consensus, Usage Rate before versioned approval, and vector-valued shot profiles cannot become numeric features.
+- Overlap groups are preserved; no automatic summation is performed.
+- Even `eligible_for_integration_design` remains non-production. Human authorization and a separately verified JUPITER consumer contract are still required.
+
+### Current CI status
+
+The first LUNA 0.7 validation workflow passed, including the reference package and both test suites. Every subsequent LUNA 0.8 change is also included in the dedicated workflow. Check the latest run here: https://github.com/sheed93/nba-totals-lab/actions/workflows/luna-validation.yml
+
+## LUNA 0.1–0.8 completion boundary
+
+The current releases establish source strategy, qualification rules, historical-testing protocols, influence contracts, game-context packaging, strict validation and a local downstream shadow adapter. They do **not** establish that live collection is running, that contextual effects are calibrated, that the real JUPITER engine has accepted the envelope, or that production predictions are modified. The next integration step requires the actual JUPITER consumer schema and a chronological baseline-versus-shadow evaluation.
