@@ -46,7 +46,7 @@ Une donnée absente reste null. Une observation contenant des cotes mais aucune 
 - Aucun ajustement automatique de coefficients sur corrélations descriptives ou petits échantillons.
 
 ## Tests
-Les tests T-CLV-01 à T-CLV-31 sont implémentés dans `tests/test_clv_measurement.py`.
+Les tests T-CLV-01 à T-CLV-34 sont implémentés dans `tests/test_clv_measurement.py`. T-CLV-34 vérifie que les valeurs vides et non finies ne gonflent pas les compteurs de couverture.
 
 ## Conditions avant intégration en production
 1. Valider les contrats de données réels des snapshots et forecasts.
