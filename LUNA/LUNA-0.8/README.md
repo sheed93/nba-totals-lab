@@ -43,7 +43,7 @@ Run the complete verification sequence with one command:
 bash LUNA/LUNA-0.8/run_local_checks.sh
 ```
 
-The script installs the validator dependency, validates the reference package, creates a local shadow artifact under the system temporary directory, and runs both test suites. The same script passed in GitHub Actions: 21 tests in LUNA 0.7 and 21 tests in LUNA 0.8. [Run and CI logs](https://github.com/sheed93/nba-totals-lab/actions/runs/52494864234).
+The script creates or reuses an isolated virtual environment under the system temporary directory, installs the validator dependency there (without modifying your system Python), validates the reference package, creates a local shadow artifact, and runs both test suites. The same script passed in GitHub Actions: 21 tests in LUNA 0.7 and 21 tests in LUNA 0.8. [Run and CI logs](https://github.com/sheed93/nba-totals-lab/actions/runs/52494864234).
 
 Run tests individually:
 
