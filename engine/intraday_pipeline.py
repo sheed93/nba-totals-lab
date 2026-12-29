@@ -112,6 +112,7 @@ def build_intraday(now=None):
                 "marketUrl": matched.get("url"),
                 "volume": matched.get("volume"),
                 "market_id": matched.get("market_id"),
+                "marketDate": matched.get("market_date"),
                 "marketMatched": True,
                 "marketMatchStatus": "identity_date_unique_price_verified" if matched.get("over_probability") is not None else "identity_date_unique_price_missing",
             })
@@ -148,6 +149,7 @@ def build_intraday(now=None):
             "away": game.get("awayCode"),
             "status": game.get("marketMatchStatus"),
             "market_id": game.get("market_id"),
+            "market_date": game.get("marketDate"),
             "market_name": game.get("marketName"),
             "market_line": game.get("marketLine"),
             "over_price_pct": game.get("overProbability"),
