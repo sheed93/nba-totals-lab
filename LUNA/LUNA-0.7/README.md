@@ -11,7 +11,7 @@
 
 ## Install and run
 ```bash
-python -m pip install jsonschema
+python -m pip install -r LUNA/LUNA-0.7/requirements.txt
 python LUNA/LUNA-0.7/validate_handoff.py
 ```
 
