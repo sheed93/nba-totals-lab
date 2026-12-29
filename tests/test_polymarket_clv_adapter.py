@@ -52,14 +52,14 @@ class PolymarketCLVAdapterTests(unittest.TestCase):
         self.assertEqual(result["provider_market_id"], "poly-123")
         self.assertNotEqual(result["market_id"], result["provider_market_id"])
 
-    def test_adapter_06_prices_are_parsed_and_invalid_values_ignored(self):
+    def test_adapter_06_outcome_probabilities_are_parsed_not_mislabeled_as_odds(self):
         market = {**MARKET, "outcomePrices": '["0.55", "NaN"]'}
         result = self.adapt(market=market)["snapshot"]
-        self.assertEqual(result["over_odds"], 0.55)
-        self.assertIsNone(result["under_odds"])
+        self.assertEqual(result["over_probability"], 0.55)
+        self.assertIsNone(result["under_probability"])
 
     def test_adapter_07_no_line_or_valid_prices_is_quarantined(self):
-        market = {**MARKET, "outcomePrices": '["NaN", "0"]'}
+        market = {**MARKET, "outcomePrices": '["NaN", "1.4"]'}
         result = self.adapt(market=market, market_line=None)
         self.assertEqual(result["status"], "quarantined")
 
