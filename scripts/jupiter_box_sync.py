@@ -14,7 +14,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from boxsdk import Client, BoxCCGAuth
+from boxsdk import Client, CCGAuth
 
 DEFAULT_BOX_FOLDER_ID = "452053432308"
 CHUNKED_UPLOAD_THRESHOLD = 50 * 1024 * 1024
@@ -38,7 +38,7 @@ def load_box_client() -> Client:
     user_id = os.environ.get("BOX_USER_ID", "").strip()
     if bool(enterprise_id) == bool(user_id):
         raise RuntimeError("Set exactly one of BOX_ENTERPRISE_ID or BOX_USER_ID.")
-    auth = BoxCCGAuth(
+    auth = CCGAuth(
         client_id=os.environ["BOX_CLIENT_ID"],
         client_secret=os.environ["BOX_CLIENT_SECRET"],
         enterprise_id=enterprise_id or None,
