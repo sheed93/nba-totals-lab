@@ -86,6 +86,11 @@ class FixtureContractTests(unittest.TestCase):
         row["provider_event_refs"] = []
         self.assertIn("VERIFIED_FIXTURE_WITHOUT_PROVIDER_REF", validate_fixture(row))
 
+    def test_same_teams_on_different_scheduled_dates_are_distinct_fixtures(self):
+        first = fixture()
+        second = dict(first, scheduled_start_utc="2027-01-02T00:30:00Z")
+        self.assertNotEqual(fixture_identity_key(first), fixture_identity_key(second))
+
     def test_unknown_fixture_reference_rejected_for_contract(self):
         self.assertIn("FIXTURE_REFERENCE_UNKNOWN", validate_contract(contract(), set()))
 
@@ -121,6 +126,11 @@ class CandidateSelectionTests(unittest.TestCase):
         row["candidates"][1]["volume_24h"] = 125.0
         self.assertIn("SELECTION_NOT_UNIQUE_HIGHEST_VOLUME", validate_candidate_set(row))
 
+    def test_ineligible_candidate_cannot_be_selected(self):
+        row = candidate_set()
+        row["candidates"][0]["eligible"] = False
+        self.assertIn("SELECTED_CANDIDATE_NOT_ELIGIBLE", validate_candidate_set(row))
+
     def test_duplicate_provider_market_id_is_flagged(self):
         row = candidate_set()
         row["candidates"][1]["provider_market_id"] = "pm-1"
@@ -155,6 +165,12 @@ class SnapshotAndDecisionTests(unittest.TestCase):
 
     def test_unknown_snapshot_reference_rejected(self):
         self.assertIn("SNAPSHOT_REFERENCE_UNKNOWN", validate_decision(decision(), {}, {"ct-1": contract()}))
+
+    def test_unverified_contract_cannot_support_decision(self):
+        row = contract()
+        row["identity_status"] = "ambiguous"
+        errors = validate_decision(decision(), {"sn-1": snapshot()}, {"ct-1": row})
+        self.assertIn("CONTRACT_IDENTITY_NOT_VERIFIED", errors)
 
     def test_contract_fixture_mismatch_rejected(self):
         row = contract()
