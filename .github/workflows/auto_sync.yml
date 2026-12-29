@@ -22,7 +22,7 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: neptune-quant-ledger
+  group: ${{ github.event_name == 'pull_request' && format('neptune-pr-{0}-{1}', github.event.pull_request.number, github.workflow) || 'neptune-quant-ledger' }}
   cancel-in-progress: false
 jobs:
   update-feed:
