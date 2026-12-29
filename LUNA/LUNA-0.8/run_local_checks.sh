@@ -5,11 +5,18 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$ROOT"
 
 PYTHON_BIN="${PYTHON_BIN:-python3}"
+VENV_DIR="${LUNA_VENV_DIR:-${TMPDIR:-/tmp}/nba-totals-lab-luna-venv}"
 OUTPUT_DIR="${TMPDIR:-/tmp}/luna-shadow-check"
 mkdir -p "$OUTPUT_DIR"
 
+if [[ ! -x "$VENV_DIR/bin/python" ]]; then
+  "$PYTHON_BIN" -m venv "$VENV_DIR"
+fi
+PYTHON_BIN="$VENV_DIR/bin/python"
+
 echo "== LUNA 0.7 / 0.8 local verification =="
 echo "Repository: $ROOT"
+echo "Virtual environment: $VENV_DIR"
 echo "Python: $("$PYTHON_BIN" --version)"
 
 "$PYTHON_BIN" -m pip install -r LUNA/LUNA-0.7/requirements.txt
