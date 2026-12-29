@@ -3,6 +3,14 @@ on:
   schedule:
     - cron: "0 5 * * *" # Daily full season/cache/walk-forward refresh (UTC)
   workflow_dispatch:
+  pull_request:
+    paths:
+      - "engine/**"
+      - "tests/**"
+      - "app.js"
+      - "index.html"
+      - "style.css"
+      - ".github/workflows/auto_sync.yml"
   push:
     paths:
       - "engine/**"
