@@ -488,7 +488,8 @@ def build():
             g.setdefault("marketLine",None); g.setdefault("overProbability",None)
             g.setdefault("marketName",None); g.setdefault("marketUrl",None)
             g.setdefault("volume",None); g.setdefault("market_id",None); g.setdefault("marketMatched",False)
-            m=market_for(markets,g["homeCode"],g["awayCode"]) if markets else None
+            # Enforce the exact America/New_York fixture date in the production path.
+            m=market_for(markets,g["homeCode"],g["awayCode"],g.get("date")) if markets else None
             if m:g.update({"marketLine":m.get("line"),"overProbability":m.get("over_probability"),"marketName":m.get("question"),"marketUrl":m.get("url"),"volume":m.get("volume"),"market_id":m.get("market_id"),"marketMatched":True})
             model=project(g,cache.get("teams",{}),events) if not g.get("completed") else {"available":False,"reason":"Match déjà terminé."}
             if model.get("available") and g.get("marketLine") is not None:
