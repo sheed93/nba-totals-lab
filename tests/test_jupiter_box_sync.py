@@ -75,7 +75,7 @@ class JupiterBoxSyncTests(unittest.TestCase):
         path.write_bytes(b"small")
         upload_encrypted_file(client, path, "folder")
         client.folder.return_value.upload.assert_called_once_with(
-            path=str(path), file_name=path.name
+            file_path=str(path), file_name=path.name
         )
         client.folder.return_value.upload_large_file.assert_not_called()
 
@@ -90,6 +90,22 @@ class JupiterBoxSyncTests(unittest.TestCase):
         )
         client.folder.return_value.get_chunked_uploader.return_value.start.assert_called_once_with()
         client.folder.return_value.upload.assert_not_called()
+
+    def test_ccg_user_subject_uses_legacy_sdk_user_argument(self):
+        env = {
+            "BOX_CLIENT_ID": "client",
+            "BOX_CLIENT_SECRET": "secret",
+            "BOX_USER_ID": "user-123",
+        }
+        with patch.dict(os.environ, env, clear=True), \
+             patch("scripts.jupiter_box_sync.CCGAuth") as auth_cls, \
+             patch("scripts.jupiter_box_sync.Client") as client_cls:
+            client = load_box_client()
+        auth_cls.assert_called_once_with(
+            client_id="client", client_secret="secret", user="user-123"
+        )
+        client_cls.assert_called_once_with(auth_cls.return_value)
+        self.assertIs(client, client_cls.return_value)
 
     def test_ccg_requires_exactly_one_subject(self):
         env = {
