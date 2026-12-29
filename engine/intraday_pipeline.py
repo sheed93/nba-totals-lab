@@ -90,6 +90,8 @@ def build_intraday(now=None):
     except Exception as exc:
         source_status["polymarket"] = {"status": "error", "error": str(exc)[:180]}
 
+    print("POLYMARKET_SCAN", json.dumps(source_status["polymarket"].get("scan_sample", []), ensure_ascii=False, sort_keys=True))
+
     prior = {}
     if qp.BACKTEST.exists():
         try:
