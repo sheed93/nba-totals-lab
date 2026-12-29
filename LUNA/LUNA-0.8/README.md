@@ -45,7 +45,9 @@ python -m unittest discover -s LUNA/LUNA-0.8/tests -v
 
 ## Feature admission rules
 
-- Only allowlisted numeric targets can become feature candidates.
+- Only allowlisted numeric targets with the exact catalog unit can become feature candidates.
+- Every candidate must carry an explicit scope, estimation method, baseline window and non-unquantified uncertainty.
+- Share and continuity-index units are constrained to the interval [0, 1].
 - Only retrospective_tested, prospective_shadow_tested, and eligible_for_integration_design maturity levels can pass the maturity gate.
 - The resulting tier is respectively research_only, shadow_only, or integration_design_only.
 - Even the highest tier does not authorize production prediction changes.
