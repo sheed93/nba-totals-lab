@@ -1,0 +1,52 @@
+{
+  "policy_version": "0.8.0",
+  "schema_version_accepted": "0.6.0",
+  "mapping_versions_accepted": [
+    "1.0"
+  ],
+  "mode": "local_file_dry_run",
+  "production_authorized": false,
+  "network_delivery_enabled": false,
+  "allowed_numeric_targets": [
+    "expected_minutes",
+    "replacement_minutes_share",
+    "lineup_continuity_index",
+    "rolling_minutes_load",
+    "rolling_pace",
+    "rolling_ortg",
+    "rolling_drtg",
+    "turnover_rate",
+    "rebound_rate",
+    "free_throw_rate"
+  ],
+  "non_numeric_or_excluded_targets": {
+    "availability_state": "Categorical gate only; never a numeric impact.",
+    "rest_days": "Descriptive schedule context in catalog 1.0.",
+    "back_to_back_flag": "Descriptive schedule context in catalog 1.0.",
+    "shot_profile_vector": "Vector-valued target requires a dedicated typed schema before scalar handoff.",
+    "tactical_state": "Qualitative context; no numeric estimate.",
+    "social_attention_metrics": "Discovery-only; never a basketball feature.",
+    "independent_report_count": "Evidence-quality metadata; never a game feature.",
+    "usage_rate": "Not present in catalog 1.0; quarantined until versioned mapping is approved."
+  },
+  "minimum_validation_maturity_for_shadow_candidates": [
+    "retrospective_tested",
+    "prospective_shadow_tested",
+    "eligible_for_integration_design"
+  ],
+  "maturity_tiers": {
+    "retrospective_tested": "research_only",
+    "prospective_shadow_tested": "shadow_only",
+    "eligible_for_integration_design": "integration_design_only"
+  },
+  "overlap_policy": "Preserve overlap_group_id. Never sum features sharing a group without a separately validated consumer model.",
+  "fail_closed_rules": [
+    "Reject invalid schema, semantic errors, unsupported schema or mapping versions.",
+    "Reject package status not_ready.",
+    "Never apply feature candidates to a production prediction.",
+    "Never translate null or not_estimable into zero.",
+    "Never create missing features by imputation.",
+    "Never send social attention or source consensus into numeric game features.",
+    "Never deliver over network in this release."
+  ]
+}
