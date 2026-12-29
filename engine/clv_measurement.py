@@ -198,6 +198,32 @@ def calculate_metrics(*, entry_line: float | None, closing_line: float | None, s
     return {"line_movement_raw": line_movement, "clv_favorable": favorable, "edge_initial": edge, "accuracy": accuracy}
 
 
+
+def summarize_metric_coverage(rows: Iterable[dict[str, Any]]) -> dict[str, int]:
+    """Count independently calculable metrics; never treat missing inputs as zero."""
+    counts = {
+        "line_movement_raw_count": 0,
+        "clv_favorable_count": 0,
+        "edge_initial_count": 0,
+        "accuracy_count": 0,
+    }
+    for row in rows:
+        entry_line = row.get("entry_line")
+        closing_line = row.get("closing_line")
+        side = row.get("side")
+        projected = row.get("projected_total")
+        actual = row.get("actual_total")
+        if entry_line is not None and closing_line is not None:
+            counts["line_movement_raw_count"] += 1
+            if side in ("over", "under"):
+                counts["clv_favorable_count"] += 1
+        if entry_line is not None and projected is not None:
+            counts["edge_initial_count"] += 1
+        if projected is not None and actual is not None:
+            counts["accuracy_count"] += 1
+    return counts
+
+
 def tipoff_correction_event(*, game_id: str, old_tipoff_at: str, new_tipoff_at: str, corrected_at: str, entry_exists: bool) -> dict[str, Any]:
     return {
         "event_type": "tipoff_correction", "game_id": str(game_id),
