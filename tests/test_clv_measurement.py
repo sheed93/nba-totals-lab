@@ -134,6 +134,17 @@ class CLVMeasurementTests(unittest.TestCase):
         self.assertEqual(counts["clv_favorable_count"],1)
 
 
+    def test_clv_35_odds_only_entry_is_flagged_partial(self):
+        snapshot = snap("2026-12-29T21:00:00Z", market_line=None, over_odds=1.91)
+        created = create_entry_record(
+            snapshot, record_id="e-partial", game_id="g1", market_id=MID,
+            source="polymarket", tipoff_at=TIP,
+            created_at="2026-12-29T21:01:00Z",
+            entry_source="live_feed",
+        )
+        self.assertIsNone(created["entry_line"])
+        self.assertTrue(created["entry_is_partial"])
+
     def test_clv_34_blank_and_non_finite_values_do_not_inflate_coverage(self):
         rows=[
             {"entry_line":"","closing_line":220,"side":"over","projected_total":225,"actual_total":230},
