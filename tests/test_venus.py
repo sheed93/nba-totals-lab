@@ -40,6 +40,16 @@ class TeamReferenceTests(unittest.TestCase):
         )
         self.assertIsNone(market_for([market], "SAS", "DAL", "2026-12-30T01:00:00Z"))
 
+    def test_strict_match_accepts_canonical_team_codes_in_polymarket_slug(self):
+        market = {
+            "id": "code-slug-total", "question": "NBA Game Total O/U 224.5",
+            "slug": "nba-sas-dal-2026-12-28-total-224pt5", "volume24hr": 100,
+            "active": True, "closed": False,
+            "outcomes": ["Over", "Under"], "outcomePrices": ["0.51", "0.49"]
+        }
+        result = market_for([market], "SAS", "DAL", "2026-12-29T01:00:00Z")
+        self.assertEqual(result["market_id"], "code-slug-total")
+
     def test_ambiguous_market_ids_fail_closed_instead_of_volume_winner(self):
         base = {
             "question": "San Antonio Spurs vs. Dallas Mavericks: O/U 224.5",
