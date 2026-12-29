@@ -4,6 +4,14 @@ on:
   schedule:
     - cron: "0 */2 * * *"
   workflow_dispatch:
+  pull_request:
+    paths:
+      - "engine/intraday_pipeline.py"
+      - "engine/quant_pipeline.py"
+      - "engine/calibration_engine.py"
+      - "engine/model_factory.py"
+      - "tests/**"
+      - ".github/workflows/intraday_markets.yml"
   push:
     paths:
       - "engine/intraday_pipeline.py"
