@@ -175,6 +175,7 @@ def execute_backup_cycle(database: Path, vault_dir: Path, audit_path: Path,
         return record
     except Exception as exc:
         record["error_type"] = type(exc).__name__
+        record["error_code"] = "box_or_backup_cycle_failed"
         # Do not persist exception strings: SDK exceptions may contain request metadata.
         record["completed_at_utc"] = datetime.now(timezone.utc).isoformat()
         raise
