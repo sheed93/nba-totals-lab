@@ -13,7 +13,6 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 import quant_pipeline as qp
-from calibration_engine import build_report
 from model_factory import probabilities as mixture_probabilities
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -139,7 +138,8 @@ def build_intraday(now=None):
         game["awayBackToBack"] = model.get("away_rest_days") == 1 if model.get("away_rest_days") is not None else None
         games.append(game)
 
-    report = qp.capture_ledger(games, now)
+    pregame_games = [game for game in games if game.get("state") == "pre" and not game.get("completed")]
+    report = qp.capture_ledger(pregame_games, now)
     thresholds = report.get("edge_thresholds") or {}
     for game in games:
         model = game.get("model", {})
