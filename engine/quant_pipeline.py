@@ -256,52 +256,54 @@ def calculate_clv_points(entry_line, closing_line, projected_total):
     direction=1 if projection>entry else -1 if projection<entry else 0
     return (close-entry)*direction if direction else None
 
-def capture_ledger(games, now):
+def capture_ledger(games, now, record_observations=True):
     """Append-only event store: periodic market/model observations plus immutable settlements."""
     hour=now.hour
     window="opening" if 13<=hour<=16 else ("closing" if 20<=hour<=23 else ("settlement" if 4<=hour<=8 else "manual"))
     day=now.strftime("%Y-%m-%d")
     # A 15-minute UTC slot makes retries idempotent while preserving intraday line/price movement.
     slot=now.replace(minute=(now.minute//15)*15,second=0,microsecond=0).isoformat()
-    for g in games:
-        game_date=g.get("date")
-        try: pregame=bool(game_date and datetime.fromisoformat(game_date.replace("Z","+00:00"))>now and str(g.get("state") or "").lower()=="pre" and not g.get("completed"))
-        except (TypeError,ValueError): pregame=False
-        model=g.get("model") or {}
-        snap={"event_type":"market_snapshot","schema_version":2,"match_id":g["id"],
-              "capture_slot":slot,"window":window,"capture_date":day,"captured_at":now.isoformat(),
-              "game_date":game_date,"home":g.get("homeCode"),"away":g.get("awayCode"),
-              "market_available":g.get("marketLine") is not None,"market_line":g.get("marketLine"),
-              "over_price":(g.get("overProbability")/100 if g.get("overProbability") is not None else None),
-              "market_id":g.get("market_id"),"market_url":g.get("marketUrl"),"market_volume":g.get("volume"),
-              "model_available":bool(model.get("available")),"projected_total":model.get("projected_total"),
-              "edge_points":model.get("edge_points"),"probability_over":(model.get("over_probability_normal_pct")/100 if model.get("over_probability_normal_pct") is not None else None),
-              "probability_under":(model.get("under_probability_normal_pct")/100 if model.get("under_probability_normal_pct") is not None else None),
-              "model_version":model.get("model_version") or "venus-baseline","probability_status":model.get("probability_status"),
-              "expected_pace":model.get("expected_pace"),"expected_margin":model.get("expected_margin"),
-              "home_rest_days":model.get("home_rest_days"),"away_rest_days":model.get("away_rest_days"),
-              "home_back_to_back":g.get("homeBackToBack"),"away_back_to_back":g.get("awayBackToBack"),
-              "data_freshness_utc":model.get("data_freshness_utc")}
-        append_once(SNAPSHOTS,snap,["match_id","capture_slot"])
-        # Store every scheduled pregame observation, even when no market is matched.
-        if pregame and window!="settlement" and model.get("available"):
-            row={"event_type":"prediction","schema_version":2,"match_id":g["id"],
-                 "capture_slot":slot,"window":window,"capture_date":day,"captured_at":now.isoformat(),
-                 "game_date":game_date,"home":g.get("homeCode"),"away":g.get("awayCode"),
-                 "projected_total":model.get("projected_total"),"predictive_mean":model.get("predictive_mean"),
-                 "predictive_std":model.get("predictive_std"),"market_line":g.get("marketLine"),
-                 "market_available":g.get("marketLine") is not None,"edge_points":model.get("edge_points"),
-                 "probability_over":(model.get("over_probability_normal_pct")/100 if model.get("over_probability_normal_pct") is not None else None),
-                 "probability_under":(model.get("under_probability_normal_pct")/100 if model.get("under_probability_normal_pct") is not None else None),
-                 "entry_price_over":(g.get("overProbability")/100 if g.get("overProbability") is not None else None),
-                 "market_id":g.get("market_id"),"market_volume":g.get("volume"),
-                 "model_version":model.get("model_version") or "venus-baseline",
-                 "expected_pace":model.get("expected_pace"),"expected_margin":model.get("expected_margin"),
-                 "home_adjusted_ortg":model.get("home_adjusted_ortg"),"away_adjusted_ortg":model.get("away_adjusted_ortg"),
-                 "home_rest_days":model.get("home_rest_days"),"away_rest_days":model.get("away_rest_days"),
-                 "home_back_to_back":g.get("homeBackToBack"),"away_back_to_back":g.get("awayBackToBack"),
-                 "probability_status":model.get("probability_status"),"data_freshness_utc":model.get("data_freshness_utc")}
-            append_once(LEDGER,row,["match_id","capture_slot","event_type"])
+    if record_observations:
+    icrosecond=0).isoformat()
+        for g in games:
+            game_date=g.get("date")
+            try: pregame=bool(game_date and datetime.fromisoformat(game_date.replace("Z","+00:00"))>now and str(g.get("state") or "").lower()=="pre" and not g.get("completed"))
+            except (TypeError,ValueError): pregame=False
+            model=g.get("model") or {}
+            snap={"event_type":"market_snapshot","schema_version":2,"match_id":g["id"],
+                  "capture_slot":slot,"window":window,"capture_date":day,"captured_at":now.isoformat(),
+                  "game_date":game_date,"home":g.get("homeCode"),"away":g.get("awayCode"),
+                  "market_available":g.get("marketLine") is not None,"market_line":g.get("marketLine"),
+                  "over_price":(g.get("overProbability")/100 if g.get("overProbability") is not None else None),
+                  "market_id":g.get("market_id"),"market_url":g.get("marketUrl"),"market_volume":g.get("volume"),
+                  "model_available":bool(model.get("available")),"projected_total":model.get("projected_total"),
+                  "edge_points":model.get("edge_points"),"probability_over":(model.get("over_probability_normal_pct")/100 if model.get("over_probability_normal_pct") is not None else None),
+                  "probability_under":(model.get("under_probability_normal_pct")/100 if model.get("under_probability_normal_pct") is not None else None),
+                  "model_version":model.get("model_version") or "venus-baseline","probability_status":model.get("probability_status"),
+                  "expected_pace":model.get("expected_pace"),"expected_margin":model.get("expected_margin"),
+                  "home_rest_days":model.get("home_rest_days"),"away_rest_days":model.get("away_rest_days"),
+                  "home_back_to_back":g.get("homeBackToBack"),"away_back_to_back":g.get("awayBackToBack"),
+                  "data_freshness_utc":model.get("data_freshness_utc")}
+            append_once(SNAPSHOTS,snap,["match_id","capture_slot"])
+            # Store every scheduled pregame observation, even when no market is matched.
+            if pregame and window!="settlement" and model.get("available"):
+                row={"event_type":"prediction","schema_version":2,"match_id":g["id"],
+                     "capture_slot":slot,"window":window,"capture_date":day,"captured_at":now.isoformat(),
+                     "game_date":game_date,"home":g.get("homeCode"),"away":g.get("awayCode"),
+                     "projected_total":model.get("projected_total"),"predictive_mean":model.get("predictive_mean"),
+                     "predictive_std":model.get("predictive_std"),"market_line":g.get("marketLine"),
+                     "market_available":g.get("marketLine") is not None,"edge_points":model.get("edge_points"),
+                     "probability_over":(model.get("over_probability_normal_pct")/100 if model.get("over_probability_normal_pct") is not None else None),
+                     "probability_under":(model.get("under_probability_normal_pct")/100 if model.get("under_probability_normal_pct") is not None else None),
+                     "entry_price_over":(g.get("overProbability")/100 if g.get("overProbability") is not None else None),
+                     "market_id":g.get("market_id"),"market_volume":g.get("volume"),
+                     "model_version":model.get("model_version") or "venus-baseline",
+                     "expected_pace":model.get("expected_pace"),"expected_margin":model.get("expected_margin"),
+                     "home_adjusted_ortg":model.get("home_adjusted_ortg"),"away_adjusted_ortg":model.get("away_adjusted_ortg"),
+                     "home_rest_days":model.get("home_rest_days"),"away_rest_days":model.get("away_rest_days"),
+                     "home_back_to_back":g.get("homeBackToBack"),"away_back_to_back":g.get("awayBackToBack"),
+                     "probability_status":model.get("probability_status"),"data_freshness_utc":model.get("data_freshness_utc")}
+                append_once(LEDGER,row,["match_id","cap
     # Reconcile completed games on every run, not only the 05:00 UTC window.
     # append_once keeps this safe and idempotent when the same final is seen again.
     ledger=read_jsonl(LEDGER); predictions={}
