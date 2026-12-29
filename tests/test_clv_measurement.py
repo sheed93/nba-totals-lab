@@ -82,8 +82,24 @@ class CLVMeasurementTests(unittest.TestCase):
         self.assertEqual(calculate_metrics(**args),calculate_metrics(**args))
     def test_clv_20_duplicate_append_is_noop(self):
         with tempfile.TemporaryDirectory() as d:
-            p=Path(d)/"ledger.jsonl"; row={"record_id":"same","game_id":"g1"}
-            self.assertTrue(append_once(p,row)); self.assertFalse(append_once(p,row)); self.assertEqual(len(p.read_text().splitlines()),1)
+            p=Path(d)/"ledger.jsonl"
+            first={
+                "record_type":"entry_record","record_id":"entry-a",
+                "game_id":"g1","market_id":MID,
+                "entry_captured_at":"2026-12-29T20:00:00Z",
+            }
+            logical_duplicate={
+                **first,"record_id":"entry-b",
+                "entry_captured_at":"2026-12-29T20:05:00Z",
+            }
+            different_market={**first,"record_id":"entry-c","market_id":"another-market"}
+            different_game={**first,"record_id":"entry-d","game_id":"g2"}
+            self.assertTrue(append_once(p,first))
+            # New record_id and a different snapshot time cannot bypass logical uniqueness.
+            self.assertFalse(append_once(p,logical_duplicate))
+            self.assertTrue(append_once(p,different_market))
+            self.assertTrue(append_once(p,different_game))
+            self.assertEqual(len(p.read_text().splitlines()),3)
     def test_clv_21_historical_update_is_not_supported(self):
         with tempfile.TemporaryDirectory() as d:
             p=Path(d)/"ledger.jsonl"; append_once(p,{"record_id":"r","v":1})
