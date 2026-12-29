@@ -101,7 +101,10 @@ class AppendOnceConcurrencyTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "ledger.jsonl"
             calibration_engine.append_once(path, {"id": "x"}, ("id",))
-            self.assertTrue(path.with_name(path.name + ".lock").exists())
+            sidecar = path.with_name(path.name + ".lock")
+            self.assertTrue(sidecar.exists())
+            ignore_file = Path(__file__).resolve().parents[1] / ".gitignore"
+            self.assertIn("*.jsonl.lock", ignore_file.read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":
