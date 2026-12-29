@@ -100,44 +100,67 @@ function renderErrorChart(recent){
 async function loadPredictionEvents(){
  try{const r=await fetch('data/predictions_ledger.jsonl?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);const raw=await r.text();return raw.split(/\r?\n/).filter(Boolean).map(line=>{try{return JSON.parse(line)}catch{return null}}).filter(Boolean)}catch(err){console.warn('Prediction ledger chart unavailable',err);return []}
 }
+async function loadJsonlResource(path){
+ try{const r=await fetch(path+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);const raw=await r.text();const rows=raw.split(/\\r?\\n/).filter(Boolean);const parsed=[];let invalid=0;for(const line of rows){try{parsed.push(JSON.parse(line))}catch{invalid++}}return{ok:true,data:parsed,invalid,rows:rows.length,error:null}}
+ catch(error){return{ok:false,data:[],invalid:0,rows:0,error:String(error.message||error)}}
+}
+function sourceAge(timestamp){if(!timestamp)return null;const ms=Date.parse(timestamp);return Number.isFinite(ms)?Math.max(0,(Date.now()-ms)/60000):null}
+function sourceState(ok,age,maxAge){if(!ok)return 'INDISPONIBLE';if(age===null)return 'HORODATAGE ABSENT';return age>maxAge?'PÉRIMÉ':'À JOUR'}
+function renderSourceHealth(items){
+ const root=document.getElementById('sourceHealthRows');if(!root)return;
+ root.innerHTML=items.map(x=>'<div class="source-status"><span>'+esc(x.name)+'</span><b>'+esc(x.state)+' · '+esc(x.detail)+'</b></div>').join('');
+ const stamp=document.getElementById('sourceHealthUpdated');if(stamp)stamp.textContent='Contrôle navigateur · '+new Date().toLocaleTimeString('fr-CH',{timeZone:'Europe/Zurich'});
+}
 async function refreshStatistics(){
  const set=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value};
  const cell=n=>n==null?'—':fmt(n);
- try{
-  const [audit,walk,history,ledgerEvents]=await Promise.all([
-   fetchJSON('data/backtest_report.json?t='+Date.now(),8000),
-   fetchJSON('data/walk_forward_report.json?t='+Date.now(),8000),
-   fetchJSON('data/market_feed.json?t='+Date.now(),8000),
-   loadPredictionEvents()
-  ]);
-  set('slArchived',walk.games_archived??history.games?.length??'—');
-  set('slPredictions',audit.prediction_count??'—');
-  set('slSettled',audit.settled_matches??0);
-  set('slSnapshots',audit.snapshot_count??'—');
-  set('slMae',cell(audit.model_mae));
-  set('slRmse',cell(audit.model_rmse));
-  set('slBias',cell(audit.mean_bias));
-  set('slBrier',cell(audit.brier_score));
+ // Each resource is isolated: one missing report must not suppress the other panels.
+ const [auditR,walkR,historyR,ledgerR,snapshotR]=await Promise.all([
+  fetchJSON('data/backtest_report.json?t='+Date.now(),8000).then(data=>({ok:true,data})).catch(error=>({ok:false,error})),
+  fetchJSON('data/walk_forward_report.json?t='+Date.now(),8000).then(data=>({ok:true,data})).catch(error=>({ok:false,error})),
+  fetchJSON('data/market_feed.json?t='+Date.now(),8000).then(data=>({ok:true,data})).catch(error=>({ok:false,error})),
+  loadJsonlResource('data/predictions_ledger.jsonl'),
+  loadJsonlResource('data/market_snapshots.jsonl')
+ ]);
+ const audit=auditR.ok?auditR.data:null,walk=walkR.ok?walkR.data:null,history=historyR.ok?historyR.data:null;
+ if(audit){
+  set('slPredictions',audit.prediction_count??'—');set('slSettled',audit.settled_matches??0);set('slSnapshots',audit.snapshot_count??'—');
+  set('slMae',cell(audit.model_mae));set('slRmse',cell(audit.model_rmse));set('slBias',cell(audit.mean_bias));set('slBrier',cell(audit.brier_score));
   statisticsDiagnostics=audit.diagnostics||{};renderDiagnostics();
-  set('statsUpdated',audit.generated_at?'RAPPORT '+new Date(audit.generated_at).toLocaleString('fr-CH',{timeZone:'Europe/Zurich'}):'RAPPORT DISPONIBLE');
-  const comparisons=walk.common_cohort?.comparisons||walk.comparisons||{};
-  renderWalkChart(walk.common_cohort?.comparisons||walk.comparisons||{});
-  renderSlateChart(ledgerEvents);
-  const rows=Object.entries(comparisons).map(([name,x])=>({name,sample:x.sample_size,mae:x.mae,rmse:x.rmse,bias:x.mean_bias})).sort((x,y)=>(x.mae??Infinity)-(y.mae??Infinity));
-  const wb=document.getElementById('slWalkRows');
-  if(wb)wb.innerHTML=rows.length?rows.map(x=>'<tr><td>'+esc(x.name.replaceAll('_',' '))+'</td><td>'+cell(x.sample)+'</td><td>'+cell(x.mae)+'</td><td>'+cell(x.rmse)+'</td><td>'+cell(x.bias)+'</td></tr>').join(''):'<tr><td colspan="5">Aucune comparaison historique disponible.</td></tr>';
-  const rb=document.getElementById('slRecentRows'),recent=Array.isArray(audit.recent_ledger)?audit.recent_ledger:[];
-  renderErrorChart(recent);
-  renderMatchComparisonChart(recent);
   set('slMarketHitRate',audit.market_win_rate==null?'—':fmt(audit.market_win_rate)+'%');
   set('slFlatRoi',audit.flat_roi_pct==null?'—':(audit.flat_roi_pct>0?'+':'')+fmt(audit.flat_roi_pct)+'%');
   set('slKellyRoi',audit.quarter_kelly_roi_pct==null?'—':(audit.quarter_kelly_roi_pct>0?'+':'')+fmt(audit.quarter_kelly_roi_pct)+'%');
-  if(rb)rb.innerHTML=recent.length?recent.map(x=>'<tr><td>'+esc((x.away||'')+' @ '+(x.home||''))+'</td><td>'+cell(x.projected_total)+'</td><td>'+cell(x.actual_total)+'</td><td>'+cell(x.absolute_error)+'</td><td>'+cell(x.market_line)+'</td><td>'+esc(x.result||'Sans marché')+'</td></tr>').join(''):'<tr><td colspan="6">Les premiers résultats prospectifs apparaîtront après les captures pré-match et le règlement des matchs.</td></tr>';
-  set('slWalkNote','Échantillon walk-forward : '+(walk.common_cohort?.sample_size??walk.best_by_mae?.sample_size??0)+' matchs comparables. Les résultats historiques sont distincts du registre prospectif.');
-  set('slDataNote',(audit.prediction_count??0)+' prédictions · '+(audit.snapshot_count??0)+' observations de marché · '+(audit.settled_matches??0)+' règlements. Les projections sans marché sont conservées, mais ne produisent ni CLV ni résultat de pari.');
- }catch(err){console.warn('Statistics Lab unavailable',err);set('statsUpdated','DONNÉES INDISPONIBLES')}
+  const recent=Array.isArray(audit.recent_ledger)?audit.recent_ledger:[];
+  renderErrorChart(recent);renderMatchComparisonChart(recent);
+  const rb=document.getElementById('slRecentRows');
+  if(rb)rb.innerHTML=recent.length?recent.map(x=>'<tr><td>'+esc((x.away||'')+' @ '+(x.home||''))+'</td><td>'+cell(x.projected_total)+'</td><td>'+cell(x.actual_total)+'</td><td>'+cell(x.absolute_error)+'</td><td>'+cell(x.market_line)+'</td><td>'+esc(x.result||'Sans marché')+'</td></tr>').join(''):'<tr><td colspan="6">Aucun règlement prospectif disponible.</td></tr>';
+  set('statsUpdated',audit.generated_at?'RAPPORT '+new Date(audit.generated_at).toLocaleString('fr-CH',{timeZone:'Europe/Zurich'}):'RAPPORT SANS HORODATAGE');
+  set('slDataNote',(audit.prediction_count??0)+' prévisions · '+(audit.snapshot_count??0)+' snapshots · '+(audit.settled_matches??0)+' règlements. Les données absentes ne sont pas extrapolées.');
+ }else{set('statsUpdated','RAPPORT DE CALIBRATION INDISPONIBLE');}
+ if(walk){
+  const comparisons=walk.common_cohort?.comparisons||walk.comparisons||{};
+  renderWalkChart(comparisons);
+  const rows=Object.entries(comparisons).map(([name,x])=>({name,sample:x.sample_size,mae:x.mae,rmse:x.rmse,bias:x.mean_bias})).sort((x,y)=>(x.mae??Infinity)-(y.mae??Infinity));
+  const wb=document.getElementById('slWalkRows');
+  if(wb)wb.innerHTML=rows.length?rows.map(x=>'<tr><td>'+esc(x.name.replaceAll('_',' '))+'</td><td>'+cell(x.sample)+'</td><td>'+cell(x.mae)+'</td><td>'+cell(x.rmse)+'</td><td>'+cell(x.bias)+'</td></tr>').join(''):'<tr><td colspan="5">Aucune comparaison historique.</td></tr>';
+  set('slArchived',walk.games_archived??history?.games?.length??'—');
+  set('slWalkNote','Échantillon walk-forward : '+(walk.common_cohort?.sample_size??walk.best_by_mae?.sample_size??0)+' matchs comparables. Historique séparé du prospectif.');
+ }else{set('slWalkChartNote','Rapport walk-forward indisponible; les autres statistiques restent consultables.');}
+ if(ledgerR.ok){renderSlateChart(ledgerR.data)}else{const el=document.getElementById('slSlateChart');if(el)el.innerHTML='<div class="stats-chart-empty">Ledger prévisionnel indisponible : '+esc(ledgerR.error)+'</div>';}
+ const feedTime=history?.generated_at||null,feedAge=sourceAge(feedTime);
+ const auditAge=sourceAge(audit?.generated_at),walkAge=sourceAge(walk?.generated_at);
+ const ledgerLatest=ledgerR.data.reduce((v,x)=>{const t=Date.parse(x.captured_at||x.settled_at||'');return Number.isFinite(t)?Math.max(v,t):v},0);
+ const snapshotLatest=snapshotR.data.reduce((v,x)=>{const t=Date.parse(x.captured_at||'');return Number.isFinite(t)?Math.max(v,t):v},0);
+ renderSourceHealth([
+  {name:'Rapport calibration',state:sourceState(auditR.ok,auditAge,1440),detail:audit?.generated_at?Math.round(auditAge)+' min':'—'},
+  {name:'Rapport walk-forward',state:sourceState(walkR.ok,walkAge,2880),detail:walk?.generated_at?Math.round(walkAge)+' min':'—'},
+  {name:'Flux scoreboard + marchés',state:sourceState(historyR.ok,feedAge,180),detail:feedTime?Math.round(feedAge)+' min':'—'},
+  {name:'Ledger prévisions',state:sourceState(ledgerR.ok,ledgerLatest?sourceAge(new Date(ledgerLatest).toISOString()):null,2880),detail:ledgerR.ok?ledgerR.data.length+' lignes · '+ledgerR.invalid+' invalides':ledgerR.error},
+  {name:'Snapshots marché',state:sourceState(snapshotR.ok,snapshotLatest?sourceAge(new Date(snapshotLatest).toISOString()):null,180),detail:snapshotR.ok?snapshotR.data.length+' lignes · '+snapshotR.invalid+' invalides':snapshotR.error}
+ ]);
+ if(auditR.ok&&walkR.ok&&historyR.ok&&ledgerR.ok&&snapshotR.ok)set('statsLoadState','TOUTES LES SOURCES RÉPONDENT');
+ else set('statsLoadState','CHARGEMENT PARTIEL · VOIR DIAGNOSTIC DES SOURCES');
 }
-
 async function refresh(){
  if(refreshBusy)return;refreshBusy=true;let eOK=false,pOK=false;
  try{
@@ -145,7 +168,6 @@ async function refresh(){
   if(Array.isArray(snapshot.games)){
    feed=snapshot;
    games=snapshot.games.map(g=>({...g}));
-   eOK=snapshot.sources?.espn?.status==='connected';
    pOK=snapshot.sources?.polymarket?.status==='connected';
   }
  }catch(err){console.warn('Verified market snapshot unavailable',err)}
@@ -179,10 +201,11 @@ async function refresh(){
  settlePositions();render();
  const dot=$('#connectionDot'),label=$('#connectionLabel');
  dot.className=eOK?'live':(pOK?'':'down');
- label.textContent=eOK?(pOK?'ESPN + POLYMARKET SNAPSHOT':'ESPN LIVE · MARKET SNAPSHOT'):(pOK?'POLYMARKET SNAPSHOT · ESPN FALLBACK':'OFFLINE / SNAPSHOT');
+ const feedAgeMinutes=sourceAge(feed.generated_at);const marketFresh=pOK&&feedAgeMinutes!==null&&feedAgeMinutes<=180;
+ label.textContent=eOK?(marketFresh?'ESPN LIVE + MARCHÉ À JOUR':pOK?'ESPN LIVE · MARCHÉ PÉRIMÉ':'ESPN LIVE · MARCHÉ INDISPONIBLE'):(marketFresh?'SNAPSHOT MARCHÉ · ESPN INDISPONIBLE':'SOURCES PARTIELLES / HORS LIGNE');
  $('#lastUpdate').textContent='LAST SYNC '+new Date().toLocaleTimeString('fr-CH',{timeZone:'Europe/Zurich'});
  $('#espnStatus').textContent=eOK?'Connected / fallback':'Unavailable';
- $('#polyStatus').textContent=pOK?'Verified snapshot':'Unavailable';
+ $('#polyStatus').textContent=marketFresh?'Snapshot récent ('+Math.round(feedAgeMinutes)+' min)':pOK?'Snapshot périmé ('+(feedAgeMinutes===null?'horodatage absent':Math.round(feedAgeMinutes)+' min')+')':'Indisponible';
  $('#feedTimestamp').textContent=feed.generated_at?new Date(feed.generated_at).toLocaleString('fr-CH',{timeZone:'Europe/Zurich'}):'Client refresh '+new Date().toLocaleTimeString('fr-CH',{timeZone:'Europe/Zurich'});
  refreshBusy=false;
 }
