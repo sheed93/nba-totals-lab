@@ -264,7 +264,6 @@ def capture_ledger(games, now, record_observations=True):
     # A 15-minute UTC slot makes retries idempotent while preserving intraday line/price movement.
     slot=now.replace(minute=(now.minute//15)*15,second=0,microsecond=0).isoformat()
     if record_observations:
-    icrosecond=0).isoformat()
         for g in games:
             game_date=g.get("date")
             try: pregame=bool(game_date and datetime.fromisoformat(game_date.replace("Z","+00:00"))>now and str(g.get("state") or "").lower()=="pre" and not g.get("completed"))
@@ -303,7 +302,8 @@ def capture_ledger(games, now, record_observations=True):
                      "home_rest_days":model.get("home_rest_days"),"away_rest_days":model.get("away_rest_days"),
                      "home_back_to_back":g.get("homeBackToBack"),"away_back_to_back":g.get("awayBackToBack"),
                      "probability_status":model.get("probability_status"),"data_freshness_utc":model.get("data_freshness_utc")}
-                append_once(LEDGER,row,["match_id","cap
+                append_once(LEDGER,row,["match_id","capture_slot","event_type"])
+
     # Reconcile completed games on every run, not only the 05:00 UTC window.
     # append_once keeps this safe and idempotent when the same final is seen again.
     ledger=read_jsonl(LEDGER); predictions={}
