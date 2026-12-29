@@ -77,7 +77,7 @@ def adapt_polymarket_observation(market: dict[str, Any], *, game_id: str, captur
     if len(outcomes) == len(prices):
         for outcome, price in zip(outcomes, prices):
             key = str(outcome).strip().lower()
-            if key in odds:
+            if key in ("over", "under"):
                 probability = _number(price)
                 probabilities[key] = probability if probability is not None and 0 <= probability <= 1 else None
     if line is None and probabilities["over"] is None and probabilities["under"] is None:
