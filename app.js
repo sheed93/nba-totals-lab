@@ -101,7 +101,7 @@ async function loadPredictionEvents(){
  try{const r=await fetch('data/predictions_ledger.jsonl?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);const raw=await r.text();return raw.split(/\r?\n/).filter(Boolean).map(line=>{try{return JSON.parse(line)}catch{return null}}).filter(Boolean)}catch(err){console.warn('Prediction ledger chart unavailable',err);return []}
 }
 async function loadJsonlResource(path){
- try{const r=await fetch(path+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);const raw=await r.text();const rows=raw.split(/\\r?\\n/).filter(Boolean);const parsed=[];let invalid=0;for(const line of rows){try{parsed.push(JSON.parse(line))}catch{invalid++}}return{ok:true,data:parsed,invalid,rows:rows.length,error:null}}
+ try{const r=await fetch(path+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);const raw=await r.text();const rows=raw.split(/\r?\n/).filter(Boolean);const parsed=[];let invalid=0;for(const line of rows){try{parsed.push(JSON.parse(line))}catch{invalid++}}return{ok:true,data:parsed,invalid,rows:rows.length,error:null}}
  catch(error){return{ok:false,data:[],invalid:0,rows:0,error:String(error.message||error)}}
 }
 function sourceAge(timestamp){if(!timestamp)return null;const ms=Date.parse(timestamp);return Number.isFinite(ms)?Math.max(0,(Date.now()-ms)/60000):null}
