@@ -68,7 +68,10 @@ def _atomic_write(path: Path, payload: bytes) -> None:
             stream.flush()
             os.fsync(stream.fileno())
         _secure_mode(temp_path)
-        os.replace(temp_path, path)
+        # Hard-link publication is atomic and fails if the destination already exists.
+        # Unlike os.replace(), it cannot silently overwrite a prior backup or manifest.
+        os.link(temp_path, path)
+        temp_path.unlink()
         _secure_mode(path)
     finally:
         if temp_path.exists():
@@ -152,7 +155,9 @@ def decrypt_backup(backup_path: str | Path, output_path: str | Path, passphrase:
             os.fsync(stream.fileno())
         _sqlite_check(temp_path)
         _secure_mode(temp_path)
-        os.replace(temp_path, target)
+        # Publish without clobbering an existing restore target, even under a race.
+        os.link(temp_path, target)
+        temp_path.unlink()
         _secure_mode(target)
     finally:
         if temp_path.exists():

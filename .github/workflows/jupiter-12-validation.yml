@@ -24,8 +24,8 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Install encrypted vault dependency
-        run: python -m pip install cryptography
+      - name: Install JUPITER vault and Box adapter dependencies
+        run: python -m pip install --upgrade -r requirements-box.txt
       - name: Run JUPITER regression suite
         run: python -m unittest discover -s tests -v
       - name: Rebuild leakage-safe historical walk-forward report
