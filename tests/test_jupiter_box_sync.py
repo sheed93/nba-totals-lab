@@ -55,27 +55,28 @@ class JupiterBoxSyncTests(unittest.TestCase):
             validate_manifest(self.vault, self.manifest_path)
 
     def test_restored_database_matches_manifest_and_integrity(self):
-        with tempfile.TemporaryDirectory() as restore_dir:
-            result = verify_restored_database(
-                self.vault, self.manifest, self.password, Path(restore_dir)
-            )
+        result = verify_restored_database(self.vault, self.manifest, self.password)
         self.assertEqual(result["sqlite_integrity"], "ok")
         self.assertEqual(result["restored_sha256"], self.manifest["plaintext_sha256"])
 
     def test_restore_refuses_preexisting_destination(self):
-        with tempfile.TemporaryDirectory() as restore_dir:
-            target = Path(restore_dir) / "restored.sqlite3"
-            target.write_text("do not overwrite")
-            with self.assertRaises(FileExistsError):
-                verify_restored_database(self.vault, self.manifest, self.password, Path(restore_dir))
-            self.assertEqual(target.read_text(), "do not overwrite")
+        target = self.root / "existing-restore.sqlite3"
+        target.write_text("do not overwrite")
+        from engine.jupiter_vault import decrypt_backup
+        with self.assertRaises(FileExistsError):
+            decrypt_backup(self.vault, target, self.password)
+        self.assertEqual(target.read_text(), "do not overwrite")
 
     def test_plaintext_sha_mismatch_is_rejected(self):
         manifest = dict(self.manifest)
         manifest["plaintext_sha256"] = "0" * 64
-        with tempfile.TemporaryDirectory() as restore_dir:
-            with self.assertRaisesRegex(ValueError, "Restored database SHA-256"):
-                verify_restored_database(self.vault, manifest, self.password, Path(restore_dir))
+        with self.assertRaisesRegex(ValueError, "Restored database SHA-256"):
+            verify_restored_database(self.vault, manifest, self.password)
+
+    def test_vault_backup_refuses_to_overwrite_existing_archive(self):
+        with self.assertRaises(FileExistsError):
+            create_encrypted_backup(self.db, self.vault, self.password)
+        self.assertTrue(self.vault.is_file())
 
     def test_small_file_uses_standard_upload(self):
         client = Mock()
