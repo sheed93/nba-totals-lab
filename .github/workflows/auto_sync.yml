@@ -45,16 +45,40 @@ jobs:
           python -c "import json; d=json.load(open('data/game_history.json')); assert isinstance(d.get('games'), dict)"
           python -c "import json; [json.loads(x) for x in open('data/predictions_ledger.jsonl') if x.strip()]"
           python -c "import json; [json.loads(x) for x in open('data/market_snapshots.jsonl') if x.strip()]"
-      - name: Commit data ledger and snapshots
+      - name: Publish fresh data safely
         if: github.ref == 'refs/heads/main'
         run: |
+          set -e
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/
-          if git diff --cached --quiet; then
-            echo "No changes to publish."
-          else
+
+          # Never rebase stale generated data over a newer ledger. Refresh main,
+          # recompute from its latest append-only state, then retry a rejected push.
+          for attempt in 1 2 3; do
+            echo "Quant publish attempt ${attempt}/3"
+            git fetch origin main
+            git reset --hard origin/main
+
+            python engine/quant_pipeline.py
+            python -m json.tool data/market_feed.json > /dev/null
+            python -m json.tool data/backtest_report.json > /dev/null
+            python -m json.tool data/walk_forward_report.json > /dev/null
+            python -c "import json; [json.loads(x) for x in open('data/predictions_ledger.jsonl') if x.strip()]"
+            python -c "import json; [json.loads(x) for x in open('data/market_snapshots.jsonl') if x.strip()]"
+
+            git add data/
+            if git diff --cached --quiet; then
+              echo "No data changes to publish."
+              exit 0
+            fi
+
             git commit -m "chore: update quant ledger"
-            git pull --rebase origin main
-            git push origin HEAD:main
-          fi
+            if git push origin HEAD:main; then
+              echo "Quant ledger published successfully."
+              exit 0
+            fi
+            echo "Main advanced during publication; refreshing and recomputing."
+          done
+
+          echo "Could not publish quant updates after 3 attempts."
+          exit 1
