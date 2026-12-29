@@ -6,6 +6,8 @@ on:
     - cron: "0 5 * * *"  # Settlement capture
   workflow_dispatch:
   push:
+    branches:
+      - main
     paths:
       - "engine/**"
       - "tests/**"
@@ -28,6 +30,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Install test dependencies
+        run: python -m pip install --upgrade cryptography
       - name: Run quantitative unit tests
         run: python -m unittest discover -s tests -v
       - name: Validate browser JavaScript and Live Bridge
