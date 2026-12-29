@@ -1,3 +1,12 @@
+import sys
+import types
+from unittest.mock import MagicMock
+
+boxsdk_stub = types.ModuleType("boxsdk")
+boxsdk_stub.Client = MagicMock
+boxsdk_stub.BoxCCGAuth = MagicMock
+sys.modules.setdefault("boxsdk", boxsdk_stub)
+
 import json
 import os
 import sqlite3
