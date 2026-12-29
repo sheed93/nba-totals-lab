@@ -7,7 +7,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "engine"))
 from market_data_contracts import (
     validate_candidate_set, validate_contract, validate_decision,
-    validate_fixture, validate_snapshot,
+    fixture_identity_key, validate_fixture, validate_snapshot,
 )
 
 T = "2026-12-29T18:00:00Z"
@@ -76,10 +76,10 @@ class FixtureContractTests(unittest.TestCase):
     def test_verified_fixture_passes(self):
         self.assertEqual(validate_fixture(fixture()), [])
 
-    def test_home_away_reversal_is_not_silently_accepted_as_same_fixture(self):
-        row = fixture()
-        row["home_team"], row["away_team"] = row["away_team"], row["home_team"]
-        self.assertEqual(validate_fixture(row), [])
+    def test_home_away_reversal_has_distinct_ordered_identity(self):
+        original = fixture()
+        reversed_fixture = dict(original, home_team="CLE", away_team="BOS")
+        self.assertNotEqual(fixture_identity_key(original), fixture_identity_key(reversed_fixture))
 
     def test_verified_fixture_requires_provider_reference(self):
         row = fixture()
@@ -110,6 +110,11 @@ class CandidateSelectionTests(unittest.TestCase):
         row["selection_status"] = "ambiguous"
         row["selected_provider_market_id"] = None
         self.assertEqual(validate_candidate_set(row), [])
+
+    def test_selected_candidate_with_missing_volume_fails_closed(self):
+        row = candidate_set()
+        row["candidates"][1]["volume_24h"] = None
+        self.assertIn("SELECTION_VOLUME_INCOMPLETE", validate_candidate_set(row))
 
     def test_tied_candidate_cannot_be_selected(self):
         row = candidate_set()
