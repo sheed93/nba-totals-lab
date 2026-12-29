@@ -101,8 +101,9 @@ def build_intraday(now=None):
         game.update({
             "marketLine": None, "overProbability": None, "marketName": None,
             "marketUrl": None, "volume": None, "market_id": None, "marketMatched": False,
+            "marketMatchStatus": "unmatched_or_ambiguous",
         })
-        matched = qp.market_for(markets, game["homeCode"], game["awayCode"]) if markets else None
+        matched = qp.market_for(markets, game["homeCode"], game["awayCode"], game.get("date")) if markets else None
         if matched:
             game.update({
                 "marketLine": matched.get("line"),
@@ -112,6 +113,7 @@ def build_intraday(now=None):
                 "volume": matched.get("volume"),
                 "market_id": matched.get("market_id"),
                 "marketMatched": True,
+                "marketMatchStatus": "identity_date_unique_price_verified" if matched.get("over_probability") is not None else "identity_date_unique_price_missing",
             })
         model = qp.project(game, cache["teams"], events) if not game.get("completed") else {
             "available": False, "reason": "Match déjà terminé."
@@ -138,6 +140,29 @@ def build_intraday(now=None):
         game["awayBackToBack"] = model.get("away_rest_days") == 1 if model.get("away_rest_days") is not None else None
         games.append(game)
 
+    market_audit = [
+        {
+            "espn_event_id": game.get("id),
+            "game_date": game.get("date"),
+            "home": game.get("homeCode"),
+            "away": game.get("awayCode"),
+            "status": game.get("marketMatchStatus"),
+            "market_id": game.get("market_id"),
+            "market_name": game.get("marketName"),
+            "market_line": game.get("marketLine"),
+            "over_price_pct": game.get("overProbability"),
+            "volume_24h": game.get("volume"),
+        }
+        for game in games
+    ]
+    matched_count = sum(game.get("marketMatched") is True for game in games)
+    price_verified_count = sum(game.get("marketMatchStatus") == "identity_date_unique_price_verified" for game in games)
+    source_status["polymarket"].update({
+        "matched_fixtures": matched_count,
+        "price_verified_fixtures": price_verified_count,
+        "unmatched_or_ambiguous_fixtures": len(games) - matched_count,
+    })
+
     pregame_games = [game for game in games if game.get("state") == "pre" and not game.get("completed")]
     report = qp.capture_ledger(pregame_games, now)
     thresholds = report.get("edge_thresholds") or {}
@@ -161,6 +186,7 @@ def build_intraday(now=None):
         "timezone": "UTC",
         "sources": source_status,
         "games": games,
+        "market_audit": market_audit,
         "team_ratings": cache.get("teams", {}),
         "backtest": report,
         "model": {
@@ -172,7 +198,10 @@ def build_intraday(now=None):
     }
     DATA.mkdir(exist_ok=True)
     qp.OUT.write_text(json.dumps(snapshot, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(f"Intraday feed: {len(games)} games; market matches: {sum(g['marketMatched'] for g in games)}")
+    print(f"Intraday feed: {len(games)} games; identity/date-verified market matches: {matched_count}; price-verified: {price_verified_count}")
+    for item in market_audit:
+        if item["market_id"]:
+            print("MARKET_AUDIT", json.dumps(item, ensure_ascii=False, sort_keys=True))
     return snapshot
 
 
