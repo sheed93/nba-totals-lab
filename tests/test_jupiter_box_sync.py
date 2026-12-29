@@ -94,7 +94,7 @@ class JupiterBoxSyncTests(unittest.TestCase):
             stream.truncate(CHUNKED_UPLOAD_THRESHOLD + 1)
         upload_encrypted_file(client, path, "folder")
         client.folder.return_value.upload_large_file.assert_called_once_with(
-            path=str(path), file_name=path.name
+            file_path=str(path), file_name=path.name
         )
         client.folder.return_value.upload.assert_not_called()
 
