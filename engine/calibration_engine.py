@@ -48,7 +48,7 @@ def append_once(path, row, key_fields):
                 return False
             encoded = json.dumps(
                 row, ensure_ascii=False, separators=(",", ":")
-            ) + "\\n"
+            ) + "\n"
             with path.open("a", encoding="utf-8") as handle:
                 handle.write(encoded)
                 handle.flush()
