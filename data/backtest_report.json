@@ -1,27 +1,27 @@
 {
-  "generated_at": "2026-12-28T23:36:06.958491+00:00",
+  "generated_at": "2026-12-29T03:28:38.521053+00:00",
   "status": "calibration",
-  "sample_size": 0,
+  "sample_size": 1,
   "edge_thresholds": {
-    "s": null,
-    "a": null,
-    "b": null
+    "s": 2.22,
+    "a": 2.22,
+    "b": 2.22
   },
-  "settled_matches": 0,
-  "prediction_count": 32,
-  "prediction_match_count": 4,
-  "snapshot_count": 3850,
-  "snapshot_match_count": 549,
-  "market_observation_count": 56,
-  "model_mae": null,
-  "model_rmse": null,
-  "mean_bias": null,
+  "settled_matches": 1,
+  "prediction_count": 42,
+  "prediction_match_count": 13,
+  "snapshot_count": 4408,
+  "snapshot_match_count": 558,
+  "market_observation_count": 63,
+  "model_mae": 18.28,
+  "model_rmse": 18.28,
+  "mean_bias": -18.28,
   "clv_mean": null,
-  "brier_score": null,
-  "market_win_rate": null,
-  "flat_roi_pct": null,
-  "theoretical_roi": null,
-  "quarter_kelly_roi_pct": null,
+  "brier_score": 0.2274,
+  "market_win_rate": 100.0,
+  "flat_roi_pct": 94.17,
+  "theoretical_roi": 94.17,
+  "quarter_kelly_roi_pct": 94.17,
   "calibration_curve": [
     {
       "range": "50-55%",
@@ -51,54 +51,131 @@
   "sigma_empirical": null,
   "sigma_shrunk": 18.5,
   "b2b_sample_size": 0,
-  "rested_sample_size": 0,
+  "rested_sample_size": 1,
   "b2b_mean_residual": null,
-  "rested_mean_residual": null,
+  "rested_mean_residual": -18.28,
   "b2b_residual_difference": null,
   "readiness": {
     "ready": false,
-    "settled_matches": 0,
+    "settled_matches": 1,
     "clv_observations": 0,
-    "probability_observations": 0,
+    "probability_observations": 1,
     "required_matches": 20,
-    "progress_pct": 0.0,
-    "mae": null,
-    "mean_bias": null,
+    "progress_pct": 5.0,
+    "mae": 18.28,
+    "mean_bias": -18.28,
     "clv_mean": null,
-    "brier_score": null,
+    "brier_score": 0.2274,
     "gating": {
       "min_forecast_matches": false,
       "min_clv_observations": false,
       "positive_clv": false,
       "mae_below_15": false,
       "min_probability_observations": false,
-      "brier_below_0_25": false
+      "brier_below_0_25": true
     },
     "status": "calibration"
   },
   "diagnostics": {
-    "by_team": [],
-    "by_model_version": [],
-    "by_pace_band": [],
-    "by_rest_context": [],
-    "by_edge_band": [],
+    "by_team": [
+      {
+        "segment": "TOR",
+        "sample_size": 1,
+        "mae": 18.28,
+        "rmse": 18.28,
+        "mean_bias": -18.28,
+        "reliable_sample": false
+      }
+    ],
+    "by_model_version": [
+      {
+        "segment": "venus-baseline",
+        "sample_size": 1,
+        "mae": 18.28,
+        "rmse": 18.28,
+        "mean_bias": -18.28,
+        "reliable_sample": false
+      }
+    ],
+    "by_pace_band": [
+      {
+        "segment": "100-104",
+        "sample_size": 1,
+        "mae": 18.28,
+        "rmse": 18.28,
+        "mean_bias": -18.28,
+        "reliable_sample": false
+      }
+    ],
+    "by_rest_context": [
+      {
+        "segment": "Repos mixte",
+        "sample_size": 1,
+        "mae": 18.28,
+        "rmse": 18.28,
+        "mean_bias": -18.28,
+        "reliable_sample": false
+      }
+    ],
+    "by_edge_band": [
+      {
+        "segment": "<=3",
+        "sample_size": 1,
+        "mae": 18.28,
+        "rmse": 18.28,
+        "mean_bias": -18.28,
+        "reliable_sample": false
+      }
+    ],
     "minimum_sample_for_interpretation": 5,
     "warning": "Segments descriptifs; petits échantillons instables et aucune causalité démontrée. Aucune correction automatique n'est appliquée."
   },
   "observatory": {
-    "prediction_events": 32,
-    "prediction_matches": 4,
-    "settled_matches": 0,
-    "snapshot_events": 3850,
-    "snapshot_matches": 549,
-    "market_observations": 56,
-    "predictions_without_market": 0,
-    "predictions_without_probability": 0,
-    "last_prediction_at": "2026-12-28T23:35:54.418299+00:00",
-    "last_snapshot_at": "2026-12-28T23:35:54.418299+00:00",
-    "last_settlement_at": null,
+    "prediction_events": 42,
+    "prediction_matches": 13,
+    "settled_matches": 1,
+    "snapshot_events": 4408,
+    "snapshot_matches": 558,
+    "market_observations": 63,
+    "predictions_without_market": 9,
+    "predictions_without_probability": 9,
+    "last_prediction_at": "2026-12-29T03:28:07.773344+00:00",
+    "last_snapshot_at": "2026-12-29T03:28:07.773344+00:00",
+    "last_settlement_at": "2026-12-29T03:28:07.773344+00:00",
     "data_policy": "append_only; prediction-time values immutable; missing values remain null"
   },
-  "recent_ledger": [],
+  "recent_ledger": [
+    {
+      "event_type": "settlement",
+      "schema_version": 2,
+      "match_id": "401910207",
+      "window": "settlement",
+      "capture_date": "2026-12-29",
+      "settled_at": "2026-12-29T03:28:07.773344+00:00",
+      "game_date": "2026-12-29T00:30Z",
+      "projected_total": 221.28,
+      "market_line": 223.5,
+      "edge_points": -2.22,
+      "home": "TOR",
+      "away": "NOP",
+      "closing_line": null,
+      "actual_total": 203,
+      "absolute_error": 18.28,
+      "signed_error": -18.28,
+      "result": "WIN",
+      "probability_over": 0.47684679,
+      "outcome_over": 0,
+      "entry_price_over": 0.485,
+      "clv_points": null,
+      "model_version": "venus-baseline",
+      "predictive_std": 18.5,
+      "expected_pace": 100.13,
+      "expected_margin": -0.91,
+      "home_rest_days": 2,
+      "away_rest_days": 3,
+      "home_back_to_back": false,
+      "away_back_to_back": false
+    }
+  ],
   "note": "Mesures prospectives issues des enregistrements append-only. Les seuils de validation exigent désormais au moins 20 règlements, 20 observations CLV et 20 observations probabilistes distinctes. ROI hypothétique, non assimilable à un rendement réel."
 }
