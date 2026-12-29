@@ -43,7 +43,8 @@ class CLVMeasurementTests(unittest.TestCase):
     def test_clv_07_entry_window_inclusive_bounds(self):
         start,end=entry_window(TIP)
         self.assertEqual((start.isoformat(),end.isoformat()),("2026-12-29T20:00:00+00:00","2026-12-30T19:00:00+00:00"))
-        self.assertIsNotNone(select_entry_snapshot([snap("2026-12-29T20:00:00Z"),snap("2026-12-30T19:00:00Z")],game_id="g1",market_id=MID,source="polymarket",tipoff_at=TIP))
+        self.assertIsNotNone(select_entry_snapshot([snap("2026-12-29T20:00:00Z")],game_id="g1",market_id=MID,source="polymarket",tipoff_at=TIP))
+        self.assertIsNotNone(select_entry_snapshot([snap("2026-12-30T19:00:00Z")],game_id="g1",market_id=MID,source="polymarket",tipoff_at=TIP))
         self.assertIsNone(select_entry_snapshot([snap("2026-12-30T19:01:00Z")],game_id="g1",market_id=MID,source="polymarket",tipoff_at=TIP))
     def test_clv_08_no_entry_without_valid_observation(self):
         self.assertIsNone(create_entry_record(None,record_id="e",game_id="g1",market_id=MID,source="polymarket",tipoff_at=TIP,created_at=TIP))
@@ -106,7 +107,7 @@ class CLVMeasurementTests(unittest.TestCase):
     def test_clv_27_odds_without_line_do_not_create_clv(self):
         m=calculate_metrics(entry_line=None,closing_line=222,side="over")
         self.assertIsNone(m["clv_favorable"])
-        row=snap("2026-12-29T10:00:00Z",market_line=None,over_odds=1.91)
+        row=snap("2026-12-29T21:00:00Z",market_line=None,over_odds=1.91)
         selected=select_entry_snapshot([row],game_id="g1",market_id=MID,source="polymarket",tipoff_at=TIP)
         self.assertIsNotNone(selected)
     def test_clv_28_tipoff_correction_before_entry_uses_latest_official_value(self):
