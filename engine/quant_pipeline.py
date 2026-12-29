@@ -3,8 +3,9 @@
 Only observed ESPN box-score fields are used. Missing metrics stay null.
 """
 from __future__ import annotations
-import json, re, time, urllib.request, concurrent.futures
+import json, re, time, math, urllib.request, concurrent.futures
 from datetime import datetime, timezone, timedelta
+from zoneinfo import ZoneInfo
 from pathlib import Path
 from calibration_engine import append_once, build_report, read_jsonl
 from model_factory import probabilities as mixture_probabilities, overtime_probability
@@ -66,36 +67,94 @@ def canonical_code(code):
     """Normalize ESPN abbreviations to the 30-franchise NBA reference codes."""
     return ESPN_TO_NBA.get(str(code or "").upper(),str(code or "").upper())
 
-def market_for(markets,home,away):
-    home_aliases=ALIASES.get(canonical_code(home),[])
-    away_aliases=ALIASES.get(canonical_code(away),[])
-    found=[]
-    for m in markets:
-        q=str(m.get("question") or "")
-        slug=str(m.get("slug") or "")
-        txt=(q+" "+slug+" "+str(m.get("description") or "")).lower()
-        if not any(a in txt for a in home_aliases) or not any(a in txt for a in away_aliases):
+def _market_team_match(text, code):
+    aliases = ALIASES.get(canonical_code(code), [])
+    padded = " " + re.sub(r"[^a-z0-9]+", " ", str(text or "").lower()) + " "
+    return any((" " + re.sub(r"[^a-z0-9]+", " ", alias).strip() + " ") in padded for alias in aliases)
+
+
+def _expected_market_date(game_date):
+    if not game_date:
+        return None
+    try:
+        parsed = datetime.fromisoformat(str(game_date).replace("Z", "+00:00"))
+        if parsed.tzinfo is None:
+            return None
+        return parsed.astimezone(ZoneInfo("America/New_York")).date().isoformat()
+    except (TypeError, ValueError):
+        return None
+
+
+def market_for(markets, home, away, game_date=None):
+    """Return only a uniquely identified full-game total for the exact NBA fixture/date.
+
+    When game_date is supplied (production intraday path), the Polymarket slug must
+    contain the same US/Eastern calendar date. Ambiguous multiple market IDs fail closed.
+    """
+    expected_date = _expected_market_date(game_date) if game_date else None
+    if game_date and not expected_date:
+        return None
+    found = []
+    for market in markets:
+        question = str(market.get("question") or "")
+        slug = str(market.get("slug") or "")
+        description = str(market.get("description") or "")
+        text = " ".join((question, slug, description)).lower()
+        if not _market_team_match(text, home) or not _market_team_match(text, away):
             continue
-        sports=m.get("sports") or {}
-        market_type=str(sports.get("sportsMarketType") or sports.get("sports_market_type") or m.get("sportsMarketType") or "").lower()
-        is_total=any(x in market_type for x in ("total","over_under","over-under"))
-        is_total=is_total or bool(re.search(r"\b(total|over|under|points|o/u)\b",txt))
-        if not is_total: continue
-        mt=re.search(r"(?<!\d)(1\d{2}(?:\.5)?|2\d{2}(?:\.5)?|3\d{2}(?:\.5)?)(?!\d)",q)
-        if not mt: mt=re.search(r"(?<!\d)(1\d{2}(?:\.5)?|2\d{2}(?:\.5)?|3\d{2}(?:\.5)?)(?!\d)",slug)
-        if not mt: continue
-        if re.search(r"\b(1st|2nd|3rd|4th|quarter|half|player|points by)\b",txt): continue
-        found.append((float(m.get("volume24hr") or m.get("volume") or 0),m,float(mt.group(1))))
-    if not found:return None
-    _,m,line=max(found,key=lambda x:x[0])
-    outcomes,prices=parse_array(m.get("outcomes")),parse_array(m.get("outcomePrices"))
-    over=None
-    if len(outcomes)==len(prices):
-        ix=next((i for i,x in enumerate(outcomes) if str(x).strip().lower()=="over"),None)
-        if ix is not None:
-            try:over=float(prices[ix])*100
-            except (ValueError,TypeError):pass
-    return {"line":line,"question":m.get("question"),"url":"https://polymarket.com/event/"+m["slug"] if m.get("slug") else None,"over_probability":round(over,2) if over is not None else None,"volume":float(m.get("volume24hr") or m.get("volume") or 0),"market_id":m.get("id")}
+        if market.get("closed") is True or market.get("active") is False:
+            continue
+        sports = market.get("sports") or {}
+        market_type = str(sports.get("sportsMarketType") or sports.get("sports_market_type")
+                          or market.get("sportsMarketType") or "").lower()
+        is_total = any(term in market_type for term in ("total", "over_under", "over-under"))
+        is_total = is_total or bool(re.search(r"\b(total|over|under|points|o/u)\b", text))
+        if not is_total or re.search(r"\b(1st|2nd|3rd|4th|quarter|half|player|points by|team total)\b", text):
+            continue
+        if expected_date:
+            slug_date = re.search(r"(20\d{2}-\d{2}-\d{2})", slug)
+            if not slug_date or slug_date.group(1) != expected_date:
+                continue
+        line_match = re.search(r"(?<!\d)(1\d{2}(?:\.5)?|2\d{2}(?:\.5)?|3\d{2}(?:\.5)?)(?!\d)", question)
+        if not line_match:
+            line_match = re.search(r"(?<!\d)(1\d{2}(?:\.5)?|2\d{2}(?:\.5)?|3\d{2}(?:\.5)?)(?!\d)", slug)
+        if not line_match:
+            continue
+        market_id = str(market.get("id") or "").strip()
+        if not market_id:
+            continue
+        try:
+            line = float(line_match.group(1))
+            volume = float(market.get("volume24hr") or market.get("volume") or 0)
+        except (TypeError, ValueError):
+            continue
+        if not (100 <= line <= 350) or not math.isfinite(volume) or volume < 0:
+            continue
+        outcomes, prices = parse_array(market.get("outcomes")), parse_array(market.get("outcomePrices"))
+        over_price = None
+        if len(outcomes) == len(prices):
+            index = next((i for i, value in enumerate(outcomes)
+                          if str(value).strip().lower() == "over"), None)
+            if index is not None:
+                try:
+                    candidate_price = float(prices[index])
+                    if math.isfinite(candidate_price) and 0 < candidate_price < 1:
+                        over_price = round(candidate_price * 100, 2)
+                except (TypeError, ValueError):
+                    pass
+        found.append({
+            "line": line, "question": question or None,
+            "url": "https://polymarket.com/event/" + slug if slug else None,
+            "over_probability": over_price, "volume": volume, "market_id": market_id,
+            "market_date": expected_date,
+        })
+    # Never select a line by volume when the fixture has multiple possible market IDs.
+    unique = {item["market_id"]: item for item in found}
+    if len(unique) != 1:
+        return None
+    return next(iter(unique.values()))
+
+
 def extract_events(board):
     out=[]
     for ev in board.get("events",[]):
