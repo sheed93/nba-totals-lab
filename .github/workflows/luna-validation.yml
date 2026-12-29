@@ -40,6 +40,13 @@ jobs:
       - name: Build local-only JUPITER shadow envelope
         run: python LUNA/LUNA-0.8/build_shadow_handoff.py --output /tmp/luna-jupiter-shadow-envelope.json
 
+      - name: Archive generated shadow envelope for inspection
+        uses: actions/upload-artifact@v4
+        with:
+          name: luna-0.8-shadow-envelope
+          path: /tmp/luna-jupiter-shadow-envelope.json
+          retention-days: 7
+
       - name: Run LUNA 0.7 positive and negative contract tests
         run: python -m unittest discover -s LUNA/LUNA-0.7/tests -v
 
