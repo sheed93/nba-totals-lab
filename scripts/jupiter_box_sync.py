@@ -121,7 +121,7 @@ def _write_audit(path: Path, record: dict[str, Any]) -> None:
     try:
         os.fchmod(descriptor, 0o600)
         fcntl.flock(descriptor, fcntl.LOCK_EX)
-        payload = (json.dumps(record, sort_keys=True) + "\\n").encode("utf-8")
+        payload = (json.dumps(record, sort_keys=True) + "\n").encode("utf-8")
         view = memoryview(payload)
         while view:
             written = os.write(descriptor, view)
