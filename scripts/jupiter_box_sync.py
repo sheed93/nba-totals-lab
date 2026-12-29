@@ -40,13 +40,17 @@ def load_box_client() -> Client:
     user_id = os.environ.get("BOX_USER_ID", "").strip()
     if bool(enterprise_id) == bool(user_id):
         raise RuntimeError("Set exactly one of BOX_ENTERPRISE_ID or BOX_USER_ID.")
-    auth = CCGAuth(
-        client_id=os.environ["BOX_CLIENT_ID"],
-        client_secret=os.environ["BOX_CLIENT_SECRET"],
-        enterprise_id=enterprise_id or None,
-        user_id=user_id or None,
-    )
-    return Client(auth=auth)
+    auth_args: dict[str, str] = {
+        "client_id": os.environ["BOX_CLIENT_ID"],
+        "client_secret": os.environ["BOX_CLIENT_SECRET"],
+    }
+    if enterprise_id:
+        auth_args["enterprise_id"] = enterprise_id
+    else:
+        # Legacy boxsdk CCGAuth names this subject argument "user".
+        auth_args["user"] = user_id
+    auth = CCGAuth(**auth_args)
+    return Client(auth)
 
 
 def upload_encrypted_file(client: Client, path: Path, folder_id: str) -> Any:
@@ -56,7 +60,7 @@ def upload_encrypted_file(client: Client, path: Path, folder_id: str) -> Any:
         uploader = folder.get_chunked_uploader(file_path=str(path), file_name=path.name)
         return uploader.start()
     LOGGER.info("Using standard Box upload.")
-    return folder.upload(path=str(path), file_name=path.name)
+    return folder.upload(file_path=str(path), file_name=path.name)
 
 
 def _manifest_path(vault_path: Path) -> Path:
