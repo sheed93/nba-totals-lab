@@ -1,0 +1,70 @@
+name: NEPTUNE — Lightweight Intraday Markets
+
+on:
+  schedule:
+    - cron: "0 */2 * * *"
+  workflow_dispatch:
+  push:
+    paths:
+      - "engine/intraday_pipeline.py"
+      - "engine/quant_pipeline.py"
+      - "engine/calibration_engine.py"
+      - "engine/model_factory.py"
+      - "tests/**"
+      - ".github/workflows/intraday_markets.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: neptune-quant-ledger
+  cancel-in-progress: false
+
+jobs:
+  refresh-intraday:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run quantitative unit tests
+        run: python -m unittest discover -s tests -v
+      - name: Build lightweight intraday market snapshot
+        run: python engine/intraday_pipeline.py
+      - name: Validate intraday outputs
+        run: |
+          python -m json.tool data/market_feed.json > /dev/null
+          python -m json.tool data/backtest_report.json > /dev/null
+          python -c "import json; [json.loads(x) for x in open('data/predictions_ledger.jsonl') if x.strip()]"
+          python -c "import json; [json.loads(x) for x in open('data/market_snapshots.jsonl') if x.strip()]"
+      - name: Publish intraday data safely
+        if: github.ref == 'refs/heads/main'
+        run: |
+          set -e
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git reset --hard origin/main
+            python engine/intraday_pipeline.py
+            python -m json.tool data/market_feed.json > /dev/null
+            python -c "import json; [json.loads(x) for x in open('data/predictions_ledger.jsonl') if x.strip()]"
+            python -c "import json; [json.loads(x) for x in open('data/market_snapshots.jsonl') if x.strip()]"
+
+            git add data/market_feed.json data/backtest_report.json data/predictions_ledger.jsonl data/market_snapshots.jsonl
+            if git diff --cached --quiet; then
+              echo "No intraday data changes to publish."
+              exit 0
+            fi
+            git commit -m "chore: refresh NEPTUNE intraday markets"
+            if git push origin HEAD:main; then
+              echo "Intraday data published."
+              exit 0
+            fi
+            echo "Main advanced; recomputing from latest main."
+          done
+          echo "Could not publish intraday data after 3 attempts."
+          exit 1
