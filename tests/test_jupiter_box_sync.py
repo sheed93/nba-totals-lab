@@ -10,6 +10,8 @@ from scripts.jupiter_box_sync import (
     CHUNKED_UPLOAD_THRESHOLD,
     DEFAULT_BOX_FOLDER_ID,
     _manifest_path,
+    _write_audit,
+    execute_backup_cycle,
     load_box_client,
     sha256_file,
     upload_encrypted_file,
@@ -77,7 +79,7 @@ class JupiterBoxSyncTests(unittest.TestCase):
         client.folder.return_value.upload.assert_called_once_with(
             file_path=str(path), file_name=path.name
         )
-        client.folder.return_value.upload_large_file.assert_not_called()
+        client.folder.return_value.get_chunked_uploader.assert_not_called()
 
     def test_large_file_uses_chunked_upload(self):
         client = Mock()
@@ -90,6 +92,33 @@ class JupiterBoxSyncTests(unittest.TestCase):
         )
         client.folder.return_value.get_chunked_uploader.return_value.start.assert_called_once_with()
         client.folder.return_value.upload.assert_not_called()
+
+    def test_audit_appends_valid_jsonl_and_uses_restricted_permissions(self):
+        audit = self.root / "logs" / "audit.jsonl"
+        _write_audit(audit, {"status": "SUCCESS", "sequence": 1})
+        _write_audit(audit, {"status": "FAILED", "sequence": 2})
+        rows = [json.loads(line) for line in audit.read_text().splitlines()]
+        self.assertEqual([row["sequence"] for row in rows], [1, 2])
+        self.assertEqual(audit.stat().st_mode & 0o777, 0o600)
+
+    def test_audit_refuses_symlink_target(self):
+        target = self.root / "real-audit.jsonl"
+        target.write_text("keep")
+        link = self.root / "audit-link.jsonl"
+        link.symlink_to(target)
+        with self.assertRaisesRegex(ValueError, "symbolic link"):
+            _write_audit(link, {"status": "FAILED"})
+        self.assertEqual(target.read_text(), "keep")
+
+    def test_audit_failure_does_not_mask_backup_cycle_failure(self):
+        missing_database = self.root / "does-not-exist.sqlite3"
+        target = self.root / "real-audit.jsonl"
+        target.write_text("keep")
+        link = self.root / "audit-link.jsonl"
+        link.symlink_to(target)
+        with self.assertRaises(FileNotFoundError):
+            execute_backup_cycle(missing_database, self.root / "vaults", link)
+        self.assertEqual(target.read_text(), "keep")
 
     def test_ccg_user_subject_uses_legacy_sdk_user_argument(self):
         env = {
