@@ -131,6 +131,19 @@ class CLVMeasurementTests(unittest.TestCase):
         self.assertEqual(counts["line_movement_raw_count"],2)
         self.assertEqual(counts["clv_favorable_count"],1)
 
+
+    def test_clv_34_blank_and_non_finite_values_do_not_inflate_coverage(self):
+        rows=[
+            {"entry_line":"","closing_line":220,"side":"over","projected_total":225,"actual_total":230},
+            {"entry_line":221,"closing_line":float("nan"),"side":"under","projected_total":225,"actual_total":230},
+            {"entry_line":220,"closing_line":222,"side":None,"projected_total":225,"actual_total":230},
+        ]
+        counts=summarize_metric_coverage(rows)
+        self.assertEqual(counts["line_movement_raw_count"],1)
+        self.assertEqual(counts["clv_favorable_count"],0)
+        self.assertEqual(counts["edge_initial_count"],2)
+        self.assertEqual(counts["accuracy_count"],3)
+
     def test_clv_33_accuracy_without_market_is_still_counted(self):
         rows=[{"entry_line":None,"closing_line":None,"side":None,"projected_total":225,"actual_total":230}]
         counts=summarize_metric_coverage(rows)
