@@ -45,7 +45,7 @@ def append_once(path, row, key_fields):
             key=tuple(row.get(k) for k in key_fields)
             if any(tuple(x.get(k) for k in key_fields)==key for x in existing):
                 return False
-            encoded=json.dumps(row,ensure_ascii=False,separators=(",",":"))+"\\n"
+            encoded=json.dumps(row,ensure_ascii=False,separators=(",",":"))+"\n"
             with path.open("a",encoding="utf-8") as handle:
                 handle.write(encoded)
                 handle.flush()
