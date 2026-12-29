@@ -83,6 +83,8 @@ class TeamReferenceTests(unittest.TestCase):
         result = market_for([market], "SAS", "DAL", "2026-12-29T01:00:00Z")
         self.assertIsNotNone(result)
         self.assertIsNone(result["over_probability"])
+        self.assertIsNone(result["price_source_timestamp_utc"])
+        self.assertIsNone(result["market_updated_at"])
 
 class CLVSignTests(unittest.TestCase):
     def test_over_gets_positive_clv_when_closing_line_rises(self):
