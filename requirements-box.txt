@@ -1,0 +1,3 @@
+# Requirements for JUPITER 1.3 Box backup integration
+boxsdk>=10,<11
+cryptography>=41
