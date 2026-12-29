@@ -5,6 +5,7 @@ No live database is overwritten. No plaintext database or secret is uploaded.
 from __future__ import annotations
 
 import argparse
+import fcntl
 import hashlib
 import json
 import logging
@@ -52,7 +53,8 @@ def upload_encrypted_file(client: Client, path: Path, folder_id: str) -> Any:
     folder = client.folder(folder_id)
     if path.stat().st_size > CHUNKED_UPLOAD_THRESHOLD:
         LOGGER.info("Using chunked Box upload for archive larger than 50 MiB.")
-        return folder.upload_large_file(file_path=str(path), file_name=path.name)
+        uploader = folder.get_chunked_uploader(file_path=str(path), file_name=path.name)
+        return uploader.start()
     LOGGER.info("Using standard Box upload.")
     return folder.upload(path=str(path), file_name=path.name)
 
@@ -108,14 +110,26 @@ def verify_restored_database(vault_path: Path, manifest: dict[str, Any],
 
 def _write_audit(path: Path, record: dict[str, Any]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    descriptor = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600)
+    if path.is_symlink():
+        raise ValueError("Refusing to write audit data through a symbolic link.")
+    flags = os.O_WRONLY | os.O_CREAT | os.O_APPEND | getattr(os, "O_NOFOLLOW", 0)
+    descriptor = os.open(path, flags, 0o600)
     try:
-        payload = (json.dumps(record, sort_keys=True) + "\n").encode("utf-8")
-        os.write(descriptor, payload)
+        os.fchmod(descriptor, 0o600)
+        fcntl.flock(descriptor, fcntl.LOCK_EX)
+        payload = (json.dumps(record, sort_keys=True) + "\\n").encode("utf-8")
+        view = memoryview(payload)
+        while view:
+            written = os.write(descriptor, view)
+            if written <= 0:
+                raise OSError("Audit log write made no progress.")
+            view = view[written:]
         os.fsync(descriptor)
     finally:
-        os.close(descriptor)
-
+        try:
+            fcntl.flock(descriptor, fcntl.LOCK_UN)
+        finally:
+            os.close(descriptor)
 
 def execute_backup_cycle(database: Path, vault_dir: Path, audit_path: Path,
                          folder_id: str = DEFAULT_BOX_FOLDER_ID) -> dict[str, Any]:
@@ -126,6 +140,7 @@ def execute_backup_cycle(database: Path, vault_dir: Path, audit_path: Path,
         "stage": "initialization",
     }
     local_vault: Path | None = None
+    primary_error: Exception | None = None
     try:
         if not database.is_file():
             raise FileNotFoundError("Canonical JUPITER SQLite archive not found.")
@@ -143,10 +158,13 @@ def execute_backup_cycle(database: Path, vault_dir: Path, audit_path: Path,
         create_encrypted_backup(database, local_vault, passphrase)
         manifest = validate_manifest(local_vault, manifest_path)
         local_sha = sha256_file(local_vault)
+        manifest_sha = sha256_file(manifest_path)
         record.update({
             "archive_name": local_vault.name,
             "archive_bytes": local_vault.stat().st_size,
             "encrypted_sha256": local_sha,
+            "manifest_name": manifest_path.name,
+            "manifest_sha256": manifest_sha,
             "plaintext_sha256": manifest["plaintext_sha256"],
         })
 
@@ -156,6 +174,9 @@ def execute_backup_cycle(database: Path, vault_dir: Path, audit_path: Path,
         uploaded = upload_encrypted_file(client, local_vault, folder_id)
         box_file_id = uploaded.id
         record["box_file_id"] = str(box_file_id)
+        uploaded_manifest = upload_encrypted_file(client, manifest_path, folder_id)
+        manifest_file_id = uploaded_manifest.id
+        record["box_manifest_file_id"] = str(manifest_file_id)
 
         record["stage"] = "box_download"
         with tempfile.TemporaryDirectory(prefix="jupiter-box-download-") as download_dir:
@@ -165,22 +186,35 @@ def execute_backup_cycle(database: Path, vault_dir: Path, audit_path: Path,
             if downloaded_sha != local_sha:
                 raise ValueError("Downloaded Box archive SHA-256 differs from uploaded archive.")
             record["downloaded_sha256"] = downloaded_sha
+            downloaded_manifest_path = Path(download_dir) / manifest_path.name
+            client.file(manifest_file_id).download_to(str(downloaded_manifest_path))
+            downloaded_manifest_sha = sha256_file(downloaded_manifest_path)
+            if downloaded_manifest_sha != manifest_sha:
+                raise ValueError("Downloaded Box manifest SHA-256 differs from local manifest.")
+            remote_manifest = validate_manifest(downloaded, downloaded_manifest_path)
+            record["downloaded_manifest_sha256"] = downloaded_manifest_sha
 
             record["stage"] = "isolated_restore"
-            record.update(verify_restored_database(downloaded, manifest, passphrase))
+            record.update(verify_restored_database(downloaded, remote_manifest, passphrase))
 
         record["stage"] = "complete"
         record["status"] = "SUCCESS"
         record["completed_at_utc"] = datetime.now(timezone.utc).isoformat()
         return record
     except Exception as exc:
+        primary_error = exc
         record["error_type"] = type(exc).__name__
         record["error_code"] = "box_or_backup_cycle_failed"
         # Do not persist exception strings: SDK exceptions may contain request metadata.
         record["completed_at_utc"] = datetime.now(timezone.utc).isoformat()
         raise
     finally:
-        _write_audit(audit_path, record)
+        try:
+            _write_audit(audit_path, record)
+        except Exception:
+            LOGGER.error("JUPITER audit log write failed; operation outcome must be treated as unrecorded.")
+            if primary_error is None:
+                raise
         if local_vault is not None and local_vault.exists():
             LOGGER.info("Encrypted local recovery copy retained: %s", local_vault.name)
 
