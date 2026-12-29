@@ -1,4 +1,8 @@
-"""Cross-process regression tests for append-only JSONL uniqueness."""
+"""Cross-process regression tests for append-only JSONL uniqueness.
+
+The test deliberately uses the POSIX ``fork`` start method, matching the
+POSIX-only ``fcntl.flock`` implementation and Linux GitHub Actions runner.
+"""
 import multiprocessing
 import tempfile
 import time
