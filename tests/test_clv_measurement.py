@@ -110,6 +110,8 @@ class CLVMeasurementTests(unittest.TestCase):
         row=snap("2026-12-29T21:00:00Z",market_line=None,over_odds=1.91)
         selected=select_entry_snapshot([row],game_id="g1",market_id=MID,source="polymarket",tipoff_at=TIP)
         self.assertIsNotNone(selected)
+        probability_only={**BASE,"captured_at":"2026-12-29T21:00:00Z","market_line":None,"over_probability":0.54}
+        self.assertIsNotNone(select_entry_snapshot([probability_only],game_id="g1",market_id=MID,source="polymarket",tipoff_at=TIP))
     def test_clv_28_tipoff_correction_before_entry_uses_latest_official_value(self):
         e=tipoff_correction_event(game_id="g1",old_tipoff_at=TIP,new_tipoff_at="2026-12-30T21:00:00Z",corrected_at="2026-12-30T18:00:00Z",entry_exists=False)
         self.assertEqual(e["policy"],"use_latest_official_value_for_future_entry")
