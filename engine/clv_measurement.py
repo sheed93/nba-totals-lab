@@ -52,9 +52,14 @@ def market_id_from_identity(identity: dict[str, Any]) -> str:
 def _valid_market_observation(snapshot: dict[str, Any]) -> bool:
     line = snapshot.get("market_line")
     odds = (snapshot.get("over_odds"), snapshot.get("under_odds"))
-    return (isinstance(line, (int, float)) and math.isfinite(float(line))) or any(
-        isinstance(x, (int, float)) and math.isfinite(float(x)) and float(x) > 0 for x in odds
-    )
+    probabilities = (snapshot.get("over_probability"), snapshot.get("under_probability"))
+    valid_line = isinstance(line, (int, float)) and not isinstance(line, bool) and math.isfinite(float(line))
+    valid_odds = any(isinstance(x, (int, float)) and not isinstance(x, bool)
+                     and math.isfinite(float(x)) and float(x) > 0 for x in odds)
+    valid_probabilities = any(isinstance(x, (int, float)) and not isinstance(x, bool)
+                              and math.isfinite(float(x)) and 0 <= float(x) <= 1
+                              for x in probabilities)
+    return valid_line or valid_odds or valid_probabilities
 
 
 def _same_market(row: dict[str, Any], *, game_id: str, market_id: str, source: str) -> bool:
@@ -132,6 +137,8 @@ def create_entry_record(snapshot: dict[str, Any] | None, *, record_id: str, game
         "entry_line": snapshot.get("market_line"),
         "entry_over_odds": snapshot.get("over_odds"),
         "entry_under_odds": snapshot.get("under_odds"),
+        "entry_over_probability": snapshot.get("over_probability"),
+        "entry_under_probability": snapshot.get("under_probability"),
         "entry_captured_at": iso_utc(captured), "entry_created_at": iso_utc(created),
         "entry_source": entry_source, "entry_is_partial": bool(is_partial),
         "side": side, "tipoff_at": iso_utc(tipoff_at),
