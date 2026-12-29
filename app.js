@@ -200,7 +200,7 @@ async function refresh(){
  await refreshStatistics();
  settlePositions();render();
  const dot=$('#connectionDot'),label=$('#connectionLabel');
- dot.className=eOK?'live':(pOK?'':'down');
+ dot.className=eOK&&pOK?'live':eOK?'':'down';
  const feedAgeMinutes=sourceAge(feed.generated_at);const marketFresh=pOK&&feedAgeMinutes!==null&&feedAgeMinutes<=180;
  label.textContent=eOK?(marketFresh?'ESPN LIVE + MARCHÉ À JOUR':pOK?'ESPN LIVE · MARCHÉ PÉRIMÉ':'ESPN LIVE · MARCHÉ INDISPONIBLE'):(marketFresh?'SNAPSHOT MARCHÉ · ESPN INDISPONIBLE':'SOURCES PARTIELLES / HORS LIGNE');
  $('#lastUpdate').textContent='LAST SYNC '+new Date().toLocaleTimeString('fr-CH',{timeZone:'Europe/Zurich'});
