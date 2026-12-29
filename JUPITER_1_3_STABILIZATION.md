@@ -27,11 +27,18 @@
 
 ## Evidence and current state
 
+Latest candidate head at the time of this record: `df09fd5bc284195cb7de825c92bc7d10a00b5825`.
+
+- Dedicated Box validation workflow: run `52500948764` — **success**.
+- JUPITER PR validation workflow: run `52500948673` — test suite and walk-forward report rebuild succeeded; report artifact publication was still running at the time of the check.
+- Dedicated workflow installed Box Python SDK `4.23.0`, successfully imported the real `Client` and `CCGAuth` classes, and ran **289 tests successfully**.
+
 | Gate | State | Evidence / remaining proof |
 |---|---|---|
-| Existing JUPITER vault tests | Previously passed | Earlier stable-branch regression; re-run after candidate changes |
-| Box integration unit tests | Candidate tests expanded | CI must pass on current head |
-| Box SDK import/API compatibility | Corrected against official v4 legacy API documentation | Current CI must install the v4 package and import the real classes; live auth still pending |
+| Existing JUPITER and candidate regression suite | PASS | 289 tests on current candidate source/test code |
+| Box SDK import compatibility | PASS | Real `boxsdk` v4.23.0 import smoke test in CI |
+| Box adapter API contract | PARTIALLY VERIFIED | Signatures aligned with official v4 legacy API docs; still requires live authenticated upload/download |
+| Box integration unit tests | PASS | Included in 289-test suite; calls mocked except the separate real-import smoke test |
 | Box folder access | Connector reports upload/download permissions | Does not prove CCG application authorization |
 | Box destination folder | Verified empty at last inspection | No encrypted archive has been uploaded |
 | Real encrypted archive transfer | NOT VERIFIED | Requires actual CCG credentials/runtime |
@@ -49,7 +56,7 @@ The large-file path uses the legacy chunked uploader (`get_chunked_uploader(...)
 
 ## Required closure gates
 
-1. Current-head CI passes, including the full suite and real SDK imports.
+1. Current-head CI passes, including the full suite, real SDK imports, and walk-forward report rebuild.
 2. Box CCG credentials are configured outside source control, with exactly one subject type and least-privilege access to the dedicated folder.
 3. A non-production encrypted vault and its manifest are uploaded to Box.
 4. Both remote objects are downloaded and byte-for-byte SHA-256 checked.
