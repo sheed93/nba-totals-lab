@@ -142,7 +142,7 @@ def build_intraday(now=None):
 
     market_audit = [
         {
-            "espn_event_id": game.get("id),
+            "espn_event_id": game.get("id"),
             "game_date": game.get("date"),
             "home": game.get("homeCode"),
             "away": game.get("awayCode"),
