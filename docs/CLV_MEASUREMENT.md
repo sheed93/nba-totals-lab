@@ -33,6 +33,11 @@ Ces champs décrivent des dimensions différentes.
 
 Le mouvement brut ne dépend pas du side. Le CLV favorable dépend du side ; celui-ci reste nullable. Une absence de side ne bloque donc pas le calcul du mouvement brut. Les compteurs de mouvements bruts calculables et de CLV favorables calculables restent séparés via `summarize_metric_coverage`. Une prévision sans marché peut tout de même contribuer au compteur d'accuracy.
 
+## Adaptateur Polymarket
+`engine/polymarket_clv_adapter.py` normalise les observations Polymarket uniquement si un contrat de marché revu fournit explicitement les six champs canoniques. Il conserve l'identifiant natif Polymarket séparément du hash canonique. La question, le slug, la description et les libellés sportifs ne servent jamais à déduire la période, le périmètre, l'inclusion des prolongations ou les règles de règlement. Un contrat incomplet, un timestamp invalide ou une observation sans ligne ni prix valides est mise en quarantaine. Les tests d'intégration dédiés se trouvent dans `tests/test_polymarket_clv_adapter.py`.
+
+L'adaptateur reste volontairement non branché sur le ledger de production tant qu'un contrat officiel de règlement Polymarket pour le marché NBA total n'a pas été vérifié. Cela évite de créer des comparaisons CLV non équivalentes.
+
 ## Données manquantes
 Une donnée absente reste null. Une observation contenant des cotes mais aucune ligne peut être conservée comme observation partielle, mais ne produit pas de line movement ni de CLV sur la ligne.
 
@@ -46,7 +51,7 @@ Une donnée absente reste null. Une observation contenant des cotes mais aucune 
 - Aucun ajustement automatique de coefficients sur corrélations descriptives ou petits échantillons.
 
 ## Tests
-Les tests T-CLV-01 à T-CLV-34 sont implémentés dans `tests/test_clv_measurement.py`. T-CLV-34 vérifie que les valeurs vides et non finies ne gonflent pas les compteurs de couverture.
+Les tests T-CLV-01 à T-CLV-34 sont implémentés dans `tests/test_clv_measurement.py`. T-CLV-34 vérifie que les valeurs vides et non finies ne gonflent pas les compteurs de couverture. Les tests d'adaptateur Polymarket ADAPTER-01 à ADAPTER-08 sont implémentés dans `tests/test_polymarket_clv_adapter.py`.
 
 ## Conditions avant intégration en production
 1. Valider les contrats de données réels des snapshots et forecasts.
