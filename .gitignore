@@ -1,0 +1,2 @@
+# Runtime advisory locks for append-only JSONL ledgers
+*.jsonl.lock

@@ -3,6 +3,14 @@ on:
   schedule:
     - cron: "0 5 * * *" # Daily full season/cache/walk-forward refresh (UTC)
   workflow_dispatch:
+  pull_request:
+    paths:
+      - "engine/**"
+      - "tests/**"
+      - "app.js"
+      - "index.html"
+      - "style.css"
+      - ".github/workflows/auto_sync.yml"
   push:
     paths:
       - "engine/**"
@@ -14,7 +22,7 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: neptune-quant-ledger
+  group: ${{ github.event_name == 'pull_request' && format('neptune-pr-{0}-{1}', github.event.pull_request.number, github.workflow) || 'neptune-quant-ledger' }}
   cancel-in-progress: false
 jobs:
   update-feed:
@@ -22,6 +30,15 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Verify exact PR head checkout
+        if: github.event_name == 'pull_request'
+        env:
+          EXPECTED_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          actual="$(git rev-parse HEAD)"
+          test "$actual" = "$EXPECTED_HEAD_SHA"
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
