@@ -43,6 +43,13 @@ jobs:
         run: |
           actual="$(git rev-parse HEAD)"
           test "$actual" = "$EXPECTED_HEAD_SHA"
+      - name: Negative-control — reject deliberately mismatched expected SHA
+        if: github.event_name == 'pull_request'
+        env:
+          EXPECTED_HEAD_SHA: "0000000000000000000000000000000000000000"
+        run: |
+          actual="$(git rev-parse HEAD)"
+          test "$actual" = "$EXPECTED_HEAD_SHA"
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
