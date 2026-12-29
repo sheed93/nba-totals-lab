@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "generated_at": "2026-12-29T10:23:14.799293+00:00",
+  "generated_at": "2026-12-29T10:29:55.956215+00:00",
   "timezone": "UTC",
   "sources": {
     "espn": {
@@ -478,7 +478,7 @@
       "overProbability": 49.5,
       "marketName": "Bucks vs. Thunder: O/U 225.5",
       "marketUrl": "https://polymarket.com/event/nba-mil-okc-2026-12-29-total-225pt5",
-      "volume": 2797.832136,
+      "volume": 2802.307431,
       "market_id": "8103092",
       "marketMatched": true,
       "model": {
@@ -10925,7 +10925,7 @@
       "overProbability": 49.5,
       "marketName": "Bucks vs. Thunder: O/U 225.5",
       "marketUrl": "https://polymarket.com/event/nba-mil-okc-2026-12-29-total-225pt5",
-      "volume": 2797.832136,
+      "volume": 2802.307431,
       "market_id": "8103092",
       "marketMatched": true,
       "model": {
@@ -12692,7 +12692,7 @@
       "overProbability": 49.0,
       "marketName": "Spurs vs. Grizzlies: O/U 217.5",
       "marketUrl": "https://polymarket.com/event/nba-sas-mem-2026-12-29-total-217pt5",
-      "volume": 6092.070556,
+      "volume": 6096.541326,
       "market_id": "8103863",
       "marketMatched": true,
       "model": {
@@ -17247,7 +17247,7 @@
       "overProbability": 49.0,
       "marketName": "Spurs vs. Grizzlies: O/U 217.5",
       "marketUrl": "https://polymarket.com/event/nba-sas-mem-2026-12-29-total-217pt5",
-      "volume": 6092.070556,
+      "volume": 6096.541326,
       "market_id": "8103863",
       "marketMatched": true,
       "model": {
@@ -17295,7 +17295,7 @@
       "overProbability": 49.5,
       "marketName": "Bucks vs. Thunder: O/U 225.5",
       "marketUrl": "https://polymarket.com/event/nba-mil-okc-2026-12-29-total-225pt5",
-      "volume": 2797.832136,
+      "volume": 2802.307431,
       "market_id": "8103092",
       "marketMatched": true,
       "model": {
@@ -22812,7 +22812,7 @@
     }
   },
   "backtest": {
-    "generated_at": "2026-12-29T10:23:31.717514+00:00",
+    "generated_at": "2026-12-29T10:30:18.172449+00:00",
     "status": "calibration",
     "sample_size": 4,
     "edge_thresholds": {
