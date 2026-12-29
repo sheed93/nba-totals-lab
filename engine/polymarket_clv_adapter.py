@@ -73,20 +73,21 @@ def adapt_polymarket_observation(market: dict[str, Any], *, game_id: str, captur
     line = _number(market_line)
     outcomes = _array(market.get("outcomes"))
     prices = _array(market.get("outcomePrices"))
-    odds = {"over": None, "under": None}
+    probabilities = {"over": None, "under": None}
     if len(outcomes) == len(prices):
         for outcome, price in zip(outcomes, prices):
             key = str(outcome).strip().lower()
             if key in odds:
-                odds[key] = _number(price, positive=True)
-    if line is None and odds["over"] is None and odds["under"] is None:
+                probability = _number(price)
+                probabilities[key] = probability if probability is not None and 0 <= probability <= 1 else None
+    if line is None and probabilities["over"] is None and probabilities["under"] is None:
         return _quarantine("no_valid_line_or_outcome_prices", provider_market_id=provider_market_id)
 
     snapshot = {
         "record_type": "market_snapshot", "game_id": str(game_id),
         "market_id": canonical_market_id, "provider_market_id": provider_market_id,
         "source": PROVIDER, "captured_at": captured, "market_line": line,
-        "over_odds": odds["over"], "under_odds": odds["under"],
+        "over_probability": probabilities["over"], "under_probability": probabilities["under"],
         "entry_source": acquisition_method,
         "market_identity": {key: contract[key] for key in (
             "provider", "market_type", "period", "scope",
