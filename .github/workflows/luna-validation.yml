@@ -5,6 +5,7 @@ on:
     paths:
       - "LUNA/LUNA-0.6/**"
       - "LUNA/LUNA-0.7/**"
+      - "LUNA/LUNA-0.8/**"
       - ".github/workflows/luna-validation.yml"
   pull_request:
     paths:
@@ -35,5 +36,11 @@ jobs:
       - name: Validate reference package
         run: python LUNA/LUNA-0.7/validate_handoff.py
 
-      - name: Run positive and negative contract tests
+      - name: Build local-only JUPITER shadow envelope
+        run: python LUNA/LUNA-0.8/build_shadow_handoff.py --output /tmp/luna-jupiter-shadow-envelope.json
+
+      - name: Run LUNA 0.7 positive and negative contract tests
         run: python -m unittest discover -s LUNA/LUNA-0.7/tests -v
+
+      - name: Run LUNA 0.8 shadow adapter tests
+        run: python -m unittest discover -s LUNA/LUNA-0.8/tests -v
