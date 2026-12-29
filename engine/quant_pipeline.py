@@ -154,6 +154,9 @@ def market_for(markets, home, away, game_date=None):
             "url": "https://polymarket.com/event/" + slug if slug else None,
             "over_probability": over_price, "volume": volume, "market_id": market_id,
             "market_date": expected_date,
+            "market_updated_at": market.get("updatedAt") or market.get("updated_at"),
+            "price_source": "gamma_outcomePrices" if over_price is not None else None,
+            "price_source_timestamp_utc": None,
         })
     # A fixture can have several alternative total lines. Select the main line by
     # uniquely highest 24h volume; reject ties instead of making an arbitrary choice.
