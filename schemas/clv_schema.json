@@ -185,6 +185,22 @@
         },
         "tipoff_at": {
           "$ref": "#/$defs/utc_timestamp"
+        },
+        "entry_over_probability": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        },
+        "entry_under_probability": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
         }
       }
     },
