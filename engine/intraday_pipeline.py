@@ -78,7 +78,15 @@ def build_intraday(now=None):
     try:
         raw = qp.get_json(qp.GAMMA)
         markets = raw if isinstance(raw, list) else raw.get("markets", [])
-        source_status["polymarket"] = {"status": "connected", "markets_scanned": len(markets)}
+        source_status["polymarket"] = {
+            "status": "connected",
+            "markets_scanned": len(markets),
+            "scan_sample": [
+                {"id": str(item.get("id") or ""), "question": item.get("question"),
+                 "slug": item.get("slug"), "active": item.get("active"), "closed": item.get("closed")}
+                for item in markets[:12]
+            ],
+        }
     except Exception as exc:
         source_status["polymarket"] = {"status": "error", "error": str(exc)[:180]}
 
