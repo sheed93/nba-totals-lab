@@ -271,7 +271,7 @@ def build_shadow_envelope(
     )
     if errors:
         details = [
-            ".".join(map(str, error.absolute_path)) or "<root>"
+            (".".join(map(str, error.absolute_path)) or "<root>")
             + ": " + error.message
             for error in errors
         ]
