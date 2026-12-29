@@ -21,9 +21,7 @@ class SettlementIsolationTests(unittest.TestCase):
             "model": {"available": True, "projected_total": 220.0},
         }]
         now = datetime(2026, 12, 29, 18, 0, tzinfo=timezone.utc)
-        with patch("quant_pipeline.append_once") as append_once, \\
-             patch("quant_pipeline.read_jsonl", return_value=[]), \\
-             patch("quant_pipeline.build_report", return_value={"status": "calibration"}):
+        with patch("quant_pipeline.append_once") as append_once, patch("quant_pipeline.read_jsonl", return_value=[]), patch("quant_pipeline.build_report", return_value={"status": "calibration"}):
             capture_ledger(games, now, record_observations=False)
         append_once.assert_not_called()
 
