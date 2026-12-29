@@ -26,6 +26,66 @@ class TeamReferenceTests(unittest.TestCase):
         self.assertEqual(market_for(markets,"SAS","DAL")["line"],224.5)
         self.assertEqual(market_for(markets,"WAS","MIA")["line"],218.5)
 
+    def test_strict_market_match_requires_exact_eastern_game_date(self):
+        market = {
+            "id": "fixture-total", "question": "San Antonio Spurs vs. Dallas Mavericks: O/U 224.5",
+            "slug": "nba-sas-dal-2026-12-28-total-224pt5", "volume24hr": 100,
+            "active": True, "closed": False,
+            "outcomes": ["Over", "Under"], "outcomePrices": ["0.51", "0.49"]
+        }
+        # 01:00 UTC on Dec 29 is still Dec 28 in US/Eastern.
+        self.assertEqual(
+            market_for([market], "SAS", "DAL", "2026-12-29T01:00:00Z")["market_id"],
+            "fixture-total"
+        )
+        self.assertIsNone(market_for([market], "SAS", "DAL", "2026-12-30T01:00:00Z"))
+
+    def test_strict_match_accepts_canonical_team_codes_in_polymarket_slug(self):
+        market = {
+            "id": "code-slug-total", "question": "NBA Game Total O/U 224.5",
+            "slug": "nba-sas-dal-2026-12-28-total-224pt5", "volume24hr": 100,
+            "active": True, "closed": False,
+            "outcomes": ["Over", "Under"], "outcomePrices": ["0.51", "0.49"]
+        }
+        result = market_for([market], "SAS", "DAL", "2026-12-29T01:00:00Z")
+        self.assertEqual(result["market_id"], "code-slug-total")
+
+    def test_multiple_total_lines_select_unique_highest_volume_main_line(self):
+        base = {
+            "question": "San Antonio Spurs vs. Dallas Mavericks: O/U 224.5",
+            "slug": "nba-sas-dal-2026-12-28-total-224pt5", "active": True, "closed": False,
+            "outcomes": ["Over", "Under"], "outcomePrices": ["0.51", "0.49"]
+        }
+        markets = [{**base, "id": "low-volume", "volume24hr": 10},
+                   {**base, "id": "high-volume", "volume24hr": 1000}]
+        result = market_for(markets, "SAS", "DAL", "2026-12-29T01:00:00Z")
+        self.assertEqual(result["market_id"], "high-volume")
+        self.assertEqual(result["candidate_count"], 2)
+        self.assertEqual(result["selection_method"], "unique_highest_24h_volume_full_game_total")
+
+    def test_equal_volume_total_lines_fail_closed(self):
+        base = {
+            "question": "San Antonio Spurs vs. Dallas Mavericks: O/U 224.5",
+            "slug": "nba-sas-dal-2026-12-28-total-224pt5", "active": True, "closed": False,
+            "outcomes": ["Over", "Under"], "outcomePrices": ["0.51", "0.49"]
+        }
+        markets = [{**base, "id": "line-a", "volume24hr": 100},
+                   {**base, "id": "line-b", "volume24hr": 100}]
+        self.assertIsNone(market_for(markets, "SAS", "DAL", "2026-12-29T01:00:00Z"))
+
+    def test_market_identity_can_be_verified_without_fabricating_missing_price(self):
+        market = {
+            "id": "fixture-total", "question": "San Antonio Spurs vs. Dallas Mavericks: O/U 224.5",
+            "slug": "nba-sas-dal-2026-12-28-total-224pt5", "volume24hr": 100,
+            "active": True, "closed": False,
+            "outcomes": ["Over", "Under"], "outcomePrices": []
+        }
+        result = market_for([market], "SAS", "DAL", "2026-12-29T01:00:00Z")
+        self.assertIsNotNone(result)
+        self.assertIsNone(result["over_probability"])
+        self.assertIsNone(result["price_source_timestamp_utc"])
+        self.assertIsNone(result["market_updated_at"])
+
 class CLVSignTests(unittest.TestCase):
     def test_over_gets_positive_clv_when_closing_line_rises(self):
         self.assertEqual(calculate_clv_points(220.5,222.5,225.0),2.0)

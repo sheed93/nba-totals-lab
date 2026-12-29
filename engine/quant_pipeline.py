@@ -3,8 +3,9 @@
 Only observed ESPN box-score fields are used. Missing metrics stay null.
 """
 from __future__ import annotations
-import json, re, time, urllib.request, concurrent.futures
+import json, re, time, math, urllib.request, concurrent.futures
 from datetime import datetime, timezone, timedelta
+from zoneinfo import ZoneInfo
 from pathlib import Path
 from calibration_engine import append_once, build_report, read_jsonl
 from model_factory import probabilities as mixture_probabilities, overtime_probability
@@ -66,36 +67,112 @@ def canonical_code(code):
     """Normalize ESPN abbreviations to the 30-franchise NBA reference codes."""
     return ESPN_TO_NBA.get(str(code or "").upper(),str(code or "").upper())
 
-def market_for(markets,home,away):
-    home_aliases=ALIASES.get(canonical_code(home),[])
-    away_aliases=ALIASES.get(canonical_code(away),[])
-    found=[]
-    for m in markets:
-        q=str(m.get("question") or "")
-        slug=str(m.get("slug") or "")
-        txt=(q+" "+slug+" "+str(m.get("description") or "")).lower()
-        if not any(a in txt for a in home_aliases) or not any(a in txt for a in away_aliases):
+def _market_team_match(text, code, slug=""):
+    canonical = canonical_code(code)
+    aliases = ALIASES.get(canonical, [])
+    padded = " " + re.sub(r"[^a-z0-9]+", " ", str(text or "").lower()) + " "
+    if any((" " + re.sub(r"[^a-z0-9]+", " ", alias).strip() + " ") in padded for alias in aliases):
+        return True
+    # Polymarket NBA slugs commonly use compact franchise codes (e.g. chi-atl).
+    slug_tokens = set(re.split(r"[^a-z0-9]+", str(slug or "").lower()))
+    slug_codes = {canonical.lower()}
+    slug_codes.update({"gsw": "gs", "nop": "no", "nyk": "ny", "sas": "sa", "uta": "utah", "was": "wsh"}.get(canonical, canonical).split())
+    return bool(slug_tokens.intersection(slug_codes))
+
+
+def _expected_market_date(game_date):
+    if not game_date:
+        return None
+    try:
+        parsed = datetime.fromisoformat(str(game_date).replace("Z", "+00:00"))
+        if parsed.tzinfo is None:
+            return None
+        return parsed.astimezone(ZoneInfo("America/New_York")).date().isoformat()
+    except (TypeError, ValueError):
+        return None
+
+
+def market_for(markets, home, away, game_date=None):
+    """Return only a uniquely identified full-game total for the exact NBA fixture/date.
+
+    When game_date is supplied (production intraday path), the Polymarket slug must
+    contain the same US/Eastern calendar date. Ambiguous multiple market IDs fail closed.
+    """
+    expected_date = _expected_market_date(game_date) if game_date else None
+    if game_date and not expected_date:
+        return None
+    found = []
+    for market in markets:
+        question = str(market.get("question") or "")
+        slug = str(market.get("slug") or "")
+        description = str(market.get("description") or "")
+        text = " ".join((question, slug, description)).lower()
+        if not _market_team_match(text, home, slug) or not _market_team_match(text, away, slug):
             continue
-        sports=m.get("sports") or {}
-        market_type=str(sports.get("sportsMarketType") or sports.get("sports_market_type") or m.get("sportsMarketType") or "").lower()
-        is_total=any(x in market_type for x in ("total","over_under","over-under"))
-        is_total=is_total or bool(re.search(r"\b(total|over|under|points|o/u)\b",txt))
-        if not is_total: continue
-        mt=re.search(r"(?<!\d)(1\d{2}(?:\.5)?|2\d{2}(?:\.5)?|3\d{2}(?:\.5)?)(?!\d)",q)
-        if not mt: mt=re.search(r"(?<!\d)(1\d{2}(?:\.5)?|2\d{2}(?:\.5)?|3\d{2}(?:\.5)?)(?!\d)",slug)
-        if not mt: continue
-        if re.search(r"\b(1st|2nd|3rd|4th|quarter|half|player|points by)\b",txt): continue
-        found.append((float(m.get("volume24hr") or m.get("volume") or 0),m,float(mt.group(1))))
-    if not found:return None
-    _,m,line=max(found,key=lambda x:x[0])
-    outcomes,prices=parse_array(m.get("outcomes")),parse_array(m.get("outcomePrices"))
-    over=None
-    if len(outcomes)==len(prices):
-        ix=next((i for i,x in enumerate(outcomes) if str(x).strip().lower()=="over"),None)
-        if ix is not None:
-            try:over=float(prices[ix])*100
-            except (ValueError,TypeError):pass
-    return {"line":line,"question":m.get("question"),"url":"https://polymarket.com/event/"+m["slug"] if m.get("slug") else None,"over_probability":round(over,2) if over is not None else None,"volume":float(m.get("volume24hr") or m.get("volume") or 0),"market_id":m.get("id")}
+        if market.get("closed") is True or market.get("active") is False:
+            continue
+        sports = market.get("sports") or {}
+        market_type = str(sports.get("sportsMarketType") or sports.get("sports_market_type")
+                          or market.get("sportsMarketType") or "").lower()
+        is_total = any(term in market_type for term in ("total", "over_under", "over-under"))
+        is_total = is_total or bool(re.search(r"\b(total|over|under|points|o/u)\b", text))
+        if not is_total or re.search(r"\b(1st|2nd|3rd|4th|quarter|half|player|points by|team total)\b", text):
+            continue
+        if expected_date:
+            slug_date = re.search(r"(20\d{2}-\d{2}-\d{2})", slug)
+            if not slug_date or slug_date.group(1) != expected_date:
+                continue
+        line_match = re.search(r"(?<!\d)(1\d{2}(?:\.5)?|2\d{2}(?:\.5)?|3\d{2}(?:\.5)?)(?!\d)", question)
+        if not line_match:
+            line_match = re.search(r"(?<!\d)(1\d{2}(?:\.5)?|2\d{2}(?:\.5)?|3\d{2}(?:\.5)?)(?!\d)", slug)
+        if not line_match:
+            continue
+        market_id = str(market.get("id") or "").strip()
+        if not market_id:
+            continue
+        try:
+            line = float(line_match.group(1))
+            volume = float(market.get("volume24hr") or market.get("volume") or 0)
+        except (TypeError, ValueError):
+            continue
+        if not (100 <= line <= 350) or not math.isfinite(volume) or volume < 0:
+            continue
+        outcomes, prices = parse_array(market.get("outcomes")), parse_array(market.get("outcomePrices"))
+        over_price = None
+        if len(outcomes) == len(prices):
+            index = next((i for i, value in enumerate(outcomes)
+                          if str(value).strip().lower() == "over"), None)
+            if index is not None:
+                try:
+                    candidate_price = float(prices[index])
+                    if math.isfinite(candidate_price) and 0 < candidate_price < 1:
+                        over_price = round(candidate_price * 100, 2)
+                except (TypeError, ValueError):
+                    pass
+        found.append({
+            "line": line, "question": question or None,
+            "url": "https://polymarket.com/event/" + slug if slug else None,
+            "over_probability": over_price, "volume": volume, "market_id": market_id,
+            "market_date": expected_date,
+            "market_updated_at": market.get("updatedAt") or market.get("updated_at"),
+            "price_source": "gamma_outcomePrices" if over_price is not None else None,
+            "price_source_timestamp_utc": None,
+        })
+    # A fixture can have several alternative total lines. Select the main line by
+    # uniquely highest 24h volume; reject ties instead of making an arbitrary choice.
+    unique = {item["market_id"]: item for item in found}
+    if not unique:
+        return None
+    ranked = sorted(unique.values(), key=lambda item: item["volume"], reverse=True)
+    if len(ranked) > 1 and ranked[0]["volume"] == ranked[1]["volume"]:
+        return None
+    selected = dict(ranked[0])
+    selected["candidate_count"] = len(ranked)
+    selected["alternative_market_ids"] = [item["market_id"] for item in ranked[1:]]
+    selected["selection_method"] = "unique_highest_24h_volume_full_game_total"
+    return selected
+
+
 def extract_events(board):
     out=[]
     for ev in board.get("events",[]):
@@ -256,52 +333,54 @@ def calculate_clv_points(entry_line, closing_line, projected_total):
     direction=1 if projection>entry else -1 if projection<entry else 0
     return (close-entry)*direction if direction else None
 
-def capture_ledger(games, now):
+def capture_ledger(games, now, record_observations=True):
     """Append-only event store: periodic market/model observations plus immutable settlements."""
     hour=now.hour
     window="opening" if 13<=hour<=16 else ("closing" if 20<=hour<=23 else ("settlement" if 4<=hour<=8 else "manual"))
     day=now.strftime("%Y-%m-%d")
     # A 15-minute UTC slot makes retries idempotent while preserving intraday line/price movement.
     slot=now.replace(minute=(now.minute//15)*15,second=0,microsecond=0).isoformat()
-    for g in games:
-        game_date=g.get("date")
-        try: pregame=bool(game_date and datetime.fromisoformat(game_date.replace("Z","+00:00"))>now and str(g.get("state") or "").lower()=="pre" and not g.get("completed"))
-        except (TypeError,ValueError): pregame=False
-        model=g.get("model") or {}
-        snap={"event_type":"market_snapshot","schema_version":2,"match_id":g["id"],
-              "capture_slot":slot,"window":window,"capture_date":day,"captured_at":now.isoformat(),
-              "game_date":game_date,"home":g.get("homeCode"),"away":g.get("awayCode"),
-              "market_available":g.get("marketLine") is not None,"market_line":g.get("marketLine"),
-              "over_price":(g.get("overProbability")/100 if g.get("overProbability") is not None else None),
-              "market_id":g.get("market_id"),"market_url":g.get("marketUrl"),"market_volume":g.get("volume"),
-              "model_available":bool(model.get("available")),"projected_total":model.get("projected_total"),
-              "edge_points":model.get("edge_points"),"probability_over":(model.get("over_probability_normal_pct")/100 if model.get("over_probability_normal_pct") is not None else None),
-              "probability_under":(model.get("under_probability_normal_pct")/100 if model.get("under_probability_normal_pct") is not None else None),
-              "model_version":model.get("model_version") or "venus-baseline","probability_status":model.get("probability_status"),
-              "expected_pace":model.get("expected_pace"),"expected_margin":model.get("expected_margin"),
-              "home_rest_days":model.get("home_rest_days"),"away_rest_days":model.get("away_rest_days"),
-              "home_back_to_back":g.get("homeBackToBack"),"away_back_to_back":g.get("awayBackToBack"),
-              "data_freshness_utc":model.get("data_freshness_utc")}
-        append_once(SNAPSHOTS,snap,["match_id","capture_slot"])
-        # Store every scheduled pregame observation, even when no market is matched.
-        if pregame and window!="settlement" and model.get("available"):
-            row={"event_type":"prediction","schema_version":2,"match_id":g["id"],
-                 "capture_slot":slot,"window":window,"capture_date":day,"captured_at":now.isoformat(),
-                 "game_date":game_date,"home":g.get("homeCode"),"away":g.get("awayCode"),
-                 "projected_total":model.get("projected_total"),"predictive_mean":model.get("predictive_mean"),
-                 "predictive_std":model.get("predictive_std"),"market_line":g.get("marketLine"),
-                 "market_available":g.get("marketLine") is not None,"edge_points":model.get("edge_points"),
-                 "probability_over":(model.get("over_probability_normal_pct")/100 if model.get("over_probability_normal_pct") is not None else None),
-                 "probability_under":(model.get("under_probability_normal_pct")/100 if model.get("under_probability_normal_pct") is not None else None),
-                 "entry_price_over":(g.get("overProbability")/100 if g.get("overProbability") is not None else None),
-                 "market_id":g.get("market_id"),"market_volume":g.get("volume"),
-                 "model_version":model.get("model_version") or "venus-baseline",
-                 "expected_pace":model.get("expected_pace"),"expected_margin":model.get("expected_margin"),
-                 "home_adjusted_ortg":model.get("home_adjusted_ortg"),"away_adjusted_ortg":model.get("away_adjusted_ortg"),
-                 "home_rest_days":model.get("home_rest_days"),"away_rest_days":model.get("away_rest_days"),
-                 "home_back_to_back":g.get("homeBackToBack"),"away_back_to_back":g.get("awayBackToBack"),
-                 "probability_status":model.get("probability_status"),"data_freshness_utc":model.get("data_freshness_utc")}
-            append_once(LEDGER,row,["match_id","capture_slot","event_type"])
+    if record_observations:
+        for g in games:
+            game_date=g.get("date")
+            try: pregame=bool(game_date and datetime.fromisoformat(game_date.replace("Z","+00:00"))>now and str(g.get("state") or "").lower()=="pre" and not g.get("completed"))
+            except (TypeError,ValueError): pregame=False
+            model=g.get("model") or {}
+            snap={"event_type":"market_snapshot","schema_version":2,"match_id":g["id"],
+                  "capture_slot":slot,"window":window,"capture_date":day,"captured_at":now.isoformat(),
+                  "game_date":game_date,"home":g.get("homeCode"),"away":g.get("awayCode"),
+                  "market_available":g.get("marketLine") is not None,"market_line":g.get("marketLine"),
+                  "over_price":(g.get("overProbability")/100 if g.get("overProbability") is not None else None),
+                  "market_id":g.get("market_id"),"market_url":g.get("marketUrl"),"market_volume":g.get("volume"),
+                  "model_available":bool(model.get("available")),"projected_total":model.get("projected_total"),
+                  "edge_points":model.get("edge_points"),"probability_over":(model.get("over_probability_normal_pct")/100 if model.get("over_probability_normal_pct") is not None else None),
+                  "probability_under":(model.get("under_probability_normal_pct")/100 if model.get("under_probability_normal_pct") is not None else None),
+                  "model_version":model.get("model_version") or "venus-baseline","probability_status":model.get("probability_status"),
+                  "expected_pace":model.get("expected_pace"),"expected_margin":model.get("expected_margin"),
+                  "home_rest_days":model.get("home_rest_days"),"away_rest_days":model.get("away_rest_days"),
+                  "home_back_to_back":g.get("homeBackToBack"),"away_back_to_back":g.get("awayBackToBack"),
+                  "data_freshness_utc":model.get("data_freshness_utc")}
+            append_once(SNAPSHOTS,snap,["match_id","capture_slot"])
+            # Store every scheduled pregame observation, even when no market is matched.
+            if pregame and window!="settlement" and model.get("available"):
+                row={"event_type":"prediction","schema_version":2,"match_id":g["id"],
+                     "capture_slot":slot,"window":window,"capture_date":day,"captured_at":now.isoformat(),
+                     "game_date":game_date,"home":g.get("homeCode"),"away":g.get("awayCode"),
+                     "projected_total":model.get("projected_total"),"predictive_mean":model.get("predictive_mean"),
+                     "predictive_std":model.get("predictive_std"),"market_line":g.get("marketLine"),
+                     "market_available":g.get("marketLine") is not None,"edge_points":model.get("edge_points"),
+                     "probability_over":(model.get("over_probability_normal_pct")/100 if model.get("over_probability_normal_pct") is not None else None),
+                     "probability_under":(model.get("under_probability_normal_pct")/100 if model.get("under_probability_normal_pct") is not None else None),
+                     "entry_price_over":(g.get("overProbability")/100 if g.get("overProbability") is not None else None),
+                     "market_id":g.get("market_id"),"market_volume":g.get("volume"),
+                     "model_version":model.get("model_version") or "venus-baseline",
+                     "expected_pace":model.get("expected_pace"),"expected_margin":model.get("expected_margin"),
+                     "home_adjusted_ortg":model.get("home_adjusted_ortg"),"away_adjusted_ortg":model.get("away_adjusted_ortg"),
+                     "home_rest_days":model.get("home_rest_days"),"away_rest_days":model.get("away_rest_days"),
+                     "home_back_to_back":g.get("homeBackToBack"),"away_back_to_back":g.get("awayBackToBack"),
+                     "probability_status":model.get("probability_status"),"data_freshness_utc":model.get("data_freshness_utc")}
+                append_once(LEDGER,row,["match_id","capture_slot","event_type"])
+
     # Reconcile completed games on every run, not only the 05:00 UTC window.
     # append_once keeps this safe and idempotent when the same final is seen again.
     ledger=read_jsonl(LEDGER); predictions={}
