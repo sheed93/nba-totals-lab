@@ -80,22 +80,10 @@ def build_intraday(now=None):
         markets = raw if isinstance(raw, list) else raw.get("markets", [])
         source_status["polymarket"] = {
             "status": "connected",
-            "markets_scanned": len(markets),
-            "scan_sample": [
-                {"id": str(item.get("id") or ""), "question": item.get("question"),
-                 "slug": item.get("slug"), "active": item.get("active"), "closed": item.get("closed"),
-                 "sportsMarketType": (item.get("sports") or {}).get("sportsMarketType") or item.get("sportsMarketType"),
-                 "outcomes": item.get("outcomes"), "outcomePrices": item.get("outcomePrices")}
-                for item in markets
-                if "total" in str(item.get("slug") or "").lower()
-                or "over" in str(item.get("question") or "").lower()
-                or "under" in str(item.get("question") or "").lower()
-            ][:30],
+undefined
         }
     except Exception as exc:
         source_status["polymarket"] = {"status": "error", "error": str(exc)[:180]}
-
-    print("POLYMARKET_SCAN", json.dumps(source_status["polymarket"].get("scan_sample", []), ensure_ascii=False, sort_keys=True))
 
     prior = {}
     if qp.BACKTEST.exists():
@@ -131,6 +119,9 @@ def build_intraday(now=None):
                 "marketCandidateCount": matched.get("candidate_count"),
                 "marketAlternativeIds": matched.get("alternative_market_ids", []),
                 "marketSelectionMethod": matched.get("selection_method"),
+                "marketUpdatedAt": matched.get("market_updated_at"),
+                "priceSource": matched.get("price_source"),
+                "priceSourceTimestampUtc": matched.get("price_source_timestamp_utc"),
                 "marketMatched": True,
                 "marketMatchStatus": "identity_date_unique_price_verified" if matched.get("over_probability") is not None else "identity_date_unique_price_missing",
             })
@@ -168,6 +159,11 @@ def build_intraday(now=None):
             "status": game.get("marketMatchStatus"),
             "market_id": game.get("market_id"),
             "market_date": game.get("marketDate"),
+            "captured_at_utc": now.isoformat(),
+            "market_updated_at": game.get("marketUpdatedAt"),
+            "price_source": game.get("priceSource"),
+            "price_source_timestamp_utc": game.get("priceSourceTimestampUtc"),
+            "price_timestamp_status": "source_timestamp_unavailable" if game.get("priceSource") else "price_unavailable",
             "candidate_count": game.get("marketCandidateCount"),
             "alternative_market_ids": game.get("marketAlternativeIds", []),
             "selection_method": game.get("marketSelectionMethod"),
