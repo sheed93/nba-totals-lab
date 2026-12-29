@@ -85,7 +85,7 @@ class JupiterBoxSyncTests(unittest.TestCase):
         client.folder.return_value.upload.assert_called_once_with(
             path=str(path), file_name=path.name
         )
-        client.folder.return_value.upload_large.assert_not_called()
+        client.folder.return_value.upload_large_file.assert_not_called()
 
     def test_large_file_uses_chunked_upload(self):
         client = Mock()
@@ -93,7 +93,7 @@ class JupiterBoxSyncTests(unittest.TestCase):
         with path.open("wb") as stream:
             stream.truncate(CHUNKED_UPLOAD_THRESHOLD + 1)
         upload_encrypted_file(client, path, "folder")
-        client.folder.return_value.upload_large.assert_called_once_with(
+        client.folder.return_value.upload_large_file.assert_called_once_with(
             path=str(path), file_name=path.name
         )
         client.folder.return_value.upload.assert_not_called()
