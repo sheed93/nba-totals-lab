@@ -34,3 +34,13 @@ The concurrency regression test synchronizes eight workers with a process
 barrier and delays each worker's read while it is inside the append critical
 section. This deliberately creates contention; a read-then-append implementation
 without an effective lock should produce duplicate records and fail the test.
+
+## CI invocation
+
+The quantitative validation workflow is `.github/workflows/auto_sync.yml`. It
+runs the unit-test suite on qualifying pushes that touch `engine/**` or
+`tests/**`, and it also exposes a manual `workflow_dispatch` trigger.
+Intraday and settlement workflows have their own path filters and manual
+triggers. A branch-ref update performed through a Git reference API may not
+emit the same push event as a normal Git push; verify a workflow run against
+the exact tested commit before treating CI as evidence.
