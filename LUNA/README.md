@@ -172,7 +172,7 @@ The 0.8 adapter validates the 0.6 Game Context Package through the 0.7 validator
 
 ### Current CI status
 
-The first LUNA 0.7 validation workflow passed, including the reference package and both test suites. Every subsequent LUNA 0.8 change is also included in the dedicated workflow. Check the latest run here: https://github.com/sheed93/nba-totals-lab/actions/workflows/luna-validation.yml
+The unified macOS/CI verification script passed on GitHub Actions: 21 LUNA 0.7 tests + 21 LUNA 0.8 tests, plus reference-package validation and shadow-envelope generation. The generated envelope was uploaded as a 7-day artifact. [Successful run](https://github.com/sheed93/nba-totals-lab/actions/runs/52494864234) · [Download shadow-envelope artifact](https://github.com/sheed93/nba-totals-lab/actions/runs/52494864234/artifacts/18132859894).
 
 ## LUNA 0.1–0.8 completion boundary
 
