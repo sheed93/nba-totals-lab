@@ -84,6 +84,14 @@ function renderSlateChart(records){
  target.innerHTML='<div class="stats-legend"><span><i class="legend-model"></i>Projection NEPTUNE</span><span><i class="legend-market"></i>Ligne de marché</span></div><div class="stats-slate-rows">'+items.map(x=>{const a=(Number(x.projected_total)-min)/(max-min)*100,b=(Number(x.market_line)-min)/(max-min)*100;return '<div class="stats-slate-row"><div class="stats-slate-match">'+esc((x.away||'')+' @ '+(x.home||''))+'</div><div class="stats-slate-track"><i class="stats-slate-link" style="left:'+Math.min(a,b)+'%;width:'+Math.abs(a-b)+'%"></i><i class="stats-slate-dot model" style="left:'+a+'%"></i><i class="stats-slate-dot market" style="left:'+b+'%"></i></div><div class="stats-slate-values"><b>'+fmt(x.projected_total)+'</b><span>'+fmt(x.market_line)+'</span></div></div>'}).join('')+'</div>';
  const note=document.getElementById('slSlateChartNote');if(note)note.textContent=items.length+' matchs · dernière capture pré-match par rencontre · échelle '+fmt(min)+'–'+fmt(max)+' points.';
 }
+function renderMatchComparisonChart(recent){
+ const items=(recent||[]).filter(x=>Number.isFinite(Number(x.projected_total))&&Number.isFinite(Number(x.actual_total))).slice(0,12).reverse();
+ const target=document.getElementById('slActualChart');if(!target)return;
+ if(!items.length){target.innerHTML='<div class="stats-chart-empty">En attente des premiers matchs réglés.</div>';return}
+ const max=Math.max(1,...items.flatMap(x=>[Number(x.projected_total),Number(x.actual_total)]))*1.05;
+ target.innerHTML='<div class="stats-legend"><span><i class="legend-model"></i>Projection NEPTUNE</span><span><i class="legend-market"></i>Total réel</span></div><div class="stats-compare-rows">'+items.map(x=>'<div class="stats-compare-row"><div class="stats-compare-match">'+esc((x.away||'?')+' @ '+(x.home||'?'))+'</div><div class="stats-compare-bars"><div class="stats-compare-bar model" style="width:'+Number(x.projected_total)/max*100+'%"></div><div class="stats-compare-bar actual" style="width:'+Number(x.actual_total)/max*100+'%"></div></div><div class="stats-compare-values"><b>'+fmt(x.projected_total)+'</b><span>'+fmt(x.actual_total)+'</span></div></div>').join('')+'</div>';
+ const note=document.getElementById('slActualChartNote');if(note)note.textContent=items.length+' matchs réglés · projection pré-match comparée au total final.';
+}
 function renderErrorChart(recent){
  const items=(recent||[]).filter(x=>x.absolute_error!=null&&Number.isFinite(Number(x.absolute_error))).slice(0,12).reverse().map(x=>({label:(x.away||'?')+' @ '+(x.home||'?'),value:Number(x.absolute_error)}));
  renderStatsBars('slErrorChart',items,'En attente des premiers matchs réglés. Les premières barres apparaîtront automatiquement après les résultats.');
@@ -119,6 +127,11 @@ async function refreshStatistics(){
   const wb=document.getElementById('slWalkRows');
   if(wb)wb.innerHTML=rows.length?rows.map(x=>'<tr><td>'+esc(x.name.replaceAll('_',' '))+'</td><td>'+cell(x.sample)+'</td><td>'+cell(x.mae)+'</td><td>'+cell(x.rmse)+'</td><td>'+cell(x.bias)+'</td></tr>').join(''):'<tr><td colspan="5">Aucune comparaison historique disponible.</td></tr>';
   const rb=document.getElementById('slRecentRows'),recent=Array.isArray(audit.recent_ledger)?audit.recent_ledger:[];
+  renderErrorChart(recent);
+  renderMatchComparisonChart(recent);
+  set('slMarketHitRate',audit.market_win_rate==null?'—':fmt(audit.market_win_rate)+'%');
+  set('slFlatRoi',audit.flat_roi_pct==null?'—':(audit.flat_roi_pct>0?'+':'')+fmt(audit.flat_roi_pct)+'%');
+  set('slKellyRoi',audit.quarter_kelly_roi_pct==null?'—':(audit.quarter_kelly_roi_pct>0?'+':'')+fmt(audit.quarter_kelly_roi_pct)+'%');
   if(rb)rb.innerHTML=recent.length?recent.map(x=>'<tr><td>'+esc((x.away||'')+' @ '+(x.home||''))+'</td><td>'+cell(x.projected_total)+'</td><td>'+cell(x.actual_total)+'</td><td>'+cell(x.absolute_error)+'</td><td>'+cell(x.market_line)+'</td><td>'+esc(x.result||'Sans marché')+'</td></tr>').join(''):'<tr><td colspan="6">Les premiers résultats prospectifs apparaîtront après les captures pré-match et le règlement des matchs.</td></tr>';
   set('slWalkNote','Échantillon walk-forward : '+(walk.common_cohort?.sample_size??walk.best_by_mae?.sample_size??0)+' matchs comparables. Les résultats historiques sont distincts du registre prospectif.');
   set('slDataNote',(audit.prediction_count??0)+' prédictions · '+(audit.snapshot_count??0)+' observations de marché · '+(audit.settled_matches??0)+' règlements. Les projections sans marché sont conservées, mais ne produisent ni CLV ni résultat de pari.');
