@@ -31,7 +31,7 @@ Ces champs décrivent des dimensions différentes.
 - edge_initial = projected_total − entry_line
 - accuracy = projected_total − actual_total
 
-Le mouvement brut ne dépend pas du side. Le CLV favorable dépend du side ; celui-ci reste nullable. Une absence de side ne bloque donc pas le calcul du mouvement brut. Les compteurs de mouvements bruts calculables et de CLV favorables calculables doivent rester séparés.
+Le mouvement brut ne dépend pas du side. Le CLV favorable dépend du side ; celui-ci reste nullable. Une absence de side ne bloque donc pas le calcul du mouvement brut. Les compteurs de mouvements bruts calculables et de CLV favorables calculables restent séparés via `summarize_metric_coverage`. Une prévision sans marché peut tout de même contribuer au compteur d'accuracy.
 
 ## Données manquantes
 Une donnée absente reste null. Une observation contenant des cotes mais aucune ligne peut être conservée comme observation partielle, mais ne produit pas de line movement ni de CLV sur la ligne.
