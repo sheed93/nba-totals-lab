@@ -265,6 +265,27 @@ def append_once(path: str | Path, record: dict[str, Any], *, key_fields: tuple[s
     key = tuple(record.get(k) for k in key_fields)
     if any(tuple(row.get(k) for k in key_fields) == key for row in rows):
         return False
+
+    # An entry is logically unique per game + canonical market + frozen rule.
+    # A fresh record_id must not permit a second entry for the same market.
+    if record.get("record_type") == "entry_record":
+        logical_entry_key = (
+            str(record.get("game_id") or ""),
+            str(record.get("market_id") or ""),
+            "first_valid_snapshot_in_window",
+        )
+        if not all(logical_entry_key[:2]):
+            raise CLVValidationError("entry logical identity requires game_id and market_id")
+        for existing in rows:
+            if existing.get("record_type") != "entry_record":
+                continue
+            existing_key = (
+                str(existing.get("game_id") or ""),
+                str(existing.get("market_id") or ""),
+                "first_valid_snapshot_in_window",
+            )
+            if existing_key == logical_entry_key:
+                return False
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("a", encoding="utf-8") as handle:
         handle.write(json.dumps(record, ensure_ascii=False, separators=(",", ":")) + "\n")
