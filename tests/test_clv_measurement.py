@@ -7,7 +7,7 @@ from pathlib import Path
 from engine.clv_measurement import (
     CLVValidationError, append_once, calculate_metrics, create_entry_record,
     entry_window, late_snapshot_summary, market_id_from_identity, parse_utc,
-    select_closing_snapshot, select_entry_snapshot, select_forecast,
+    select_closing_snapshot, select_entry_snapshot, select_forecast, summarize_metric_coverage,
     tipoff_correction_event, validate_forecast,
 )
 
@@ -120,6 +120,24 @@ class CLVMeasurementTests(unittest.TestCase):
     def test_clv_30_distinct_providers_cannot_cross_compare(self):
         other=market_id_from_identity({**MARKET,"provider":"bookmaker_x"})
         self.assertIsNone(select_closing_snapshot([snap("2026-12-30T19:30:00Z")],game_id="g1",market_id=other,source="bookmaker_x",tipoff_at=TIP))
+
+    def test_clv_32_raw_movement_and_favorable_clv_have_separate_counts(self):
+        rows=[
+            {"entry_line":220,"closing_line":222,"side":"over"},
+            {"entry_line":221,"closing_line":220,"side":None},
+            {"entry_line":None,"closing_line":222,"side":"under"},
+        ]
+        counts=summarize_metric_coverage(rows)
+        self.assertEqual(counts["line_movement_raw_count"],2)
+        self.assertEqual(counts["clv_favorable_count"],1)
+
+    def test_clv_33_accuracy_without_market_is_still_counted(self):
+        rows=[{"entry_line":None,"closing_line":None,"side":None,"projected_total":225,"actual_total":230}]
+        counts=summarize_metric_coverage(rows)
+        self.assertEqual(counts["accuracy_count"],1)
+        self.assertEqual(counts["line_movement_raw_count"],0)
+        self.assertEqual(counts["clv_favorable_count"],0)
+
     def test_clv_31_utc_storage_is_independent_of_local_rendering(self):
         utc=parse_utc("2026-12-30T20:00:00Z")
         local=parse_utc("2026-12-30T21:00:00+01:00")
