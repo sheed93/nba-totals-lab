@@ -12,6 +12,7 @@ The adapter is deliberately consumer-neutral at the mathematical boundary. The c
 
 ## Deliverables
 
+- consumer-contract.md: proposed downstream consumer boundary, idempotency, future transport requirements and real JUPITER information still needed.
 - jupiter-shadow-policy.json: versioned variable allowlist, exclusions, validation-maturity thresholds and fail-closed rules.
 - jupiter-shadow-envelope.schema.json: strict schema for the generated downstream envelope.
 - build_shadow_handoff.py: deterministic adapter; validates input, filters influence records, preserves provenance and uncertainty, hashes the package and emits a local JSON envelope.
