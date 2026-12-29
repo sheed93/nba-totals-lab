@@ -48,5 +48,27 @@
     "Never create missing features by imputation.",
     "Never send social attention or source consensus into numeric game features.",
     "Never deliver over network in this release."
-  ]
+  ],
+  "target_units": {
+    "expected_minutes": "minutes_per_game",
+    "replacement_minutes_share": "share_0_to_1",
+    "lineup_continuity_index": "index_0_to_1",
+    "rolling_minutes_load": "minutes",
+    "rolling_pace": "possessions_per_48",
+    "rolling_ortg": "points_per_100_possessions",
+    "rolling_drtg": "points_allowed_per_100_possessions",
+    "turnover_rate": "rate",
+    "rebound_rate": "rate",
+    "free_throw_rate": "rate"
+  },
+  "unit_value_constraints": {
+    "share_0_to_1": {
+      "minimum": 0,
+      "maximum": 1
+    },
+    "index_0_to_1": {
+      "minimum": 0,
+      "maximum": 1
+    }
+  }
 }
