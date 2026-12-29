@@ -37,6 +37,7 @@ jobs:
         run: |
           python -m json.tool data/market_feed.json > /dev/null
           python -m json.tool data/backtest_report.json > /dev/null
+          python -c "import json; d=json.load(open('data/market_feed.json')); a=d.get('market_audit'); assert isinstance(a,list) and len(a)==len(d.get('games',[])); ids=[x['market_id'] for x in a if x.get('market_id')]; assert len(ids)==len(set(ids)), 'One Polymarket market mapped to multiple ESPN fixtures'; assert all(x.get('market_date') and x.get('market_line') is not None for x in a if x.get('market_id')), 'Matched market missing verified date or line'"
           python -c "import json; [json.loads(x) for x in open('data/predictions_ledger.jsonl') if x.strip()]"
           python -c "import json; [json.loads(x) for x in open('data/market_snapshots.jsonl') if x.strip()]"
       - name: Publish intraday data safely
