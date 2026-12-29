@@ -199,8 +199,17 @@ def calculate_metrics(*, entry_line: float | None, closing_line: float | None, s
 
 
 
+def _finite_number(value: Any) -> bool:
+    if isinstance(value, bool) or value is None:
+        return False
+    try:
+        return math.isfinite(float(value))
+    except (TypeError, ValueError, OverflowError):
+        return False
+
+
 def summarize_metric_coverage(rows: Iterable[dict[str, Any]]) -> dict[str, int]:
-    """Count independently calculable metrics; never treat missing inputs as zero."""
+    """Count independently calculable metrics; null, blank and non-finite values never count."""
     counts = {
         "line_movement_raw_count": 0,
         "clv_favorable_count": 0,
@@ -213,13 +222,17 @@ def summarize_metric_coverage(rows: Iterable[dict[str, Any]]) -> dict[str, int]:
         side = row.get("side")
         projected = row.get("projected_total")
         actual = row.get("actual_total")
-        if entry_line is not None and closing_line is not None:
+        has_entry = _finite_number(entry_line)
+        has_close = _finite_number(closing_line)
+        has_projection = _finite_number(projected)
+        has_actual = _finite_number(actual)
+        if has_entry and has_close:
             counts["line_movement_raw_count"] += 1
             if side in ("over", "under"):
                 counts["clv_favorable_count"] += 1
-        if entry_line is not None and projected is not None:
+        if has_entry and has_projection:
             counts["edge_initial_count"] += 1
-        if projected is not None and actual is not None:
+        if has_projection and has_actual:
             counts["accuracy_count"] += 1
     return counts
 
