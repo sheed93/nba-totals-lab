@@ -23,11 +23,23 @@ def fixture():
 
 def add_estimable(package, *, target="rolling_pace", maturity="retrospective_tested", group=None):
     item = copy.deepcopy(package["influences"][0])
+    expected_units = {
+        "expected_minutes": "minutes_per_game",
+        "replacement_minutes_share": "share_0_to_1",
+        "lineup_continuity_index": "index_0_to_1",
+        "rolling_minutes_load": "minutes",
+        "rolling_pace": "possessions_per_48",
+        "rolling_ortg": "points_per_100_possessions",
+        "rolling_drtg": "points_allowed_per_100_possessions",
+        "turnover_rate": "rate",
+        "rebound_rate": "rate",
+        "free_throw_rate": "rate",
+    }
     item.update({
         "influence_id": "INF-TEST-" + str(len(package["influences"]) + 1),
         "mechanism": "Synthetic test only; not an observed NBA effect.",
         "target_variable": target,
-        "unit": "possessions_per_48",
+        "unit": expected_units.get(target, "possessions_per_48"),
         "status": "estimable",
         "direction": "increase",
         "estimate": 100.0,
@@ -141,6 +153,57 @@ class ShadowAdapterTests(unittest.TestCase):
         package["mapping_version"] = "99.0"
         with self.assertRaises(ValueError):
             adapter.build_shadow_envelope(package)
+
+
+    def test_wrong_unit_is_quarantined(self):
+        package = fixture()
+        item = add_estimable(package)
+        item["unit"] = "points"
+        envelope = adapter.build_shadow_envelope(package)
+        self.assertEqual(envelope["feature_candidates"], [])
+        self.assertEqual(envelope["excluded_influences"][0]["reason_code"], "UNIT_MISMATCH_OR_UNDECLARED")
+
+    def test_missing_scope_is_quarantined(self):
+        package = fixture()
+        item = add_estimable(package)
+        item["scope_id"] = None
+        envelope = adapter.build_shadow_envelope(package)
+        self.assertEqual(envelope["feature_candidates"], [])
+        self.assertEqual(envelope["excluded_influences"][0]["reason_code"], "MISSING_SCOPE")
+
+    def test_missing_method_is_quarantined(self):
+        package = fixture()
+        item = add_estimable(package)
+        item["method"] = ""
+        envelope = adapter.build_shadow_envelope(package)
+        self.assertEqual(envelope["feature_candidates"], [])
+        self.assertEqual(envelope["excluded_influences"][0]["reason_code"], "MISSING_ESTIMATION_METHOD")
+
+    def test_missing_baseline_window_is_quarantined(self):
+        package = fixture()
+        item = add_estimable(package)
+        item["baseline_window"] = ""
+        envelope = adapter.build_shadow_envelope(package)
+        self.assertEqual(envelope["feature_candidates"], [])
+        self.assertEqual(envelope["excluded_influences"][0]["reason_code"], "MISSING_BASELINE_WINDOW")
+
+    def test_share_outside_zero_one_is_quarantined(self):
+        package = fixture()
+        item = add_estimable(package, target="replacement_minutes_share")
+        item["estimate"] = 1.2
+        item["lower_bound"] = 1.1
+        item["upper_bound"] = 1.3
+        envelope = adapter.build_shadow_envelope(package)
+        self.assertEqual(envelope["feature_candidates"], [])
+        self.assertEqual(envelope["excluded_influences"][0]["reason_code"], "UNIT_VALUE_OUT_OF_RANGE")
+
+    def test_unquantified_numeric_candidate_is_quarantined(self):
+        package = fixture()
+        item = add_estimable(package)
+        item["uncertainty"] = "unquantified"
+        envelope = adapter.build_shadow_envelope(package)
+        self.assertEqual(envelope["feature_candidates"], [])
+        self.assertEqual(envelope["excluded_influences"][0]["reason_code"], "UNCERTAINTY_UNQUANTIFIED")
 
     def test_network_delivery_is_never_enabled(self):
         envelope = adapter.build_shadow_envelope(fixture())
