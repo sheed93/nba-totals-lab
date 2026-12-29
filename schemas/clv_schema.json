@@ -174,11 +174,14 @@
           "minimum": 0
         },
         "late_snapshot_detected_at": {
-          "type": [
-            "string",
-            "null"
-          ],
-          "format": "date-time"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/utc_timestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "tipoff_at": {
           "$ref": "#/$defs/utc_timestamp"
