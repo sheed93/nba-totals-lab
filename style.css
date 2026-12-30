@@ -724,3 +724,10 @@ body{background:linear-gradient(145deg,#dcecff 0%,#edf5ff 42%,#e7f1ff 100%);padd
 #tab-portfolio .bankroll,#tab-bridge .bridge-panel,#tab-engine .panel{background:#fff;border-color:#d3e4f4}
 @media(max-width:1050px){body{padding-left:0}.side-rail{display:none}#tab-overview{grid-template-columns:minmax(0,1fr);grid-template-areas:"heading" "guide" "schedule" "livehead" "live" "stats"}#topMarkets{margin-top:0;grid-template-columns:repeat(2,minmax(0,1fr))}#overviewLive{margin-top:0;grid-template-columns:repeat(2,minmax(0,1fr))}#tab-overview>.section-head:not(.home-section-head):not(.live-section-head),#tab-overview>.live-section-head{grid-area:auto}}
 @media(max-width:680px){.app{padding:12px 12px 38px}.topbar{padding:12px;border-radius:15px;min-height:0}.brand-copy b{font-size:17px}.brand-copy small{font-size:8px}.top-actions{gap:6px}.topbar .install{font-size:10px;padding:9px}.nav{overflow-x:auto;justify-content:flex-start}.nav-btn{flex:0 0 auto;padding:10px 12px}#topMarkets,#overviewLive{grid-template-columns:minmax(0,1fr)}#tab-overview>.stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.market-card,.live-card{padding:13px}}
+
+/* Grid placement correction: keep section titles above their content panels */
+@media(min-width:1051px){
+ #tab-overview{grid-template-areas:"heading heading" "guide guide" "scheduleHead livehead" "schedule live" "stats stats"}
+ #tab-overview>.section-head:not(.home-section-head):not(.live-section-head){grid-area:scheduleHead}
+ #topMarkets{grid-area:schedule}
+}
