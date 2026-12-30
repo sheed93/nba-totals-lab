@@ -32,4 +32,5 @@ jobs:
           node tests/test_bridge_core.js
           node tests/test_statistics_lab_ui.js
       - name: Compute and publish to the data branch
-        run: bash scripts/publish_data.sh "chore: refresh NEPTUNE intraday markets" engine/intraday_pipeline.py
+        run: |
+          bash scripts/publish_data.sh "chore: refresh NEPTUNE intraday markets" engine/intraday_pipeline.py
