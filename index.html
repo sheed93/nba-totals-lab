@@ -30,6 +30,20 @@
 </nav>
 <main>
 <section id="tab-overview" class="tab-panel active">
+ <article class="sx-card sx-verdict ov-hero">
+  <span class="sx-kicker" id="sessionDate">CE SOIR</span>
+  <h2 id="todayGameCount">Chargement…</h2>
+  <p id="ovHeadline">Lecture des marchés en cours…</p>
+  <div class="ov-kpis" id="ovKpis"></div>
+ </article>
+ <div id="ovLiveBlock" hidden><h3 class="ov-title">En direct</h3><div id="overviewLive" class="live-list"></div></div>
+ <article class="sx-card">
+  <h3>Carte des écarts</h3><p class="sx-sub">Projection Neptune moins ligne du marché, en points. Touche un match pour ouvrir sa fiche.</p>
+  <div class="sx-legend"><span><i class="sx-dot ov-under"></i>Sous la ligne (Under)</span><span><i class="sx-dot ov-over"></i>Au-dessus (Over)</span></div>
+  <div id="ovGapMap"></div>
+ </article>
+ <div class="sx-chips" id="ovFilters" role="group" aria-label="Filtrer les matchs du jour"><button data-ov="time" class="on">Par heure</button><button data-ov="gap">Plus gros écarts</button><button data-ov="over">Over</button><button data-ov="under">Under</button></div>
+ <div id="topMarkets" class="ov-list"><div class="sx-empty">En attente des sources…</div></div>
  <article class="panel morning-recap" aria-live="polite">
   <div class="morning-recap-head"><div><span class="stats-index">NEPTUNE / NIGHTLY RECAP</span><h3>Bilan de la nuit</h3><p id="morningRecapStamp">En attente du dernier règlement ESPN…</p></div><span class="tag">RÉSULTATS CONFIRMÉS</span></div>
   <div class="morning-recap-metrics">
@@ -40,18 +54,12 @@
   </div>
   <p class="morning-recap-note" id="morningRecapNote">Les matchs non réglés et les lignes absentes ne sont pas comptés comme des pronostics justes ou faux.</p>
  </article>
- <div class="section-head home-section-head"><div><div class="eyebrow">SÉLECTION DU JOUR</div><h2>À regarder maintenant</h2></div><span class="small-mono" id="todayGameCount">—</span></div>
- <div class="how-to-read"><div class="how-icon">◎</div><div><b>Comment lire les signaux ?</b><p><strong>OVER</strong> si Neptune estime un total supérieur à la ligne. <strong>UNDER</strong> s’il est inférieur. Un edge d’au moins 5 points est nécessaire pour étudier un pari ; sinon, on s’abstient.</p></div></div>
- <div class="stat-grid">
-  <article class="stat"><span>LIVE GAMES</span><b id="statLive">—</b><small>ESPN scoreboard</small></article>
-  <article class="stat"><span>MARKETS MATCHED</span><b id="statMarkets">—</b><small>Polymarket Gamma</small></article>
-  <article class="stat"><span>TRACKED POSITIONS</span><b id="statTracked">0</b><small>Local storage</small></article>
-  <article class="stat"><span>REALIZED ROI</span><b id="statRoi">—</b><small>Settled tracked picks</small></article>
+ <div class="ov-mini">
+  <div><b id="statLive">—</b><span>en direct</span></div><div><b id="statMarkets">—</b><span>marchés reliés</span></div><div><b id="statTracked">0</b><span>suivis</span></div><div><b id="statRoi">—</b><span>gain réalisé</span></div>
  </div>
- <div class="section-head"><div><div class="eyebrow">LES OPPORTUNITÉS</div><h2>Tous les matchs du jour</h2></div><span class="small-mono">PROGRAMME COMPLET</span></div>
- <div id="topMarkets" class="market-grid"><div class="empty">En attente des sources live…</div></div>
- <div class="section-head live-section-head"><div><div class="eyebrow">EN DIRECT</div><h2>Matchs en cours</h2></div></div>
- <div id="overviewLive" class="live-list"><div class="empty">Aucun match live détecté.</div></div>
+ <details class="sx-card sx-health"><summary><span>Comment lire cette page ?</span></summary>
+  <p class="sx-sub"><strong>OVER</strong> : Neptune voit plus de points que la ligne du marché. <strong>UNDER</strong> : moins. La barre de probabilité compare Neptune au prix du marché (trait noir). Il faut au moins 5 points de probabilité d’avantage pour étudier un pari, et le modèle n’est pas encore validé.</p>
+ </details>
 </section>
 <section id="tab-live" class="tab-panel">
  <div class="section-head"><div><div class="eyebrow">IN-PLAY MONITOR</div><h2>Live radar</h2></div><span class="small-mono">AUTO REFRESH 30S</span></div>

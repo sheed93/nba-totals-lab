@@ -128,7 +128,7 @@ function sxTrend(rows){
 }
 // One handler for mouse, finger and keyboard: show the element's detail in its card.
 function sxShow(target){
- const item=target?.closest?.('#tab-statistics [data-info]');if(!item)return;
+ const item=target?.closest?.('#tab-statistics [data-info],#tab-overview [data-info]');if(!item)return;
  const card=item.closest('article.sx-card:not(.sx-gauge)');if(!card)return;
  card.querySelectorAll('.picked').forEach(e=>e.classList.remove('picked'));item.classList.add('picked');
  const out=card.querySelector('.sx-info');if(out)out.textContent=item.getAttribute('data-info');
@@ -288,48 +288,86 @@ function pickSignal(g){
  const strength=edge>=8?'SIGNAL FORT':edge>=5?'VALEUR À ÉTUDIER':'PAS DE VALEUR SUFFISANTE';
  return {side,leanSide,label:side==='OVER'?'JOUER OVER':side==='UNDER'?'JOUER UNDER':'PAS DE PARI',prob,marketProb,edge,price,payout,profit,strength,reason:side==='WAIT'?'Tendance '+leanSide+' : le prix du marché absorbe presque tout l’avantage estimé.':'Avantage estimé de '+edge.toFixed(1)+' points face au prix indicatif du marché.'};
 }
+// Programme & marchés: same visual language as the Statistics Lab.
+let ovMode='time';
+const ovSigned=v=>Number.isFinite(v)?(v>0?'+':'')+sxNum(v):'—';
+const ovGap=g=>g.model?.available&&g.marketLine!=null?Number(g.model.projected_total)-Number(g.marketLine):null;
+const ovTime=g=>new Date(g.date).toLocaleTimeString('fr-CH',{timeZone:'Europe/Zurich',hour:'2-digit',minute:'2-digit'});
+function setHtml(el,html){
+ if(!el||el.dataset.html===html)return;
+ const open=[...el.querySelectorAll('details[open][data-key]')].map(d=>d.dataset.key);
+ el.innerHTML=html;el.dataset.html=html;
+ open.forEach(k=>{const d=el.querySelector('details[data-key="'+k+'"]');if(d)d.open=true});
+}
+// Totals of each team's latest finished games, taken from the published feed.
+function ovForm(code){
+ return games.filter(x=>status(x)==='final'&&(x.homeCode===code||x.awayCode===code))
+  .sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,5).reverse()
+  .map(x=>({total:Number(x.homeScore)+Number(x.awayScore),vs:x.homeCode===code?x.awayCode:x.homeCode,date:new Date(x.date).toLocaleDateString('fr-CH',{timeZone:'America/New_York',day:'2-digit',month:'2-digit'})}));
+}
+function ovTrend(code,line){
+ const last=ovForm(code);
+ if(!last.length)return '<div class="ov-form"><b>'+esc(code)+'</b><small>Pas de match récent.</small></div>';
+ const average=last.reduce((s,x)=>s+x.total,0)/last.length,ref=line==null?average:Number(line);
+ const over=last.filter(x=>x.total>ref).length;
+ return '<div class="ov-form"><b>'+esc(code)+'</b><div class="ov-cols">'+last.map(x=>'<i tabindex="0" class="'+(x.total>ref?'up':'down')+'" style="height:'+Math.max(18,Math.min(100,50+(x.total-ref)*1.6)).toFixed(0)+'%" data-info="'+esc(code+' contre '+x.vs+' ('+x.date+') : '+x.total+' points au total.')+'"></i>').join('')+
+  '</div><small>Moy. '+sxNum(average)+(line==null?'':' · '+over+'/'+last.length+' au-dessus')+'</small></div>';
+}
+function ovScale(line,projected){
+ const span=Math.max(8,Math.abs(projected-line)*1.35),x=v=>(50+(v-line)/span*46).toFixed(1);
+ return '<div class="ov-scale" tabindex="0" data-info="'+esc('Ligne du marché '+sxNum(line)+' points, projection Neptune '+sxNum(projected)+' points : écart de '+ovSigned(projected-line)+'.')+'"><i class="ov-axis"></i><i class="ov-join '+(projected>line?'over':'under')+'" style="left:'+Math.min(50,x(projected))+'%;width:'+Math.abs(x(projected)-50).toFixed(1)+'%"></i><i class="ov-line"></i><i class="ov-dot '+(projected>line?'over':'under')+'" style="left:'+x(projected)+'%"></i></div>';
+}
+function ovProbability(model,market){
+ const over=Number(model);
+ return '<div class="ov-prob" tabindex="0" data-info="'+esc('Neptune : '+sxNum(over)+' % Over, '+sxNum(100-over)+' % Under.'+(Number.isFinite(market)?' Prix du marché : '+sxNum(market)+' % Over (trait noir), soit '+ovSigned(over-market)+' points d’écart.':' Prix du marché indisponible.'))+'"><div><span>Under '+Math.round(100-over)+' %</span><span>Over '+Math.round(over)+' %</span></div><div class="ov-split"><i class="under" style="width:'+(100-over).toFixed(1)+'%"></i><i class="over"></i>'+(Number.isFinite(market)?'<u style="left:'+(100-market).toFixed(1)+'%"></u>':'')+'</div></div>';
+}
 function marketCard(g){
  g=effectiveGame(g);
- const state=status(g),tracked=positions.some(x=>x.id===g.id);
- const sig=pickSignal(g),model=g.model||{};
- const validated=feed.backtest?.readiness?.ready===true;
- const probability=sig.prob==null?'—':Math.round(sig.prob)+'%';
- const marketPrice=sig.marketProb==null?'—':fmt(sig.marketProb)+'%';
- const totalGap=model.available&&g.marketLine!=null?Number(model.projected_total)-Number(g.marketLine):null;
- const gapText=totalGap==null?'—':(totalGap>0?'+':'')+fmt(totalGap)+' pts';
- const side=sig.leanSide||'OVER';
- const decision=sig.side==='WAIT'&&sig.leanSide?'SURVEILLER':sig.side==='OVER'?'OVER':sig.side==='UNDER'?'UNDER':'PAS DE PARI';
- const decisionClass=feed.backtest?.readiness?.ready!==true?'pick-wait':sig.side==='OVER'?'pick-over':sig.side==='UNDER'?'pick-under':'pick-wait';
- const edgeClass=sig.edge==null?'neutral':sig.edge>=5?'good':'caution';
- const gapSupports=sig.side==='OVER'?totalGap>0:sig.side==='UNDER'?totalGap<0:false;
- const gapClass=totalGap==null?'neutral':sig.side==='WAIT'?'caution':gapSupports?'good':'bad';
- const signalText=sig.edge==null?'DONNÉES INSUFFISANTES':feed.backtest?.readiness?.ready!==true?'NON VALIDÉ':sig.edge>=8?'EDGE ÉLEVÉ':sig.edge>=5?'EDGE INTÉRESSANT':'EDGE INSUFFISANT';
- return `<article class="market-card decision-card clean-card">
-  <div class="clean-head"><div><div class="decision-teams"><span>${esc(g.awayCode)}</span><span class="decision-at">@</span><span>${esc(g.homeCode)}</span></div><div class="decision-fullnames">${esc(g.awayName)} <span>contre</span> ${esc(g.homeName)}</div></div><div class="clean-date"><span class="status ${state}">${state==='live'?'LIVE':state==='final'?'TERMINÉ':'À VENIR'}</span><small>${esc(new Date(g.date).toLocaleString('fr-CH',{timeZone:'Europe/Zurich',day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}))}</small></div></div>
-  <div class="totals-compare">
-   <div class="total-cell forecast"><span>TOTAL PRÉVU · NEPTUNE</span><strong>${model.available?fmt(model.projected_total):'—'}</strong><small>points estimés</small></div>
-   <div class="total-divider">VS</div>
-   <div class="total-cell market"><span>LIGNE DU MARCHÉ</span><strong>${g.marketLine==null?'—':fmt(g.marketLine)}</strong><small>points proposés</small></div>
-  </div>
-  <div class="gap-row"><span>ÉCART DE TOTAL</span><b class="tone-${gapClass}">${gapText}</b></div>
-  <div class="clean-decision ${decisionClass}">
-   <div><span class="decision-label">LECTURE NEPTUNE</span><strong>${!validated&&sig.edge!=null?'TENDANCE '+side+' (NON VALIDÉE)':decision==='SURVEILLER'?'SURVEILLER · '+side:decision}</strong></div>
-   <div class="decision-prob"><strong>${probability}</strong><span>chance Neptune</span></div>
-  </div>
-  <div class="clean-metrics">
-   <div><span>PRIX DU MARCHÉ · ${side}</span><b>${marketPrice}</b></div>
-   <div><span>AVANTAGE (EDGE)</span><b class="tone-${edgeClass}">${sig.edge==null?'—':'+'+fmt(sig.edge)+' pp'}</b></div>
-   <div><span>QUALIFICATION</span><b class="tone-${edgeClass}">${signalText}</b></div>
-  </div>
-  <details class="decision-details clean-details"><summary>Détails du modèle</summary>
-   <div class="model-note">${model.available?`Total projeté ${fmt(model.projected_total)} pts · Probabilité OVER modèle ${fmt(model.over_probability_normal_pct)}% · rythme attendu ${fmt(model.expected_pace)} · probabilité OT ${model.p_ot!=null?fmt(model.p_ot*100)+'%':'prior 6%'}`:'Projection indisponible : '+esc(model.reason||'données insuffisantes')}</div>
-   <p class="compact-reason">${esc(sig.reason||'Données insuffisantes pour établir un avantage.')}</p>
-   <small class="clean-legend">Edge : différence entre la probabilité Neptune et le prix implicite du marché, en points de pourcentage. Les seuils actuels restent expérimentaux.</small>
-   ${g.bridgeOverride?'<span class="bridge-tag">CONTEXTE EXTERNE NON VÉRIFIÉ</span>':''}
-  </details>
-  <div class="market-actions"><button class="track-btn ${tracked?'on':''}" data-track="${esc(g.id)}">${tracked?'✓ Suivi actif':'＋ Ajouter au suivi'}</button>${g.marketUrl?`<a class="market-link" href="${esc(g.marketUrl)}" target="_blank" rel="noopener">Voir le marché ↗</a>`:'<span class="market-link">Marché indisponible</span>'}</div>
- </article>`;
+ const state=status(g),tracked=positions.some(x=>x.id===g.id),sig=pickSignal(g),model=g.model||{};
+ const validated=feed.backtest?.readiness?.ready===true,gap=ovGap(g),projected=model.available?Number(model.projected_total):null;
+ const side=sig.leanSide;
+ const badge=state!=='upcoming'?(state==='live'?'EN DIRECT':'TERMINÉ'):!side?'PAS DE LECTURE':!validated?'Tendance '+side:sig.side==='WAIT'?'Surveiller '+side:'Jouer '+side;
+ const hasProbability=model.available&&model.over_probability_normal_pct!=null&&g.marketLine!=null;
+ return '<article class="sx-card ov-game" data-game="'+esc(g.id)+'">'+
+  '<header><div><h4>'+esc(g.awayCode)+' <span>@</span> '+esc(g.homeCode)+'</h4><small>'+esc(g.awayName+' contre '+g.homeName)+'</small></div><div class="ov-when"><b>'+esc(ovTime(g))+'</b><span class="ov-badge '+(side&&state==='upcoming'?side.toLowerCase():'')+'">'+esc(badge)+'</span></div></header>'+
+  '<div class="ov-figures"><div><span>Neptune</span><b>'+sxNum(projected)+'</b></div><div class="ov-diff '+(gap==null?'':gap>0?'over':'under')+'"><span>Écart</span><b>'+ovSigned(gap)+'</b></div><div><span>Marché</span><b>'+(g.marketLine==null?'—':sxNum(Number(g.marketLine)))+'</b></div></div>'+
+  (gap==null?'':ovScale(Number(g.marketLine),projected))+
+  (hasProbability?ovProbability(model.over_probability_normal_pct,g.overProbability==null?NaN:Number(g.overProbability)):'<div class="sx-empty">'+esc(sig.reason||'Données insuffisantes.')+'</div>')+
+  '<p class="sx-info" aria-live="polite">'+esc((sig.edge==null?sig.reason||'Données insuffisantes.':'Avantage estimé : '+sxNum(sig.edge)+' pp côté '+side+'. '+(sig.edge<5?'Trop faible pour agir.':validated?'À étudier.':'Modèle non validé : à observer seulement.')))+'</p>'+
+  '<details data-key="'+esc(g.id)+'"><summary>Tendances et détails</summary>'+
+   '<p class="sx-sub">Total des points lors des 5 derniers matchs de chaque équipe, comparé à la ligne du jour.</p><div class="ov-forms">'+ovTrend(g.awayCode,g.marketLine)+ovTrend(g.homeCode,g.marketLine)+'</div>'+
+   (model.available?'<div class="ov-facts"><div><span>Rythme attendu</span><b>'+sxNum(Number(model.expected_pace))+'</b></div><div><span>Prolongation</span><b>'+(model.p_ot!=null?sxNum(model.p_ot*100,0):'6')+' %</b></div><div><span>Repos (ext. / dom.)</span><b>'+esc((model.away_rest_days??'—')+' j / '+(model.home_rest_days??'—')+' j')+'</b></div><div><span>Prix '+esc(side||'Over')+'</span><b>'+(sig.marketProb==null?'—':sxNum(sig.marketProb)+' %')+'</b></div></div>':'<p class="sx-sub">Projection indisponible : '+esc(model.reason||'données insuffisantes')+'</p>')+
+   (g.bridgeOverride?'<span class="bridge-tag">CONTEXTE EXTERNE NON VÉRIFIÉ</span>':'')+
+  '</details>'+
+  '<div class="market-actions"><button class="track-btn '+(tracked?'on':'')+'" data-track="'+esc(g.id)+'">'+(tracked?'✓ Suivi actif':'＋ Ajouter au suivi')+'</button>'+(g.marketUrl?'<a class="market-link" href="'+esc(g.marketUrl)+'" target="_blank" rel="noopener">Voir le marché ↗</a>':'<span class="market-link">Marché indisponible</span>')+'</div></article>';
 }
+function renderOverview(today){
+ const list=today.map(effectiveGame),withGap=list.filter(g=>status(g)==='upcoming'&&ovGap(g)!=null);
+ const overs=withGap.filter(g=>ovGap(g)>0).length,edges=withGap.filter(g=>(pickSignal(g).edge??0)>=5).length;
+ sxText('todayGameCount',today.length?today.length+(today.length>1?' matchs ce soir':' match ce soir'):'Aucun match ce soir');
+ const top=[...withGap].sort((a,b)=>Math.abs(ovGap(b))-Math.abs(ovGap(a)))[0];
+ sxText('ovHeadline',top?'Plus gros écart : '+top.awayCode+' @ '+top.homeCode+', '+ovSigned(ovGap(top))+' pts.'+(feed.backtest?.readiness?.ready===true?'':' Modèle pas encore validé.'):'Aucun écart à comparer pour le moment.');
+ setHtml($('#ovKpis'),[[overs,'penchent Over'],[withGap.length-overs,'penchent Under'],[edges,'avantage ≥ 5 pp']].map(x=>'<div><b>'+x[0]+'</b><span>'+x[1]+'</span></div>').join(''));
+ const scale=Math.max(6,...withGap.map(g=>Math.abs(ovGap(g))));
+ setHtml($('#ovGapMap'),withGap.length?[...withGap].sort((a,b)=>ovGap(b)-ovGap(a)).map(g=>{const d=ovGap(g),w=(Math.abs(d)/scale*34).toFixed(1);
+  return '<button class="ov-row" data-goto-game="'+esc(g.id)+'"><span>'+esc(g.awayCode+' @ '+g.homeCode)+'</span><span class="ov-track"><i class="'+(d>0?'over':'under')+'" style="width:'+w+'%"></i><em style="'+(d>0?'left:'+(51+Number(w)):'right:'+(51+Number(w)))+'%">'+ovSigned(d)+'</em></span></button>'}).join(''):'<div class="sx-empty">Les écarts apparaîtront avec les prochaines lignes.</div>');
+ let shown=list;
+ if(ovMode==='gap')shown=[...list].sort((a,b)=>Math.abs(ovGap(b)??0)-Math.abs(ovGap(a)??0));
+ if(ovMode==='over'||ovMode==='under')shown=list.filter(g=>ovGap(g)!=null&&(ovMode==='over'?ovGap(g)>0:ovGap(g)<=0));
+ setHtml($('#topMarkets'),shown.length?shown.map(marketCard).join(''):'<div class="sx-empty">'+(today.length?'Aucun match dans ce filtre.':'La liste se remplira à la prochaine actualisation.')+'</div>');
+}
+document.addEventListener('click',e=>{
+ const chip=e.target.closest?.('#ovFilters button');
+ if(chip){ovMode=chip.dataset.ov;$$('#ovFilters button').forEach(b=>b.classList.toggle('on',b===chip));render();return}
+ const row=e.target.closest?.('[data-goto-game]');
+ if(row){
+  const card=()=>document.querySelector('#topMarkets [data-game="'+row.dataset.gotoGame+'"]');
+  if(!card())$('#ovFilters button').click();
+  card()?.scrollIntoView({behavior:'smooth',block:'start'});return;
+ }
+ const track=e.target.closest?.('[data-track]');
+ if(track){const g=games.find(x=>x.id===track.dataset.track);if(g)prefillKelly(g);toggleTrack(track.dataset.track)}
+});
 
 function liveCard(g){
  const l=liveCalc(g),diff=l&&l.projected!==null&&g.marketLine!==null?l.projected-g.marketLine:null;
@@ -359,10 +397,10 @@ function render(){
  const nbaDateKey=d=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).format(d);
  const todayKey=nbaDateKey(new Date());
  const todayGames=games.filter(g=>nbaDateKey(new Date(g.date))===todayKey&&status(g)!=='final').sort((a,b)=>new Date(a.date)-new Date(b.date));
- const session=$('#sessionDate');if(session)session.textContent=new Date().toLocaleDateString('fr-CH',{timeZone:'Europe/Zurich',weekday:'long',day:'numeric',month:'long'});
- const count=$('#todayGameCount');if(count)count.textContent=todayGames.length+' '+(todayGames.length>1?'matchs aujourd’hui':'match aujourd’hui');
- $('#topMarkets').innerHTML=todayGames.length?todayGames.map(marketCard).join(''):'<div class="empty">Aucun match NBA programmé aujourd’hui. La liste se remplira automatiquement dès la prochaine actualisation des données.</div>';
- $('#overviewLive').innerHTML=live.length?live.map(liveCard).join(''):'<div class="empty">Aucun match en cours à cet instant.</div>';
+ sxText('sessionDate',new Date().toLocaleDateString('fr-CH',{timeZone:'Europe/Zurich',weekday:'long',day:'numeric',month:'long'}).toUpperCase());
+ renderOverview(todayGames);
+ $('#ovLiveBlock').hidden=!live.length;
+ $('#overviewLive').innerHTML=live.map(liveCard).join('');
  if($('#liveGames'))$('#liveGames').innerHTML=live.length?live.map(liveCard).join(''):'<div class="empty">Aucun match en cours. Les scores se mettent à jour automatiquement.</div>';
  const bt=feed.backtest||{};if($('#btSample')){$('#btSample').textContent=bt.sample_size??0;$('#btWin').textContent=bt.market_win_rate==null?'—':fmt(bt.market_win_rate)+'%';$('#btRoi').textContent=bt.theoretical_roi==null?'—':fmt(bt.theoretical_roi)+'%';$('#btNote').textContent=bt.note||'Rapport de backtest indisponible.';}
  renderBoard();renderPortfolio();renderOmegaAudit(bt);renderBridgeOverrides();
@@ -386,11 +424,7 @@ function renderBoard(){
  if(q)list=list.filter(g=>(g.homeName+' '+g.awayName+' '+g.homeCode+' '+g.awayCode).toLowerCase().includes(q));
  if(f==='market')list=list.filter(g=>g.marketMatched);
  list.sort((a,b)=>sort==='edge'?Math.abs(Number(b.model?.edge_points)||0)-Math.abs(Number(a.model?.edge_points)||0):sort==='volume'?(b.volume||0)-(a.volume||0):new Date(a.date)-new Date(b.date));
- $('#boardCount').textContent=list.length+' matchs';$('#marketBoard').innerHTML=list.length?list.map(marketCard).join(''):'<div class="empty">Aucun match pour ces filtres.</div>';bindTrack($('#marketBoard'));bindTrack($('#topMarkets'));
-}
-function bindTrack(root){
- root.querySelectorAll('[data-track]').forEach(b=>b.addEventListener('click',()=>{const g=games.find(x=>x.id===b.dataset.track);if(g)prefillKelly(g);toggleTrack(b.dataset.track)}));
- root.querySelectorAll('[data-bridge-kelly]').forEach(b=>b.addEventListener('click',()=>{const raw=games.find(x=>x.id===b.dataset.bridgeKelly);if(!raw)return;const g=effectiveGame(raw);$('#userProbability').value=Number(g.model.over_probability_normal_pct).toFixed(1);const ask=g.bridgeOverride.live_over_ask;$('#marketPrice').value=ask!==null?Number(ask).toFixed(3):'';kelly();switchTab('portfolio');toast('Simulation indicative uniquement — contexte externe non vérifié.');}));
+ $('#boardCount').textContent=list.length+' matchs';$('#marketBoard').innerHTML=list.length?list.map(marketCard).join(''):'<div class="empty">Aucun match pour ces filtres.</div>';
 }
 function prefillKelly(g){
  if(g?.model?.probability_status!=='empirically_calibrated'||g?.model?.over_probability_normal_pct==null||g?.overProbability==null){toast('Kelly auto-prérempli indisponible : calibration empirique non validée.');return;}
