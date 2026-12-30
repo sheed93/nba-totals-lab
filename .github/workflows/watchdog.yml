@@ -7,6 +7,7 @@ on:
       - "NEPTUNE — Lightweight Intraday Markets"
       - "NEPTUNE — Frequent ESPN Settlement Monitor"
       - "LUNA — Live context"
+      - "JUPITER — Player and team data"
       - "NBA Totals Lab NEPTUNE — Intraday Ledger & Calibration"
     types: [completed]
   workflow_dispatch:

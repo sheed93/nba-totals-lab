@@ -1,30 +1,41 @@
 # JUPITER : statistiques joueurs et équipes NBA
 
-**État : phase 1.** Les statistiques de chaque joueur et de chaque équipe sont collectées chaque jour. Aucune prévision n'est encore publiée ni affichée, et aucune probabilité n'est produite. Ne pas miser sur ses sorties.
+**État : phase 2.** Jupiter collecte les statistiques, enregistre ses prévisions avant chaque match et les compare aux résultats. Rien n'est affiché sur le site et aucune probabilité n'est produite. Ne pas miser sur ses sorties.
 
 ## Contenu
-- `collect.py` : collecte quotidienne vers la branche `data`, dossier `data/jupiter`.
+- `run.py` : passage complet : collecte, règlement, prévisions. Écrit dans la branche `data`, dossier `data/jupiter`.
+- `collect.py` : collecte seule.
 - `evaluate.py` : rejoue une saison et compare le moteur à la moyenne de saison.
 - `jupiter/facts.py` : format unique (un joueur, un match) et règle « ce qui était connu à cette date ».
 - `jupiter/espn.py` : lecture d'ESPN ; une ligne douteuse est refusée et signalée.
 - `jupiter/store.py` : fichiers par saison, en ajout seul.
 - `jupiter/quality.py` : matchs manquants et écarts avec les totaux officiels.
 - `jupiter/stats.py` : moyennes, taux par 36 minutes, usage, parts de rebonds et de passes, rythme.
+- `jupiter/ledger.py` : registre des prévisions et bilan ; `jupiter/scoring.py` : erreurs et intervalles.
 - `jupiter/projection.py` : moteur unique `jupiter-2.0-baseline`, joueurs et équipes.
 
 ## Données
 - `players_AAAA.csv` et `teams_AAAA.csv` : saison régulière, play-in et playoffs, de 2024-25 à aujourd'hui. AAAA est l'année de fin de saison.
 - `quality.json` : matchs attendus et présents, écarts, lignes refusées, dernier passage.
-- Passage à 9 h 17 UTC, seconde chance à 12 h 47. Les quatre derniers jours sont relus : une correction ajoute une nouvelle version, l'ancienne reste.
+- Un passage toutes les 4 heures. GitHub en saute beaucoup : le gardien de NEPTUNE relance Jupiter après 4 h de silence. Les quatre derniers jours sont relus : une correction ajoute une nouvelle version, l'ancienne reste.
 - Les matchs attendus viennent du calendrier ESPN et de l'archive de NEPTUNE. S'il en manque plus de 1 % (et plus d'un), rien n'est publié et la tâche échoue.
 - Les écarts avec les totaux officiels sont listés, jamais corrigés : ils existent déjà chez ESPN.
+
+## Prévisions
+- `forecasts_AAAA-MM.csv` : 7 statistiques par joueur et par équipe, pour les matchs des 36 prochaines heures.
+- Une ligne n'est jamais modifiée. Si la prévision change, une nouvelle ligne est ajoutée. La dernière enregistrée avant le vrai début du match fait foi.
+- Joueurs concernés : au moins 10 matchs dans la saison et 10 minutes de moyenne. Le statut « Out » ou « Day-To-Day » est noté, sans changer la prévision (phase 3).
+- Un joueur qui ne joue pas annule sa prévision : ni réussite, ni erreur.
+- `evaluation.json` : bilan sur les matchs réglés, pour les joueurs à 20 minutes de moyenne ou plus et pour les équipes.
+- Verdict lu seulement à 400 puis 700 matchs, sur points, rebonds et passes : l'intervalle doit être entièrement favorable. Règle fixée le 30.12.2026, avant la première prévision réelle.
+- Si la collecte est incomplète, aucune prévision n'est faite.
 
 ## Règles
 - L'identifiant ESPN fait référence, comme dans NEPTUNE et LUNA.
 - Une donnée absente reste absente ; elle ne devient jamais zéro.
 - Une saison n'est jamais mélangée à une autre. La précédente sert seulement de point de départ.
 - Un match importé après coup n'est utilisable qu'en rejeu (`replay=True`), 6 h après son début, et porte la mention `RECONSTRUCTED`. Ses valeurs peuvent contenir des corrections ultérieures.
-- JUPITER n'écrit rien dans NEPTUNE ni LUNA. Il lit seulement la liste des matchs de NEPTUNE, comme seconde vérification.
+- JUPITER n'écrit rien dans NEPTUNE ni LUNA. Il lit seulement la liste des matchs et les absences archivées par NEPTUNE.
 - Le moteur n'utilise que la saison régulière.
 - `13:60` (NBA Stats) se lit 14:00.
 
@@ -46,7 +57,7 @@ Joueurs : 3 927 lignes, 347 matchs. Équipes : 670 lignes, 335 matchs. Le gain e
 
 ## Commandes
     python -m unittest discover -s JUPITER/tests
-    python JUPITER/collect.py
+    python JUPITER/run.py
     python JUPITER/evaluate.py data/jupiter 2027
 
 ## Historique

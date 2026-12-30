@@ -83,6 +83,22 @@ def finished_games(scoreboard):
     return games
 
 
+def upcoming_games(scoreboard):
+    """Official games not started yet, between two known NBA teams, with a confirmed time."""
+    games = []
+    for event in scoreboard["events"]:
+        stage, game = STAGES.get((event.get("season") or {}).get("type")), event["competitions"][0]
+        if not stage or event["status"]["type"].get("state") != "pre" or game.get("timeValid") is False:
+            continue
+        try:
+            sides = {side["homeAway"]: team_code(side["team"].get("abbreviation")) for side in game["competitors"]}
+        except ValueError:
+            continue
+        games.append({"game_id": espn_id(event["id"]), "tipoff": parse_time(event["date"]).isoformat(), "stage": stage,
+                      "home": sides["home"], "away": sides["away"]})
+    return games
+
+
 def _pair(text):
     match = re.fullmatch(r"(\d+)-(\d+)", str(text).strip())
     if not match:
