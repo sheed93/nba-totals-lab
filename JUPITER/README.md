@@ -1,6 +1,6 @@
 # JUPITER : statistiques joueurs et équipes NBA
 
-**État : phase 5.** Jupiter collecte les statistiques, enregistre ses prévisions et ses probabilités avant chaque match, relève les vrais prix du marché et compare le tout aux résultats. Rien n'est affiché sur le site. **Aucun avantage sur le marché n'est démontré : ne pas miser sur ses sorties.**
+**État : Jupiter 2.0.** Jupiter collecte les statistiques, enregistre ses prévisions et ses probabilités avant chaque match, relève les vrais prix du marché, compare le tout aux résultats et publie son propre site (`JUPITER/site`). **Aucun avantage sur le marché n'est démontré : ne pas miser sur ses sorties.**
 
 ## Contenu
 - `run.py` : passage complet : collecte et règlement (toutes les 3 h), prévisions, prix du marché. Écrit dans la branche `data`, dossier `data/jupiter`.
@@ -13,6 +13,8 @@
 - `jupiter/stats.py` : moyennes, taux par 36 minutes, usage, parts de rebonds et de passes, rythme.
 - `jupiter/ledger.py` : registre des prévisions et bilan ; `jupiter/scoring.py` : erreurs et intervalles.
 - `jupiter/odds.py` : probabilités ; `jupiter/markets.py` : prix Polymarket et suivi sur le papier.
+- `jupiter/confidence.py` : note de confiance ; `jupiter/publish.py` : fichiers du site ; `jupiter/mail.py` : partie Jupiter du mail quotidien.
+- `site/` : le site, sans dépendance ni compilation.
 - `jupiter/projection.py` : moteur `jupiter-2.0-baseline`, joueurs et équipes. Figé pendant son évaluation.
 - `jupiter/absences.py` : moteur `jupiter-3.0-absences`, joueurs seulement, à côté du premier.
 
@@ -68,6 +70,18 @@ Rejeu ponctuel du 30.12.2026 sur les marchés déjà réglés de la saison (dern
 - **Points d'équipe : le marché est meilleur.** Erreur 8,90 points contre 9,33 pour Jupiter (670 cas). L'écart entre les deux n'annonce rien (poids -0,06, intervalle -0,40 à +0,30).
 - **Joueurs : Jupiter bat le prix affiché, mais ce n'est pas un gain.** Ce prix est souvent le milieu d'un écart de 20 à 30 centimes, sur des marchés à environ 200 $ de volume. Personne ne peut acheter à ce prix, d'où l'enregistrement des vrais prix.
 
+## Confiance
+- Une note par statistique, pour les joueurs et pour les équipes, dans `evaluation.json` (`confidence`). Elle répond à une question : quand Jupiter s'écarte du prix, faut-il le suivre ?
+- Sur le dernier prix enregistré avant chaque match, on mesure la part de l'écart que les résultats confirment. La note est la borne basse de l'intervalle à 95 %, calculé par match. Elle vaut 0 tant qu'il y a moins de 200 matchs, ou si cette borne est négative.
+
+## Site
+- Adresse : https://sheed93.github.io/nba-totals-lab/JUPITER/site/ (GitHub Pages, publié depuis `main`).
+- Il lit `data/jupiter/site` dans la branche `data` : `index.json` (matchs, bilan, constantes) et `day_0.json` à `day_6.json`, un fichier par jour de semaine américain, réécrit chaque semaine. Fenêtre : 4 jours passés, 2 jours à venir.
+- `odds.js` refait les calculs de `odds.py` dans le navigateur, pour toutes les lignes. Un test compare les deux.
+- Lunette LUNA : « Sans LUNA » montre le moteur 2.0, « Avec LUNA » le moteur 3.0. Les minutes et les points des joueurs changent ; les équipes n'ont qu'un moteur.
+- Vainqueur du match : écart prévu = 1,58 + 1,114 × (domicile − extérieur), écart-type 14,53. Rejeu 2026-27 (335 matchs) : 65,4 % de vainqueurs trouvés, erreur de Brier 0,225 contre 0,250 au hasard.
+- Scores en direct : ESPN, lu par le navigateur. Si ESPN ne répond pas, le site reste utilisable.
+
 ## Règles
 - L'identifiant ESPN fait référence, comme dans NEPTUNE et LUNA.
 - Une donnée absente reste absente ; elle ne devient jamais zéro.
@@ -95,6 +109,7 @@ Joueurs : 3 927 lignes, 347 matchs. Équipes : 670 lignes, 335 matchs. Le gain e
 
 ## Commandes
     python -m unittest discover -s JUPITER/tests
+    node --check JUPITER/site/app.js
     python JUPITER/run.py
     python JUPITER/evaluate.py data/jupiter 2027
 

@@ -2,7 +2,7 @@ import sys, unittest
 from datetime import datetime, timezone
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "engine"))
-from daily_email import build
+from daily_email import build, jupiter_section
 
 NOW = datetime(2026, 12, 30, 8, 0, tzinfo=timezone.utc)
 FEED = {"generated_at": "2026-12-30T07:00:00+00:00", "games": [
@@ -25,6 +25,10 @@ class DailyEmailTest(unittest.TestCase):
         report = {"recent_ledger": [{"game_date": "2026-12-30T03:30Z", "away": "HOU", "home": "LAL", "projected_total": 226.0,
                                      "market_line": 225.5, "actual_total": 244, "result": "WIN"}]}
         self.assertIn("HOU @ LAL", build(FEED, report, {}, NOW)[1])
+
+    def test_mail_survives_without_jupiter(self):
+        self.assertEqual(jupiter_section("/nowhere", NOW), "")
+        self.assertIn("<p>JUPITER</p>", build(FEED, {}, {}, NOW, "<p>JUPITER</p>")[1])
 
 
 if __name__ == "__main__":

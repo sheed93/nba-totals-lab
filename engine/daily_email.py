@@ -129,7 +129,18 @@ def trust_section(trust):
             + f'<div style="font-size:12px;color:{MUTED};padding-top:8px">Erreur moyenne : marché {num(trust["line_mae"])} pts, Neptune {num(trust["model_mae"])} pts.</div>')
 
 
-def build(feed, report, trust, now):
+def jupiter_section(data_dir, now):
+    """JUPITER writes its own part; NEPTUNE's e-mail never depends on it."""
+    try:
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "JUPITER"))
+        from jupiter import mail
+        return mail.section(Path(data_dir) / "jupiter" / "site", now)
+    except Exception as error:
+        print("JUPITER section skipped:", type(error).__name__, file=sys.stderr)
+        return ""
+
+
+def build(feed, report, trust, now, extra=""):
     today = now.astimezone(NY).date()
     stale = (now - stamp(feed["generated_at"])).total_seconds() > 6 * 3600
     night, games = night_results(report, today), tonight_games(feed, trust, today)
@@ -151,6 +162,7 @@ def build(feed, report, trust, now):
 {tonight_section(games)}
 {night_section(night)}
 {trust_section(trust)}
+{extra}
 <div style="font-size:12px;color:{MUTED};padding:18px 0 4px">Modèle en validation : {validation} résultat(s) sur 20.</div>
 <table cellpadding="0" cellspacing="0" style="margin:8px 0 20px"><tr><td bgcolor="{INK}" style="padding:12px 18px;border-radius:10px"><a href="https://nba-totals-lab-preview.vercel.app" style="color:#ffffff;text-decoration:none;font-size:14px;font-weight:bold">Ouvrir le tableau de bord</a></td></tr></table>
 <div style="font-size:11px;color:{MUTED};padding-bottom:20px">Données calculées le {stamp(feed["generated_at"]).astimezone(CH):%d.%m à %H:%M}. Information, pas un conseil de pari.</div>
@@ -161,7 +173,8 @@ def build(feed, report, trust, now):
 def main(data_dir, output):
     def load(name):
         return json.loads((Path(data_dir) / name).read_text())
-    subject, page = build(load("market_feed.json"), load("backtest_report.json"), load("model_trust.json"), datetime.now(timezone.utc))
+    now = datetime.now(timezone.utc)
+    subject, page = build(load("market_feed.json"), load("backtest_report.json"), load("model_trust.json"), now, jupiter_section(data_dir, now))
     Path(output).write_text("".join(line.strip() + ("\n" if line.strip().endswith(">") else " ") for line in page.splitlines()))
     print(subject)
 

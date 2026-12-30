@@ -4,6 +4,7 @@ on:
     paths:
       - "JUPITER/**"
       - "engine/quant_pipeline.py"
+      - "engine/daily_email.py"
       - ".github/workflows/jupiter.yml"
   push:
     branches: [main]
@@ -25,4 +26,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: JUPITER tests
-        run: python -m unittest discover -s JUPITER/tests
+        run: |
+          python -m unittest discover -s JUPITER/tests
+          node --check JUPITER/site/app.js
+          node --check JUPITER/site/sw.js
