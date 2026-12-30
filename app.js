@@ -127,6 +127,25 @@ function renderSourceHealth(items){
  root.innerHTML=items.map(x=>'<div class="source-status"><span>'+esc(x.name)+'</span><b>'+esc(x.state)+' · '+esc(x.detail)+'</b></div>').join('');
  const stamp=document.getElementById('sourceHealthUpdated');if(stamp)stamp.textContent='Contrôle navigateur · '+new Date().toLocaleTimeString('fr-CH',{timeZone:'Europe/Zurich'});
 }
+function renderMorningRecap(audit){
+ const set=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value};
+ const all=Array.isArray(audit?.recent_ledger)?audit.recent_ledger:[];
+ const settled=all.filter(x=>x.event_type==='settlement'&&Number.isFinite(Number(x.actual_total)));
+ const evaluated=settled.filter(x=>['WIN','LOSS'].includes(x.result));
+ const wins=evaluated.filter(x=>x.result==='WIN').length;
+ const losses=evaluated.filter(x=>x.result==='LOSS').length;
+ const errors=settled.map(x=>Number(x.absolute_error)).filter(Number.isFinite);
+ const mae=errors.length?errors.reduce((a,b)=>a+b,0)/errors.length:null;
+ const latest=settled.reduce((v,x)=>{const t=Date.parse(x.settled_at||'');return Number.isFinite(t)?Math.max(v,t):v},0);
+ set('morningRecapGames',settled.length||'—');
+ set('morningRecapPicks',evaluated.length||'—');
+ set('morningRecapRecord',evaluated.length?wins+' / '+losses:'—');
+ set('morningRecapMae',mae===null?'—':fmt(mae)+' pts');
+ set('morningRecapStamp',latest?'Dernier règlement · '+new Date(latest).toLocaleString('fr-CH',{timeZone:'Europe/Zurich'}):'Aucun règlement confirmé dans le rapport.');
+ set('morningRecapNote',evaluated.length
+  ?'Bilan calculé sur '+evaluated.length+' pronostics disposant d’une ligne de marché et d’un résultat. '+(settled.length-evaluated.length)+' match(s) réglé(s) sans pronostic évaluable sont exclus du bilan de justesse.'
+  :'Aucun pronostic évaluable pour le moment. Les résultats manquants ne sont pas estimés.');
+}
 async function refreshStatistics(){
  const set=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value};
  const cell=n=>n==null?'—':fmt(n);
@@ -140,6 +159,7 @@ async function refreshStatistics(){
  ]);
  const audit=auditR.ok?auditR.data:null,walk=walkR.ok?walkR.data:null,history=historyR.ok?historyR.data:null;
  if(audit){
+  renderMorningRecap(audit);
   set('slPredictions',audit.prediction_count??'—');set('slSettled',audit.settled_matches??0);set('slSnapshots',audit.snapshot_count??'—');
   set('slMae',cell(audit.model_mae));set('slRmse',cell(audit.model_rmse));set('slBias',cell(audit.mean_bias));set('slBrier',cell(audit.brier_score));
   const mae=Number(audit.model_mae),maeGauge=document.getElementById('slMaeGauge');
