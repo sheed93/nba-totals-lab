@@ -212,6 +212,7 @@ async function refresh(){
  }catch(err){console.warn('Live scoreboard refresh failed; verified snapshot retained',err)}
  await refreshStatistics();
  trust=await fetchJSON(DATA_BASE+'data/model_trust.json?t='+Date.now(),8000).catch(()=>trust);
+ teamCache=await fetchJSON(DATA_BASE+'data/team_ratings_cache.json?t='+Date.now(),8000).catch(()=>teamCache);
  settlePositions();render();
  const dot=$('#connectionDot'),label=$('#connectionLabel');
  dot.className=eOK&&pOK?'live':eOK?'':'down';
@@ -290,7 +291,7 @@ function pickSignal(g){
  return {side,leanSide,adjusted,raw:modelOver,label:side==='OVER'?'JOUER OVER':side==='UNDER'?'JOUER UNDER':'PAS DE PARI',prob,marketProb,edge,price,payout,profit,strength,reason:side==='WAIT'?'Tendance '+leanSide+' : le prix du marché absorbe presque tout l’avantage estimé.':'Avantage estimé de '+edge.toFixed(1)+' points face au prix indicatif du marché.'};
 }
 // Programme & marchés: same visual language as the Statistics Lab.
-let ovMode='time',trust=null;
+let ovMode='time',trust=null,teamCache=null;
 // Share of Neptune's disagreement with the market that past games have borne out (0 until proven).
 const trustWeight=()=>Math.max(0,Math.min(1,Number(trust?.trust)||0));
 const ovSigned=v=>Number.isFinite(v)?(v>0?'+':'')+sxNum(v):'—';
@@ -302,18 +303,18 @@ function setHtml(el,html){
  el.innerHTML=html;el.dataset.html=html;
  open.forEach(k=>{const d=el.querySelector('details[data-key="'+k+'"]');if(d)d.open=true});
 }
-// Totals of each team's latest finished games, taken from the published feed.
+// Totals of each team's latest finished games. Read from the ratings cache: the
+// market feed only carries the current slate after an intraday refresh.
 function ovForm(code){
- return games.filter(x=>status(x)==='final'&&(x.homeCode===code||x.awayCode===code))
-  .sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,5).reverse()
-  .map(x=>({total:Number(x.homeScore)+Number(x.awayScore),vs:x.homeCode===code?x.awayCode:x.homeCode,date:new Date(x.date).toLocaleDateString('fr-CH',{timeZone:'America/New_York',day:'2-digit',month:'2-digit'})}));
+ return (teamCache?.teams?.[code]?.recent_games||[]).filter(x=>Number.isFinite(x.points)&&Number.isFinite(x.opp_points)).slice(0,5).reverse()
+  .map(x=>({total:x.points+x.opp_points,where:x.home?'à domicile':'à l’extérieur',date:new Date(x.date).toLocaleDateString('fr-CH',{timeZone:'America/New_York',day:'2-digit',month:'2-digit'})}));
 }
 function ovTrend(code,line){
  const last=ovForm(code);
  if(!last.length)return '<div class="ov-form"><b>'+esc(code)+'</b><small>Pas de match récent.</small></div>';
  const average=last.reduce((s,x)=>s+x.total,0)/last.length,ref=line==null?average:Number(line);
  const over=last.filter(x=>x.total>ref).length;
- return '<div class="ov-form"><b>'+esc(code)+'</b><div class="ov-cols">'+last.map(x=>'<i tabindex="0" class="'+(x.total>ref?'up':'down')+'" style="height:'+Math.max(18,Math.min(100,50+(x.total-ref)*1.6)).toFixed(0)+'%" data-info="'+esc(code+' contre '+x.vs+' ('+x.date+') : '+x.total+' points au total.')+'"></i>').join('')+
+ return '<div class="ov-form"><b>'+esc(code)+'</b><div class="ov-cols">'+last.map(x=>'<i tabindex="0" class="'+(x.total>ref?'up':'down')+'" style="height:'+Math.max(18,Math.min(100,50+(x.total-ref)*1.6)).toFixed(0)+'%" data-info="'+esc(code+' '+x.where+' ('+x.date+') : '+x.total+' points au total.')+'"></i>').join('')+
   '</div><small>Moy. '+sxNum(average)+(line==null?'':' · '+over+'/'+last.length+' au-dessus')+'</small></div>';
 }
 function ovScale(line,projected){
