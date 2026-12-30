@@ -101,10 +101,11 @@ def build_intraday(now=None):
     games = []
     for raw_game in events:
         game = dict(raw_game)
+        initial_market_status = "not_applicable_completed" if game.get("completed") else "not_found_in_scanned_markets"
         game.update({
             "marketLine": None, "overProbability": None, "marketName": None,
             "marketUrl": None, "volume": None, "market_id": None, "marketMatched": False,
-            "marketMatchStatus": "unmatched_or_ambiguous",
+            "marketMatchStatus": initial_market_status,
         })
         matched = qp.market_for(markets, game["homeCode"], game["awayCode"], game.get("date")) if markets else None
         if matched:

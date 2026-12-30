@@ -33,21 +33,25 @@ def evaluate_model_readiness(settled):
     # Keep the evidence domains separate: a large forecast sample must not hide
     # a tiny market/CLV or probability-calibration sample.
     n=len(settled)
+    forecast_rows=[x for x in settled
+                   if isinstance(x.get("actual_total"),(int,float))
+                   and isinstance(x.get("projected_total"),(int,float))]
+    forecast_count=len(forecast_rows)
     clvs=[x["clv_points"] for x in settled if isinstance(x.get("clv_points"),(int,float))]
     briers=[(x["probability_over"]-x["outcome_over"])**2 for x in settled if isinstance(x.get("probability_over"),(int,float)) and x.get("outcome_over") in (0,1)]
-    errors=[abs(x["actual_total"]-x["projected_total"]) for x in settled if isinstance(x.get("actual_total"),(int,float)) and isinstance(x.get("projected_total"),(int,float))]
+    errors=[abs(x["actual_total"]-x["projected_total"]) for x in forecast_rows]
     mae=sum(errors)/len(errors) if errors else None
-    bias=sum(x["actual_total"]-x["projected_total"] for x in settled if isinstance(x.get("actual_total"),(int,float)) and isinstance(x.get("projected_total"),(int,float)))/len(errors) if errors else None
+    bias=sum(x["actual_total"]-x["projected_total"] for x in forecast_rows)/len(errors) if errors else None
     brier=sum(briers)/len(briers) if briers else None
     clv=sum(clvs)/len(clvs) if clvs else None
-    min_forecasts=n>=20; min_clv=len(clvs)>=20; min_prob=len(briers)>=20
+    min_forecasts=forecast_count>=20; min_clv=len(clvs)>=20; min_prob=len(briers)>=20
     gates={"min_forecast_matches":min_forecasts,"min_clv_observations":min_clv,
            "positive_clv":clv is not None and clv>0,"mae_below_15":mae is not None and mae<15,
            "min_probability_observations":min_prob,"brier_below_0_25":brier is not None and brier<0.25}
     ready=all(gates.values())
-    return {"ready":ready,"settled_matches":n,"clv_observations":len(clvs),
+    return {"ready":ready,"settled_matches":n,"forecast_matches":forecast_count,"clv_observations":len(clvs),
             "probability_observations":len(briers),"required_matches":20,
-            "progress_pct":min(100,round(n/20*100,1)),
+            "progress_pct":min(100,round(forecast_count/20*100,1)),
             "mae":round(mae,3) if mae is not None else None,
             "mean_bias":round(bias,3) if bias is not None else None,
             "clv_mean":round(clv,3) if clv is not None else None,
