@@ -30,10 +30,8 @@ const requiredIds = [
 for (const id of requiredIds) {
   assert.match(html, new RegExp('id="' + id + '"'), 'Statistics Lab missing #' + id);
 }
-assert.match(html, /NEPTUNE \/ DATA STATUS/);
-assert.match(html, /Fraîcheur des données/);
-assert.match(css, /\.stats-source-panel/);
-assert.match(css, /\.stats-source-list/);
+assert.match(html, /État des données/);
+assert.match(css, /\.sx-card/);
 assert.ok(quantPipeline.includes('"cache_generated_at":cache.get("generated_at")'), 'Full refresh must publish team-cache freshness metadata');
 
 for (const path of [

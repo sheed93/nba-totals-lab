@@ -58,47 +58,8 @@ function hasTeam(text,code){return (ALIASES[code]||[]).some(a=>text.toLowerCase(
 function parseArray(v){if(Array.isArray(v))return v;try{return JSON.parse(v||'[]')}catch{return []}}
 async function fetchJSON(url,timeout=8000){const c=new AbortController(),t=setTimeout(()=>c.abort(),timeout);try{const r=await fetch(url,{cache:'no-store',signal:c.signal});if(!r.ok)throw Error('HTTP '+r.status);return await r.json()}finally{clearTimeout(t)}}
 
-let statisticsDiagnostics={};
-function renderDiagnostics(){
- const select=document.getElementById('slDiagFilter'),body=document.getElementById('slDiagRows');
- if(!select||!body)return;
- const rows=statisticsDiagnostics[select.value]||[];
- body.innerHTML=rows.length?rows.map(x=>'<tr><td>'+esc(x.segment)+'</td><td>'+x.sample_size+'</td><td>'+fmt(x.mae)+'</td><td>'+fmt(x.rmse)+'</td><td>'+fmt(x.mean_bias)+'</td><td>'+(x.reliable_sample?'Échantillon ≥ 5':'Fragile')+'</td></tr>').join(''):'<tr><td colspan="6">Pas encore assez de données pour cette dimension.</td></tr>';
- const note=document.getElementById('slDiagNote');
- if(note)note.textContent='Lecture descriptive uniquement. '+(statisticsDiagnostics.warning||'Aucune correction automatique; vérifier les segments sur une période indépendante.');
-}
-document.addEventListener('change',event=>{if(event.target?.id==='slDiagFilter')renderDiagnostics()});
-function renderStatsBars(targetId,items,emptyText){
- const target=document.getElementById(targetId);if(!target)return;
- if(!items.length){target.innerHTML='<div class="stats-chart-empty">'+(emptyText||'Aucune donnée disponible.')+'</div>';return}
- const max=Math.max(1,...items.map(x=>Number(x.value)||0));
- target.innerHTML='<div class="stats-bars">'+items.map(x=>'<div class="stats-bar-row"><div class="stats-bar-label" title="'+esc(x.label)+'">'+esc(x.label)+'</div><div class="stats-bar-track"><span style="width:'+Math.max(2,Math.min(100,(Number(x.value)||0)/max*100))+'%"></span></div><div class="stats-bar-value">'+fmt(x.value)+'</div></div>').join('')+'</div>';
-}
-function renderWalkChart(comparisons){
- const items=Object.entries(comparisons||{}).map(([name,x])=>({label:name.replaceAll('_',' ').replace('last ','fenêtre ').replace(' blend',' · blend').replace(' additive',' · additive').replace(' multiplicative',' · multiplicatif'),value:x.mae})).filter(x=>Number.isFinite(Number(x.value))).sort((a,b)=>a.value-b.value);
- renderStatsBars('slWalkChart',items,'Aucune comparaison walk-forward disponible.');
- const note=document.getElementById('slWalkChartNote');if(note)note.textContent=items.length?'Comparaison historique · '+(Object.values(comparisons)[0]?.sample_size??'—')+' matchs dans le groupe commun. Barres basées sur la MAE du rapport.':'Les comparaisons apparaîtront avec le rapport historique.';
-}
-function renderMatchComparisonChart(recent){
- const items=(recent||[]).filter(x=>Number.isFinite(Number(x.projected_total))&&Number.isFinite(Number(x.actual_total))).slice(0,12).reverse();
- const target=document.getElementById('slActualChart');if(!target)return;
- if(!items.length){target.innerHTML='<div class="stats-chart-empty">En attente des premiers matchs réglés.</div>';return}
- const max=Math.max(1,...items.flatMap(x=>[Number(x.projected_total),Number(x.actual_total)]))*1.05;
- target.innerHTML='<div class="stats-legend"><span><i class="legend-model"></i>Projection NEPTUNE</span><span><i class="legend-market"></i>Total réel</span></div><div class="stats-compare-rows">'+items.map(x=>'<div class="stats-compare-row"><div class="stats-compare-match">'+esc((x.away||'?')+' @ '+(x.home||'?'))+'</div><div class="stats-compare-bars"><div class="stats-compare-bar model" style="width:'+Number(x.projected_total)/max*100+'%"></div><div class="stats-compare-bar actual" style="width:'+Number(x.actual_total)/max*100+'%"></div></div><div class="stats-compare-values"><b>'+fmt(x.projected_total)+'</b><span>'+fmt(x.actual_total)+'</span></div></div>').join('')+'</div>';
- const note=document.getElementById('slActualChartNote');if(note)note.textContent=items.length+' matchs réglés · projection pré-match comparée au total final.';
-}
-function renderErrorChart(recent){
- const items=(recent||[]).filter(x=>x.absolute_error!=null&&Number.isFinite(Number(x.absolute_error))).slice(0,12).reverse().map(x=>({label:(x.away||'?')+' @ '+(x.home||'?'),value:Number(x.absolute_error)}));
- renderStatsBars('slErrorChart',items,'En attente des premiers matchs réglés. Les premières barres apparaîtront automatiquement après les résultats.');
- const note=document.getElementById('slErrorChartNote');if(note)note.textContent=items.length?items.length+' matchs réglés · erreur absolue en points.':'Aucun règlement prospectif disponible : aucune erreur calculée artificiellement.';
-}
 function sourceAge(timestamp){if(!timestamp)return null;const ms=Date.parse(timestamp);return Number.isFinite(ms)?Math.max(0,(Date.now()-ms)/60000):null}
 function sourceState(ok,age,maxAge){if(!ok)return 'INDISPONIBLE';if(age===null)return 'HORODATAGE ABSENT';return age>maxAge?'PÉRIMÉ':'À JOUR'}
-function renderSourceHealth(items){
- const root=document.getElementById('slSourceHealthRows')||document.getElementById('sourceHealthRows');if(!root)return;
- root.innerHTML=items.map(x=>'<div class="source-status"><span>'+esc(x.name)+'</span><b>'+esc(x.state)+' · '+esc(x.detail)+'</b></div>').join('');
- const stamp=document.getElementById('sourceHealthUpdated');if(stamp)stamp.textContent='Contrôle navigateur · '+new Date().toLocaleTimeString('fr-CH',{timeZone:'Europe/Zurich'});
-}
 function renderMorningRecap(audit){
  const set=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value};
  const all=Array.isArray(audit?.recent_ledger)?audit.recent_ledger:[];
@@ -118,83 +79,69 @@ function renderMorningRecap(audit){
   ?'Bilan calculé sur '+evaluated.length+' pronostics disposant d’une ligne de marché et d’un résultat. '+(settled.length-evaluated.length)+' match(s) réglé(s) sans pronostic évaluable sont exclus du bilan de justesse.'
   :'Aucun pronostic évaluable pour le moment. Les résultats manquants ne sont pas estimés.');
 }
+// Statistics Lab: a few visual answers, built from the published reports only.
+const sxText=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value};
+const sxHtml=(id,value)=>{const el=document.getElementById(id);if(el)el.innerHTML=value};
+const sxNum=(v,d=1)=>Number.isFinite(v)?v.toFixed(d).replace('.',','):'—';
+function sxArc(value,min,max,mark,label){
+ const at=v=>Math.PI*(1-Math.max(0,Math.min(1,(v-min)/(max-min))));
+ const point=(v,r)=>[60+r*Math.cos(at(v)),58-r*Math.sin(at(v))].map(n=>n.toFixed(1)).join(' ');
+ const arc=v=>'M '+point(min,48)+' A 48 48 0 0 1 '+point(v,48);
+ return '<svg viewBox="0 0 120 70" role="img" aria-label="'+esc(label)+'"><path class="sx-track" d="'+arc(max)+'"/>'+
+  (Number.isFinite(value)?'<path class="sx-fill" d="'+arc(value)+'"/>':'')+'<path class="sx-mark" d="M '+point(mark,39)+' L '+point(mark,57)+'"/></svg>';
+}
+function sxRing(done,target,label){
+ const share=Math.min(1,done/target),c=2*Math.PI*24;
+ return '<div><svg viewBox="0 0 60 60"><circle class="sx-track" cx="30" cy="30" r="24"/>'+(share?'<circle class="sx-fill" cx="30" cy="30" r="24" stroke-dasharray="'+(share*c).toFixed(1)+' '+c.toFixed(1)+'" transform="rotate(-90 30 30)"/>':'')+
+  '<text x="30" y="34">'+done+'/'+target+'</text></svg><span>'+esc(label)+'</span></div>';
+}
+function sxBars(items,empty){
+ const usable=items.filter(x=>Number.isFinite(x.value));
+ if(!usable.length)return '<div class="sx-empty">'+esc(empty)+'</div>';
+ const max=Math.max(...usable.map(x=>x.value))*1.12,best=Math.min(...usable.map(x=>x.value));
+ return usable.map(x=>'<div class="sx-bar'+(x.value===best?' best':'')+'"><span>'+esc(x.label)+'</span><b>'+sxNum(x.value,2)+'</b><i style="width:'+(x.value/max*100).toFixed(1)+'%"></i></div>').join('');
+}
+function sxMatches(rows){
+ if(!rows.length)return '<div class="sx-empty">Les matchs apparaîtront après les premiers résultats.</div>';
+ const all=rows.flatMap(x=>[x.projected_total,x.market_line,x.actual_total]).filter(Number.isFinite);
+ const lo=Math.floor((Math.min(...all)-4)/10)*10,hi=Math.ceil((Math.max(...all)+4)/10)*10,pos=v=>((v-lo)/(hi-lo)*100).toFixed(1)+'%';
+ return rows.map(x=>{const line=Number.isFinite(x.market_line);
+  return '<details class="sx-match"><summary><span>'+esc((x.away||'?')+' @ '+(x.home||'?'))+'</span><div class="sx-lane"><em style="left:'+pos(Math.min(x.projected_total,x.actual_total))+';right:calc(100% - '+pos(Math.max(x.projected_total,x.actual_total))+')"></em>'+
+   (line?'<i class="sx-tick" style="left:'+pos(x.market_line)+'"></i>':'')+'<i class="sx-dot model" style="left:'+pos(x.projected_total)+'"></i><i class="sx-dot actual" style="left:'+pos(x.actual_total)+'"></i></div></summary>'+
+   '<p>Projection '+sxNum(x.projected_total)+' · Ligne '+sxNum(x.market_line)+' · Réel '+x.actual_total+' · Écart '+sxNum(Math.abs(x.actual_total-x.projected_total))+' pts</p></details>'}).join('')+
+  '<div class="sx-axis"><span></span><div><small>'+lo+'</small><small>'+(lo+hi)/2+'</small><small>'+hi+'</small></div></div>';
+}
+function sxRender(audit,walk){
+ const ready=audit.readiness||{},n=audit.settled_matches??0;
+ sxText('statsUpdated','MIS À JOUR '+new Date(audit.generated_at).toLocaleString('fr-CH',{timeZone:'Europe/Zurich',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}));
+ sxText('sxVerdict',ready.ready?'Critères de validation atteints':'Pas encore prouvé');
+ sxText('sxVerdictNote',ready.ready?'Cela ne garantit aucun gain futur.':'Il faut plus de matchs avant de juger. Voici où tu en es.');
+ sxHtml('sxRings',sxRing(ready.forecast_matches??n,20,'Résultats')+sxRing(ready.probability_observations??0,20,'Probabilités')+sxRing(ready.clv_observations??0,20,'CLV (prix)'));
+ sxHtml('sxMaeGauge',sxArc(audit.model_mae,0,30,15,'Erreur moyenne en points'));
+ sxText('slMae',sxNum(audit.model_mae));
+ const won=audit.market_wins??0,decided=won+(audit.market_losses??0);
+ sxHtml('sxHitGauge',sxArc(audit.market_win_rate,0,100,50,'Part des pronostics gagnés'));
+ sxText('slMarketHitRate',audit.market_win_rate==null?'—':sxNum(audit.market_win_rate,0)+' %');
+ sxText('slHitCount',decided?won+' sur '+decided+(decided<30?' · trop peu pour conclure':''):'aucun pronostic réglé');
+ sxHtml('slRecentRows',sxMatches((audit.recent_ledger||[]).filter(x=>Number.isFinite(x.projected_total)&&Number.isFinite(x.actual_total))));
+ const duel=audit.model_comparison||{};
+ sxHtml('sxDuel',sxBars([{label:'Ta projection',value:duel.production_mae},{label:'Modèle parallèle',value:duel.challenger_mae},{label:'Ligne du marché',value:duel.market_line_mae}],'En attente des premiers matchs comparables.')+'<p class="sx-sub">'+(duel.sample_size??0)+' match(s) comparé(s) · premier avis vers 20 à 30.</p>');
+ const cohort=walk?.common_cohort?.comparisons||{};
+ sxHtml('slWalkChart',sxBars([5,10,15].map(w=>({label:w+' derniers matchs',value:cohort['last_'+w+'_blend']?.mae})),'Historique indisponible.'));
+ sxText('slWalkNote',walk?(walk.common_cohort?.sample_size??0)+' matchs passés · erreur en points selon la forme prise en compte.':'—');
+}
 async function refreshStatistics(){
- const set=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value};
- const cell=n=>n==null?'—':fmt(n);
- // Each resource is isolated: one missing report must not suppress the other panels.
- const load=path=>fetchJSON(DATA_BASE+path+'?t='+Date.now(),8000).then(data=>({ok:true,data})).catch(error=>({ok:false,error}));
+ const load=path=>fetchJSON(DATA_BASE+path+'?t='+Date.now(),8000).catch(()=>null);
  // The market feed is already loaded by refresh(); raw ledgers are never downloaded by the browser.
- const [auditR,walkR]=await Promise.all([load('data/backtest_report.json'),load('data/walk_forward_report.json')]);
- const historyR={ok:!!feed.generated_at,data:feed};
- const audit=auditR.ok?auditR.data:null,walk=walkR.ok?walkR.data:null,history=historyR.ok?historyR.data:null;
- if(audit){
-  feed.backtest=audit;
-  renderMorningRecap(audit);
-  set('slPredictions',audit.prediction_count??'—');set('slSettled',audit.settled_matches??0);set('slSnapshots',audit.snapshot_count??'—');
-  set('slMae',cell(audit.model_mae));set('slRmse',cell(audit.model_rmse));set('slBias',cell(audit.mean_bias));set('slBrier',cell(audit.brier_score));
-  const mae=Number(audit.model_mae),maeGauge=document.getElementById('slMaeGauge');
-  if(maeGauge)maeGauge.style.width=Number.isFinite(mae)?Math.max(0,Math.min(100,mae/30*100))+'%':'0%';
-  set('slMaeNote',Number.isFinite(mae)?(mae<=15?'Sous le repère de 15 points.':'Au-dessus du repère de 15 points.')+' Basé sur '+(audit.settled_matches??0)+' matchs réglés.':'Pas assez de données réglées pour calculer la MAE.');
-  const hit=Number(audit.market_win_rate),hitGauge=document.getElementById('slHitGauge');
-  if(hitGauge)hitGauge.style.width=Number.isFinite(hit)?Math.max(0,Math.min(100,hit))+'%':'0%';
-  const hits=audit.market_wins??0,decided=hits+(audit.market_losses??0);
-  set('slHitCount',decided?hits+' gagnants / '+decided+' pronostics':'Aucun pronostic réglé');
-  set('slSettledSummary',(audit.settled_matches??0)+' matchs réglés');
-
-  statisticsDiagnostics=audit.diagnostics||{};renderDiagnostics();
-  set('slMarketHitRate',audit.market_win_rate==null?'—':fmt(audit.market_win_rate)+'%');
-  set('slFlatRoi',audit.flat_roi_pct==null?'—':(audit.flat_roi_pct>0?'+':'')+fmt(audit.flat_roi_pct)+'%');
-  set('slKellyRoi',audit.quarter_kelly_roi_pct==null?'—':(audit.quarter_kelly_roi_pct>0?'+':'')+fmt(audit.quarter_kelly_roi_pct)+'%');
-  const recent=Array.isArray(audit.recent_ledger)?audit.recent_ledger:[];
-  renderErrorChart(recent);renderMatchComparisonChart(recent);
-  const rb=document.getElementById('slRecentRows');
-  if(rb)rb.innerHTML=recent.length?recent.map(x=>'<tr><td>'+esc((x.away||'')+' @ '+(x.home||''))+'</td><td>'+cell(x.projected_total)+'</td><td>'+cell(x.actual_total)+'</td><td>'+cell(x.absolute_error)+'</td><td>'+cell(x.signed_error)+'</td><td>'+esc(x.result||'Non évalué')+'</td></tr>').join(''):'<tr><td colspan="6">Aucun règlement prospectif disponible.</td></tr>';
-  set('statsUpdated',audit.generated_at?'RAPPORT '+new Date(audit.generated_at).toLocaleString('fr-CH',{timeZone:'Europe/Zurich'}):'RAPPORT SANS HORODATAGE');
-  set('slDataNote',(audit.prediction_count??0)+' prévisions · '+(audit.snapshot_count??0)+' snapshots · '+(audit.settled_matches??0)+' règlements. Les données absentes ne sont pas extrapolées.');
- }else{set('statsUpdated','RAPPORT DE CALIBRATION INDISPONIBLE');}
- if(walk){
-  const comparisons=walk.common_cohort?.comparisons||walk.comparisons||{};
-  renderWalkChart(comparisons);
-  const rows=Object.entries(comparisons).map(([name,x])=>({name,sample:x.sample_size,mae:x.mae,rmse:x.rmse,bias:x.mean_bias})).sort((x,y)=>(x.mae??Infinity)-(y.mae??Infinity));
-  const wb=document.getElementById('slWalkRows');
-  if(wb)wb.innerHTML=rows.length?rows.map(x=>'<tr><td>'+esc(x.name.replaceAll('_',' '))+'</td><td>'+cell(x.sample)+'</td><td>'+cell(x.mae)+'</td><td>'+cell(x.rmse)+'</td><td>'+cell(x.bias)+'</td></tr>').join(''):'<tr><td colspan="5">Aucune comparaison historique.</td></tr>';
-  set('slArchived',walk.games_archived??history?.games?.length??'—');
-  set('slWalkNote','Échantillon walk-forward : '+(walk.common_cohort?.sample_size??walk.best_by_mae?.sample_size??0)+' matchs comparables. Historique séparé du prospectif.');
- }else{set('slWalkChartNote','Rapport walk-forward indisponible; les autres statistiques restent consultables.');}
- // Les matchs à venir restent sur Programme & marchés; Statistics Lab est réservé à l'historique et aux résultats réglés.
- const feedTime=history?.generated_at||null,feedAge=sourceAge(feedTime);
- const auditAge=sourceAge(audit?.generated_at),walkAge=sourceAge(walk?.generated_at);
- const seen=audit?.observatory||{};
- const ledgerStamp=[seen.last_prediction_at,seen.last_settlement_at].filter(Boolean).sort().pop()||null;
- const snapshotStamp=seen.last_snapshot_at||null;
- const sourceMeta=history?.sources||{};
- const sourceAgeLabel=value=>{const age=sourceAge(value);return age===null?'âge inconnu':Math.round(age)+' min'};
- const espnOk=historyR.ok&&sourceMeta.espn?.status==='connected';
- const teamAge=sourceAge(sourceMeta.team_stats?.cache_generated_at);
- const teamOk=historyR.ok&&sourceMeta.team_stats?.status==='connected';
- const marketOk=historyR.ok&&sourceMeta.polymarket?.status==='connected';
- // A connected provider is not necessarily a fresh provider: always apply an age gate.
- renderSourceHealth([
-  {name:'ESPN scoreboard',state:sourceState(espnOk,feedAge,180),detail:(sourceMeta.espn?.events??0)+' événements · snapshot '+(feedTime?Math.round(feedAge)+' min':'horodatage absent')+' · '+(sourceMeta.espn?.failures?.length??0)+' erreurs'},
-  {name:'Statistiques équipes',state:sourceState(teamOk,teamAge,1440),detail:(sourceMeta.team_stats?.teams??0)+' équipes · cache '+sourceAgeLabel(sourceMeta.team_stats?.cache_generated_at)},
-  {name:'Polymarket',state:sourceState(marketOk,feedAge,180),detail:(sourceMeta.polymarket?.price_verified_fixtures??0)+' prix vérifiés / '+(sourceMeta.polymarket?.markets_scanned??0)+' marchés · snapshot '+(feedTime?Math.round(feedAge)+' min':'horodatage absent')},
-  {name:'Rapport calibration',state:sourceState(auditR.ok,auditAge,1440),detail:audit?.generated_at?Math.round(auditAge)+' min':'—'},
-  {name:'Rapport walk-forward',state:sourceState(walkR.ok,walkAge,2880),detail:walk?.generated_at?Math.round(walkAge)+' min':'—'},
-  {name:'Flux scoreboard + marchés',state:sourceState(historyR.ok,feedAge,180),detail:feedTime?Math.round(feedAge)+' min':'—'},
-  {name:'Ledger prévisions',state:sourceState(!!audit,sourceAge(ledgerStamp),2880),detail:audit?(audit.prediction_count??0)+' prévisions':'—'},
-  {name:'Snapshots marché',state:sourceState(!!audit,sourceAge(snapshotStamp),180),detail:audit?(audit.snapshot_count??0)+' captures':'—'}
- ]);
- const sourceAvailable=auditR.ok&&walkR.ok&&historyR.ok;
- const freshnessStates=[
-  sourceState(espnOk,feedAge,180),sourceState(teamOk,teamAge,1440),
-  sourceState(marketOk,feedAge,180),sourceState(auditR.ok,auditAge,1440),
-  sourceState(walkR.ok,walkAge,2880),
-  sourceState(!!audit,sourceAge(ledgerStamp),2880),
-  sourceState(!!audit,sourceAge(snapshotStamp),180)
- ];
- const allFresh=freshnessStates.every(state=>state==='À JOUR');
- const sourceLoadState=!sourceAvailable?'CHARGEMENT PARTIEL · VOIR LE DIAGNOSTIC':allFresh?'SOURCES ACCESSIBLES · DONNÉES À JOUR':'SOURCES ACCESSIBLES · FRAÎCHEUR À CONTRÔLER';
- set('statsLoadState',sourceLoadState);set('engineStatsLoadState',sourceLoadState);
+ const [audit,walk]=await Promise.all([load('data/backtest_report.json'),load('data/walk_forward_report.json')]);
+ if(audit){feed.backtest=audit;renderMorningRecap(audit);sxRender(audit,walk)}
+ else sxText('statsUpdated','RAPPORT INDISPONIBLE');
+ const items=[['Scores et marchés',feed.generated_at,180],['Résultats et calibration',audit?.generated_at,1440],['Test historique',walk?.generated_at,2880]]
+  .map(([name,stamp,max])=>({name,age:sourceAge(stamp),state:sourceState(!!stamp,sourceAge(stamp),max)}));
+ const fresh=items.every(x=>x.state==='À JOUR');
+ sxHtml('slSourceHealthRows',items.map(x=>'<div class="source-status"><span>'+esc(x.name)+'</span><b>'+esc(x.state)+(x.age===null?'':' · '+Math.round(x.age)+' min')+'</b></div>').join(''));
+ sxText('statsLoadState',fresh?'● À jour':'▲ À contrôler');sxText('engineStatsLoadState',fresh?'DONNÉES À JOUR':'FRAÎCHEUR À CONTRÔLER');
+ sxText('sourceHealthUpdated','Contrôlé à '+new Date().toLocaleTimeString('fr-CH',{timeZone:'Europe/Zurich'}));
 }
 async function refresh(){
  if(refreshBusy)return;refreshBusy=true;let eOK=false,pOK=false;

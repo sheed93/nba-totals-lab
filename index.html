@@ -77,44 +77,30 @@
  <div id="portfolioList" class="portfolio-list"><div class="empty">Aucun suivi enregistré.</div></div>
 </section>
 <section id="tab-statistics" class="tab-panel">
- <div class="stats-hero stats-hero-compact">
-  <div class="stats-hero-top"><span class="stats-kicker"><i></i> NEPTUNE / PERFORMANCE LAB</span><span class="stats-updated" id="statsUpdated">CHARGEMENT…</span></div>
-  <div class="stats-hero-copy"><div><h2>NEPTUNE, <em>est-ce que ça marche ?</em></h2><p>Suivi des prévisions réellement enregistrées avant les matchs, comparées aux résultats finaux. Aucun match à venir dans cet espace.</p></div></div>
+ <article class="sx-card sx-verdict">
+  <span class="sx-kicker" id="statsUpdated">CHARGEMENT…</span>
+  <h2 id="sxVerdict">Est-ce que ça marche ?</h2>
+  <p id="sxVerdictNote">Chargement des résultats…</p>
+  <div class="sx-rings" id="sxRings"></div>
+ </article>
+ <div class="sx-grid">
+  <article class="sx-card sx-gauge"><h3>Erreur moyenne</h3><div id="sxMaeGauge"></div><strong id="slMae">—</strong><small>points · objectif sous 15</small></article>
+  <article class="sx-card sx-gauge"><h3>Over / Under gagnés</h3><div id="sxHitGauge"></div><strong id="slMarketHitRate">—</strong><small id="slHitCount">—</small></article>
  </div>
- <article class="panel stats-source-panel">
-  <div class="stats-source-panel-head"><div><span class="stats-index">NEPTUNE / DATA STATUS</span><h3>Fraîcheur des données</h3><p id="sourceHealthUpdated">Vérification au chargement…</p></div><div class="stats-source-actions"><span class="stats-updated" id="statsLoadState">VÉRIFICATION DES SOURCES…</span><span class="stats-updated" id="slAutoRefreshLabel">ACTUALISATION AUTO · 30 S</span></div></div>
-  <div id="slSourceHealthRows" class="stats-source-list"><div class="source-status"><span>Sources</span><b>Contrôle en cours…</b></div></div>
-  <p class="stats-footnote">Les flux sont collectés automatiquement. Les règlements sont réconciliés périodiquement après confirmation du score final. Les données manquantes restent signalées comme telles.</p>
+ <article class="sx-card">
+  <h3>Match par match</h3><p class="sx-sub">Plus le point bleu est près du noir, mieux c’est.</p>
+  <div class="sx-legend"><span><i class="sx-dot model"></i>Ta projection</span><span><i class="sx-tick"></i>Ligne du marché</span><span><i class="sx-dot actual"></i>Total réel</span></div>
+  <div id="slRecentRows"></div>
  </article>
- <div class="stats-section-intro"><div><span class="stats-index">01 / PERFORMANCE RÉCENTE</span><h3>La précision des dernières prévisions</h3><p>Les indicateurs ci-dessous utilisent uniquement les matchs réglés.</p></div><span class="stats-side-note" id="slSettled">— MATCHS RÉGLÉS</span></div>
- <div class="stats-performance-grid">
-  <article class="panel stats-performance-card">
-   <div class="stats-panel-head"><div><span class="stats-index">ERREUR MOYENNE · MAE</span><h3>À quelle distance du résultat ?</h3><p>Moins l'erreur est élevée, plus la projection est précise. Repère de lecture : 15 points.</p></div></div>
-   <div class="stats-gauge"><div class="stats-gauge-track"><i id="slMaeGauge"></i></div><div class="stats-gauge-labels"><span>0 · parfait</span><span>15 · repère</span><span>30+ · élevé</span></div></div>
-   <div class="stats-gauge-value"><strong id="slMae">—</strong><span>points d'erreur moyenne</span></div>
-   <p class="stats-gauge-note" id="slMaeNote">En attente des résultats réglés.</p>
-  </article>
-  <article class="panel stats-performance-card">
-   <div class="stats-panel-head"><div><span class="stats-index">RÉSULTATS · OVER / UNDER</span><h3>Pronostics gagnants</h3><p>Part des pronostics réglés classés gagnants dans le ledger.</p></div></div>
-   <div class="stats-gauge"><div class="stats-gauge-track"><i id="slHitGauge"></i></div><div class="stats-gauge-labels"><span>0%</span><span>50%</span><span>100%</span></div></div>
-   <div class="stats-gauge-value"><strong id="slMarketHitRate">—</strong><span id="slHitCount">échantillon non disponible</span></div>
-   <p class="stats-gauge-note">Un petit échantillon ne permet pas de conclure à une rentabilité durable.</p>
-  </article>
- </div>
- <div class="stats-section-intro"><div><span class="stats-index">02 / TENDANCE</span><h3>La performance de NEPTUNE dans le temps</h3><p>Comparaison chronologique des méthodes historiques sur un groupe de matchs commun.</p></div><span class="stats-side-note" id="slWalkNote">—</span></div>
- <article class="panel stats-performance-card">
-  <div class="stats-panel-head"><div><span class="stats-index">WALK-FORWARD · HISTORIQUE</span><h3>Erreur moyenne par méthode</h3><p>Chaque barre indique la MAE : plus elle est courte, plus la méthode était proche du total final.</p></div><span class="stats-chart-unit">POINTS</span></div>
-  <div id="slWalkChart" class="stats-chart-area"><div class="stats-chart-empty">Chargement des données historiques…</div></div>
-  <p class="stats-footnote" id="slWalkChartNote">Test historique distinct des prévisions prospectives.</p>
+ <article class="sx-card">
+  <h3>Le duel</h3><p class="sx-sub">Erreur moyenne sur les mêmes matchs. La barre la plus courte gagne.</p>
+  <div id="sxDuel"></div>
  </article>
- <div class="stats-section-intro"><div><span class="stats-index">03 / DERNIERS MATCHS RÉGLÉS</span><h3>Pronostic contre résultat</h3><p>Voici les prévisions archivées et leur erreur réelle, match par match.</p></div><span class="stats-side-note" id="slSettledSummary">—</span></div>
- <article class="panel stats-performance-card">
-  <div id="slErrorChart" class="stats-chart-area"><div class="stats-chart-empty">En attente des règlements.</div></div>
-  <div class="ledger-table-wrap"><table class="ledger-table stats-table"><thead><tr><th>MATCH</th><th>PRÉVISION</th><th>RÉSULTAT</th><th>ERREUR</th><th>BIAIS</th><th>ISSUE</th></tr></thead><tbody id="slRecentRows"><tr><td colspan="6">Aucun match réglé disponible.</td></tr></tbody></table></div>
-  <p class="stats-footnote" id="slDataNote">Les résultats sont issus des enregistrements prospectifs append-only.</p>
+ <article class="sx-card">
+  <h3>Test sur l’historique</h3><p class="sx-sub" id="slWalkNote">—</p>
+  <div id="slWalkChart"></div>
  </article>
- <div class="stats-bottom-line"><span>NEPTUNE · PERFORMANCE MESURÉE</span><span>LES RÉSULTATS AVANT LES IMPRESSIONS.</span></div>
- <div class="stats-source-hidden" aria-hidden="true"><span id="slArchived"></span><span id="slPredictions"></span><span id="slSnapshots"></span><span id="slRmse"></span><span id="slBias"></span><span id="slBrier"></span><span id="slFlatRoi"></span><span id="slKellyRoi"></span><span id="slActualChart"></span><span id="slDiagRows"></span><span id="slWalkRows"></span><span id="slDiagNote"></span><span id="legacyStatsLoadState"></span><span id="legacySourceHealthRows"></span></div>
+ <details class="sx-card sx-health"><summary><span>État des données</span><b id="statsLoadState">…</b></summary><div id="slSourceHealthRows"></div><p class="sx-sub" id="sourceHealthUpdated"></p></details>
 </section>
 <section id="tab-bridge" class="tab-panel">
  <div class="section-head"><div><div class="eyebrow">DUAL-AI CONTEXT CHANNEL</div><h2>Live Intel Bridge</h2></div><span class="small-mono">LOCAL · INSTANT</span></div>
