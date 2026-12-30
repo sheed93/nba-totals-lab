@@ -39,14 +39,13 @@ async function refreshAudit(){
   const r=await fetchJSON('data/backtest_report.json?t='+Date.now(),8000);
   const ready=r.readiness||{};
   const set=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value};
-  set('btSample',r.sample_size??0);set('btWin',r.market_win_rate==null?'—':fmt(r.market_win_rate)+'%');set('btRoi',r.theoretical_roi==null?'—':fmt(r.theoretical_roi)+'%');
+  set('btSample',r.sample_size??0);
   set('btNote',r.note||'Rapport de calibration disponible.');
   set('ledgerProgress',`${ready.settled_matches??r.settled_matches??0} / ${ready.required_matches??20} matchs réglés`);
   set('ledgerStatus',ready.ready?'VALIDATION STATISTIQUE':'MODE CALIBRATION');
   const bar=document.getElementById('ledgerProgressBar');if(bar)bar.style.width=`${Math.max(0,Math.min(100,Number(ready.progress_pct)||0))}%`;
   set('ledgerMae',r.model_mae==null?'—':fmt(r.model_mae));set('ledgerBias',r.mean_bias==null?'—':fmt(r.mean_bias));set('ledgerClv',r.clv_mean==null?'—':fmt(r.clv_mean));
-  set('ledgerBrier',r.brier_score==null?'—':fmt(r.brier_score));set('ledgerRoi',r.flat_roi_pct==null?'—':fmt(r.flat_roi_pct)+'%');
-  set('ledgerQuarterRoi',r.quarter_kelly_roi_pct==null?'—':fmt(r.quarter_kelly_roi_pct)+'%');set('ledgerSigma',r.sigma_shrunk==null?'—':fmt(r.sigma_shrunk));
+  set('ledgerBrier',r.brier_score==null?'—':fmt(r.brier_score));set('ledgerSigma',r.sigma_shrunk==null?'—':fmt(r.sigma_shrunk));
   const body=document.getElementById('ledgerRows');
   if(body){const rows=Array.isArray(r.recent_ledger)?r.recent_ledger:[];body.innerHTML=rows.length?rows.map(x=>`<tr><td>${esc((x.home||'')+' – '+(x.away||''))}</td><td>${fmt(x.projected_total)}</td><td>${fmt(x.market_line)}</td><td>${fmt(x.actual_total)}</td><td>${fmt(x.absolute_error)}</td><td>${x.clv_points==null?'—':fmt(x.clv_points)}</td><td>${esc(x.result||'—')}</td></tr>`).join(''):'<tr><td colspan="7">Aucun règlement archivé.</td></tr>'}
   set('ledgerNote',r.note||'Ledger append-only synchronisé depuis le dépôt.');
@@ -118,6 +117,13 @@ async function refreshStatistics(){
   set('slRmse',cell(audit.model_rmse));
   set('slBias',cell(audit.mean_bias));
   set('slBrier',cell(audit.brier_score));
+  const gates=audit.readiness?.gating||{};
+  const gateLabels={min_forecast_matches:'Minimum de matchs prévus réglés',min_clv_observations:'Minimum d\'observations CLV',positive_clv:'CLV moyen positif',mae_below_15:'MAE inférieur à 15 points',min_probability_observations:'Minimum d\'observations probabilistes',brier_below_0_25:'Brier inférieur à 0,25'};
+  const gateGrid=document.getElementById('slGateGrid');
+  if(gateGrid){gateGrid.querySelectorAll('[data-gate]').forEach(item=>{const key=item.dataset.gate,passed=gates[key]===true;item.classList.toggle('is-pass',passed);const state=item.querySelector('strong');if(state)state.textContent=passed?'SATISFAIT': 'NON SATISFAIT';item.setAttribute('aria-label',gateLabels[key]+': '+(passed?'satisfait':'non satisfait'));});}
+  const gateStatus=document.getElementById('slGateStatus');if(gateStatus)gateStatus.textContent=audit.readiness?.ready?'VALIDATION':'CALIBRATION';
+  const gateFoot=document.getElementById('slGateFootnote');if(gateFoot)gateFoot.textContent=Object.keys(gateLabels).filter(k=>gates[k]!==true).length+' conditions sur 6 restent fermées. Aucune valeur manquante n’est interprétée comme une réussite.';
+  const brierEl=document.getElementById('slBrier');if(brierEl)brierEl.classList.toggle('is-fail',audit.brier_score==null||audit.brier_score>=0.25);
   statisticsDiagnostics=audit.diagnostics||{};renderDiagnostics();
   set('statsUpdated',audit.generated_at?'RAPPORT '+new Date(audit.generated_at).toLocaleString('fr-CH',{timeZone:'Europe/Zurich'}):'RAPPORT DISPONIBLE');
   const comparisons=walk.common_cohort?.comparisons||walk.comparisons||{};
@@ -129,9 +135,7 @@ async function refreshStatistics(){
   const rb=document.getElementById('slRecentRows'),recent=Array.isArray(audit.recent_ledger)?audit.recent_ledger:[];
   renderErrorChart(recent);
   renderMatchComparisonChart(recent);
-  set('slMarketHitRate',audit.market_win_rate==null?'—':fmt(audit.market_win_rate)+'%');
-  set('slFlatRoi',audit.flat_roi_pct==null?'—':(audit.flat_roi_pct>0?'+':'')+fmt(audit.flat_roi_pct)+'%');
-  set('slKellyRoi',audit.quarter_kelly_roi_pct==null?'—':(audit.quarter_kelly_roi_pct>0?'+':'')+fmt(audit.quarter_kelly_roi_pct)+'%');
+  // Performance/ROI figures remain intentionally suppressed at overview levels; tiny samples are not decision-grade.
   if(rb)rb.innerHTML=recent.length?recent.map(x=>'<tr><td>'+esc((x.away||'')+' @ '+(x.home||''))+'</td><td>'+cell(x.projected_total)+'</td><td>'+cell(x.actual_total)+'</td><td>'+cell(x.absolute_error)+'</td><td>'+cell(x.market_line)+'</td><td>'+esc(x.result||'Sans marché')+'</td></tr>').join(''):'<tr><td colspan="6">Les premiers résultats prospectifs apparaîtront après les captures pré-match et le règlement des matchs.</td></tr>';
   set('slWalkNote','Échantillon walk-forward : '+(walk.common_cohort?.sample_size??walk.best_by_mae?.sample_size??0)+' matchs comparables. Les résultats historiques sont distincts du registre prospectif.');
   set('slDataNote',(audit.prediction_count??0)+' prédictions · '+(audit.snapshot_count??0)+' observations de marché · '+(audit.settled_matches??0)+' règlements. Les projections sans marché sont conservées, mais ne produisent ni CLV ni résultat de pari.');
