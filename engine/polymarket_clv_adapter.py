@@ -64,7 +64,7 @@ def adapt_polymarket_observation(market: dict[str, Any], *, game_id: str, captur
     contract = dict(market_contract or {})
     contract["provider"] = PROVIDER
     try:
-        canonical_market_id = market_id_from_identity(contract)
+        canonical_market_id = market_id_from_identity(contract, provider_market_id=provider_market_id)
     except (CLVValidationError, TypeError, ValueError):
         return _quarantine("incomplete_or_invalid_reviewed_market_contract", provider_market_id=provider_market_id)
     if not acquisition_method or not isinstance(acquisition_method, str):
