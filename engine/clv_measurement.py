@@ -9,9 +9,15 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+import os
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Iterable
+
+try:
+    import fcntl
+except ImportError:  # pragma: no cover - exercised on non-POSIX platforms
+    fcntl = None
 
 MARKET_ID_FIELDS = (
     "provider", "market_type", "period", "scope",
@@ -254,18 +260,56 @@ def tipoff_correction_event(*, game_id: str, old_tipoff_at: str, new_tipoff_at: 
 
 
 def append_once(path: str | Path, record: dict[str, Any], *, key_fields: tuple[str, ...] = ("record_id",)) -> bool:
-    """Append a unique immutable event; an existing identity is never overwritten."""
+    """Append a unique immutable event under one lock covering read, all identity checks, and write.
+
+    POSIX flock coordinates cooperating processes sharing this filesystem only.
+    On platforms without fcntl, fail closed rather than claim concurrent safety.
+    """
+    if fcntl is None:
+        raise RuntimeError("Atomic CLV append requires POSIX fcntl; no unsafe fallback is enabled.")
     path = Path(path)
-    rows = []
-    if path.exists():
-        with path.open(encoding="utf-8") as handle:
-            for line in handle:
-                if line.strip():
-                    rows.append(json.loads(line))
-    key = tuple(record.get(k) for k in key_fields)
-    if any(tuple(row.get(k) for k in key_fields) == key for row in rows):
-        return False
     path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("a", encoding="utf-8") as handle:
-        handle.write(json.dumps(record, ensure_ascii=False, separators=(",", ":")) + "\n")
-    return True
+    lock_path = path.with_name(path.name + ".lock")
+    with lock_path.open("a", encoding="utf-8") as lock:
+        fcntl.flock(lock.fileno(), fcntl.LOCK_EX)
+        try:
+            rows = []
+            if path.exists():
+                with path.open(encoding="utf-8") as handle:
+                    for line in handle:
+                        if line.strip():
+                            rows.append(json.loads(line))
+            key = tuple(record.get(k) for k in key_fields)
+            if any(tuple(row.get(k) for k in key_fields) == key for row in rows):
+                return False
+
+            # An entry is logically unique per game + canonical market + frozen rule.
+            # This check is deliberately inside the same lock as duplicate-ID detection
+            # and the append, so concurrent writers cannot both pass the logical key.
+            if record.get("record_type") == "entry_record":
+                logical_entry_key = (
+                    str(record.get("game_id") or ""),
+                    str(record.get("market_id") or ""),
+                    "first_valid_snapshot_in_window",
+                )
+                if not all(logical_entry_key[:2]):
+                    raise CLVValidationError("entry logical identity requires game_id and market_id")
+                for existing in rows:
+                    if existing.get("record_type") != "entry_record":
+                        continue
+                    existing_key = (
+                        str(existing.get("game_id") or ""),
+                        str(existing.get("market_id") or ""),
+                        "first_valid_snapshot_in_window",
+                    )
+                    if existing_key == logical_entry_key:
+                        return False
+
+            encoded = json.dumps(record, ensure_ascii=False, separators=(",", ":")) + "\\n"
+            with path.open("a", encoding="utf-8") as handle:
+                handle.write(encoded)
+                handle.flush()
+                os.fsync(handle.fileno())
+            return True
+        finally:
+            fcntl.flock(lock.fileno(), fcntl.LOCK_UN)
