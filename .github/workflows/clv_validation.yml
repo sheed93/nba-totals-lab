@@ -9,7 +9,12 @@ on:
       - "schemas/clv_schema.json"
       - "tests/test_clv_measurement.py"
       - "tests/test_polymarket_clv_adapter.py"
-      - ".github/workflows/clv_validation.yml"
+      - ".github/workflows/**"
+      - "app.js"
+      - "index.html"
+      - "style.css"
+      - "sw.js"
+      - "bridge_core.js"
   push:
     branches: ["integration/neptune-clv-clean-main"]
     paths:
@@ -18,7 +23,12 @@ on:
       - "schemas/clv_schema.json"
       - "tests/test_clv_measurement.py"
       - "tests/test_polymarket_clv_adapter.py"
-      - ".github/workflows/clv_validation.yml"
+      - ".github/workflows/**"
+      - "app.js"
+      - "index.html"
+      - "style.css"
+      - "sw.js"
+      - "bridge_core.js"
 
 permissions:
   contents: read
@@ -40,6 +50,12 @@ jobs:
           python-version: "3.12"
       - name: Run complete Python test suite
         run: python -m unittest discover -s tests -v
+      - name: Validate browser JavaScript and Live Bridge
+        run: |
+          node --check app.js
+          node --check sw.js
+          node --check bridge_core.js
+          node tests/test_bridge_core.js
       - name: Validate CLV schema JSON
         run: python -m json.tool schemas/clv_schema.json > /dev/null
       - name: Validate strict JSONL newline behavior
