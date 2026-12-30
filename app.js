@@ -123,7 +123,7 @@ async function loadJsonlResource(path){
 function sourceAge(timestamp){if(!timestamp)return null;const ms=Date.parse(timestamp);return Number.isFinite(ms)?Math.max(0,(Date.now()-ms)/60000):null}
 function sourceState(ok,age,maxAge){if(!ok)return 'INDISPONIBLE';if(age===null)return 'HORODATAGE ABSENT';return age>maxAge?'PÉRIMÉ':'À JOUR'}
 function renderSourceHealth(items){
- const root=document.getElementById('sourceHealthRows');if(!root)return;
+ const root=document.getElementById('slSourceHealthRows')||document.getElementById('sourceHealthRows');if(!root)return;
  root.innerHTML=items.map(x=>'<div class="source-status"><span>'+esc(x.name)+'</span><b>'+esc(x.state)+' · '+esc(x.detail)+'</b></div>').join('');
  const stamp=document.getElementById('sourceHealthUpdated');if(stamp)stamp.textContent='Contrôle navigateur · '+new Date().toLocaleTimeString('fr-CH',{timeZone:'Europe/Zurich'});
 }
@@ -176,7 +176,12 @@ async function refreshStatistics(){
  const auditAge=sourceAge(audit?.generated_at),walkAge=sourceAge(walk?.generated_at);
  const ledgerLatest=ledgerR.data.reduce((v,x)=>{const t=Date.parse(x.captured_at||x.settled_at||'');return Number.isFinite(t)?Math.max(v,t):v},0);
  const snapshotLatest=snapshotR.data.reduce((v,x)=>{const t=Date.parse(x.captured_at||'');return Number.isFinite(t)?Math.max(v,t):v},0);
+ const sourceMeta=history?.sources||{};
+ const sourceAgeLabel=value=>{const age=sourceAge(value);return age===null?'âge inconnu':Math.round(age)+' min'};
  renderSourceHealth([
+  {name:'ESPN scoreboard',state:sourceMeta.espn?.status||'indisponible',detail:(sourceMeta.espn?.events??0)+' événements · '+(sourceMeta.espn?.failures?.length??0)+' erreurs'},
+  {name:'Statistiques équipes',state:sourceMeta.team_stats?.status||'indisponible',detail:(sourceMeta.team_stats?.teams??0)+' équipes · cache '+sourceAgeLabel(sourceMeta.team_stats?.cache_generated_at)},
+  {name:'Polymarket',state:sourceMeta.polymarket?.status||'indisponible',detail:(sourceMeta.polymarket?.price_verified_fixtures??0)+' prix vérifiés / '+(sourceMeta.polymarket?.markets_scanned??0)+' marchés'},
   {name:'Rapport calibration',state:sourceState(auditR.ok,auditAge,1440),detail:audit?.generated_at?Math.round(auditAge)+' min':'—'},
   {name:'Rapport walk-forward',state:sourceState(walkR.ok,walkAge,2880),detail:walk?.generated_at?Math.round(walkAge)+' min':'—'},
   {name:'Flux scoreboard + marchés',state:sourceState(historyR.ok,feedAge,180),detail:feedTime?Math.round(feedAge)+' min':'—'},
