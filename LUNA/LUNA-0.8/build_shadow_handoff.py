@@ -35,7 +35,7 @@ def read_json(path: Path) -> Any:
 
 def canonical_sha256(value: Any) -> str:
     encoded = json.dumps(
-        value, sort_keys=True, separators=(",", ":"), ensure_ascii=False
+        value, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False
     ).encode("utf-8")
     return hashlib.sha256(encoded).hexdigest()
 
@@ -85,6 +85,12 @@ def classify_influences(
     non_numeric = policy["non_numeric_or_excluded_targets"]
     target_units = policy["target_units"]
     unit_constraints = policy["unit_value_constraints"]
+
+    hypotheses = {
+        signal["signal_id"]
+        for signal in package["signals"]
+        if signal["information_class"] == "hypothesis"
+    }
 
     for influence in package["influences"]:
         status = influence["status"]
@@ -207,6 +213,24 @@ def classify_influences(
                 pass
             if excluded and excluded[-1]["influence_id"] == influence_id:
                 continue
+
+        if influence.get("evidence_confidence") is None:
+            excluded.append({
+                "influence_id": influence_id,
+                "target_variable": target,
+                "reason_code": "MISSING_EVIDENCE_CONFIDENCE",
+                "reason": "A numeric feature candidate requires an evidence confidence.",
+            })
+            continue
+
+        if hypotheses.intersection(influence["linked_signal_ids"]):
+            excluded.append({
+                "influence_id": influence_id,
+                "target_variable": target,
+                "reason_code": "HYPOTHESIS_SIGNAL",
+                "reason": "An estimate that rests on a hypothesis cannot become a feature candidate.",
+            })
+            continue
 
         maturity = influence["validation_maturity"]
         if maturity not in minimum_maturity:
@@ -372,7 +396,7 @@ def main() -> int:
         package = read_json(args.package)
         envelope = build_shadow_envelope(package)
         rendered = json.dumps(
-            envelope, indent=2, ensure_ascii=False
+            envelope, indent=2, ensure_ascii=False, allow_nan=False
         ) + "\n"
 
         if args.output:
