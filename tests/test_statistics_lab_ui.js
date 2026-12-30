@@ -51,7 +51,7 @@ assert.match(app, /visibilitychange/);
 assert.match(app, /addEventListener\('online',refresh\)/);
 
 assert.ok(daily.includes('cron: "0 8 * * *"'), 'Daily 09:00 Zurich winter schedule missing');
-assert.match(intraday, /cron: "0 \*\/2 \* \* \*"/);
+assert.ok(intraday.includes('cron: "*/30 * * * *"'), "Intraday refresh must run every 30 minutes");
 assert.match(settlement, /cron: "\*\/5 \* \* \* \*"/);
 assert.match(settlementEngine, /record_observations=False/);
 
