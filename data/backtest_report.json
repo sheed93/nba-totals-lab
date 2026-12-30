@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-30T16:46:40.684813+00:00",
+  "generated_at": "2026-12-30T16:50:03.316720+00:00",
   "status": "calibration",
   "sample_size": 13,
   "edge_thresholds": {
@@ -25,6 +25,12 @@
   "flat_roi_pct": 29.85,
   "quarter_kelly_roi_pct": -1.97,
   "roi_denominator": 12,
+  "model_comparison": {
+    "sample_size": 0,
+    "production_mae": null,
+    "challenger_mae": null,
+    "market_line_mae": null
+  },
   "theoretical_roi": 29.85,
   "calibration_curve": [
     {
