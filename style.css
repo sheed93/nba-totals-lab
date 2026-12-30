@@ -640,3 +640,12 @@ body{
 #tab-statistics .stats-progress-track span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#168f83,#68cbb7);transition:width .35s ease}
 #tab-statistics .stats-progress small{display:block;color:#82909e;font-size:9px;line-height:1.5}
 @media(max-width:700px){#tab-statistics .stats-verdict{grid-template-columns:1fr;gap:14px;padding:15px}#tab-statistics .stats-verdict h3{font-size:17px}}
+
+/* Statistics Lab — predictive hit-rate summary */
+.stats-performance{margin:18px 0 26px;padding:22px 24px;border:1px solid rgba(100,130,150,.18);background:linear-gradient(135deg,rgba(255,255,255,.96),rgba(239,248,247,.92));border-radius:18px}
+.stats-performance-main{display:grid;grid-template-columns:minmax(145px,.75fr) minmax(220px,1.25fr);gap:26px;align-items:center;margin-top:18px}
+.stats-rate{display:flex;flex-direction:column;gap:4px}.stats-rate strong{font-size:clamp(38px,5vw,54px);line-height:1;font-weight:800;letter-spacing:-.06em;color:#137b70;font-variant-numeric:tabular-nums}.stats-rate span{font-size:10px;letter-spacing:.13em;font-weight:800;color:#526675}.stats-rate small{font-size:11px;color:#788893}
+.stats-record{display:grid;gap:9px}.stats-record-line{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:#526675}.stats-record-line b{font:600 13px 'DM Mono',monospace;color:#1c2c38}.record-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px}.record-dot.win{background:#2caa8e}.record-dot.loss{background:#d46b70}.record-dot.push{background:#a6b1ba}
+.stats-record-track{height:10px;display:flex;overflow:hidden;border-radius:20px;background:#e8edef;margin-top:4px}.stats-record-track span{height:100%;min-width:0;transition:width .25s ease}.stats-record-track #slWinSegment{background:#2caa8e}.stats-record-track #slLossSegment{background:#d46b70}.stats-record-track #slPushSegment{background:#a6b1ba}
+.stats-performance-note{margin:16px 0 0;padding-top:12px;border-top:1px solid rgba(100,130,150,.14);font-size:11px;line-height:1.6;color:#6e7e89}
+@media(max-width:620px){.stats-performance{padding:18px}.stats-performance-main{grid-template-columns:1fr;gap:18px}.stats-rate strong{font-size:42px}}
