@@ -3,13 +3,18 @@
 A forecast is recorded again only when its content changes. The official one is
 the last recorded before the real tip-off. Season averages are stored beside it,
 so the comparison uses exactly what was known at that moment.
+
+Two models run side by side: 2.0, whose evaluation must not be disturbed, and
+3.0, which takes the announced absences into account. Players only for 3.0.
 """
 from __future__ import annotations
 
 import csv
 from collections import defaultdict
 from datetime import timedelta
+from zoneinfo import ZoneInfo
 
+from . import absences
 from .facts import known_facts, parse_time
 from .projection import MODEL_VERSION, TARGETS, Projector
 from .scoring import mean, summarize
@@ -21,8 +26,11 @@ MIN_SCORED_MINUTES = 20      # season average needed to count in the evaluation
 # Games. The verdict is read there only, not every day. Chosen before the first real forecast:
 # in replay, 200 games were too few to show a gain that 347 games did show.
 CHECKPOINTS = (400, 700)
-GATE = ("points", "rebounds", "assists")
+GATE = tuple((group, name) for group in ("players", "teams") for name in ("points", "rebounds", "assists"))
+CANDIDATE_GATE = (("players", "minutes"), ("players", "points"))  # 3.0 against 2.0
 SUBJECT = ("game_id", "kind", "subject_id")
+VERSION = SUBJECT + ("model_version",)
+EASTERN = ZoneInfo("America/New_York")
 COLUMNS = SUBJECT + ("name", "tipoff", "stage", "team", "opponent", "is_home", "listed", "games", "minutes",
                      "average_minutes") + TARGETS + tuple(f"average_{name}" for name in TARGETS) + (
                          "facts_until", "model_version")
@@ -42,12 +50,18 @@ def roster(known, team, games=3, days=30):
 
 
 def forecast(facts, games, reports, now):
-    """Rows for the games starting within HORIZON. `reports`: {team: {player_id: status}}."""
+    """Rows for the games starting within HORIZON.
+
+    `reports`: {player_id: {"status", "return_date"}}, or None when no report could be read.
+    """
     known, projector, rows = known_facts(facts, now), Projector(facts, now), []
+    rotation = absences.Rotation(projector.league)
     until = max((f["tipoff"] for f in known), default="")
     for game in games:
         if not now + MARGIN < parse_time(game["tipoff"]) <= now + HORIZON:
             continue
+        day = parse_time(game["tipoff"]).astimezone(EASTERN).date().isoformat()
+        chances = {player: absences.chance_to_play(report, day) for player, report in (reports or {}).items()}
         for team, opponent, is_home in ((game["home"], game["away"], True), (game["away"], game["home"], False)):
             base = {"game_id": game["game_id"], "tipoff": game["tipoff"], "stage": game["stage"], "team": team,
                     "opponent": opponent, "is_home": int(is_home), "facts_until": until, "model_version": MODEL_VERSION}
@@ -62,11 +76,17 @@ def forecast(facts, games, reports, now):
                 result = projector.player(person["player_id"], opponent)
                 if not result["available"] or average < MIN_LISTED_MINUTES:
                     continue
-                listed = reports[team].get(person["player_id"], "") if team in reports else "UNKNOWN"
-                rows.append(dict(base, kind="player", subject_id=person["player_id"], name=person["player_name"],
-                                 listed=listed, games=result["games"], minutes=round(result["minutes"], 2),
-                                 average_minutes=round(average, 2),
-                                 **_numbers(result["means"], [f["stats"] for f in history])))
+                player = person["player_id"]
+                listed = "UNKNOWN" if reports is None else reports.get(player, {}).get("status", "")
+                stats = [f["stats"] for f in history]
+                line = dict(base, kind="player", subject_id=player, name=person["player_name"], listed=listed,
+                            games=result["games"], average_minutes=round(average, 2))
+                rows.append(dict(line, minutes=round(result["minutes"], 2), **_numbers(result["means"], stats)))
+                if reports is not None:  # Without a report, 3.0 has nothing to say.
+                    shift, freed = rotation.shift(player, team, chances)
+                    other = absences.adjust(result, average, shift, freed, rotation.missed(player, team))
+                    rows.append(dict(line, model_version=other["model_version"], minutes=round(other["minutes"], 2),
+                                     **_numbers(other["means"], stats)))
     return rows
 
 
@@ -92,13 +112,13 @@ def load(folder):
 
 def record(folder, rows, now):
     """Append the forecasts whose content is new. Returns how many were written."""
-    seen = {tuple(row[k] for k in SUBJECT): tuple(row[k] for k in COLUMNS) for row in load(folder)}
+    seen = {tuple(row[k] for k in VERSION): tuple(row[k] for k in COLUMNS) for row in load(folder)}
     files = defaultdict(list)
     for row in rows:
         if parse_time(row["tipoff"]) <= now:
             raise ValueError("a forecast cannot be recorded after tip-off")
         content = tuple(str(row[k]) for k in COLUMNS)
-        if seen.get(tuple(str(row[k]) for k in SUBJECT)) != content:
+        if seen.get(tuple(str(row[k]) for k in VERSION)) != content:
             files[_file(folder, row["tipoff"])].append(content + (now.isoformat(),))
     for file, lines in files.items():
         folder.mkdir(parents=True, exist_ok=True)
@@ -112,7 +132,7 @@ def record(folder, rows, now):
 
 
 def official(rows, tipoffs):
-    """Last forecast recorded before the real tip-off, for finished games."""
+    """Last forecast of one model recorded before the real tip-off, for finished games."""
     out = {}
     for row in rows:
         tipoff = tipoffs.get(row["game_id"])
@@ -146,25 +166,71 @@ def _errors(chosen, players, teams):
     return {"players": summarize(people), "teams": summarize(sides)}, void
 
 
-def evaluation(rows, players, teams, now):
-    """Prospective result of the current model version, regular season only."""
-    players, teams = latest("players", players), latest("teams", teams)
-    tipoffs = {game: row["tipoff"] for (game, _), row in teams.items() if row["stage"] == "REGULAR"}
-    current = [row for row in rows if row["model_version"] == MODEL_VERSION]
-    chosen = official(current, tipoffs)
-    order = sorted({key[0] for key in chosen}, key=lambda game: (tipoffs[game], game))
-    scores, void = _errors(chosen, players, teams)
-    checkpoints = {}
+def _duel(candidate, base, players):
+    """Errors of two models on exactly the same players and games."""
+    errors = defaultdict(lambda: defaultdict(list))
+    for key in candidate.keys() & base.keys():
+        fact = players.get((key[0], key[2]))
+        if key[1] != "player" or not fact or fact["status"] != "PLAYED" \
+                or float(base[key]["average_minutes"]) < MIN_SCORED_MINUTES:
+            continue
+        actual = dict(fact["stats"], minutes=fact["seconds"] / 60)
+        for name in ("minutes",) + TARGETS:
+            if actual[name] is not None:
+                errors[name][key[0]].append(tuple(abs(float(rows[key][name]) - actual[name]) for rows in (candidate, base)))
+    return {"players": summarize({name: dict(sorted(games.items())) for name, games in errors.items()},
+                                 names=("candidate_mae", "base_mae"))}
+
+
+def _checkpoints(order, gate, score):
+    """Verdict on the first games only, once there are enough of them."""
+    out = {}
     for size in CHECKPOINTS:
         if len(order) < size:
-            checkpoints[str(size)] = {"status": "WAITING", "games_left": size - len(order)}
+            out[str(size)] = {"status": "WAITING", "games_left": size - len(order)}
             continue
-        first = set(order[:size])
-        part = _errors({k: v for k, v in chosen.items() if k[0] in first}, players, teams)[0]
-        passed = {f"{group}.{name}": part[group][name]["difference_95"][1] < 0
-                  for group in ("players", "teams") for name in GATE}
-        checkpoints[str(size)] = {"status": "SHOWN" if all(passed.values()) else "NOT_SHOWN", "tests": passed}
-    return {"generated_at": now.isoformat(), "model_version": MODEL_VERSION, "games_settled": len(order),
-            "games_waiting": len({r["game_id"] for r in current if parse_time(r["tipoff"]) > now}),
-            "void_player_forecasts": {"total": len(void), "listed_out": sum(r["listed"] == "Out" for r in void)},
-            "checkpoints": checkpoints, **scores}
+        part = score(set(order[:size]))
+        tests = {f"{group}.{name}": part[group][name]["difference_95"][1] < 0 for group, name in gate}
+        out[str(size)] = {"status": "SHOWN" if all(tests.values()) else "NOT_SHOWN", "tests": tests}
+    return out
+
+
+def evaluation(rows, players, teams, now):
+    """Prospective results, regular season only: each model against season averages, then 3.0 against 2.0."""
+    players, teams = latest("players", players), latest("teams", teams)
+    tipoffs = {game: row["tipoff"] for (game, _), row in teams.items() if row["stage"] == "REGULAR"}
+    chosen = {version: official([r for r in rows if r["model_version"] == version], tipoffs)
+              for version in (MODEL_VERSION, absences.MODEL_VERSION)}
+
+    def keep(version, games):
+        return {key: row for key, row in chosen[version].items() if key[0] in games}
+
+    def played_order(*versions):
+        games = set.intersection(*({key[0] for key in chosen[version]} for version in versions))
+        return sorted(games, key=lambda game: (tipoffs[game], game))
+
+    models = {}
+    for version, picked in chosen.items():
+        order = played_order(version)
+        scores, void = _errors(picked, players, teams)
+        models[version] = {
+            "games_settled": len(order),
+            "void_player_forecasts": {"total": len(void), "listed_out": sum(r["listed"] == "Out" for r in void)}, **scores}
+        if version == MODEL_VERSION:
+            models[version]["checkpoints"] = _checkpoints(
+                order, GATE, lambda games: _errors(keep(MODEL_VERSION, games), players, teams)[0])
+    base, candidate = MODEL_VERSION, absences.MODEL_VERSION
+    order = played_order(base, candidate)
+    listed = defaultdict(lambda: {"forecasts": 0, "played": 0})
+    for (game, kind, subject), row in chosen[base].items():
+        if kind == "player":
+            fact = players.get((game, subject))
+            listed[row["listed"] or "NOT_LISTED"]["forecasts"] += 1
+            listed[row["listed"] or "NOT_LISTED"]["played"] += bool(fact and fact["status"] == "PLAYED")
+    return {"generated_at": now.isoformat(),
+            "games_waiting": len({r["game_id"] for r in rows if parse_time(r["tipoff"]) > now}),
+            "models": models, "announced_status": dict(listed),
+            "comparison": {"candidate": candidate, "base": base, "games": len(order),
+                           "checkpoints": _checkpoints(order, CANDIDATE_GATE, lambda games: _duel(
+                               keep(candidate, games), keep(base, games), players)),
+                           **_duel(chosen[candidate], chosen[base], players)}}

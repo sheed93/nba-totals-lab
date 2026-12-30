@@ -99,6 +99,24 @@ def upcoming_games(scoreboard):
     return games
 
 
+def read_injuries(payload):
+    """{player_id: {"status", "return_date"}} from ESPN's league report."""
+    blocks, players = payload.get("injuries") or [], {}
+    if len(blocks) < 10:
+        raise ValueError(f"injury report covers only {len(blocks)} teams")
+    for block in blocks:
+        for item in block.get("injuries") or []:
+            athlete = item.get("athlete") or {}
+            links = " ".join(str(link.get("href")) for link in athlete.get("links") or [])
+            found = re.search(r"/id/(\d+)", links)  # ESPN gives the id in the links only.
+            player = str(athlete.get("id") or (found.group(1) if found else ""))
+            if player and item.get("status"):
+                players[player] = {"status": item["status"], "return_date": (item.get("details") or {}).get("returnDate")}
+    if not players:
+        raise ValueError("no readable player in the injury report")
+    return players
+
+
 def _pair(text):
     match = re.fullmatch(r"(\d+)-(\d+)", str(text).strip())
     if not match:
