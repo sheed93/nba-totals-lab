@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-30T11:49:37.817712+00:00",
+  "generated_at": "2026-12-30T16:46:36.861083+00:00",
   "source": "ESPN game summaries/boxscores",
-  "stats_parser_version": 5,
+  "stats_parser_version": 6,
   "season_start": "20261001",
   "teams": {
     "LAL": {
@@ -400,8 +400,8 @@
           "home": false,
           "points": 104,
           "opp_points": 107,
-          "possessions": 110.92,
-          "opp_possessions": 109.12,
+          "possessions": 100.45584905660378,
+          "opp_possessions": 98.8256603773585,
           "ortg": 93.76126938333934,
           "drtg": 98.05718475073313
         },
@@ -420,8 +420,8 @@
           "home": false,
           "points": 119,
           "opp_points": 108,
-          "possessions": 100.56,
-          "opp_possessions": 103.92,
+          "possessions": 91.07320754716982,
+          "opp_possessions": 94.11622641509435,
           "ortg": 118.33731105807476,
           "drtg": 103.92609699769054
         },
@@ -518,7 +518,7 @@
       ],
       "points_for": 108.8,
       "points_against": 114.2,
-      "pace": 103.71200000000002,
+      "pace": 101.71690566037736,
       "ortg": 105.37774524060151,
       "drtg": 111.35309483483225,
       "home": {
@@ -531,7 +531,7 @@
       "away": {
         "ortg": 99.54160561126855,
         "drtg": 109.14796636760391,
-        "pace": 105.23428571428572,
+        "pace": 102.38415094339622,
         "games": 7,
         "boxscore_games": 7
       },
@@ -648,8 +648,8 @@
           "home": true,
           "points": 121,
           "opp_points": 116,
-          "possessions": 107.92,
-          "opp_possessions": 103.32,
+          "possessions": 97.73886792452831,
+          "opp_possessions": 93.57283018867925,
           "ortg": 112.12008895478132,
           "drtg": 112.27255129694156
         },
@@ -1706,8 +1706,8 @@
           "home": true,
           "points": 111,
           "opp_points": 106,
-          "possessions": 107.32,
-          "opp_possessions": 106.8,
+          "possessions": 97.19547169811321,
+          "opp_possessions": 96.72452830188679,
           "ortg": 103.42899739098026,
           "drtg": 99.25093632958801
         },
@@ -1764,13 +1764,13 @@
       ],
       "points_for": 111.0,
       "points_against": 100.3,
-      "pace": 99.316,
+      "pace": 98.30354716981131,
       "ortg": 111.83982673503628,
       "drtg": 102.26847108020107,
       "home": {
         "ortg": 115.25489850402593,
         "drtg": 103.06408503585453,
-        "pace": 101.81,
+        "pace": 99.2788679245283,
         "games": 4,
         "boxscore_games": 4
       },
@@ -2556,8 +2556,8 @@
           "home": true,
           "points": 108,
           "opp_points": 119,
-          "possessions": 103.92,
-          "opp_possessions": 100.56,
+          "possessions": 94.11622641509435,
+          "opp_possessions": 91.07320754716982,
           "ortg": 103.92609699769054,
           "drtg": 118.33731105807476
         },
@@ -2654,13 +2654,13 @@
       ],
       "points_for": 112.2,
       "points_against": 102.2,
-      "pace": 93.78,
+      "pace": 92.79962264150944,
       "ortg": 119.86993334434298,
       "drtg": 108.769629718499,
       "home": {
         "ortg": 117.07775784191438,
         "drtg": 104.12667307956531,
-        "pace": 93.81333333333333,
+        "pace": 92.17937106918238,
         "games": 6,
         "boxscore_games": 6
       },
@@ -3120,8 +3120,8 @@
           "home": false,
           "points": 106,
           "opp_points": 111,
-          "possessions": 106.8,
-          "opp_possessions": 107.32,
+          "possessions": 96.72452830188679,
+          "opp_possessions": 97.19547169811321,
           "ortg": 99.25093632958801,
           "drtg": 103.42899739098026
         },
@@ -3188,7 +3188,7 @@
       ],
       "points_for": 107.2,
       "points_against": 119.2,
-      "pace": 101.74,
+      "pace": 100.73245283018869,
       "ortg": 105.55597377495295,
       "drtg": 116.70292489118836,
       "home": {
@@ -3201,7 +3201,7 @@
       "away": {
         "ortg": 101.93764133502995,
         "drtg": 113.2471779255516,
-        "pace": 102.05,
+        "pace": 99.5311320754717,
         "games": 4,
         "boxscore_games": 4
       },
@@ -3950,8 +3950,8 @@
           "home": true,
           "points": 107,
           "opp_points": 104,
-          "possessions": 109.12,
-          "opp_possessions": 110.92,
+          "possessions": 98.8256603773585,
+          "opp_possessions": 100.45584905660378,
           "ortg": 98.05718475073313,
           "drtg": 93.76126938333934
         },
@@ -4078,13 +4078,13 @@
       ],
       "points_for": 120.7,
       "points_against": 105.6,
-      "pace": 100.788,
+      "pace": 99.75856603773585,
       "ortg": 119.78101472048483,
       "drtg": 103.88150003850144,
       "home": {
         "ortg": 121.08301847669453,
         "drtg": 104.37203598813278,
-        "pace": 101.33,
+        "pace": 100.04320754716981,
         "games": 8,
         "boxscore_games": 8
       },
@@ -4554,8 +4554,8 @@
           "home": false,
           "points": 116,
           "opp_points": 121,
-          "possessions": 103.32,
-          "opp_possessions": 107.92,
+          "possessions": 93.57283018867925,
+          "opp_possessions": 97.73886792452831,
           "ortg": 112.27255129694156,
           "drtg": 112.12008895478132
         },
@@ -4612,7 +4612,7 @@
       ],
       "points_for": 105.5,
       "points_against": 111.9,
-      "pace": 99.824,
+      "pace": 98.84928301886792,
       "ortg": 105.74586357594839,
       "drtg": 112.0383164740072,
       "home": {
@@ -4625,7 +4625,7 @@
       "away": {
         "ortg": 108.35819683640575,
         "drtg": 110.04687727556423,
-        "pace": 100.648,
+        "pace": 98.69856603773584,
         "games": 5,
         "boxscore_games": 5
       },
