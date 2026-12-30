@@ -70,7 +70,7 @@ def forecast(facts, games, reports, now):
             if result["available"]:
                 own = [box["totals"] for box in projector.boxes if box["team"] == team]
                 rows.append(dict(base, kind="team", subject_id=team, name=team, listed="", games=result["games"],
-                                 minutes="", average_minutes="", **_numbers(result["means"], own)))
+                                 minutes="", average_minutes="", **numbers(result["means"], own)))
             for person in roster(known, team):
                 history = projector.players.get(person["player_id"], [])
                 average = mean(f["seconds"] for f in history) / 60 if history else 0
@@ -82,16 +82,16 @@ def forecast(facts, games, reports, now):
                 stats = [f["stats"] for f in history]
                 line = dict(base, kind="player", subject_id=player, name=person["player_name"], listed=listed,
                             games=result["games"], average_minutes=round(average, 2))
-                rows.append(dict(line, minutes=round(result["minutes"], 2), **_numbers(result["means"], stats)))
+                rows.append(dict(line, minutes=round(result["minutes"], 2), **numbers(result["means"], stats)))
                 if reports is not None:  # Without a report, 3.0 has nothing to say.
                     shift, freed = rotation.shift(player, team, chances)
                     other = absences.adjust(result, average, shift, freed, rotation.missed(player, team))
                     rows.append(dict(line, model_version=other["model_version"], minutes=round(other["minutes"], 2),
-                                     **_numbers(other["means"], stats)))
+                                     **numbers(other["means"], stats)))
     return rows
 
 
-def _numbers(means, history):
+def numbers(means, history):
     out = {name: round(means[name], 3) for name in TARGETS}
     for name in TARGETS:
         values = [box[name] for box in history if box[name] is not None]

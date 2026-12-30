@@ -14,7 +14,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import collect  # noqa: E402
-from jupiter import confidence, ledger, markets, publish, store  # noqa: E402
+from jupiter import confidence, ledger, markets, publish, replay, store  # noqa: E402
 from jupiter.espn import read_injuries, upcoming_games  # noqa: E402
 from jupiter.facts import parse_time, season_of  # noqa: E402
 
@@ -84,6 +84,9 @@ def main(folder=collect.OUT, data=collect.DATA, clock=lambda: datetime.now(timez
         (folder / "evaluation.json").write_text(json.dumps(result, separators=(",", ":")) + "\n", encoding="utf-8")
         print(f"Settled games: {result['comparison']['games']}.")
     try:
+        if due or not replay.load(folder, season):
+            covered = {r["game_id"] for r in ledger.load(folder) if parse_time(r["recorded_at"]) < parse_time(r["tipoff"])}
+            print("Recomputed for the site:", replay.update(folder, store.latest("players", facts).values(), season, covered), "games")
         print("Site:", publish.build(folder, data, reports, clock()))
     except (OSError, KeyError, TypeError, ValueError) as error:  # The site shows its age; forecasts must be saved anyway.
         print("Site files not refreshed:", type(error).__name__, error)

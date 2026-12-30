@@ -2,7 +2,9 @@
 
 index.json: the list of games and the state of the project. day_<0-6>.json: every
 detail of the games of one US day, one file per weekday, rewritten a week later.
-Everything comes from the ledgers: nothing is computed for the site alone.
+lab.json: one line per forecast of the season that has a result, for the Statistic Lab.
+Games older than the first forecast are recomputed (see replay.py) and always marked.
+NEPTUNE's and LUNA's files are only read.
 """
 from __future__ import annotations
 
@@ -10,7 +12,7 @@ import json
 from collections import defaultdict
 from datetime import timedelta
 
-from . import absences, ledger, markets, odds, projection
+from . import absences, ledger, markets, odds, projection, replay
 from .facts import parse_time
 from .markets import EASTERN
 from .store import latest, load
@@ -82,6 +84,18 @@ def build(folder, data, reports, now):
             prices[row["game_id"]][tuple(row[k] for k in markets.KEY[1:])] = row
     feed = {str(g["id"]): g for g in _json(data / "market_feed.json").get("games", [])}
     luna = _json(data / "luna_index.json").get("games", {})
+    results = {}
+    for row in _lines(data / "predictions_ledger.jsonl"):  # NEPTUNE's settled totals
+        if row.get("event_type") == "settlement":
+            results[str(row["match_id"])] = row
+    again = defaultdict(dict)
+    for row in replay.load(folder, season):
+        again[row["game_id"]][row["kind"], row["subject_id"]] = dict(row, listed="")
+    for game in starts:
+        if game in finals and not any(key[0] == game for key in base):
+            base.update({(game, *key): row for key, row in again.get(game, {}).items()})
+        else:
+            again.pop(game, None)
     people = defaultdict(list)
     for (game, kind, subject), row in base.items():
         if kind == "player":
@@ -98,10 +112,15 @@ def build(folder, data, reports, now):
         for game in sorted((g for g in starts if _day(starts[g]) == day), key=lambda g: (starts[g], g)):
             games[game] = _game(game, starts[game], sides[game], base, people[game], prices[game], finals.get(game), facts,
                                 history, boxes, reports, feed.get(game), luna.get(game), kept.get(game, {}), now)
+            if game in again:
+                games[game]["recomputed"] = True
+            if game in results:
+                games[game]["neptune"] = _neptune_result(results[game])
         file.write_text(json.dumps({"day": day.isoformat(), "generated_at": now.isoformat(), "games": games},
                                    ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
         if games:
-            days.append({"day": day.isoformat(), "file": file.name, "games": [_summary(k, g) for k, g in games.items()]})
+            days.append({"day": day.isoformat(), "file": file.name, "games": [_summary(k, g) for k, g in games.items()],
+                         "leaders": _leaders(games)})
             count += len(games)
     evaluation, checked = _json(folder / "evaluation.json"), _json(folder / "quality.json")
     current = checked.get("seasons", {}).get(str(season), {})
@@ -113,9 +132,90 @@ def build(folder, data, reports, now):
              "data": {"collected_at": checked.get("generated_at"), "season": season,
                       **{k: current.get(k) for k in ("games_expected", "games_complete", "played_rows", "comparisons")},
                       "differences": len(current.get("differences", []))},
-             "prices": _json(folder / "markets.json")}
+             "prices": _json(folder / "markets.json"), "neptune": _neptune_record(data), "sources": _sources(folder, data)}
     (site / "index.json").write_text(json.dumps(index, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
-    return f"{count} games over {len(days)} days"
+    lab = _lab(ledger.load(folder), replay.load(folder, season), facts, teams)
+    (site / "lab.json").write_text(json.dumps(dict(lab, generated_at=now.isoformat()), ensure_ascii=False, separators=(",", ":")) + "\n",
+                                   encoding="utf-8")
+    return f"{count} games over {len(days)} days, {len(lab['players'])} player lines in the lab"
+
+
+def _lines(file):
+    try:
+        return [json.loads(line) for line in file.read_text(encoding="utf-8").splitlines() if line.strip()]
+    except (OSError, ValueError):
+        return []
+
+
+def _neptune_result(row):
+    chance = row.get("probability_over")
+    return {"total": row.get("projected_total"), "line": row.get("market_line"), "over": None if chance is None else round(100 * chance, 1),
+            "result": row.get("result")}
+
+
+def _neptune_record(data):
+    """NEPTUNE's own published figures, copied as they are."""
+    report = _json(data / "backtest_report.json")
+    return {k: report.get(k) for k in ("generated_at", "settled_matches", "model_mae", "market_wins", "market_losses")}
+
+
+def _sources(folder, data):
+    """[name, last update]: every flow the site relies on."""
+    feed, prices = _json(data / "market_feed.json"), _json(folder / "markets.json")
+    reports = _lines(data / "injury_reports.jsonl")
+    return [["Résultats et statistiques ESPN", _json(folder / "quality.json").get("generated_at")],
+            ["Prix Polymarket des joueurs et des équipes", prices.get("generated_at")],
+            ["Totaux et lignes de Neptune", feed.get("generated_at")],
+            ["Absences archivées par LUNA", max((r["captured_at"] for r in reports if r.get("captured_at")), default=None)]]
+
+
+def _leaders(games):
+    """{statistic: the six highest forecasts of the day}, and what they became."""
+    out = {}
+    for place, stat in enumerate(STATS[:4]):
+        rows = []
+        for game, item in games.items():
+            for p in item["players"]:
+                if p["listed"] != "Out":
+                    actual = p["actual"][place + 1] if isinstance(p["actual"], list) else p["actual"]
+                    rows.append([game, p["id"], p["name"], p["team"], (p["candidate"] or p["base"])[place], p["average"][place], p["base"][place], actual])
+        out[stat] = sorted(rows, key=lambda r: (-r[4], r[1]))[:6]
+        if stat == "points":  # biggest gaps between forecast and reality, once played
+            played = [r for r in rows if isinstance(r[7], (int, float))]
+            out["surprises"] = sorted(played, key=lambda r: (-abs(r[7] - r[4]), r[1]))[:6]
+    return out
+
+
+def _lab(rows, recomputed, facts, teams):
+    """Columns are described in `columns`; `live` is 1 for a forecast really recorded before the game."""
+    starts = {game: row["tipoff"] for (game, _), row in teams.items() if row["stage"] == "REGULAR"}
+    base, candidate = (chosen for chosen in _latest_forecasts(rows, starts).values())
+    games, order, names, out = {}, [], {}, {"players": [], "teams": []}
+    lines = [(key, row, 1) for key, row in base.items()]
+    seen = {key[0] for key in base}
+    lines += [((r["game_id"], r["kind"], r["subject_id"]), r, 0) for r in recomputed if r["game_id"] in starts and r["game_id"] not in seen]
+    for (game, kind, subject), row, live in sorted(lines, key=lambda line: (starts[line[0][0]], line[0])):
+        if kind == "team":
+            if (game, subject) not in teams:
+                continue
+            actual, head = teams[game, subject]["totals"], []
+        else:
+            fact = facts.get((game, subject))
+            if not fact or fact["status"] != "PLAYED" or float(row["average_minutes"]) < ledger.MIN_SCORED_MINUTES:
+                continue
+            other = candidate.get((game, kind, subject))
+            actual = fact["stats"]
+            head = [round(float(row["minutes"]), 1), round(float(row["average_minutes"]), 1), round(fact["seconds"] / 60),
+                    [round(float(other[n]), 1) for n in STATS] if other else 0]
+            names[subject] = row["name"]
+        if game not in games:
+            games[game] = len(order)
+            order.append([game, _day(starts[game]).isoformat()])
+        out[kind + "s"].append([games[game], subject, row["team"], row["opponent"], live, [round(float(row[n]), 1) for n in STATS],
+                                [round(float(row["average_" + n]), 1) if row["average_" + n] != "" else None for n in STATS],
+                                [None if actual[n] is None else int(actual[n]) for n in STATS], *head])
+    return {"schema": 1, "stats": STATS, "columns": ["game", "subject", "team", "opponent", "live", "forecast", "average", "actual",
+            "minutes", "average_minutes", "actual_minutes", "with_luna"], "games": order, "names": names, **out}
 
 
 def _game(game, tipoff, side, base, people, prices, final, facts, history, boxes, reports, neptune, luna, kept, now):
@@ -189,5 +289,6 @@ def _summary(game, item):
             "points": [(item["teams"][t]["mean"] or [None])[0] for t in (item["home"], item["away"])],
             "game": item.get("game"), "neptune": item.get("neptune"), "score": [actual[item["home"]], actual[item["away"]]] if actual else None,
             "players": len(item["players"]), "quotes": len(item["quotes"]), "gaps": gaps[:3],
+            "recomputed": item.get("recomputed", False),
             "moves": sorted(moves, key=lambda m: (-abs(m[2]), m[0]))[:4],
-            "luna": {"level": luna.get("level"), "out": out} if item["players"] else None}
+            "luna": {"level": luna.get("level"), "out": out} if item["players"] and not item.get("recomputed") else None}
