@@ -770,3 +770,14 @@ body{background:linear-gradient(145deg,#dcecff 0%,#edf5ff 42%,#e7f1ff 100%);padd
 .stats-gauge-note{margin:10px 0 0;font-size:11px;color:#718195}
 .stats-source-hidden{display:none}
 @media(max-width:760px){.stats-performance-grid{grid-template-columns:1fr}.stats-performance-card{padding:16px}.stats-gauge-value strong{font-size:29px}}
+
+/* NEPTUNE automatic data status */
+.stats-source-panel{padding:18px;margin:12px 0 22px}
+.stats-source-panel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:14px}
+.stats-source-panel-head h3{margin:5px 0 3px;font-size:18px}
+.stats-source-panel-head p{margin:0;color:#8492a0;font-size:11px}
+.stats-source-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.stats-source-list .source-status{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border:1px solid #e3eaf0;border-radius:10px;background:#fbfcfd;font-size:11px}
+.stats-source-list .source-status span{color:#607487}
+.stats-source-list .source-status b{text-align:right;color:#24445a;font:600 10px var(--mono)}
+@media(max-width:680px){.stats-source-panel-head{display:block}.stats-source-list{grid-template-columns:1fr}.stats-source-list .source-status{align-items:flex-start;flex-direction:column;gap:4px}.stats-source-list .source-status b{text-align:left}}
