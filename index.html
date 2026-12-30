@@ -85,6 +85,18 @@
   <article class="stat stats-card quality-card"><span>BIAIS</span><b id="slBias">—</b><small>Prévisions trop hautes ou trop basses</small></article>
   <article class="stat stats-card quality-card"><span>PROBABILITÉS <b class="metric-code">BRIER</b></span><b id="slBrier">—</b><small>Qualité probabiliste · plus bas = mieux</small></article>
  </div>
+ <section class="stats-gate-panel" aria-labelledby="statsGateTitle">
+  <div class="stats-gate-heading"><div><span class="stats-index">VERDICT / CONDITIONS DE VALIDATION</span><h3 id="statsGateTitle">Pourquoi NEPTUNE n'est pas encore validé</h3><p>Six conditions indépendantes. Une condition fermée suffit à maintenir le verdict en calibration.</p></div><span class="stats-gate-status" id="slGateStatus">CALIBRATION</span></div>
+  <div class="stats-gate-grid" id="slGateGrid">
+   <div class="stats-gate-item" data-gate="min_forecast_matches"><span>01</span><b>Minimum de matchs prévus réglés</b><strong>NON SATISFAIT</strong></div>
+   <div class="stats-gate-item" data-gate="min_clv_observations"><span>02</span><b>Minimum d'observations CLV</b><strong>NON SATISFAIT</strong></div>
+   <div class="stats-gate-item" data-gate="positive_clv"><span>03</span><b>CLV moyen positif</b><strong>NON SATISFAIT</strong></div>
+   <div class="stats-gate-item" data-gate="mae_below_15"><span>04</span><b>MAE inférieur à 15 points</b><strong>NON SATISFAIT</strong></div>
+   <div class="stats-gate-item" data-gate="min_probability_observations"><span>05</span><b>Minimum d'observations probabilistes</b><strong>NON SATISFAIT</strong></div>
+   <div class="stats-gate-item" data-gate="brier_below_0_25"><span>06</span><b>Brier inférieur à 0,25</b><strong>NON SATISFAIT</strong></div>
+  </div>
+  <p class="stats-gate-footnote" id="slGateFootnote">État calculé à partir du rapport de calibration. Les données manquantes ne sont jamais considérées comme satisfaites.</p>
+ </section>
  <div class="stats-reading-guide"><span class="guide-symbol">i</span><div><b>Ne pas confondre volume et validation</b><p>Un historique volumineux ne valide pas à lui seul les prévisions futures. La validation prospective exige des captures antérieures au match, des règlements et un échantillon suffisant.</p></div></div>
  <div class="stats-section-intro stats-intro-tight"><div><span class="stats-index">03 / GRAPHIQUES</span><h3>Lire les tendances visuellement</h3><p>Les comparaisons historiques et prospectives restent dans des vues séparées.</p></div></div>
  <div class="stats-chart-grid stats-chart-grid-clean">
