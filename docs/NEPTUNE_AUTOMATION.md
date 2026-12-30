@@ -12,6 +12,7 @@
 - It refreshes the current scoreboard window and Polymarket matching using the validated team cache.
 - The pipeline fails closed when the team cache is missing, invalid or older than 36 hours.
 - It does not rebuild season history or walk-forward results.
+- It records announced player absences in `data/injury_reports.jsonl`, one row per team when its report changes. This is a research archive; the model does not use it.
 
 ## Completed-game cycle
 - `settlement_monitor.yml` polls ESPN every five minutes.
