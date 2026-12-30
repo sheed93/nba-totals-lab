@@ -146,7 +146,7 @@ async function refreshStatistics(){
   set('slArchived',walk.games_archived??history?.games?.length??'—');
   set('slWalkNote','Échantillon walk-forward : '+(walk.common_cohort?.sample_size??walk.best_by_mae?.sample_size??0)+' matchs comparables. Historique séparé du prospectif.');
  }else{set('slWalkChartNote','Rapport walk-forward indisponible; les autres statistiques restent consultables.');}
- if(ledgerR.ok){renderSlateChart(ledgerR.data)}else{const el=document.getElementById('slSlateChart');if(el)el.innerHTML='<div class="stats-chart-empty">Ledger prévisionnel indisponible : '+esc(ledgerR.error)+'</div>';}
+ // Les matchs à venir restent sur Programme & marchés; Statistics Lab est réservé à l'historique et aux résultats réglés.
  const feedTime=history?.generated_at||null,feedAge=sourceAge(feedTime);
  const auditAge=sourceAge(audit?.generated_at),walkAge=sourceAge(walk?.generated_at);
  const ledgerLatest=ledgerR.data.reduce((v,x)=>{const t=Date.parse(x.captured_at||x.settled_at||'');return Number.isFinite(t)?Math.max(v,t):v},0);
@@ -319,24 +319,20 @@ function marketCard(g){
 
 function liveCard(g){
  const l=liveCalc(g),diff=l?.projected!==null&&g.marketLine!==null?l.projected-g.marketLine:null;
+ const pct=diff===null||!Number(g.marketLine)?null:diff/Number(g.marketLine)*100;
  const alert=diff===null?'Ligne de marché indisponible':Math.abs(diff)>8?(diff>0?'Rythme au-dessus de la ligne':'Rythme sous la ligne'):'Rythme proche de la ligne';
  const total=Number(g.awayScore||0)+Number(g.homeScore||0),paceText=l?.projected?fmt(l.projected):'—';
  const diffText=diff===null?'—':(diff>0?'+':'')+fmt(diff)+' pts';
+ const pctText=pct===null?'—':(pct>0?'+':'')+pct.toFixed(1)+'%';
  const paceClass=diff===null?'neutral':Math.abs(diff)>8?(diff>0?'hot':'cool'):'steady';
+ const pctWidth=pct===null?0:Math.min(100,Math.abs(pct)*10);
  return `<article class="live-card live-card-enhanced">
   <div class="live-head"><span class="live-match-title">${esc(g.awayName)} <i>@</i> ${esc(g.homeName)}</span><span class="live-badge">● LIVE</span></div>
-  <div class="live-scoreline">
-   <div class="live-side"><small>${esc(g.awayCode)}</small><strong>${g.awayScore}</strong></div>
-   <div class="live-center"><strong>${g.awayScore} – ${g.homeScore}</strong><span>TOTAL ACTUEL <b>${total}</b></span></div>
-   <div class="live-side right"><small>${esc(g.homeCode)}</small><strong>${g.homeScore}</strong></div>
-  </div>
+  <div class="live-scoreline"><div class="live-side"><small>${esc(g.awayCode)}</small><strong>${g.awayScore}</strong></div><div class="live-center"><strong>${g.awayScore} – ${g.homeScore}</strong><span>TOTAL ACTUEL <b>${total}</b></span></div><div class="live-side right"><small>${esc(g.homeCode)}</small><strong>${g.homeScore}</strong></div></div>
   <div class="live-context-row"><span>Q${g.period||'—'} · ${esc(g.displayClock||'—')}</span><span>PROJECTION DE RYTHME <b>${paceText}</b></span></div>
-  <div class="live-compare">
-   <div><small>LIGNE DU MARCHÉ</small><strong>${g.marketLine??'—'}</strong></div>
-   <div><small>RYTHME PROJETÉ</small><strong>${paceText}</strong></div>
-   <div class="live-delta ${paceClass}"><small>ÉCART À LA LIGNE</small><strong>${diffText}</strong></div>
-  </div>
-  <div class="pace-alert ${paceClass}">${esc(alert)}</div>
+  <div class="live-line-readout ${paceClass}"><div><small>RYTHME VS LIGNE DU MARCHÉ</small><strong>${pctText}</strong></div><span>${esc(alert)}</span></div>
+  <div class="live-percent-track"><i class="${paceClass}" style="width:${pctWidth}%"></i></div>
+  <div class="live-compare"><div><small>LIGNE DU MARCHÉ</small><strong>${g.marketLine??'—'}</strong></div><div><small>RYTHME PROJETÉ</small><strong>${paceText}</strong></div><div class="live-delta ${paceClass}"><small>ÉCART À LA LIGNE</small><strong>${diffText}</strong></div></div>
  </article>`;
 }
 function render(){
