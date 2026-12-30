@@ -77,7 +77,7 @@
  </section>
  <section class="stats-performance panel" aria-labelledby="slPerformanceTitle">
   <div class="stats-panel-head"><div><span class="stats-index">PERFORMANCE PRÉDICTIVE</span><h3 id="slPerformanceTitle">NEPTUNE : taux de réussite</h3><p>Pronostics réglés uniquement · hors matchs sans issue vérifiée.</p></div><span class="stats-chart-unit">RECORD</span></div>
-  <div class="stats-performance-main"><div class="stats-rate"><strong id="slWinRate">—</strong><span>TAUX DE RÉUSSITE</span><small id="slWinRateSample">Aucun échantillon</small></div><div class="stats-record"><div class="stats-record-line"><span><i class="record-dot win"></i>Gagnés</span><b id="slWins">0</b></div><div class="stats-record-line"><span><i class="record-dot loss"></i>Perdus</span><b id="slLosses">0</b></div><div class="stats-record-line"><span><i class="record-dot push"></i>Push / égalité</span><b id="slPushes">0</b></div><div class="stats-record-track" role="img" aria-label="Répartition des pronostics gagnants et perdants"><span id="slWinSegment"></span><span id="slLossSegment"></span><span id="slPushSegment"></span></div></div></div>
+  <div class="stats-performance-main"><div class="stats-rate"><strong id="slWinRate">—</strong><span>TAUX DE RÉUSSITE</span><small id="slWinRateSample">Aucun échantillon</small><small class="metric-explanation">Part des pronostics gagnants parmi les pronostics réglés. Calcul : gagnés ÷ (gagnés + perdus). Les égalités sont exclues.</small></div><div class="stats-record" hidden><div class="stats-record-line"><span><i class="record-dot win"></i>Gagnés</span><b id="slWins">0</b></div><div class="stats-record-line"><span><i class="record-dot loss"></i>Perdus</span><b id="slLosses">0</b></div><div class="stats-record-line"><span><i class="record-dot push"></i>Push / égalité</span><b id="slPushes">0</b></div><div class="stats-record-track" role="img" aria-label="Répartition des pronostics gagnants et perdants"><span id="slWinSegment"></span><span id="slLossSegment"></span><span id="slPushSegment"></span></div></div></div>
   <div class="stats-average-grid" aria-label="Moyenne générale" style="grid-template-columns:minmax(0,1fr);max-width:360px">
    <article class="stats-average-card"><span>ERREUR MOYENNE</span><strong id="slAverageMae">—</strong><small>En moyenne, de combien de points la projection s'écarte du total réel. Calcul : moyenne des écarts absolus entre chaque prévision et le score final.</small></article>
    <span id="slAverageRmse" hidden>—</span><span id="slAverageBias" hidden>—</span><span id="slAverageBrier" hidden>—</span>
@@ -87,24 +87,25 @@
  <div hidden><span id="slArchived">—</span><span id="slPredictions">—</span><span id="slSettled">—</span><span id="slSnapshots">—</span></div>
  <div hidden><span id="slMae">—</span><span id="slRmse">—</span><span id="slBias">—</span><span id="slBrier">—</span></div>
  <div hidden><span id="slGateStatus">CALIBRATION</span><div id="slGateGrid"></div><span id="slGateFootnote"></span></div>
- <div class="stats-reading-guide"><span class="guide-symbol">i</span><div><b>Ne pas confondre volume et validation</b><p>Un historique volumineux ne valide pas à lui seul les prévisions futures. La validation prospective exige des captures antérieures au match, des règlements et un échantillon suffisant.</p></div></div>
+ <div hidden><span id="slWinTrendRate">—</span></div>
  <div class="stats-section-intro stats-intro-tight"><div><span class="stats-index">03 / GRAPHIQUES</span><h3>Lire les tendances visuellement</h3><p>Les comparaisons historiques et prospectives restent dans des vues séparées.</p></div></div>
  <div class="panel stats-chart-card" style="margin:12px 0 22px">
   <div class="stats-panel-head"><div><span class="stats-index">TENDANCE</span><h3>Évolution du taux de réussite</h3><p>On suit les résultats dans l'ordre des matchs réglés, sans extrapoler les matchs à venir.</p></div></div>
-  <div id="slActualChart" class="stats-chart-area"><div class="stats-chart-empty">En attente des premiers règlements.</div></div>
-  <p class="stats-footnote" id="slActualChartNote">Chaque point correspond à un résultat réellement vérifié.</p>
+  <div id="slWinTrend" class="stats-win-trend"><div class="stats-chart-empty">En attente des premiers règlements.</div></div>
+  <small class="stats-footnote" id="slWinTrendNote">Chaque point montre le taux cumulé après un pronostic réglé.</small>
+  <div hidden><div id="slActualChart"></div><span id="slActualChartNote"></span></div>
  </div>
  <div hidden><div id="slErrorChart"></div><span id="slErrorChartNote"></span><div id="slWalkChart"></div><span id="slWalkChartNote"></span><div id="slSlateChart"></div><span id="slSlateChartNote"></span></div>
- <details class="panel stats-panel stats-details"><summary><span><b>Diagnostic détaillé</b><small>Segments descriptifs, sans réglage automatique du modèle</small></span><span class="stats-details-plus">＋</span></summary>
+ <details hidden class="panel stats-panel stats-details"><summary><span><b>Diagnostic détaillé</b><small>Segments descriptifs, sans réglage automatique du modèle</small></span><span class="stats-details-plus">＋</span></summary>
   <label class="stats-filter-label" for="slDiagFilter">Segment à examiner</label><select id="slDiagFilter"><option value="by_team">Équipe à domicile</option><option value="by_model_version">Version du modèle</option><option value="by_pace_band">Rythme prévu</option><option value="by_rest_context">Contexte de repos</option><option value="by_edge_band">Amplitude de l'edge</option></select>
   <div class="ledger-table-wrap"><table class="ledger-table stats-table"><thead><tr><th>CATÉGORIE</th><th>MATCHS</th><th>MAE</th><th>RMSE</th><th>BIAIS</th><th>ÉCHANTILLON</th></tr></thead><tbody id="slDiagRows"><tr><td colspan="6">Chargement…</td></tr></tbody></table></div><p class="stats-footnote" id="slDiagNote">Lecture descriptive uniquement.</p>
  </details>
- <details class="panel stats-panel stats-details"><summary><span><b>Comparaison historique</b><small>Walk-forward · méthodes et fenêtres</small></span><span class="stats-details-plus">＋</span></summary>
+ <details hidden class="panel stats-panel stats-details"><summary><span><b>Comparaison historique</b><small>Walk-forward · méthodes et fenêtres</small></span><span class="stats-details-plus">＋</span></summary>
   <p class="stats-context-note" id="slWalkNote">Les résultats historiques sont distincts des prévisions capturées en direct.</p>
   <div class="ledger-table-wrap"><table class="ledger-table stats-table"><thead><tr><th>MÉTHODE</th><th>MATCHS</th><th>MAE</th><th>RMSE</th><th>BIAIS</th></tr></thead><tbody id="slWalkRows"><tr><td colspan="5">Chargement…</td></tr></tbody></table></div>
   <div class="stats-caution"><b>Important</b><span>Une bonne performance historique ne signifie pas que le modèle est validé sur les matchs à venir.</span></div>
  </details>
- <details open class="panel stats-panel stats-details"><summary><span><b>Tous les matchs évalués</b><small>Prévision, total réel, écart, ligne et issue de chaque règlement</small></span><span class="stats-details-plus">＋</span></summary>
+ <details class="panel stats-panel stats-details"><summary><span><b>Voir les matchs évalués</b><small>Prévision, total réel, écart, ligne et issue de chaque règlement</small></span><span class="stats-details-plus">＋</span></summary>
   <div class="ledger-table-wrap"><table class="ledger-table stats-table"><thead><tr><th>MATCH</th><th>PRÉVU</th><th>RÉEL</th><th>ÉCART</th><th>LIGNE</th><th>ISSUE</th></tr></thead><tbody id="slRecentRows"><tr><td colspan="6">En attente des règlements.</td></tr></tbody></table></div><p class="stats-footnote" id="slDataNote">Les données manquantes restent nulles.</p>
  </details>
  <div class="stats-legacy-metrics" aria-hidden="true"><span id="slMarketHitRate">—</span><span id="slFlatRoi">—</span><span id="slKellyRoi">—</span></div>
