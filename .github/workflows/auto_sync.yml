@@ -14,7 +14,7 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: neptune-quant-ledger
+  group: neptune-daily-full-refresh
   cancel-in-progress: false
 jobs:
   update-feed:
