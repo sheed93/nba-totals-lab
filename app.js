@@ -137,6 +137,32 @@ async function refreshStatistics(){
   renderMatchComparisonChart(recent);
   // Performance/ROI figures remain intentionally suppressed at overview levels; tiny samples are not decision-grade.
   if(rb)rb.innerHTML=recent.length?recent.map(x=>'<tr><td>'+esc((x.away||'')+' @ '+(x.home||''))+'</td><td>'+cell(x.projected_total)+'</td><td>'+cell(x.actual_total)+'</td><td>'+cell(x.absolute_error)+'</td><td>'+cell(x.market_line)+'</td><td>'+esc(x.result||'Sans marché')+'</td></tr>').join(''):'<tr><td colspan="6">Les premiers résultats prospectifs apparaîtront après les captures pré-match et le règlement des matchs.</td></tr>';
+
+  // Daily prospective review: use settled ledger records only; never infer missing market outcomes.
+  const dailyRoot=document.getElementById('slDailyReview');
+  const dailyRows=recent.filter(x=>x.event_type==='settlement'&&x.game_date&&Number.isFinite(Number(x.projected_total))&&Number.isFinite(Number(x.actual_total)));
+  const dayKey=x=>String(x.game_date).slice(0,10);
+  const days=['2026-12-29','2026-12-30'];
+  if(dailyRoot){
+   dailyRoot.innerHTML=days.map(day=>{
+    const rows=dailyRows.filter(x=>dayKey(x)===day),errors=rows.map(x=>Math.abs(Number(x.projected_total)-Number(x.actual_total)));
+    const mae=errors.length?errors.reduce((a,b)=>a+b,0)/errors.length:null;
+    const directional=rows.filter(x=>x.market_line!=null&&Number.isFinite(Number(x.market_line)));
+    const hits=directional.filter(x=>(Number(x.projected_total)>Number(x.market_line))===(Number(x.actual_total)>Number(x.market_line))).length;
+    return '<article class="stats-day-card"><div class="stats-day-head"><b>'+day+'</b><span>'+rows.length+' règlements</span></div><div class="stats-day-kpis"><div><small>MAE du jour</small><strong>'+(mae==null?'—':fmt(mae))+'</strong></div><div><small>Pronostics directionnels justes</small><strong>'+(directional.length?hits+'/'+directional.length+' · '+fmt(hits/directional.length*100)+'%':'—')+'</strong></div><div><small>Marchés disponibles</small><strong>'+directional.length+'/'+rows.length+'</strong></div></div></article>';
+   }).join('');
+  }
+  const dailyBody=document.getElementById('slDailyRows');
+  if(dailyBody){
+   const ordered=[...dailyRows].sort((x,y)=>String(y.game_date).localeCompare(String(x.game_date)));
+   dailyBody.innerHTML=ordered.length?ordered.map(x=>{
+    const err=Number(x.projected_total)-Number(x.actual_total),line=x.market_line==null?null:Number(x.market_line);
+    const pick=line==null?'Non mesurable':Number(x.projected_total)>line?'OVER':'UNDER';
+    const actualSide=line==null?'—':Number(x.actual_total)>line?'OVER':Number(x.actual_total)<line?'UNDER':'PUSH';
+    const hit=line==null?'—':actualSide==='PUSH'?'PUSH':pick===actualSide?'JUSTE':'FAUX';
+    return '<tr><td>'+esc(dayKey(x))+'</td><td>'+esc((x.away||'?')+' @ '+(x.home||'?'))+'</td><td>'+fmt(x.projected_total)+'</td><td>'+fmt(x.actual_total)+'</td><td>'+fmt(err)+'</td><td>'+fmt(Math.abs(err))+'</td><td>'+fmt(line)+'</td><td>'+pick+'</td><td>'+actualSide+'</td><td>'+hit+'</td></tr>';
+   }).join(''):'<tr><td colspan="10">Aucun règlement disponible pour ces dates.</td></tr>';
+  }
   set('slWalkNote','Échantillon walk-forward : '+(walk.common_cohort?.sample_size??walk.best_by_mae?.sample_size??0)+' matchs comparables. Les résultats historiques sont distincts du registre prospectif.');
   set('slDataNote',(audit.prediction_count??0)+' prédictions · '+(audit.snapshot_count??0)+' observations de marché · '+(audit.settled_matches??0)+' règlements. Les projections sans marché sont conservées, mais ne produisent ni CLV ni résultat de pari.');
  }catch(err){console.warn('Statistics Lab unavailable',err);set('statsUpdated','DONNÉES INDISPONIBLES')}
