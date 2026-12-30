@@ -93,7 +93,11 @@
   <div class="stats-panel-head"><div><span class="stats-index">TENDANCE</span><h3>Évolution du taux de réussite</h3><p>On suit les résultats dans l'ordre des matchs réglés, sans extrapoler les matchs à venir.</p></div></div>
   <div id="slWinTrend" class="stats-win-trend"><div class="stats-chart-empty">En attente des premiers règlements.</div></div>
   <small class="stats-footnote" id="slWinTrendNote">Chaque point montre le taux cumulé après un pronostic réglé.</small>
-  <div hidden><div id="slActualChart"></div><span id="slActualChartNote"></span></div>
+ </div>
+ <div class="panel stats-chart-card stats-forecast-card" style="margin:12px 0 22px">
+  <div class="stats-panel-head"><div><span class="stats-index">PRÉVISION / RÉALITÉ</span><h3>Projection face au total final</h3><p>Deux barres par match, sur la même échelle, pour comparer la projection pré-match au score réellement observé.</p></div><span class="stats-chart-unit">POINTS</span></div>
+  <div id="slActualChart"><div class="stats-chart-empty">En attente des premiers matchs réglés.</div></div>
+  <small class="stats-footnote" id="slActualChartNote">Survole une barre pour afficher sa valeur exacte.</small>
  </div>
  <div hidden><div id="slErrorChart"></div><span id="slErrorChartNote"></span><div id="slWalkChart"></div><span id="slWalkChartNote"></span><div id="slSlateChart"></div><span id="slSlateChartNote"></span></div>
  <details hidden class="panel stats-panel stats-details"><summary><span><b>Diagnostic détaillé</b><small>Segments descriptifs, sans réglage automatique du modèle</small></span><span class="stats-details-plus">＋</span></summary>
