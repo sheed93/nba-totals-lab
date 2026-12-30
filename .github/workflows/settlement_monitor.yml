@@ -2,7 +2,7 @@ name: NEPTUNE — Frequent ESPN Settlement Monitor
 
 on:
   schedule:
-    - cron: "*/15 * * * *"
+    - cron: "*/5 * * * *"
   workflow_dispatch:
   push:
     paths:
