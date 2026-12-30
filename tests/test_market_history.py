@@ -15,7 +15,7 @@ class MarketHistoryTest(unittest.TestCase):
             self.assertIsNone(parse_market({"slug": slug, "outcomes": ["Over", "Under"], "clobTokenIds": ["1", "2"]}))
 
     def test_price_is_pregame_only(self):
-        self.assertEqual(pregame_price([{"t": 5, "p": .4}, {"t": 9, "p": .5}, {"t": 11, "p": .99}], 10), .5)
+        self.assertEqual(pregame_price([{"timestamp": 5, "price": .4}, {"timestamp": 9, "price": "0.5"}, {"timestamp": 11, "price": .99}], 10), .5)
 
 
 if __name__ == "__main__":

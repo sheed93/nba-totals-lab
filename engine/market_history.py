@@ -33,10 +33,11 @@ def parse_market(market):
             "start": market.get("gameStartTime"), "token": tokens[outcomes.index("over")]}
 
 
-def pregame_price(history, start):
-    """Last traded Over price strictly before tip-off."""
-    before = [p for p in history if p.get("t", start) < start]
-    return max(before, key=lambda p: p["t"])["p"] if before else None
+def pregame_price(points, start):
+    """Last Over price strictly before tip-off (timestamps in s or ms)."""
+    seconds = lambda p: p["timestamp"] / 1000 if p["timestamp"] > 1e11 else p["timestamp"]
+    before = [p for p in points if seconds(p) < start]
+    return float(max(before, key=seconds)["price"]) if before else None
 
 
 def fetch_price(row):
@@ -45,9 +46,9 @@ def fetch_price(row):
     try:
         start = int(datetime.fromisoformat(str(row["start"]).replace(" ", "T").replace("Z", "+00:00")
                                            .replace("+00", "+00:00").replace("+00:00:00", "+00:00")).timestamp())
-        url = "https://clob.polymarket.com/prices-history?" + urllib.parse.urlencode(
-            {"market": token, "startTs": start - 86400, "endTs": start, "fidelity": 10})
-        row["over_price"] = pregame_price(get_json(url).get("history") or [], start)
+        url = "https://data-api.polymarket.com/v2/prices-history?" + urllib.parse.urlencode(
+            {"token_id": token, "start": start - 86400, "end": start, "bucket_seconds": 600})
+        row["over_price"] = pregame_price(get_json(url).get("data") or [], start)
     except Exception as error:  # A missing price must not discard the line.
         row["price_error"] = f"{type(error).__name__} {getattr(error, 'code', '')} " + (error.read()[:200].decode(errors="replace") if hasattr(error, "read") else "")
     return row
