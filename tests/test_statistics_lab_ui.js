@@ -10,6 +10,7 @@ const daily = read('.github/workflows/auto_sync.yml');
 const intraday = read('.github/workflows/intraday_markets.yml');
 const settlement = read('.github/workflows/settlement_monitor.yml');
 const settlementEngine = read('engine/settlement_monitor.py');
+const scoreboardApi = read('api/scoreboard.js');
 
 const requiredIds = [
   'tab-statistics',
@@ -44,7 +45,9 @@ for (const path of [
 }
 assert.ok(app.includes('function renderMorningRecap(audit)'), 'Morning recap renderer missing');
 assert.ok(app.includes('function nbaEasternDateParam(now=new Date())'), 'ESPN date must follow the US Eastern NBA calendar');
-assert.ok(app.includes("fetchJSON(ESPN+'?dates='+nbaEasternDateParam(),8000)"), 'ESPN must request the explicit current NBA date');
+assert.ok(app.includes("fetchJSON('/api/scoreboard?dates='+nbaEasternDateParam(),8000)"), 'ESPN must request the explicit current NBA date through the same-origin proxy');
+assert.ok(scoreboardApi.includes("searchParams.get('dates')"), 'Scoreboard proxy must parse the requested date');
+assert.match(scoreboardApi, /\\d\{8\}/, 'Scoreboard proxy must validate YYYYMMDD');
 assert.match(app, /await refreshStatistics\(\)/);
 assert.match(app, /setInterval\(\(\)=>\{if\(!document\.hidden\)refresh\(\)\},30000\)/);
 assert.match(app, /visibilitychange/);
