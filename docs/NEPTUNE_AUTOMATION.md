@@ -7,7 +7,7 @@
 - On `main`, publication is recomputed from the latest fetched main and retried after a non-fast-forward rejection. Generated data is validated before commit.
 
 ## Intraday cycle
-- `intraday_markets.yml` runs every 30 minutes.
+- `intraday_markets.yml` runs every 10 minutes.
 - It refreshes the current scoreboard window and Polymarket matching using the validated team cache.
 - The pipeline fails closed when the team cache is missing, invalid or older than 36 hours.
 - It does not rebuild season history or walk-forward results.
@@ -16,7 +16,7 @@
 - `settlement_monitor.yml` polls ESPN every five minutes.
 - It only reconciles already-recorded pregame predictions against completed scoreboard events. It never creates a new prediction.
 - It appends settlement events and refreshes `backtest_report.json` when new results are available.
-- The three workflows share the `neptune-quant-ledger` concurrency group because they read/write the same append-only ledger and generated reports.
+- Each workflow has its own concurrency group and recomputes from the latest `main` if a push is rejected.
 
 ## Browser refresh
 - The page fetches `market_feed.json`, `backtest_report.json`, `walk_forward_report.json`, `predictions_ledger.jsonl` and `market_snapshots.jsonl` with cache-busting URLs.
@@ -31,4 +31,4 @@
 - No JUPITER coefficients are modified by these workflows.
 
 ## Operational expectation
-The morning dashboard is prepared by the 08:00 UTC full cycle (09:00 Zurich in winter; 10:00 in summer), with results reconciled throughout the night every five minutes and intraday market snapshots refreshed every 30 minutes. GitHub scheduled workflows are best-effort, not a hard real-time guarantee; the visible source timestamps and failed-run status are the operational truth. If Actions is delayed or a provider is unavailable, the page must show stale/partial data rather than claim "up to date".
+The morning dashboard is prepared by the 08:00 UTC full cycle (09:00 Zurich in winter; 10:00 in summer), with results reconciled throughout the night every five minutes and intraday market snapshots refreshed every 10 minutes. GitHub scheduled workflows are best-effort, not a hard real-time guarantee; the visible source timestamps and failed-run status are the operational truth. If Actions is delayed or a provider is unavailable, the page must show stale/partial data rather than claim "up to date".

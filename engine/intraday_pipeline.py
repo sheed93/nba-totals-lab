@@ -11,15 +11,9 @@ import json
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
-import sys
-
-# When executed as `python engine/intraday_pipeline.py`, Python puts only the
-# engine directory on sys.path. Add the repository root for engine.* imports.
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import quant_pipeline as qp
 from model_factory import probabilities as mixture_probabilities
-from engine.clv_pipeline import capture_clv_observations
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data"
@@ -199,9 +193,6 @@ def build_intraday(now=None):
         "completed_fixtures_excluded": completed_excluded_count,
         "coverage_total_fixtures": len(games),
     })
-
-    clv_status = capture_clv_observations(games, now, DATA)
-    source_status["clv"] = clv_status
 
     pregame_games = [game for game in games if game.get("state") == "pre" and not game.get("completed")]
     report = qp.capture_ledger(pregame_games, now)

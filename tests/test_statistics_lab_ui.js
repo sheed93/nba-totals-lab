@@ -39,8 +39,7 @@ assert.ok(quantPipeline.includes('"cache_generated_at":cache.get("generated_at")
 for (const path of [
   'data/backtest_report.json',
   'data/walk_forward_report.json',
-  'data/market_feed.json',
-  'data/clv_report.json'
+  'data/market_feed.json'
 ]) {
   assert.ok(app.includes(path), 'Statistics Lab does not load ' + path);
 }

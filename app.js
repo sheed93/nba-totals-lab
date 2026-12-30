@@ -122,9 +122,9 @@ async function refreshStatistics(){
  // Each resource is isolated: one missing report must not suppress the other panels.
  const load=path=>fetchJSON(path+'?t='+Date.now(),8000).then(data=>({ok:true,data})).catch(error=>({ok:false,error}));
  // The market feed is already loaded by refresh(); raw ledgers are never downloaded by the browser.
- const [auditR,walkR,clvR]=await Promise.all([load('data/backtest_report.json'),load('data/walk_forward_report.json'),load('data/clv_report.json')]);
+ const [auditR,walkR]=await Promise.all([load('data/backtest_report.json'),load('data/walk_forward_report.json')]);
  const historyR={ok:!!feed.generated_at,data:feed};
- const audit=auditR.ok?auditR.data:null,walk=walkR.ok?walkR.data:null,history=historyR.ok?historyR.data:null,clv=clvR.ok?clvR.data:null;
+ const audit=auditR.ok?auditR.data:null,walk=walkR.ok?walkR.data:null,history=historyR.ok?historyR.data:null;
  if(audit){
   feed.backtest=audit;
   renderMorningRecap(audit);
@@ -176,17 +176,16 @@ async function refreshStatistics(){
   {name:'ESPN scoreboard',state:sourceState(espnOk,feedAge,180),detail:(sourceMeta.espn?.events??0)+' événements · snapshot '+(feedTime?Math.round(feedAge)+' min':'horodatage absent')+' · '+(sourceMeta.espn?.failures?.length??0)+' erreurs'},
   {name:'Statistiques équipes',state:sourceState(teamOk,teamAge,1440),detail:(sourceMeta.team_stats?.teams??0)+' équipes · cache '+sourceAgeLabel(sourceMeta.team_stats?.cache_generated_at)},
   {name:'Polymarket',state:sourceState(marketOk,feedAge,180),detail:(sourceMeta.polymarket?.price_verified_fixtures??0)+' prix vérifiés / '+(sourceMeta.polymarket?.markets_scanned??0)+' marchés · snapshot '+(feedTime?Math.round(feedAge)+' min':'horodatage absent')},
-  {name:'CLV live',state:sourceState(!!clv,sourceAge(clv?.generated_at),180),detail:clv?(clv.entries??0)+' entrées · '+(clv.closing_observations??0)+' closing · '+(clv.line_movement_observations??0)+' comparaisons': 'Rapport CLV indisponible'},
   {name:'Rapport calibration',state:sourceState(auditR.ok,auditAge,1440),detail:audit?.generated_at?Math.round(auditAge)+' min':'—'},
   {name:'Rapport walk-forward',state:sourceState(walkR.ok,walkAge,2880),detail:walk?.generated_at?Math.round(walkAge)+' min':'—'},
   {name:'Flux scoreboard + marchés',state:sourceState(historyR.ok,feedAge,180),detail:feedTime?Math.round(feedAge)+' min':'—'},
   {name:'Ledger prévisions',state:sourceState(!!audit,sourceAge(ledgerStamp),2880),detail:audit?(audit.prediction_count??0)+' prévisions':'—'},
   {name:'Snapshots marché',state:sourceState(!!audit,sourceAge(snapshotStamp),180),detail:audit?(audit.snapshot_count??0)+' captures':'—'}
  ]);
- const sourceAvailable=auditR.ok&&walkR.ok&&historyR.ok&&clvR.ok;
+ const sourceAvailable=auditR.ok&&walkR.ok&&historyR.ok;
  const freshnessStates=[
   sourceState(espnOk,feedAge,180),sourceState(teamOk,teamAge,1440),
-  sourceState(marketOk,feedAge,180),sourceState(clvR.ok,sourceAge(clv?.generated_at),180),sourceState(auditR.ok,auditAge,1440),
+  sourceState(marketOk,feedAge,180),sourceState(auditR.ok,auditAge,1440),
   sourceState(walkR.ok,walkAge,2880),
   sourceState(!!audit,sourceAge(ledgerStamp),2880),
   sourceState(!!audit,sourceAge(snapshotStamp),180)
