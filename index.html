@@ -78,48 +78,23 @@
  <section class="stats-performance panel" aria-labelledby="slPerformanceTitle">
   <div class="stats-panel-head"><div><span class="stats-index">PERFORMANCE PRÉDICTIVE</span><h3 id="slPerformanceTitle">NEPTUNE : taux de réussite</h3><p>Pronostics réglés uniquement · hors matchs sans issue vérifiée.</p></div><span class="stats-chart-unit">RECORD</span></div>
   <div class="stats-performance-main"><div class="stats-rate"><strong id="slWinRate">—</strong><span>TAUX DE RÉUSSITE</span><small id="slWinRateSample">Aucun échantillon</small></div><div class="stats-record"><div class="stats-record-line"><span><i class="record-dot win"></i>Gagnés</span><b id="slWins">0</b></div><div class="stats-record-line"><span><i class="record-dot loss"></i>Perdus</span><b id="slLosses">0</b></div><div class="stats-record-line"><span><i class="record-dot push"></i>Push / égalité</span><b id="slPushes">0</b></div><div class="stats-record-track" role="img" aria-label="Répartition des pronostics gagnants et perdants"><span id="slWinSegment"></span><span id="slLossSegment"></span><span id="slPushSegment"></span></div></div></div>
-  <div class="stats-average-grid" aria-label="Moyennes générales de performance">
-   <article class="stats-average-card"><span>ERREUR MOYENNE</span><strong id="slAverageMae">—</strong><small>MAE · points par match</small></article>
-   <article class="stats-average-card"><span>ERREUR PONDÉRÉE</span><strong id="slAverageRmse">—</strong><small>RMSE · pénalise les gros écarts</small></article>
-   <article class="stats-average-card"><span>BIAIS MOYEN</span><strong id="slAverageBias">—</strong><small>+ trop haut · − trop bas</small></article>
-   <article class="stats-average-card"><span>FIABILITÉ PROBABILISTE</span><strong id="slAverageBrier">—</strong><small>Brier · plus bas = mieux</small></article>
+  <div class="stats-average-grid" aria-label="Moyenne générale" style="grid-template-columns:minmax(0,1fr);max-width:360px">
+   <article class="stats-average-card"><span>ERREUR MOYENNE</span><strong id="slAverageMae">—</strong><small>En moyenne, de combien de points la projection s'écarte du total réel. Calcul : moyenne des écarts absolus entre chaque prévision et le score final.</small></article>
+   <span id="slAverageRmse" hidden>—</span><span id="slAverageBias" hidden>—</span><span id="slAverageBrier" hidden>—</span>
   </div>
   <p class="stats-performance-note" id="slWinRateNote">Le taux sera calculé à partir des règlements du ledger. Un petit échantillon ne permet pas de conclure à la fiabilité du moteur.</p>
  </section>
- <div class="stats-section-intro stats-intro-tight"><div><span class="stats-index">01 / ÉTAT DU LABORATOIRE</span><h3>La base de mesure</h3><p>Volume observé — pas une note de performance.</p></div></div>
- <div class="stat-grid stats-volume-grid">
-  <article class="stat stats-card"><span>MATCHS ARCHIVÉS</span><b id="slArchived">—</b><small>Historique ESPN</small></article>
-  <article class="stat stats-card"><span>PRÉVISIONS</span><b id="slPredictions">—</b><small>Captures pré-match</small></article>
-  <article class="stat stats-card"><span>MATCHS RÉGLÉS</span><b id="slSettled">—</b><small>Score final disponible</small></article>
-  <article class="stat stats-card"><span>CAPTURES MARCHÉ</span><b id="slSnapshots">—</b><small>Lignes observées</small></article>
- </div>
- <div class="stats-section-intro stats-intro-tight"><div><span class="stats-index">02 / QUALITÉ DES PRÉVISIONS</span><h3>Le modèle face au réel</h3><p>Les indicateurs restent vides tant que l'échantillon correspondant n'existe pas.</p></div></div>
- <div class="stat-grid stats-quality-grid stats-quality-main">
-  <article class="stat stats-card quality-card"><span>ERREUR MOYENNE <b class="metric-code">MAE</b></span><b id="slMae">—</b><small>Écart moyen en points · plus bas = mieux</small></article>
-  <article class="stat stats-card quality-card"><span>GROSSES ERREURS <b class="metric-code">RMSE</b></span><b id="slRmse">—</b><small>Pénalise davantage les écarts importants</small></article>
-  <article class="stat stats-card quality-card"><span>BIAIS</span><b id="slBias">—</b><small>Prévisions trop hautes ou trop basses</small></article>
-  <article class="stat stats-card quality-card"><span>PROBABILITÉS <b class="metric-code">BRIER</b></span><b id="slBrier">—</b><small>Qualité probabiliste · plus bas = mieux</small></article>
- </div>
- <section class="stats-gate-panel" aria-labelledby="statsGateTitle">
-  <div class="stats-gate-heading"><div><span class="stats-index">VERDICT / CONDITIONS DE VALIDATION</span><h3 id="statsGateTitle">Pourquoi NEPTUNE n'est pas encore validé</h3><p>Six conditions indépendantes. Une condition fermée suffit à maintenir le verdict en calibration.</p></div><span class="stats-gate-status" id="slGateStatus">CALIBRATION</span></div>
-  <div class="stats-gate-grid" id="slGateGrid">
-   <div class="stats-gate-item" data-gate="min_forecast_matches"><span>01</span><b>Minimum de matchs prévus réglés</b><strong>NON SATISFAIT</strong></div>
-   <div class="stats-gate-item" data-gate="min_clv_observations"><span>02</span><b>Minimum d'observations CLV</b><strong>NON SATISFAIT</strong></div>
-   <div class="stats-gate-item" data-gate="positive_clv"><span>03</span><b>CLV moyen positif</b><strong>NON SATISFAIT</strong></div>
-   <div class="stats-gate-item" data-gate="mae_below_15"><span>04</span><b>MAE inférieur à 15 points</b><strong>NON SATISFAIT</strong></div>
-   <div class="stats-gate-item" data-gate="min_probability_observations"><span>05</span><b>Minimum d'observations probabilistes</b><strong>NON SATISFAIT</strong></div>
-   <div class="stats-gate-item" data-gate="brier_below_0_25"><span>06</span><b>Brier inférieur à 0,25</b><strong>NON SATISFAIT</strong></div>
-  </div>
-  <p class="stats-gate-footnote" id="slGateFootnote">État calculé à partir du rapport de calibration. Les données manquantes ne sont jamais considérées comme satisfaites.</p>
- </section>
+ <div hidden><span id="slArchived">—</span><span id="slPredictions">—</span><span id="slSettled">—</span><span id="slSnapshots">—</span></div>
+ <div hidden><span id="slMae">—</span><span id="slRmse">—</span><span id="slBias">—</span><span id="slBrier">—</span></div>
+ <div hidden><span id="slGateStatus">CALIBRATION</span><div id="slGateGrid"></div><span id="slGateFootnote"></span></div>
  <div class="stats-reading-guide"><span class="guide-symbol">i</span><div><b>Ne pas confondre volume et validation</b><p>Un historique volumineux ne valide pas à lui seul les prévisions futures. La validation prospective exige des captures antérieures au match, des règlements et un échantillon suffisant.</p></div></div>
  <div class="stats-section-intro stats-intro-tight"><div><span class="stats-index">03 / GRAPHIQUES</span><h3>Lire les tendances visuellement</h3><p>Les comparaisons historiques et prospectives restent dans des vues séparées.</p></div></div>
- <div class="stats-chart-grid stats-chart-grid-clean">
-  <article class="panel stats-panel stats-chart-card"><div class="stats-panel-head"><div><span class="stats-index">PROSPECTIF</span><h3>Projection et résultat réel</h3><p>Chaque paire compare la prévision figée au total final.</p></div><span class="stats-chart-unit">POINTS</span></div><div id="slActualChart" class="stats-chart-area"><div class="stats-chart-empty">En attente des premiers règlements.</div></div><p class="stats-footnote" id="slActualChartNote">Prévisions pré-match et scores finaux.</p></article>
-  <article class="panel stats-panel stats-chart-card"><div class="stats-panel-head"><div><span class="stats-index">PROSPECTIF</span><h3>Erreur par match</h3><p>Écart absolu entre la projection et le total final.</p></div><span class="stats-chart-unit">POINTS</span></div><div id="slErrorChart" class="stats-chart-area"><div class="stats-chart-empty">En attente des premiers règlements.</div></div><p class="stats-footnote" id="slErrorChartNote">Aucune erreur n'est inventée.</p></article>
-  <article class="panel stats-panel stats-chart-card"><div class="stats-panel-head"><div><span class="stats-index">HISTORIQUE</span><h3>Comparaison des méthodes</h3><p>Walk-forward sur un groupe de matchs commun.</p></div><span class="stats-chart-unit">MAE</span></div><div id="slWalkChart" class="stats-chart-area"><div class="stats-chart-empty">Chargement des comparaisons historiques…</div></div><p class="stats-footnote" id="slWalkChartNote">Distinct des résultats prospectifs.</p></article>
-  <article class="panel stats-panel stats-chart-card"><div class="stats-panel-head"><div><span class="stats-index">À VENIR</span><h3>Projection et ligne de marché</h3><p>Écart entre la projection actuelle et la ligne capturée.</p></div><span class="stats-chart-unit">POINTS</span></div><div id="slSlateChart" class="stats-chart-area"><div class="stats-chart-empty">Chargement des prévisions…</div></div><p class="stats-footnote" id="slSlateChartNote">Ce graphique ne mesure pas la précision.</p></article>
+ <div class="panel stats-chart-card" style="margin:12px 0 22px">
+  <div class="stats-panel-head"><div><span class="stats-index">TENDANCE</span><h3>Évolution du taux de réussite</h3><p>On suit les résultats dans l'ordre des matchs réglés, sans extrapoler les matchs à venir.</p></div></div>
+  <div id="slActualChart" class="stats-chart-area"><div class="stats-chart-empty">En attente des premiers règlements.</div></div>
+  <p class="stats-footnote" id="slActualChartNote">Chaque point correspond à un résultat réellement vérifié.</p>
  </div>
+ <div hidden><div id="slErrorChart"></div><span id="slErrorChartNote"></span><div id="slWalkChart"></div><span id="slWalkChartNote"></span><div id="slSlateChart"></div><span id="slSlateChartNote"></span></div>
  <details class="panel stats-panel stats-details"><summary><span><b>Diagnostic détaillé</b><small>Segments descriptifs, sans réglage automatique du modèle</small></span><span class="stats-details-plus">＋</span></summary>
   <label class="stats-filter-label" for="slDiagFilter">Segment à examiner</label><select id="slDiagFilter"><option value="by_team">Équipe à domicile</option><option value="by_model_version">Version du modèle</option><option value="by_pace_band">Rythme prévu</option><option value="by_rest_context">Contexte de repos</option><option value="by_edge_band">Amplitude de l'edge</option></select>
   <div class="ledger-table-wrap"><table class="ledger-table stats-table"><thead><tr><th>CATÉGORIE</th><th>MATCHS</th><th>MAE</th><th>RMSE</th><th>BIAIS</th><th>ÉCHANTILLON</th></tr></thead><tbody id="slDiagRows"><tr><td colspan="6">Chargement…</td></tr></tbody></table></div><p class="stats-footnote" id="slDiagNote">Lecture descriptive uniquement.</p>
