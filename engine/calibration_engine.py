@@ -158,6 +158,14 @@ def market_performance(settled):
     }
 
 
+def model_comparison_report(settled):
+    """Production, shadow and market line errors on exactly the same games."""
+    rows=[x for x in settled if all(isinstance(x.get(k),(int,float)) for k in ("actual_total","projected_total","challenger_total","market_line"))]
+    def mae(key):
+        return round(sum(abs(x["actual_total"]-x[key]) for x in rows)/len(rows),3) if rows else None
+    return {"sample_size":len(rows),"production_mae":mae("projected_total"),
+            "challenger_mae":mae("challenger_total"),"market_line_mae":mae("market_line")}
+
 def build_report():
     rows=read_jsonl(LEDGER)
     settled=[r for r in rows if r.get("event_type")=="settlement" and r.get("actual_total") is not None]
@@ -193,7 +201,7 @@ def build_report():
     report={"generated_at":datetime.now(timezone.utc).isoformat(),"status":readiness["status"],"sample_size":len(settled),"edge_thresholds":edge_thresholds,
       "settled_matches":len(settled),"prediction_count":len(predictions),"prediction_match_count":prediction_matches,"snapshot_count":len(snapshots),"snapshot_match_count":snapshot_matches,"market_observation_count":len(market_observations),"model_mae":readiness["mae"],"model_rmse":round(rmse,3) if rmse is not None else None,"mean_bias":readiness["mean_bias"],
       "clv_mean":readiness["clv_mean"],"brier_score":readiness["brier_score"],
-      **market_metrics,"theoretical_roi":market_metrics["flat_roi_pct"],"calibration_curve":bins,"sigma_empirical":round(empirical_sigma,3) if empirical_sigma is not None else None,
+      **market_metrics,"model_comparison":model_comparison_report(settled),"theoretical_roi":market_metrics["flat_roi_pct"],"calibration_curve":bins,"sigma_empirical":round(empirical_sigma,3) if empirical_sigma is not None else None,
       "sigma_shrunk":round(sigma,3),"b2b_sample_size":len(b2b_res),"rested_sample_size":len(rest_res),"b2b_mean_residual":round(sum(b2b_res)/len(b2b_res),3) if b2b_res else None,"rested_mean_residual":round(sum(rest_res)/len(rest_res),3) if rest_res else None,"b2b_residual_difference":round(rest_impact,3) if rest_impact is not None else None,"readiness":readiness,"diagnostics":diagnostic_breakdowns(settled),
       "observatory":{"prediction_events":len(predictions),"prediction_matches":prediction_matches,
         "settled_matches":len(settled),"snapshot_events":len(snapshots),

@@ -27,6 +27,14 @@ class OvertimeTests(unittest.TestCase):
         self.assertEqual(qp.regulation_factor(5), 48 / 53)
 
 
+class ShadowModelTests(unittest.TestCase):
+    def test_shrinks_toward_league_average(self):
+        team = {"recent_games": [{"possessions": 100.0, "ortg": 120.0, "drtg": 120.0}] * 5}
+        self.assertEqual(qp.challenger_total(team, team, 220.0), round(220 + 0.75 * (240.63 - 220), 2))
+        self.assertIsNone(qp.challenger_total({"recent_games": []}, team, 220.0))
+        self.assertIsNone(qp.challenger_total(team, team, None))
+
+
 class ClvWindowTests(unittest.TestCase):
     def test_entry_and_close_use_same_market(self):
         rows = [snap("2026-12-29T12:00:00+00:00", 224.5),

@@ -16,7 +16,7 @@ ESPN="https://site.api.espn.com/apis/site/v2/sports/basketball/nba"
 # NBA tag (745) limits the scan to basketball markets instead of global volume leaders.
 GAMMA="https://gamma-api.polymarket.com/markets?tag_id=745&active=true&closed=false&limit=500&order=volume24hr&ascending=false"
 SEASON_START="20261001"; CACHE_HOURS=12; SIGMA=18.5
-STATS_VERSION=6; MODEL_VERSION="venus-1.1-reg48"; OT_POINTS=10.5
+STATS_VERSION=7; MODEL_VERSION="venus-1.1-reg48"; OT_POINTS=10.5
 ALIASES={"ATL":["atlanta hawks","hawks"],"BOS":["boston celtics","celtics"],"BKN":["brooklyn nets","nets"],"CHA":["charlotte hornets","hornets"],"CHI":["chicago bulls","bulls"],"CLE":["cleveland cavaliers","cavaliers"],"DAL":["dallas mavericks","mavericks"],"DEN":["denver nuggets","nuggets"],"DET":["detroit pistons","pistons"],"GSW":["golden state warriors","warriors"],"HOU":["houston rockets","rockets"],"IND":["indiana pacers","pacers"],"LAC":["la clippers","los angeles clippers","clippers"],"LAL":["los angeles lakers","lakers"],"MEM":["memphis grizzlies","grizzlies"],"MIA":["miami heat"],"MIL":["milwaukee bucks","bucks"],"MIN":["minnesota timberwolves","timberwolves"],"NOP":["new orleans pelicans","pelicans"],"NYK":["new york knicks","knicks"],"OKC":["oklahoma city thunder","thunder"],"ORL":["orlando magic"],"PHI":["philadelphia 76ers","76ers"],"PHX":["phoenix suns","suns"],"POR":["portland trail blazers","trail blazers"],"SAC":["sacramento kings","kings"],"SAS":["san antonio spurs","spurs"],"TOR":["toronto raptors","raptors"],"UTA":["utah jazz"],"WAS":["washington wizards","wizards"]}
 def get_json(url,timeout=18):
     req=urllib.request.Request(url,headers={"Accept":"application/json","User-Agent":"Mozilla/5.0 NBA-Totals-Lab/1.0"})
@@ -298,6 +298,25 @@ def regulation_factor(period):
     overtimes=max(0,int(period or 4)-4)
     return 48/(48+5*overtimes)
 
+def league_average(completed,last=150):
+    """Mean final total of the latest NBA games (newest first), or None."""
+    totals=[e["homeScore"]+e["awayScore"] for e in completed
+            if canonical_code(e["homeCode"]) in ALIASES and canonical_code(e["awayCode"]) in ALIASES][:last]
+    return sum(totals)/len(totals) if len(totals)>=50 else None
+
+def challenger_total(home,away,league,window=5,decay=0.92,weight=0.75):
+    """Shadow model, recorded for comparison only: recent form shrunk toward the league mean."""
+    def recent(team,key):
+        rows=[r for r in team.get("recent_games",[]) if all(r.get(k) is not None for k in ("possessions","ortg","drtg"))][:window]
+        if len(rows)<window: return None
+        weights=[decay**i for i in range(len(rows))]
+        return sum(r[key]*w for r,w in zip(rows,weights))/sum(weights)
+    values=[recent(t,k) for t in (home,away) for k in ("possessions","ortg","drtg")]
+    if league is None or any(v is None for v in values): return None
+    hp,ho,hd,ap,ao,ad=values
+    base=(hp+ap)/2*((ho+ad)/2+(ao+hd)/2)/100+0.06*OT_POINTS
+    return round(league+weight*(base-league),2)
+
 def build_team_cache(events,old):
     # Pull latest 10 completed games per team; deduplicate summaries across teams.
     completed=[e for e in events if e["completed"] and e.get("date")]
@@ -336,7 +355,7 @@ def build_team_cache(events,old):
         valid=[r for r in model_rows if r.get("possessions") is not None and r.get("opp_possessions") is not None and r.get("ortg") is not None and r.get("drtg") is not None]
         valid_home=[r for r in valid if r["home"]]; valid_away=[r for r in valid if not r["home"]]
         teams[code]={"games_sampled":len(model_rows),"boxscore_games_sampled":len(valid),"sample_window":"last_10_completed","recent_games":rows[:15],"points_for":avg("points"),"points_against":avg("opp_points"),"pace":avg("possessions"),"ortg":avg("ortg"),"drtg":avg("drtg"),"home":{"ortg":avg("ortg",valid_home),"drtg":avg("drtg",valid_home),"pace":avg("possessions",valid_home),"games":len(home),"boxscore_games":len(valid_home)},"away":{"ortg":avg("ortg",valid_away),"drtg":avg("drtg",valid_away),"pace":avg("possessions",valid_away),"games":len(away),"boxscore_games":len(valid_away)},"last_game_date":rows[0]["date"] if rows else None,"data_quality":"boxscore_derived" if valid else "points_only"}
-    return {"generated_at":datetime.now(timezone.utc).isoformat(),"source":"ESPN game summaries/boxscores","stats_parser_version":STATS_VERSION,"season_start":SEASON_START,"teams":teams}
+    return {"generated_at":datetime.now(timezone.utc).isoformat(),"source":"ESPN game summaries/boxscores","stats_parser_version":STATS_VERSION,"season_start":SEASON_START,"teams":teams,"league_avg_total":league_average(completed)}
 def rest_days(team,date,completed):
     prior=[e for e in completed if team in (e["homeCode"],e["awayCode"]) and e["date"]<date]
     if not prior:return None
@@ -447,6 +466,7 @@ def capture_ledger(games, now, record_observations=True):
                      "entry_price_over":(g.get("overProbability")/100 if g.get("overProbability") is not None else None),
                      "market_id":g.get("market_id"),"market_volume":g.get("volume"),
                      "model_version":model.get("model_version") or "venus-baseline",
+                     "challenger_total":model.get("challenger_total"),
                      "expected_pace":model.get("expected_pace"),"expected_margin":model.get("expected_margin"),
                      "home_adjusted_ortg":model.get("home_adjusted_ortg"),"away_adjusted_ortg":model.get("away_adjusted_ortg"),
                      "home_rest_days":model.get("home_rest_days"),"away_rest_days":model.get("away_rest_days"),
@@ -497,7 +517,7 @@ def capture_ledger(games, now, record_observations=True):
              "actual_total":actual,"absolute_error":abs(actual-projected),"signed_error":actual-projected,
              "result":result,"probability_over":pred.get("probability_over"),"outcome_over":outcome,
              "entry_price_over":pred.get("entry_price_over"),
-             "model_version":pred.get("model_version"),"predictive_std":pred.get("predictive_std"),
+             "model_version":pred.get("model_version"),"challenger_total":pred.get("challenger_total"),"predictive_std":pred.get("predictive_std"),
              "expected_pace":pred.get("expected_pace"),"expected_margin":pred.get("expected_margin"),
              "home_rest_days":pred.get("home_rest_days"),"away_rest_days":pred.get("away_rest_days"),
              "home_back_to_back":pred.get("home_back_to_back"),"away_back_to_back":pred.get("away_back_to_back")}
@@ -561,6 +581,8 @@ def build():
             m=market_for(markets,g["homeCode"],g["awayCode"],g.get("date")) if markets else None
             if m:g.update({"marketLine":m.get("line"),"overProbability":m.get("over_probability"),"marketName":m.get("question"),"marketUrl":m.get("url"),"volume":m.get("volume"),"market_id":m.get("market_id"),"marketMatched":True})
             model=project(g,cache.get("teams",{}),events) if not g.get("completed") else {"available":False,"reason":"Match déjà terminé."}
+            if model.get("available"):
+                model["challenger_total"]=challenger_total(cache["teams"][g["homeCode"]],cache["teams"][g["awayCode"]],cache.get("league_avg_total"))
             if model.get("available") and g.get("marketLine") is not None:
                 probs=mixture_probabilities(model, g["marketLine"])
                 raw_probability=(probs["over_prob"]*100 if probs.get("over_prob") is not None else None)
