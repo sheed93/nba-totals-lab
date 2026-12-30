@@ -13,6 +13,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 import quant_pipeline as qp
+from injury_reports import record_reports
 from model_factory import probabilities as mixture_probabilities
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -83,6 +84,12 @@ def build_intraday(now=None):
         }
     except Exception as exc:
         source_status["polymarket"] = {"status": "error", "error": str(exc)[:180]}
+
+    # Research archive only: a failure here must never block the market refresh.
+    try:
+        source_status["injuries"] = record_reports(now)
+    except Exception as exc:
+        source_status["injuries"] = {"status": "error", "error": str(exc)[:180]}
 
     prior = {}
     if qp.BACKTEST.exists():
