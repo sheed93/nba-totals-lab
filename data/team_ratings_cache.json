@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-30T16:46:36.861083+00:00",
+  "generated_at": "2026-12-30T16:50:29.038267+00:00",
   "source": "ESPN game summaries/boxscores",
-  "stats_parser_version": 6,
+  "stats_parser_version": 7,
   "season_start": "20261001",
   "teams": {
     "LAL": {
@@ -5344,5 +5344,6 @@
       "last_game_date": "2026-12-27T23:00Z",
       "data_quality": "boxscore_derived"
     }
-  }
+  },
+  "league_avg_total": 223.82
 }
