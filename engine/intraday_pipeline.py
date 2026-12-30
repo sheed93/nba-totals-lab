@@ -11,6 +11,11 @@ import json
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
+import sys
+
+# When executed as `python engine/intraday_pipeline.py`, Python puts only the
+# engine directory on sys.path. Add the repository root for engine.* imports.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import quant_pipeline as qp
 from model_factory import probabilities as mixture_probabilities
