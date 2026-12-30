@@ -1,6 +1,6 @@
 # JUPITER : statistiques joueurs et équipes NBA
 
-**État : Jupiter 2.0.** Jupiter collecte les statistiques, enregistre ses prévisions et ses probabilités avant chaque match, relève les vrais prix du marché, compare le tout aux résultats et publie son propre site (`JUPITER/site`). **Aucun avantage sur le marché n'est démontré : ne pas miser sur ses sorties.**
+**État : Jupiter 2.1.** Jupiter collecte les statistiques, enregistre ses prévisions et ses probabilités avant chaque match, relève les vrais prix du marché, compare le tout aux résultats et publie son propre site (`JUPITER/site`). **Aucun avantage sur le marché n'est démontré : ne pas miser sur ses sorties.**
 
 ## Contenu
 - `run.py` : passage complet : collecte et règlement (toutes les 3 h), prévisions, prix du marché. Écrit dans la branche `data`, dossier `data/jupiter`.
@@ -77,6 +77,9 @@ Rejeu ponctuel du 30.12.2026 sur les marchés déjà réglés de la saison (dern
 ## Site
 - Adresse : https://sheed93.github.io/nba-totals-lab/JUPITER/site/ (GitHub Pages, publié depuis `main`).
 - Il lit `data/jupiter/site` dans la branche `data` : `index.json` (matchs, bilan, constantes) et `day_0.json` à `day_6.json`, un fichier par jour de semaine américain, réécrit chaque semaine. Fenêtre : 4 jours passés, 2 jours à venir.
+- `replay_AAAA.csv` et `jupiter/replay.py` : prévisions du moteur 2.0 recalculées pour les matchs que Jupiter n'a pas prévus à temps, avec les seules données connues le matin du match. Toujours marquées « recalculé », jamais lues par le registre, les verdicts, la confiance ou le mail.
+- `lab.json` : une ligne par pronostic réglé de la saison, pour le Statistic Lab. Tous les calculs du laboratoire se font dans le navigateur.
+- Les résultats de NEPTUNE sont copiés de `predictions_ledger.jsonl` et `backtest_report.json`, en lecture seule.
 - `odds.js` refait les calculs de `odds.py` dans le navigateur, pour toutes les lignes. Un test compare les deux.
 - Lunette LUNA : « Sans LUNA » montre le moteur 2.0, « Avec LUNA » le moteur 3.0. Les minutes et les points des joueurs changent ; les équipes n'ont qu'un moteur.
 - Page LUNA : absents récents (annoncés « Out », vus dans l'un des cinq derniers matchs de leur équipe), incertains, et joueurs dont la prévision change. Une absence plus longue est déjà dans les moyennes.

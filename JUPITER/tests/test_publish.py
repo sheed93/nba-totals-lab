@@ -14,7 +14,7 @@ HERE = Path(__file__).resolve().parent
 SITE = HERE.parent / "site"
 sys.path[:0] = [str(HERE), str(HERE.parent)]
 
-from jupiter import absences, confidence, ledger, mail, markets, odds, projection, publish, store  # noqa: E402
+from jupiter import absences, confidence, ledger, mail, markets, odds, projection, publish, replay, store  # noqa: E402
 from jupiter.facts import parse_time  # noqa: E402
 from test_ledger import GAME, NOW, history, result  # noqa: E402
 from test_markets import market  # noqa: E402
@@ -101,6 +101,46 @@ class SiteFiles(unittest.TestCase):
         text = mail.section(self.folder / "site", parse_time("2026-11-07T14:00:00Z"))
         self.assertIn("vainqueur trouvé 0 fois sur 1", text)
         self.assertIn("Aucun match prévu ce soir", text)
+
+    def test_recomputed_games_stay_apart(self):
+        """They fill the site's past, are marked, and never reach the ledger, the verdicts or the e-mail."""
+        facts = history()
+        self.assertGreater(replay.update(self.folder, facts, 2027, set()), 0)
+        first = (self.folder / "replay_2027.csv").read_text()
+        self.assertEqual(replay.update(self.folder, facts, 2027, set()), 0)
+        self.assertEqual((self.folder / "replay_2027.csv").read_text(), first)
+        games = {row["game_id"] for row in replay.load(self.folder, 2027)}
+        self.assertEqual(replay.compute(facts, 2027, games), [])
+        before = ledger.load(self.folder)
+        neptune = {"event_type": "settlement", "match_id": max(games), "projected_total": 210.4, "market_line": 208.5,
+                   "probability_over": 0.61, "result": "LOSS"}
+        (self.data / "predictions_ledger.jsonl").write_text(json.dumps(neptune) + "\n")
+        theirs = {f.name: f.read_bytes() for f in self.data.iterdir() if f.is_file()}
+        last = max(parse_time(f["tipoff"]) for f in facts)
+        publish.build(self.folder, self.data, self.reports, last + timedelta(hours=14))
+        index = json.loads((self.folder / "site/index.json").read_text())
+        line = next(g for d in index["days"] for g in d["games"] if g["id"] == max(games))
+        self.assertEqual((line["recomputed"], line["luna"], line["quotes"]), (True, None, 0))
+        self.assertEqual(line["neptune"], {"total": 210.4, "line": 208.5, "over": 61.0, "result": "LOSS"})
+        self.assertEqual(ledger.load(self.folder), before)
+        self.assertEqual({f.name: f.read_bytes() for f in self.data.iterdir() if f.is_file()}, theirs)  # NEPTUNE's and LUNA's files are only read
+        self.assertIn("aucun match avec une prévision Jupiter réglée", mail.section(self.folder / "site", last + timedelta(hours=14)))
+
+        lab = json.loads((self.folder / "site/lab.json").read_text())
+        self.assertEqual({lab["games"][row[0]][0] for row in lab["players"]}, games)
+        self.assertEqual({row[4] for row in lab["players"]}, {0})
+        self.assertEqual({len(row) for row in lab["players"]}, {len(lab["columns"])})
+
+    def test_a_forecast_made_in_time_replaces_the_recomputed_one(self):
+        facts, teams = result(tipoff=TIPOFF)
+        store.append(self.folder, "players", 2027, facts)
+        store.append(self.folder, "teams", 2027, teams)
+        self.assertNotIn("9000", {row["game_id"] for row in replay.compute(history() + facts, 2027, {"9000"})})
+        _, line, _ = self.build(NOW + timedelta(hours=14))
+        self.assertFalse(line["recomputed"])
+        lab = json.loads((self.folder / "site/lab.json").read_text())
+        self.assertEqual({row[4] for row in lab["players"]}, {1})
+        self.assertTrue(all(len(row[11]) == 7 for row in lab["players"]))
 
     def test_mail(self):
         self.build(NOW)

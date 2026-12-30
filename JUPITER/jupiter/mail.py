@@ -34,7 +34,7 @@ def _note(text):
 
 def _last_night(day, folder):
     """Winner found and points error, on the games JUPITER had really forecast."""
-    done = [g for g in day["games"] if g["status"] == "FINAL" and g.get("game") and g.get("score")] if day else []
+    done = [g for g in day["games"] if g["status"] == "FINAL" and g.get("game") and g.get("score") and not g.get("recomputed")] if day else []
     if not done:
         return _note("Nuit dernière : aucun match avec une prévision Jupiter réglée.")
     right = sum((g["score"][0] > g["score"][1]) == (g["game"]["home_wins"] > 0.5) for g in done)
