@@ -3,7 +3,7 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"engine"))
 from model_factory import mixture_cdf, mixture_quantile, probabilities, project_total, overtime_probability
-from quant_pipeline import canonical_code, market_for, shrink_split, calculate_clv_points
+from quant_pipeline import canonical_code, market_for, shrink_split
 from market_engine import binary_kelly
 import calibration_engine as calibration
 
@@ -86,14 +86,6 @@ class TeamReferenceTests(unittest.TestCase):
         self.assertIsNone(result["price_source_timestamp_utc"])
         self.assertIsNone(result["market_updated_at"])
 
-class CLVSignTests(unittest.TestCase):
-    def test_over_gets_positive_clv_when_closing_line_rises(self):
-        self.assertEqual(calculate_clv_points(220.5,222.5,225.0),2.0)
-    def test_under_gets_positive_clv_when_closing_line_falls(self):
-        self.assertEqual(calculate_clv_points(220.5,218.5,215.0),2.0)
-    def test_worse_closing_line_is_negative_clv(self):
-        self.assertEqual(calculate_clv_points(220.5,219.5,225.0),-1.0)
-
 class VenueShrinkageTests(unittest.TestCase):
     def test_small_venue_split_is_shrunk_toward_overall(self):
         self.assertAlmostEqual(shrink_split(110.0,100.0,2),102.8571428571)
@@ -152,7 +144,7 @@ class EndToEndLifecycleTests(unittest.TestCase):
                 self.assertTrue(calibration.append_once(calibration.LEDGER,{**base,"event_type":"prediction","window":"closing","prediction_timestamp_utc":"2099-01-01T20:00:00Z"},["match_id","window","capture_date","event_type"]))
                 self.assertFalse(calibration.append_once(calibration.LEDGER,{**base,"event_type":"prediction","window":"opening"},["match_id","window","capture_date","event_type"]))
                 settled={**base,"event_type":"settlement","window":"settlement","actual_total":218,
-                         "outcome_over":0,"result":"LOSS","clv_points":0.5,"signed_error":-2,
+                         "outcome_over":0,"result":"LOSS","clv_price":0.01,"signed_error":-2,
                          "absolute_error":2,"prediction_timestamp_utc":"2099-01-02T05:00:00Z"}
                 calibration.append_once(calibration.LEDGER,settled,["match_id","event_type","window"])
                 report=calibration.build_report()

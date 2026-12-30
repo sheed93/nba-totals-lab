@@ -33,6 +33,7 @@ jobs:
           node --check sw.js
           node --check bridge_core.js
           node tests/test_bridge_core.js
+          node tests/test_statistics_lab_ui.js
       - name: Collect ESPN, Polymarket, ledger and calibration
         run: python engine/quant_pipeline.py
       - name: Validate generated data

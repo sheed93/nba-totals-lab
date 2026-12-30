@@ -40,8 +40,7 @@ for (const path of [
   'data/backtest_report.json',
   'data/walk_forward_report.json',
   'data/market_feed.json',
-  'data/predictions_ledger.jsonl',
-  'data/market_snapshots.jsonl'
+  'data/clv_report.json'
 ]) {
   assert.ok(app.includes(path), 'Statistics Lab does not load ' + path);
 }

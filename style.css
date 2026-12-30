@@ -794,3 +794,6 @@ body{background:linear-gradient(145deg,#dcecff 0%,#edf5ff 42%,#e7f1ff 100%);padd
 .morning-recap-metrics span{display:block;color:var(--muted);font:10px var(--mono);letter-spacing:.06em}
 .morning-recap-metrics b{display:block;margin-top:7px;font-size:21px;font-variant-numeric:tabular-nums}
 @media(max-width:680px){.morning-recap-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.morning-recap-head{flex-direction:column}}
+
+/* An inactive tab must stay hidden even when an ID rule sets its display. */
+.tab-panel:not(.active){display:none!important}

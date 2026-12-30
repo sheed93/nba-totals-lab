@@ -10,7 +10,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "engine"))
-from quant_pipeline import ALIASES, ESPN, fetch_game, possessions, canonical_code
+from quant_pipeline import ALIASES, ESPN, fetch_game, possessions, canonical_code, regulation_factor, OT_POINTS
 from model_comparison import rolling_mean, adjusted_efficiency, forecast_metrics
 
 ARCHIVE = ROOT / "data" / "game_history.json"
@@ -29,7 +29,7 @@ def _team_row(event, stats, code):
     if not pace or not opp_pace:
         return None
     return {"date": event["date"], "home": home, "points": points,
-            "opp_points": opp_points, "pace": pace,
+            "opp_points": opp_points, "pace": pace * regulation_factor(event.get("period")),
             "ortg": points / pace * 100, "drtg": opp_points / opp_pace * 100}
 
 
@@ -90,7 +90,7 @@ def evaluate_archive(archive):
                 prediction = {
                     "game_id": str(event["id"]), "date": event["date"],
                     "home": home, "away": away, "actual_total": actual,
-                    "projected_total": pace * (home_eff + away_eff) / 100
+                    "projected_total": pace * (home_eff + away_eff) / 100 + 0.06 * OT_POINTS
                 }
                 output[(window, method)].append(prediction)
                 # Fair model selection: score every window/method on the same

@@ -37,7 +37,7 @@ def evaluate_model_readiness(settled):
                    if isinstance(x.get("actual_total"),(int,float))
                    and isinstance(x.get("projected_total"),(int,float))]
     forecast_count=len(forecast_rows)
-    clvs=[x["clv_points"] for x in settled if isinstance(x.get("clv_points"),(int,float))]
+    clvs=[x["clv_price"] for x in settled if isinstance(x.get("clv_price"),(int,float))]
     briers=[(x["probability_over"]-x["outcome_over"])**2 for x in settled if isinstance(x.get("probability_over"),(int,float)) and x.get("outcome_over") in (0,1)]
     errors=[abs(x["actual_total"]-x["projected_total"]) for x in forecast_rows]
     mae=sum(errors)/len(errors) if errors else None
@@ -64,7 +64,7 @@ def evaluate_model_readiness(settled):
             "overall_sample_progress_pct":overall_sample_progress_pct,
             "mae":round(mae,3) if mae is not None else None,
             "mean_bias":round(bias,3) if bias is not None else None,
-            "clv_mean":round(clv,3) if clv is not None else None,
+            "clv_mean":round(clv,4) if clv is not None else None,
             "brier_score":round(brier,4) if brier is not None else None,
             "gating":gates,"status":"validated" if ready else "calibration"}
 

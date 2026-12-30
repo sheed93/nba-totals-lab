@@ -42,11 +42,13 @@ function nbaEasternDateParam(now=new Date()){
  const part=type=>parts.find(x=>x.type===type)?.value||'';
  return part('year')+part('month')+part('day');
 }
+const ESPN_TO_NBA={GS:'GSW',NO:'NOP',NY:'NYK',UTAH:'UTA',SA:'SAS',WSH:'WAS'};
+const nbaCode=c=>ESPN_TO_NBA[c]||c||'?';
 function normalizeESPN(data){
  return (data.events||[]).map(ev=>{
   const c=ev.competitions?.[0],cs=c?.competitors||[],h=cs.find(x=>x.homeAway==='home'),a=cs.find(x=>x.homeAway==='away');
   if(!h||!a)return null;const st=ev.status||{},typ=st.type||{};
-  return{id:String(ev.id),date:ev.date,homeCode:h.team?.abbreviation||'?',awayCode:a.team?.abbreviation||'?',homeName:h.team?.displayName||h.team?.name||'Home',awayName:a.team?.displayName||a.team?.name||'Away',homeScore:Number(h.score)||0,awayScore:Number(a.score)||0,state:typ.state||'pre',status:typ.shortDetail||typ.description||'À venir',period:st.period||st.periods?.current||0,displayClock:st.displayClock||null,completed:typ.state==='post',inProgress:typ.state==='in',marketLine:null,overProbability:null,marketName:null,marketUrl:null,volume:null,marketMatched:false};
+  return{id:String(ev.id),date:ev.date,homeCode:nbaCode(h.team?.abbreviation),awayCode:nbaCode(a.team?.abbreviation),homeName:h.team?.displayName||h.team?.name||'Home',awayName:a.team?.displayName||a.team?.name||'Away',homeScore:Number(h.score)||0,awayScore:Number(a.score)||0,state:typ.state||'pre',status:typ.shortDetail||typ.description||'À venir',period:st.period||st.periods?.current||0,displayClock:st.displayClock||null,completed:typ.state==='post',inProgress:typ.state==='in',marketLine:null,overProbability:null,marketName:null,marketUrl:null,volume:null,marketMatched:false};
  }).filter(Boolean);
 }
 const ALIASES={ATL:['atlanta hawks','hawks'],BOS:['boston celtics','celtics'],BKN:['brooklyn nets','nets'],CHA:['charlotte hornets','hornets'],CHI:['chicago bulls','bulls'],CLE:['cleveland cavaliers','cavaliers'],DAL:['dallas mavericks','mavericks'],DEN:['denver nuggets','nuggets'],DET:['detroit pistons','pistons'],GSW:['golden state warriors','warriors'],HOU:['houston rockets','rockets'],IND:['indiana pacers','pacers'],LAC:['la clippers','los angeles clippers','clippers'],LAL:['los angeles lakers','lakers'],MEM:['memphis grizzlies','grizzlies'],MIA:['miami heat'],MIL:['milwaukee bucks','bucks'],MIN:['minnesota timberwolves','timberwolves'],NOP:['new orleans pelicans','pelicans'],NYK:['new york knicks','knicks'],OKC:['oklahoma city thunder','thunder'],ORL:['orlando magic'],PHI:['philadelphia 76ers','76ers'],PHX:['phoenix suns','suns'],POR:['portland trail blazers','trail blazers'],SAC:['sacramento kings','kings'],SAS:['san antonio spurs','spurs'],TOR:['toronto raptors','raptors'],UTA:['utah jazz'],WAS:['washington wizards','wizards']};
@@ -54,26 +56,6 @@ function hasTeam(text,code){return (ALIASES[code]||[]).some(a=>text.toLowerCase(
 function parseArray(v){if(Array.isArray(v))return v;try{return JSON.parse(v||'[]')}catch{return []}}
 async function fetchJSON(url,timeout=8000){const c=new AbortController(),t=setTimeout(()=>c.abort(),timeout);try{const r=await fetch(url,{cache:'no-store',signal:c.signal});if(!r.ok)throw Error('HTTP '+r.status);return await r.json()}finally{clearTimeout(t)}}
 
-async function refreshAudit(){
- try{
-  const r=await fetchJSON('data/backtest_report.json?t='+Date.now(),8000);
-  const ready=r.readiness||{};
-  const set=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value};
-  set('btSample',r.sample_size??0);set('btWin',r.market_win_rate==null?'—':fmt(r.market_win_rate)+'%');set('btRoi',r.theoretical_roi==null?'—':fmt(r.theoretical_roi)+'%');
-  set('btNote',r.note||'Rapport de calibration disponible.');
-  set('ledgerProgress',`${ready.settled_matches??r.settled_matches??0} / ${ready.required_matches??20} matchs réglés`);
-  set('ledgerStatus',ready.ready?'VALIDATION STATISTIQUE':'MODE CALIBRATION');
-  const bar=document.getElementById('ledgerProgressBar');if(bar)bar.style.width=`${Math.max(0,Math.min(100,Number(ready.progress_pct)||0))}%`;
-  set('ledgerMae',r.model_mae==null?'—':fmt(r.model_mae));set('ledgerBias',r.mean_bias==null?'—':fmt(r.mean_bias));set('ledgerClv',r.clv_mean==null?'—':fmt(r.clv_mean));
-  set('ledgerBrier',r.brier_score==null?'—':fmt(r.brier_score));set('ledgerRoi',r.flat_roi_pct==null?'—':fmt(r.flat_roi_pct)+'%');
-  set('ledgerQuarterRoi',r.quarter_kelly_roi_pct==null?'—':fmt(r.quarter_kelly_roi_pct)+'%');set('ledgerSigma',r.sigma_shrunk==null?'—':fmt(r.sigma_shrunk));
-  const body=document.getElementById('ledgerRows');
-  if(body){const rows=Array.isArray(r.recent_ledger)?r.recent_ledger:[];body.innerHTML=rows.length?rows.map(x=>`<tr><td>${esc((x.home||'')+' – '+(x.away||''))}</td><td>${fmt(x.projected_total)}</td><td>${fmt(x.market_line)}</td><td>${fmt(x.actual_total)}</td><td>${fmt(x.absolute_error)}</td><td>${x.clv_points==null?'—':fmt(x.clv_points)}</td><td>${esc(x.result||'—')}</td></tr>`).join(''):'<tr><td colspan="7">Aucun règlement archivé.</td></tr>'}
-  set('ledgerNote',r.note||'Ledger append-only synchronisé depuis le dépôt.');
- }catch(err){console.warn('Audit report unavailable',err)}
-}
-
-function recentWins(rows){const settled=rows.filter(x=>x.result==='WIN'||x.result==='LOSS');return {total:settled.length,wins:settled.filter(x=>x.result==='WIN').length};}
 let statisticsDiagnostics={};
 function renderDiagnostics(){
  const select=document.getElementById('slDiagFilter'),body=document.getElementById('slDiagRows');
@@ -95,16 +77,6 @@ function renderWalkChart(comparisons){
  renderStatsBars('slWalkChart',items,'Aucune comparaison walk-forward disponible.');
  const note=document.getElementById('slWalkChartNote');if(note)note.textContent=items.length?'Comparaison historique · '+(Object.values(comparisons)[0]?.sample_size??'—')+' matchs dans le groupe commun. Barres basées sur la MAE du rapport.':'Les comparaisons apparaîtront avec le rapport historique.';
 }
-function renderSlateChart(records){
- const latest=new Map();
- for(const x of records){if(x.event_type!=='prediction'||!x.match_id||!Number.isFinite(Number(x.projected_total)))continue;const old=latest.get(String(x.match_id));if(!old||String(x.captured_at||'')>String(old.captured_at||''))latest.set(String(x.match_id),x)}
- const items=[...latest.values()].filter(x=>x.market_line!=null&&Number.isFinite(Number(x.market_line))).sort((a,b)=>String(a.game_date||'').localeCompare(String(b.game_date||'')));
- const target=document.getElementById('slSlateChart');if(!target)return;
- if(!items.length){target.innerHTML='<div class="stats-chart-empty">Pas encore de match avec projection et ligne de marché disponibles. Le graphique se remplira à la prochaine capture.</div>';return}
- const min=Math.min(...items.flatMap(x=>[Number(x.projected_total),Number(x.market_line)]))-3,max=Math.max(...items.flatMap(x=>[Number(x.projected_total),Number(x.market_line)]))+3;
- target.innerHTML='<div class="stats-legend"><span><i class="legend-model"></i>Projection NEPTUNE</span><span><i class="legend-market"></i>Ligne de marché</span></div><div class="stats-slate-rows">'+items.map(x=>{const a=(Number(x.projected_total)-min)/(max-min)*100,b=(Number(x.market_line)-min)/(max-min)*100;return '<div class="stats-slate-row"><div class="stats-slate-match">'+esc((x.away||'')+' @ '+(x.home||''))+'</div><div class="stats-slate-track"><i class="stats-slate-link" style="left:'+Math.min(a,b)+'%;width:'+Math.abs(a-b)+'%"></i><i class="stats-slate-dot model" style="left:'+a+'%"></i><i class="stats-slate-dot market" style="left:'+b+'%"></i></div><div class="stats-slate-values"><b>'+fmt(x.projected_total)+'</b><span>'+fmt(x.market_line)+'</span></div></div>'}).join('')+'</div>';
- const note=document.getElementById('slSlateChartNote');if(note)note.textContent=items.length+' matchs · dernière capture pré-match par rencontre · échelle '+fmt(min)+'–'+fmt(max)+' points.';
-}
 function renderMatchComparisonChart(recent){
  const items=(recent||[]).filter(x=>Number.isFinite(Number(x.projected_total))&&Number.isFinite(Number(x.actual_total))).slice(0,12).reverse();
  const target=document.getElementById('slActualChart');if(!target)return;
@@ -117,13 +89,6 @@ function renderErrorChart(recent){
  const items=(recent||[]).filter(x=>x.absolute_error!=null&&Number.isFinite(Number(x.absolute_error))).slice(0,12).reverse().map(x=>({label:(x.away||'?')+' @ '+(x.home||'?'),value:Number(x.absolute_error)}));
  renderStatsBars('slErrorChart',items,'En attente des premiers matchs réglés. Les premières barres apparaîtront automatiquement après les résultats.');
  const note=document.getElementById('slErrorChartNote');if(note)note.textContent=items.length?items.length+' matchs réglés · erreur absolue en points.':'Aucun règlement prospectif disponible : aucune erreur calculée artificiellement.';
-}
-async function loadPredictionEvents(){
- try{const r=await fetch('data/predictions_ledger.jsonl?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);const raw=await r.text();return raw.split(/\r?\n/).filter(Boolean).map(line=>{try{return JSON.parse(line)}catch{return null}}).filter(Boolean)}catch(err){console.warn('Prediction ledger chart unavailable',err);return []}
-}
-async function loadJsonlResource(path){
- try{const r=await fetch(path+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);const raw=await r.text();const rows=raw.split(/\r?\n/).filter(Boolean);const parsed=[];let invalid=0;for(const line of rows){try{parsed.push(JSON.parse(line))}catch{invalid++}}return{ok:true,data:parsed,invalid,rows:rows.length,error:null}}
- catch(error){return{ok:false,data:[],invalid:0,rows:0,error:String(error.message||error)}}
 }
 function sourceAge(timestamp){if(!timestamp)return null;const ms=Date.parse(timestamp);return Number.isFinite(ms)?Math.max(0,(Date.now()-ms)/60000):null}
 function sourceState(ok,age,maxAge){if(!ok)return 'INDISPONIBLE';if(age===null)return 'HORODATAGE ABSENT';return age>maxAge?'PÉRIMÉ':'À JOUR'}
@@ -155,16 +120,13 @@ async function refreshStatistics(){
  const set=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value};
  const cell=n=>n==null?'—':fmt(n);
  // Each resource is isolated: one missing report must not suppress the other panels.
- const [auditR,walkR,historyR,ledgerR,snapshotR,clvR]=await Promise.all([
-  fetchJSON('data/backtest_report.json?t='+Date.now(),8000).then(data=>({ok:true,data})).catch(error=>({ok:false,error})),
-  fetchJSON('data/walk_forward_report.json?t='+Date.now(),8000).then(data=>({ok:true,data})).catch(error=>({ok:false,error})),
-  fetchJSON('data/market_feed.json?t='+Date.now(),8000).then(data=>({ok:true,data})).catch(error=>({ok:false,error})),
-  loadJsonlResource('data/predictions_ledger.jsonl'),
-  loadJsonlResource('data/market_snapshots.jsonl'),
-  fetchJSON('data/clv_report.json?t='+Date.now(),8000).then(data=>({ok:true,data})).catch(error=>({ok:false,error}))
- ]);
+ const load=path=>fetchJSON(path+'?t='+Date.now(),8000).then(data=>({ok:true,data})).catch(error=>({ok:false,error}));
+ // The market feed is already loaded by refresh(); raw ledgers are never downloaded by the browser.
+ const [auditR,walkR,clvR]=await Promise.all([load('data/backtest_report.json'),load('data/walk_forward_report.json'),load('data/clv_report.json')]);
+ const historyR={ok:!!feed.generated_at,data:feed};
  const audit=auditR.ok?auditR.data:null,walk=walkR.ok?walkR.data:null,history=historyR.ok?historyR.data:null,clv=clvR.ok?clvR.data:null;
  if(audit){
+  feed.backtest=audit;
   renderMorningRecap(audit);
   set('slPredictions',audit.prediction_count??'—');set('slSettled',audit.settled_matches??0);set('slSnapshots',audit.snapshot_count??'—');
   set('slMae',cell(audit.model_mae));set('slRmse',cell(audit.model_rmse));set('slBias',cell(audit.mean_bias));set('slBrier',cell(audit.brier_score));
@@ -173,8 +135,8 @@ async function refreshStatistics(){
   set('slMaeNote',Number.isFinite(mae)?(mae<=15?'Sous le repère de 15 points.':'Au-dessus du repère de 15 points.')+' Basé sur '+(audit.settled_matches??0)+' matchs réglés.':'Pas assez de données réglées pour calculer la MAE.');
   const hit=Number(audit.market_win_rate),hitGauge=document.getElementById('slHitGauge');
   if(hitGauge)hitGauge.style.width=Number.isFinite(hit)?Math.max(0,Math.min(100,hit))+'%':'0%';
-  const wins=recentWins(audit.recent_ledger||[]);
-  set('slHitCount',wins.total?wins.wins+' gagnants / '+wins.total+' pronostics':'Aucun pronostic réglé');
+  const hits=audit.market_wins??0,decided=hits+(audit.market_losses??0);
+  set('slHitCount',decided?hits+' gagnants / '+decided+' pronostics':'Aucun pronostic réglé');
   set('slSettledSummary',(audit.settled_matches??0)+' matchs réglés');
 
   statisticsDiagnostics=audit.diagnostics||{};renderDiagnostics();
@@ -200,8 +162,9 @@ async function refreshStatistics(){
  // Les matchs à venir restent sur Programme & marchés; Statistics Lab est réservé à l'historique et aux résultats réglés.
  const feedTime=history?.generated_at||null,feedAge=sourceAge(feedTime);
  const auditAge=sourceAge(audit?.generated_at),walkAge=sourceAge(walk?.generated_at);
- const ledgerLatest=ledgerR.data.reduce((v,x)=>{const t=Date.parse(x.captured_at||x.settled_at||'');return Number.isFinite(t)?Math.max(v,t):v},0);
- const snapshotLatest=snapshotR.data.reduce((v,x)=>{const t=Date.parse(x.captured_at||'');return Number.isFinite(t)?Math.max(v,t):v},0);
+ const seen=audit?.observatory||{};
+ const ledgerStamp=[seen.last_prediction_at,seen.last_settlement_at].filter(Boolean).sort().pop()||null;
+ const snapshotStamp=seen.last_snapshot_at||null;
  const sourceMeta=history?.sources||{};
  const sourceAgeLabel=value=>{const age=sourceAge(value);return age===null?'âge inconnu':Math.round(age)+' min'};
  const espnOk=historyR.ok&&sourceMeta.espn?.status==='connected';
@@ -217,16 +180,16 @@ async function refreshStatistics(){
   {name:'Rapport calibration',state:sourceState(auditR.ok,auditAge,1440),detail:audit?.generated_at?Math.round(auditAge)+' min':'—'},
   {name:'Rapport walk-forward',state:sourceState(walkR.ok,walkAge,2880),detail:walk?.generated_at?Math.round(walkAge)+' min':'—'},
   {name:'Flux scoreboard + marchés',state:sourceState(historyR.ok,feedAge,180),detail:feedTime?Math.round(feedAge)+' min':'—'},
-  {name:'Ledger prévisions',state:sourceState(ledgerR.ok,ledgerLatest?sourceAge(new Date(ledgerLatest).toISOString()):null,2880),detail:ledgerR.ok?ledgerR.data.length+' lignes · '+ledgerR.invalid+' invalides':ledgerR.error},
-  {name:'Snapshots marché',state:sourceState(snapshotR.ok,snapshotLatest?sourceAge(new Date(snapshotLatest).toISOString()):null,180),detail:snapshotR.ok?snapshotR.data.length+' lignes · '+snapshotR.invalid+' invalides':snapshotR.error}
+  {name:'Ledger prévisions',state:sourceState(!!audit,sourceAge(ledgerStamp),2880),detail:audit?(audit.prediction_count??0)+' prévisions':'—'},
+  {name:'Snapshots marché',state:sourceState(!!audit,sourceAge(snapshotStamp),180),detail:audit?(audit.snapshot_count??0)+' captures':'—'}
  ]);
- const sourceAvailable=auditR.ok&&walkR.ok&&historyR.ok&&ledgerR.ok&&snapshotR.ok&&clvR.ok;
+ const sourceAvailable=auditR.ok&&walkR.ok&&historyR.ok&&clvR.ok;
  const freshnessStates=[
   sourceState(espnOk,feedAge,180),sourceState(teamOk,teamAge,1440),
   sourceState(marketOk,feedAge,180),sourceState(clvR.ok,sourceAge(clv?.generated_at),180),sourceState(auditR.ok,auditAge,1440),
   sourceState(walkR.ok,walkAge,2880),
-  sourceState(ledgerR.ok,ledgerLatest?sourceAge(new Date(ledgerLatest).toISOString()):null,2880),
-  sourceState(snapshotR.ok,snapshotLatest?sourceAge(new Date(snapshotLatest).toISOString()):null,180)
+  sourceState(!!audit,sourceAge(ledgerStamp),2880),
+  sourceState(!!audit,sourceAge(snapshotStamp),180)
  ];
  const allFresh=freshnessStates.every(state=>state==='À JOUR');
  const sourceLoadState=!sourceAvailable?'CHARGEMENT PARTIEL · VOIR LE DIAGNOSTIC':allFresh?'SOURCES ACCESSIBLES · DONNÉES À JOUR':'SOURCES ACCESSIBLES · FRAÎCHEUR À CONTRÔLER';
@@ -267,7 +230,6 @@ async function refresh(){
    eOK=true;
   }
  }catch(err){console.warn('Live scoreboard refresh failed; verified snapshot retained',err)}
- await refreshAudit();
  await refreshStatistics();
  settlePositions();render();
  const dot=$('#connectionDot'),label=$('#connectionLabel');
@@ -293,7 +255,6 @@ function parseBridgePayload(raw){
   source_note:checked.payload.source_note||'Source externe non précisée',
   origin:'EXTERNAL_AI_UNVERIFIED'};
 }
-function normalCdf(z){const x=Math.abs(z),t=1/(1+0.2316419*x),d=0.3989422804014327*Math.exp(-x*x/2),p=1-d*t*(0.319381530+t*(-0.356563782+t*(1.781477937+t*(-1.821255978+t*1.330274429))));return z>=0?p:1-p}
 function effectiveGame(g){
  const o=bridgeOverrides[g.id];if(!o)return g;
  const out={...g,marketLine:o.live_market_line??g.marketLine,liveOverAsk:o.live_over_ask??null,bridgeOverride:o};
@@ -304,7 +265,7 @@ function effectiveGame(g){
   out.baseModel={...g.model};
   const pOt=Number.isFinite(Number(g.model.p_ot))?Number(g.model.p_ot):0.06;
   out.model={...g.model,projected_total:projected,edge_points:line===null?null:projected-line,
-   over_probability_normal_pct:line===null?null:window.NTLBridgeCore.mixtureOverProbability(projected,line,sigma,pOt)*100,
+   over_probability_normal_pct:line===null?null:window.NTLBridgeCore.mixtureOverProbability(Number(g.model.predictive_mean??g.model.projected_total)+(o.injury_impact_pts||0),line,sigma,pOt)*100,
    probability_status:'EXTERNAL_OVERRIDE_OT_MIXTURE_PRIOR_NOT_EMPIRICALLY_CALIBRATED'};
  }
  return out;
@@ -333,6 +294,7 @@ const applyBridgeBtn=$('#bridgeApply');if(applyBridgeBtn)applyBridgeBtn.addEvent
 const clearBridgeBtn=$('#bridgeClear');if(clearBridgeBtn)clearBridgeBtn.addEventListener('click',()=>{if(!confirm('Effacer tous les contextes externes locaux ?'))return;bridgeOverrides={};localStorage.removeItem(BRIDGE_KEY);renderBridgeOverrides();render();$('#bridgeStatus').textContent='Overrides effacés.'});
 const copyStateBtn=$('#copyLiveState');if(copyStateBtn)copyStateBtn.addEventListener('click',copyLiveState);
 function pickSignal(g){
+ if(status(g)!=='upcoming')return {side:'WAIT',label:'PAS DE PARI',prob:null,marketProb:null,edge:null,price:null,reason:'Match commencé : la lecture d’avant-match ne s’applique plus.'};
  const m=g.model||{}, modelOver=m.over_probability_normal_pct==null?NaN:Number(m.over_probability_normal_pct), marketOver=g.overProbability==null?NaN:Number(g.overProbability);
  if(!m.available||!Number.isFinite(modelOver)||!Number.isFinite(marketOver)||g.marketLine===null||g.marketLine===undefined||g.marketMatched!==true)
   return {side:'WAIT',label:'PAS DE PARI',prob:null,marketProb:null,edge:null,price:null,reason:!g.marketMatched?'Marché total non reconnu':!m.available?'Projection indisponible':'Probabilité ou prix manquant'};
@@ -350,17 +312,18 @@ function marketCard(g){
  g=effectiveGame(g);
  const state=status(g),tracked=positions.some(x=>x.id===g.id);
  const sig=pickSignal(g),model=g.model||{};
+ const validated=feed.backtest?.readiness?.ready===true;
  const probability=sig.prob==null?'—':Math.round(sig.prob)+'%';
  const marketPrice=sig.marketProb==null?'—':fmt(sig.marketProb)+'%';
  const totalGap=model.available&&g.marketLine!=null?Number(model.projected_total)-Number(g.marketLine):null;
  const gapText=totalGap==null?'—':(totalGap>0?'+':'')+fmt(totalGap)+' pts';
  const side=sig.leanSide||'OVER';
  const decision=sig.side==='WAIT'&&sig.leanSide?'SURVEILLER':sig.side==='OVER'?'OVER':sig.side==='UNDER'?'UNDER':'PAS DE PARI';
- const decisionClass=sig.side==='OVER'?'pick-over':sig.side==='UNDER'?'pick-under':'pick-wait';
+ const decisionClass=feed.backtest?.readiness?.ready!==true?'pick-wait':sig.side==='OVER'?'pick-over':sig.side==='UNDER'?'pick-under':'pick-wait';
  const edgeClass=sig.edge==null?'neutral':sig.edge>=5?'good':'caution';
  const gapSupports=sig.side==='OVER'?totalGap>0:sig.side==='UNDER'?totalGap<0:false;
  const gapClass=totalGap==null?'neutral':sig.side==='WAIT'?'caution':gapSupports?'good':'bad';
- const signalText=sig.edge==null?'DONNÉES INSUFFISANTES':sig.edge>=8?'EDGE ÉLEVÉ':sig.edge>=5?'EDGE INTÉRESSANT':'EDGE INSUFFISANT';
+ const signalText=sig.edge==null?'DONNÉES INSUFFISANTES':feed.backtest?.readiness?.ready!==true?'NON VALIDÉ':sig.edge>=8?'EDGE ÉLEVÉ':sig.edge>=5?'EDGE INTÉRESSANT':'EDGE INSUFFISANT';
  return `<article class="market-card decision-card clean-card">
   <div class="clean-head"><div><div class="decision-teams"><span>${esc(g.awayCode)}</span><span class="decision-at">@</span><span>${esc(g.homeCode)}</span></div><div class="decision-fullnames">${esc(g.awayName)} <span>contre</span> ${esc(g.homeName)}</div></div><div class="clean-date"><span class="status ${state}">${state==='live'?'LIVE':state==='final'?'TERMINÉ':'À VENIR'}</span><small>${esc(new Date(g.date).toLocaleString('fr-CH',{timeZone:'Europe/Zurich',day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}))}</small></div></div>
   <div class="totals-compare">
@@ -370,7 +333,7 @@ function marketCard(g){
   </div>
   <div class="gap-row"><span>ÉCART DE TOTAL</span><b class="tone-${gapClass}">${gapText}</b></div>
   <div class="clean-decision ${decisionClass}">
-   <div><span class="decision-label">LECTURE NEPTUNE</span><strong>${decision==='SURVEILLER'?'SURVEILLER · '+side:decision}</strong></div>
+   <div><span class="decision-label">LECTURE NEPTUNE</span><strong>${!validated&&sig.edge!=null?'TENDANCE '+side+' (NON VALIDÉE)':decision==='SURVEILLER'?'SURVEILLER · '+side:decision}</strong></div>
    <div class="decision-prob"><strong>${probability}</strong><span>chance Neptune</span></div>
   </div>
   <div class="clean-metrics">
@@ -431,11 +394,11 @@ function renderOmegaAudit(bt){
  put('#ledgerProgress',`${n} / 20 matchs réglés`);put('#ledgerStatus',r.ready?'VALIDATION ACTIVE':'MODE CALIBRATION');
  const bar=$('#ledgerProgressBar');if(bar)bar.style.width=pct+'%';
  put('#ledgerMae',bt.model_mae==null?'—':fmt(bt.model_mae));put('#ledgerBias',bt.mean_bias==null?'—':fmt(bt.mean_bias));
- put('#ledgerClv',bt.clv_mean==null?'—':fmt(bt.clv_mean));put('#ledgerBrier',bt.brier_score==null?'—':fmt(bt.brier_score));
+ put('#ledgerClv',bt.clv_mean==null?'—':fmt(bt.clv_mean*100)+' pp');put('#ledgerBrier',bt.brier_score==null?'—':fmt(bt.brier_score));
  put('#ledgerRoi',bt.flat_roi_pct==null?'—':fmt(bt.flat_roi_pct)+'%');put('#ledgerQuarterRoi',bt.quarter_kelly_roi_pct==null?'—':fmt(bt.quarter_kelly_roi_pct)+'%');put('#ledgerSigma',bt.sigma_shrunk==null?'18.5':fmt(bt.sigma_shrunk));
  put('#ledgerNote',bt.note||'Les captures sont archivées dans GitHub.');
  const rows=bt.recent_ledger||[],body=$('#ledgerRows');
- if(body)body.innerHTML=rows.length?rows.map(x=>`<tr><td>${esc(x.away||'—')} @ ${esc(x.home||'—')}</td><td>${fmt(x.projected_total)}</td><td>${fmt(x.market_line)}</td><td>${fmt(x.actual_total)}</td><td>${fmt(x.absolute_error)}</td><td>${x.clv_points==null?'—':fmt(x.clv_points)}</td><td>${esc(x.result||'—')}</td></tr>`).join(''):'<tr><td colspan="7">Aucun match réglé dans le ledger.</td></tr>';
+ if(body)body.innerHTML=rows.length?rows.map(x=>`<tr><td>${esc(x.away||'—')} @ ${esc(x.home||'—')}</td><td>${fmt(x.projected_total)}</td><td>${fmt(x.market_line)}</td><td>${fmt(x.actual_total)}</td><td>${fmt(x.absolute_error)}</td><td>${x.clv_price==null?'—':fmt(x.clv_price*100)+' pp'}</td><td>${esc(x.result||'—')}</td></tr>`).join(''):'<tr><td colspan="7">Aucun match réglé dans le ledger.</td></tr>';
 }
 
 function renderBoard(){

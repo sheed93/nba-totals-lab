@@ -16,6 +16,7 @@ ESPN="https://site.api.espn.com/apis/site/v2/sports/basketball/nba"
 # NBA tag (745) limits the scan to basketball markets instead of global volume leaders.
 GAMMA="https://gamma-api.polymarket.com/markets?tag_id=745&active=true&closed=false&limit=500&order=volume24hr&ascending=false"
 SEASON_START="20261001"; CACHE_HOURS=12; SIGMA=18.5
+STATS_VERSION=6; MODEL_VERSION="venus-1.1-reg48"; OT_POINTS=10.5
 ALIASES={"ATL":["atlanta hawks","hawks"],"BOS":["boston celtics","celtics"],"BKN":["brooklyn nets","nets"],"CHA":["charlotte hornets","hornets"],"CHI":["chicago bulls","bulls"],"CLE":["cleveland cavaliers","cavaliers"],"DAL":["dallas mavericks","mavericks"],"DEN":["denver nuggets","nuggets"],"DET":["detroit pistons","pistons"],"GSW":["golden state warriors","warriors"],"HOU":["houston rockets","rockets"],"IND":["indiana pacers","pacers"],"LAC":["la clippers","los angeles clippers","clippers"],"LAL":["los angeles lakers","lakers"],"MEM":["memphis grizzlies","grizzlies"],"MIA":["miami heat"],"MIL":["milwaukee bucks","bucks"],"MIN":["minnesota timberwolves","timberwolves"],"NOP":["new orleans pelicans","pelicans"],"NYK":["new york knicks","knicks"],"OKC":["oklahoma city thunder","thunder"],"ORL":["orlando magic"],"PHI":["philadelphia 76ers","76ers"],"PHX":["phoenix suns","suns"],"POR":["portland trail blazers","trail blazers"],"SAC":["sacramento kings","kings"],"SAS":["san antonio spurs","spurs"],"TOR":["toronto raptors","raptors"],"UTA":["utah jazz"],"WAS":["washington wizards","wizards"]}
 def get_json(url,timeout=18):
     req=urllib.request.Request(url,headers={"Accept":"application/json","User-Agent":"Mozilla/5.0 NBA-Totals-Lab/1.0"})
@@ -293,6 +294,10 @@ def shrink_split(split_value, overall_value, split_games, prior_games=5.0):
     weight=float(split_games)/(float(split_games)+float(prior_games))
     return weight*float(split_value)+(1.0-weight)*float(overall_value)
 
+def regulation_factor(period):
+    overtimes=max(0,int(period or 4)-4)
+    return 48/(48+5*overtimes)
+
 def build_team_cache(events,old):
     # Pull latest 10 completed games per team; deduplicate summaries across teams.
     completed=[e for e in events if e["completed"] and e.get("date")]
@@ -318,7 +323,9 @@ def build_team_cache(events,old):
             opp=st.get(canonical_code(ev["awayCode"] if home else ev["homeCode"]),{})
             pts=ev["homeScore"] if home else ev["awayScore"]; opppts=ev["awayScore"] if home else ev["homeScore"]
             poss=possessions(own); oppposs=possessions(opp)
-            rows.append({"date":ev["date"],"home":home,"points":pts,"opp_points":opppts,"possessions":poss,"opp_possessions":oppposs,
+            # Pace is per 48 minutes: overtime is modelled separately, never counted twice.
+            per48=regulation_factor(ev.get("period"))
+            rows.append({"date":ev["date"],"home":home,"points":pts,"opp_points":opppts,"possessions":poss*per48 if poss else None,"opp_possessions":oppposs*per48 if oppposs else None,
               "ortg":pts/poss*100 if poss else None,"drtg":opppts/oppposs*100 if oppposs else None})
         # Keep the production rating fixed at last 10; retain 15 raw rows for research.
         model_rows=rows[:10]
@@ -329,7 +336,7 @@ def build_team_cache(events,old):
         valid=[r for r in model_rows if r.get("possessions") is not None and r.get("opp_possessions") is not None and r.get("ortg") is not None and r.get("drtg") is not None]
         valid_home=[r for r in valid if r["home"]]; valid_away=[r for r in valid if not r["home"]]
         teams[code]={"games_sampled":len(model_rows),"boxscore_games_sampled":len(valid),"sample_window":"last_10_completed","recent_games":rows[:15],"points_for":avg("points"),"points_against":avg("opp_points"),"pace":avg("possessions"),"ortg":avg("ortg"),"drtg":avg("drtg"),"home":{"ortg":avg("ortg",valid_home),"drtg":avg("drtg",valid_home),"pace":avg("possessions",valid_home),"games":len(home),"boxscore_games":len(valid_home)},"away":{"ortg":avg("ortg",valid_away),"drtg":avg("drtg",valid_away),"pace":avg("possessions",valid_away),"games":len(away),"boxscore_games":len(valid_away)},"last_game_date":rows[0]["date"] if rows else None,"data_quality":"boxscore_derived" if valid else "points_only"}
-    return {"generated_at":datetime.now(timezone.utc).isoformat(),"source":"ESPN game summaries/boxscores","stats_parser_version":5,"season_start":SEASON_START,"teams":teams}
+    return {"generated_at":datetime.now(timezone.utc).isoformat(),"source":"ESPN game summaries/boxscores","stats_parser_version":STATS_VERSION,"season_start":SEASON_START,"teams":teams}
 def rest_days(team,date,completed):
     prior=[e for e in completed if team in (e["homeCode"],e["awayCode"]) and e["date"]<date]
     if not prior:return None
@@ -359,20 +366,11 @@ def project(g,ratings,events):
     base_total=pace*(home_eff+away_eff)/100
     expected_margin=pace*(home_eff-away_eff)/100
     p_ot=overtime_probability(expected_margin)
-    return {"available":True,"expected_pace":round(pace,2),"home_adjusted_ortg":round(home_eff,2),"away_adjusted_ortg":round(away_eff,2),"projected_total":round(base_total,2),"predictive_mean":round(base_total,2),"predictive_std":SIGMA,"expected_margin":round(expected_margin,2),"p_ot":round(p_ot,6),"ot_points_mean":10.5,"ot_points_std":5.5,"home_rest_days":rest_days(g["homeCode"],g["date"],[e for e in events if e["completed"]]),"away_rest_days":rest_days(g["awayCode"],g["date"],[e for e in events if e["completed"]]),"rest_adjustment_points":0.0,"rest_note":"Repos mesuré; effet points non appliqué sans estimation historique validée."}
+    return {"available":True,"expected_pace":round(pace,2),"home_adjusted_ortg":round(home_eff,2),"away_adjusted_ortg":round(away_eff,2),"projected_total":round(base_total+p_ot*OT_POINTS,2),"predictive_mean":round(base_total,2),"model_version":MODEL_VERSION,"predictive_std":SIGMA,"expected_margin":round(expected_margin,2),"p_ot":round(p_ot,6),"ot_points_mean":OT_POINTS,"ot_points_std":5.5,"home_rest_days":rest_days(g["homeCode"],g["date"],[e for e in events if e["completed"]]),"away_rest_days":rest_days(g["awayCode"],g["date"],[e for e in events if e["completed"]]),"rest_adjustment_points":0.0,"rest_note":"Repos mesuré; effet points non appliqué sans estimation historique validée."}
 def backtest_report():
     # No historical Polymarket closing-line archive is included in the source project.
     # Therefore ROI and market-side win rate are deliberately null.
     return {"generated_at":datetime.now(timezone.utc).isoformat(),"status":"insufficient_historical_market_archive","sample_size":0,"model_mae":None,"model_rmse":None,"market_win_rate":None,"theoretical_roi":None,"calibration_curve":[],"note":"Aucune archive historique des lignes/prix Polymarket ni ledger de prédictions pré-match horodatées. ROI et win rate de paris non calculables sans inventer des lignes ou prix. À partir de cette version, les snapshots futurs permettront de constituer un ledger prospectif."}
-
-def calculate_clv_points(entry_line, closing_line, projected_total):
-    """Return positive CLV when the entry line beats the close for the model side."""
-    try:
-        entry=float(entry_line); close=float(closing_line); projection=float(projected_total)
-    except (TypeError,ValueError):
-        return None
-    direction=1 if projection>entry else -1 if projection<entry else 0
-    return (close-entry)*direction if direction else None
 
 def calculate_clv_price(entry, close):
     """Closing minus entry probability of the side the model picked at entry."""
@@ -483,7 +481,7 @@ def capture_ledger(games, now, record_observations=True):
             projected=float(pred["projected_total"])
         except (KeyError,TypeError,ValueError): continue
         line=float(pred["market_line"]) if pred.get("market_line") is not None else None
-        result=None; outcome=None; clv=None; closing_line=None; clv_entry_line=None; clv_price=None
+        result=None; outcome=None; closing_line=None; clv_entry_line=None; clv_price=None
         if line is not None:
             result="PUSH" if actual==line else ("WIN" if (actual>line)==(projected>line) else "LOSS")
             outcome=1 if actual>line else 0 if actual<line else None
@@ -498,7 +496,7 @@ def capture_ledger(games, now, record_observations=True):
              "home":pred.get("home"),"away":pred.get("away"),"closing_line":closing_line,"clv_entry_line":clv_entry_line,"clv_price":clv_price,
              "actual_total":actual,"absolute_error":abs(actual-projected),"signed_error":actual-projected,
              "result":result,"probability_over":pred.get("probability_over"),"outcome_over":outcome,
-             "entry_price_over":pred.get("entry_price_over"),"clv_points":clv,
+             "entry_price_over":pred.get("entry_price_over"),
              "model_version":pred.get("model_version"),"predictive_std":pred.get("predictive_std"),
              "expected_pace":pred.get("expected_pace"),"expected_margin":pred.get("expected_margin"),
              "home_rest_days":pred.get("home_rest_days"),"away_rest_days":pred.get("away_rest_days"),
@@ -543,7 +541,7 @@ def build():
     try:
         age=(now-datetime.fromisoformat(cache.get("generated_at","1970-01-01T00:00:00+00:00"))).total_seconds()/3600
     except Exception:age=999
-    if not cache.get("teams") or cache.get("stats_parser_version")!=5 or age>CACHE_HOURS:
+    if not cache.get("teams") or cache.get("stats_parser_version")!=STATS_VERSION or age>CACHE_HOURS:
         try:cache=build_team_cache(events,cache);CACHE.write_text(json.dumps(cache,indent=2)+"\n");fresh=True
         except Exception as ex:src["team_stats"]={"status":"error","error":str(ex)[:200]}
     src["team_stats"]={"status":"connected" if cache.get("teams") else "unavailable","teams":len(cache.get("teams",{})),"cache_generated_at":cache.get("generated_at"),"cache_refreshed":fresh}

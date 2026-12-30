@@ -20,7 +20,7 @@ class ObservatoryGovernanceTests(unittest.TestCase):
         for i in range(25):
             settled.append({
                 "actual_total": 220, "projected_total": 219,
-                "clv_points": 0.5 if i < 2 else None,
+                "clv_price": 0.01 if i < 2 else None,
                 "probability_over": 0.55 if i < 3 else None,
                 "outcome_over": 1 if i < 3 else None
             })

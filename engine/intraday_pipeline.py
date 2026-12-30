@@ -33,7 +33,7 @@ def _load_cache(now):
     cache = json.loads(qp.CACHE.read_text(encoding="utf-8"))
     generated = datetime.fromisoformat(str(cache.get("generated_at", "")).replace("Z", "+00:00"))
     age_hours = (now - generated).total_seconds() / 3600
-    if not cache.get("teams") or cache.get("stats_parser_version") != 5:
+    if not cache.get("teams") or cache.get("stats_parser_version") not in (5, qp.STATS_VERSION):
         raise RuntimeError("Team ratings cache schema/version is not validated.")
     if age_hours > MAX_CACHE_AGE_HOURS:
         raise RuntimeError(f"Team ratings cache stale ({age_hours:.1f}h); full refresh required.")

@@ -21,6 +21,12 @@ class RestDaysTests(unittest.TestCase):
         self.assertEqual(qp.rest_days("BOS", "2026-12-30T00:30Z", played), 1)
 
 
+class OvertimeTests(unittest.TestCase):
+    def test_pace_is_per_48_minutes(self):
+        self.assertEqual(qp.regulation_factor(4), 1)
+        self.assertEqual(qp.regulation_factor(5), 48 / 53)
+
+
 class ClvWindowTests(unittest.TestCase):
     def test_entry_and_close_use_same_market(self):
         rows = [snap("2026-12-29T12:00:00+00:00", 224.5),
@@ -29,7 +35,6 @@ class ClvWindowTests(unittest.TestCase):
                 snap("2026-12-30T00:30:00+00:00", 250.5)]
         entry, close = qp.clv_window(rows, "g", "m1", TIP)
         self.assertEqual((entry["market_line"], close["market_line"]), (224.5, 227.5))
-        self.assertEqual(qp.calculate_clv_points(224.5, 227.5, entry["projected_total"]), 3.0)
 
     def test_price_clv_follows_model_side(self):
         entry = {"over_price": 0.48, "market_line": 224.5, "projected_total": 230.0}
