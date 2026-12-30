@@ -1,0 +1,14 @@
+team_totals 13180 gardes 4770 {}
+ prix 4579 sur 4770 122 s
+points 35346 gardes 19420 {'name': 810}
+ prix 18293 sur 19420 400 s
+rebounds 34469 gardes 18776 {'name': 722}
+ prix 17712 sur 18776 402 s
+assists 23649 gardes 15456 {'name': 531}
+ prix 14607 sur 15456 303 s
+threes 27346 gardes 16026 {'name': 557}
+ prix 15201 sur 16026 325 s
+steals 11364 gardes 11179 {'name': 222}
+ prix 10514 sur 11179 190 s
+blocks 5457 gardes 5288 {'name': 99}
+ prix 4906 sur 5288 92 s
