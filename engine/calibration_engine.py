@@ -4,6 +4,7 @@ from __future__ import annotations
 import json, math
 from pathlib import Path
 from datetime import datetime, timezone
+from model_factory import MODEL_VERSION
 
 ROOT=Path(__file__).resolve().parents[1]
 DATA=ROOT/"data"
@@ -28,6 +29,18 @@ def append_once(path, row, key_fields):
     with path.open("a",encoding="utf-8") as f:
         f.write(json.dumps(row,ensure_ascii=False,separators=(",",":"))+"\n")
     return True
+
+def drop_postgame_snapshots(path):
+    """Remove observations captured at or after their own tip-off; no metric uses them."""
+    def pregame(row):
+        try:
+            tipoff,at=(datetime.fromisoformat(str(row[k]).replace("Z","+00:00")) for k in ("game_date","captured_at"))
+            return at<tipoff
+        except (KeyError,TypeError,ValueError): return True  # Undated rows are kept.
+    rows=read_jsonl(path); kept=[r for r in rows if pregame(r)]
+    if len(kept)<len(rows):
+        path.write_text("".join(json.dumps(r,ensure_ascii=False,separators=(",",":"))+"\n" for r in kept),encoding="utf-8")
+    return len(rows)-len(kept)
 
 def evaluate_model_readiness(settled):
     # Keep the evidence domains separate: a large forecast sample must not hide
@@ -160,7 +173,7 @@ def market_performance(settled):
 
 def model_comparison_report(settled):
     """Production, shadow and market line errors on exactly the same games."""
-    rows=[x for x in settled if all(isinstance(x.get(k),(int,float)) for k in ("actual_total","projected_total","challenger_total","market_line"))]
+    rows=[x for x in settled if x.get("model_version")==MODEL_VERSION and all(isinstance(x.get(k),(int,float)) for k in ("actual_total","projected_total","challenger_total","market_line"))]
     def mae(key):
         return round(sum(abs(x["actual_total"]-x[key]) for x in rows)/len(rows),3) if rows else None
     return {"sample_size":len(rows),"production_mae":mae("projected_total"),
@@ -173,7 +186,10 @@ def build_report():
     by_match={}
     for r in settled: by_match[r["match_id"]]=r
     settled=list(by_match.values())
-    readiness=evaluate_model_readiness(settled)
+    overall=evaluate_model_readiness(settled)
+    # Results of an earlier formula must not validate or recalibrate the current one.
+    current=[x for x in settled if x.get("model_version")==MODEL_VERSION]
+    readiness={**evaluate_model_readiness(current),"model_version":MODEL_VERSION}
     prior_sigma=18.5; prior_weight=10.0
     residuals=[x["actual_total"]-x["projected_total"] for x in settled if isinstance(x.get("projected_total"),(int,float))]
     rmse=(sum(x*x for x in residuals)/len(residuals))**0.5 if residuals else None
@@ -185,9 +201,9 @@ def build_report():
     empirical_sigma=(sum((x-sum(residuals)/len(residuals))**2 for x in residuals)/max(1,len(residuals)-1))**0.5 if len(residuals)>=2 else None
     sigma=((prior_weight*prior_sigma**2+len(residuals)*(empirical_sigma or prior_sigma)**2)/(prior_weight+len(residuals)))**0.5
     bins=[]
-    for lo,hi in [(0.50,0.55),(0.55,0.60),(0.60,0.65),(0.65,1.001)]:
-        group=[x for x in settled if isinstance(x.get("probability_over"),(int,float)) and lo<=x["probability_over"]<hi and x.get("outcome_over") in (0,1)]
-        bins.append({"range":f"{int(lo*100)}-{int(min(hi,1)*100)}%","count":len(group),"predicted_mean":round(sum(x["probability_over"] for x in group)/len(group),4) if group else None,"observed_rate":round(sum(x["outcome_over"] for x in group)/len(group),4) if group else None})
+    for lo,hi in [(0.0,0.35),(0.35,0.40),(0.40,0.45),(0.45,0.50),(0.50,0.55),(0.55,0.60),(0.60,0.65),(0.65,1.001)]:
+        group=[x for x in current if isinstance(x.get("probability_over"),(int,float)) and lo<=x["probability_over"]<hi and x.get("outcome_over") in (0,1)]
+        bins.append({"range":f"{round(lo*100)}-{round(min(hi,1)*100)}%","count":len(group),"predicted_mean":round(sum(x["probability_over"] for x in group)/len(group),4) if group else None,"observed_rate":round(sum(x["outcome_over"] for x in group)/len(group),4) if group else None})
     market_metrics = market_performance(settled)
     edges=sorted(abs(x["edge_points"]) for x in settled if isinstance(x.get("edge_points"),(int,float)))
     def quantile(q):
@@ -199,8 +215,8 @@ def build_report():
     rest_res=[x["signed_error"] for x in residual_rows if x.get("home_back_to_back") is False and x.get("away_back_to_back") is False]
     rest_impact=(sum(b2b_res)/len(b2b_res)-sum(rest_res)/len(rest_res)) if b2b_res and rest_res else None
     report={"generated_at":datetime.now(timezone.utc).isoformat(),"status":readiness["status"],"sample_size":len(settled),"edge_thresholds":edge_thresholds,
-      "settled_matches":len(settled),"prediction_count":len(predictions),"prediction_match_count":prediction_matches,"snapshot_count":len(snapshots),"snapshot_match_count":snapshot_matches,"market_observation_count":len(market_observations),"model_mae":readiness["mae"],"model_rmse":round(rmse,3) if rmse is not None else None,"mean_bias":readiness["mean_bias"],
-      "clv_mean":readiness["clv_mean"],"brier_score":readiness["brier_score"],
+      "settled_matches":len(settled),"prediction_count":len(predictions),"prediction_match_count":prediction_matches,"snapshot_count":len(snapshots),"snapshot_match_count":snapshot_matches,"market_observation_count":len(market_observations),"model_mae":overall["mae"],"model_rmse":round(rmse,3) if rmse is not None else None,"mean_bias":overall["mean_bias"],
+      "clv_mean":overall["clv_mean"],"brier_score":overall["brier_score"],
       **market_metrics,"model_comparison":model_comparison_report(settled),"theoretical_roi":market_metrics["flat_roi_pct"],"calibration_curve":bins,"sigma_empirical":round(empirical_sigma,3) if empirical_sigma is not None else None,
       "sigma_shrunk":round(sigma,3),"b2b_sample_size":len(b2b_res),"rested_sample_size":len(rest_res),"b2b_mean_residual":round(sum(b2b_res)/len(b2b_res),3) if b2b_res else None,"rested_mean_residual":round(sum(rest_res)/len(rest_res),3) if rest_res else None,"b2b_residual_difference":round(rest_impact,3) if rest_impact is not None else None,"readiness":readiness,"diagnostics":diagnostic_breakdowns(settled),
       "observatory":{"prediction_events":len(predictions),"prediction_matches":prediction_matches,
@@ -211,7 +227,7 @@ def build_report():
         "last_prediction_at":max((str(x.get("captured_at")) for x in predictions if x.get("captured_at")),default=None),
         "last_snapshot_at":max((str(x.get("captured_at")) for x in snapshots if x.get("captured_at")),default=None),
         "last_settlement_at":max((str(x.get("settled_at")) for x in settled if x.get("settled_at")),default=None),
-        "data_policy":"append_only; prediction-time values immutable; missing values remain null"},
+        "data_policy":"append_only except post-tipoff snapshots, which are removed; prediction-time values immutable; missing values remain null"},
       "recent_ledger":settled[-15:][::-1],
       "note":"Mesures prospectives issues des enregistrements append-only. Les seuils de validation exigent désormais au moins 20 règlements, 20 observations CLV et 20 observations probabilistes distinctes. ROI hypothétique, non assimilable à un rendement réel."}
     REPORT.write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")

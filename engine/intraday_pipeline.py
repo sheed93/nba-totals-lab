@@ -129,11 +129,9 @@ def build_intraday(now=None):
                 "marketMatched": True,
                 "marketMatchStatus": "identity_date_unique_price_verified" if matched.get("over_probability") is not None else "identity_date_unique_price_missing",
             })
-        model = qp.project(game, cache["teams"], events) if not game.get("completed") else {
+        model = qp.project(game, cache["teams"], events, cache.get("league_avg_total")) if not game.get("completed") else {
             "available": False, "reason": "Match déjà terminé."
         }
-        if model.get("available"):
-            model["challenger_total"] = qp.challenger_total(cache["teams"][game["homeCode"]], cache["teams"][game["awayCode"]], cache.get("league_avg_total"))
         if model.get("available") and game.get("marketLine") is not None:
             probs = mixture_probabilities(model, game["marketLine"])
             raw_pct = probs.get("over_prob") * 100 if probs.get("over_prob") is not None else None

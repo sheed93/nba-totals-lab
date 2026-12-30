@@ -7,8 +7,8 @@ import json, re, time, math, urllib.request, urllib.parse, concurrent.futures
 from datetime import datetime, timezone, timedelta
 from zoneinfo import ZoneInfo
 from pathlib import Path
-from calibration_engine import append_once, build_report, read_jsonl
-from model_factory import probabilities as mixture_probabilities, overtime_probability
+from calibration_engine import append_once, build_report, drop_postgame_snapshots, read_jsonl
+from model_factory import MODEL_VERSION, probabilities as mixture_probabilities, overtime_probability
 
 ROOT=Path(__file__).resolve().parents[1]
 DATA=ROOT/"data"; OUT=DATA/"market_feed.json"; CACHE=DATA/"team_ratings_cache.json"; BACKTEST=DATA/"backtest_report.json"; LEDGER=DATA/"predictions_ledger.jsonl"; SNAPSHOTS=DATA/"market_snapshots.jsonl"
@@ -16,7 +16,7 @@ ESPN="https://site.api.espn.com/apis/site/v2/sports/basketball/nba"
 # NBA tag (745) limits the scan to basketball markets instead of global volume leaders.
 GAMMA="https://gamma-api.polymarket.com/markets?tag_id=745&active=true&closed=false&limit=500&order=volume24hr&ascending=false"
 SEASON_START="20261001"; CACHE_HOURS=12; SIGMA=18.5
-STATS_VERSION=7; MODEL_VERSION="venus-1.1-reg48"; OT_POINTS=10.5
+STATS_VERSION=7; PREVIOUS_VERSION="venus-1.1-reg48"; OT_POINTS=10.5
 ALIASES={"ATL":["atlanta hawks","hawks"],"BOS":["boston celtics","celtics"],"BKN":["brooklyn nets","nets"],"CHA":["charlotte hornets","hornets"],"CHI":["chicago bulls","bulls"],"CLE":["cleveland cavaliers","cavaliers"],"DAL":["dallas mavericks","mavericks"],"DEN":["denver nuggets","nuggets"],"DET":["detroit pistons","pistons"],"GSW":["golden state warriors","warriors"],"HOU":["houston rockets","rockets"],"IND":["indiana pacers","pacers"],"LAC":["la clippers","los angeles clippers","clippers"],"LAL":["los angeles lakers","lakers"],"MEM":["memphis grizzlies","grizzlies"],"MIA":["miami heat"],"MIL":["milwaukee bucks","bucks"],"MIN":["minnesota timberwolves","timberwolves"],"NOP":["new orleans pelicans","pelicans"],"NYK":["new york knicks","knicks"],"OKC":["oklahoma city thunder","thunder"],"ORL":["orlando magic"],"PHI":["philadelphia 76ers","76ers"],"PHX":["phoenix suns","suns"],"POR":["portland trail blazers","trail blazers"],"SAC":["sacramento kings","kings"],"SAS":["san antonio spurs","spurs"],"TOR":["toronto raptors","raptors"],"UTA":["utah jazz"],"WAS":["washington wizards","wizards"]}
 def get_json(url,timeout=18):
     req=urllib.request.Request(url,headers={"Accept":"application/json","User-Agent":"Mozilla/5.0 NBA-Totals-Lab/1.0"})
@@ -304,16 +304,20 @@ def league_average(completed,last=150):
             if canonical_code(e["homeCode"]) in ALIASES and canonical_code(e["awayCode"]) in ALIASES][:last]
     return sum(totals)/len(totals) if len(totals)>=50 else None
 
-def challenger_total(home,away,league,window=5,decay=0.92,weight=0.75):
-    """Shadow model, recorded for comparison only: recent form shrunk toward the league mean."""
-    def recent(team,key):
-        rows=[r for r in team.get("recent_games",[]) if all(r.get(k) is not None for k in ("possessions","ortg","drtg"))][:window]
-        if len(rows)<window: return None
-        weights=[decay**i for i in range(len(rows))]
-        return sum(r[key]*w for r,w in zip(rows,weights))/sum(weights)
-    values=[recent(t,k) for t in (home,away) for k in ("possessions","ortg","drtg")]
-    if league is None or any(v is None for v in values): return None
-    hp,ho,hd,ap,ao,ad=values
+FORM_WINDOW=5; FORM_DECAY=0.92; FORM_WEIGHT=0.75
+def recent_form(team,window=FORM_WINDOW,decay=FORM_DECAY):
+    """Pace, ORtg and DRtg over the latest complete box scores, newest weighted most."""
+    keys=("possessions","ortg","drtg")
+    rows=[r for r in team.get("recent_games",[]) if all(r.get(k) is not None for k in keys)][:window]
+    if len(rows)<window: return None
+    weights=[decay**i for i in range(len(rows))]
+    return tuple(sum(r[k]*w for r,w in zip(rows,weights))/sum(weights) for k in keys)
+
+def form_total(home,away,league,weight=FORM_WEIGHT):
+    """VENUS 1.2: recent form shrunk toward the league mean. None without enough history."""
+    h,a=recent_form(home),recent_form(away)
+    if league is None or h is None or a is None: return None
+    (hp,ho,hd),(ap,ao,ad)=h,a
     base=(hp+ap)/2*((ho+ad)/2+(ao+hd)/2)/100+0.06*OT_POINTS
     return round(league+weight*(base-league),2)
 
@@ -356,15 +360,22 @@ def build_team_cache(events,old):
         valid_home=[r for r in valid if r["home"]]; valid_away=[r for r in valid if not r["home"]]
         teams[code]={"games_sampled":len(model_rows),"boxscore_games_sampled":len(valid),"sample_window":"last_10_completed","recent_games":rows[:15],"points_for":avg("points"),"points_against":avg("opp_points"),"pace":avg("possessions"),"ortg":avg("ortg"),"drtg":avg("drtg"),"home":{"ortg":avg("ortg",valid_home),"drtg":avg("drtg",valid_home),"pace":avg("possessions",valid_home),"games":len(home),"boxscore_games":len(valid_home)},"away":{"ortg":avg("ortg",valid_away),"drtg":avg("drtg",valid_away),"pace":avg("possessions",valid_away),"games":len(away),"boxscore_games":len(valid_away)},"last_game_date":rows[0]["date"] if rows else None,"data_quality":"boxscore_derived" if valid else "points_only"}
     return {"generated_at":datetime.now(timezone.utc).isoformat(),"source":"ESPN game summaries/boxscores","stats_parser_version":STATS_VERSION,"season_start":SEASON_START,"teams":teams,"league_avg_total":league_average(completed)}
-def rest_days(team,date,completed):
-    prior=[e for e in completed if team in (e["homeCode"],e["awayCode"]) and e["date"]<date]
-    if not prior:return None
+def rest_days(team,date,completed,ratings=None):
+    """US calendar days since the team's last game, from events and the team cache.
+
+    The intraday run only loads yesterday's events, so older games come from the cache.
+    """
+    dates=[e["date"] for e in completed if team in (e["homeCode"],e["awayCode"])]
+    dates+=[r["date"] for r in (ratings or {}).get("recent_games",[]) if r.get("date")]
+    dates=[d for d in dates if d<date]
+    if not dates:return None
     # NBA game days follow US Eastern time: a UTC date would shift late games by one day.
     eastern=ZoneInfo("America/New_York")
-    d1=datetime.fromisoformat(max(prior,key=lambda e:e["date"])["date"].replace("Z","+00:00")).astimezone(eastern).date()
+    d1=datetime.fromisoformat(max(dates).replace("Z","+00:00")).astimezone(eastern).date()
     d2=datetime.fromisoformat(date.replace("Z","+00:00")).astimezone(eastern).date()
     return (d2-d1).days
-def project(g,ratings,events):
+def project_venue_split(g,ratings,events):
+    """VENUS 1.1: last-10 ratings with venue splits, kept as the shadow model."""
     h=ratings.get(g["homeCode"]); a=ratings.get(g["awayCode"])
     if not h or not a or min(h.get("boxscore_games_sampled",0),a.get("boxscore_games_sampled",0))<5:return {"available":False,"reason":"Échantillon ESPN insuffisant : moins de 5 box-scores complets par équipe."}
     # Use measured pace; fallback to average points only if possession data absent.
@@ -385,7 +396,24 @@ def project(g,ratings,events):
     base_total=pace*(home_eff+away_eff)/100
     expected_margin=pace*(home_eff-away_eff)/100
     p_ot=overtime_probability(expected_margin)
-    return {"available":True,"expected_pace":round(pace,2),"home_adjusted_ortg":round(home_eff,2),"away_adjusted_ortg":round(away_eff,2),"projected_total":round(base_total+p_ot*OT_POINTS,2),"predictive_mean":round(base_total,2),"model_version":MODEL_VERSION,"predictive_std":SIGMA,"expected_margin":round(expected_margin,2),"p_ot":round(p_ot,6),"ot_points_mean":OT_POINTS,"ot_points_std":5.5,"home_rest_days":rest_days(g["homeCode"],g["date"],[e for e in events if e["completed"]]),"away_rest_days":rest_days(g["awayCode"],g["date"],[e for e in events if e["completed"]]),"rest_adjustment_points":0.0,"rest_note":"Repos mesuré; effet points non appliqué sans estimation historique validée."}
+    return {"available":True,"expected_pace":round(pace,2),"home_adjusted_ortg":round(home_eff,2),"away_adjusted_ortg":round(away_eff,2),"projected_total":round(base_total+p_ot*OT_POINTS,2),"predictive_mean":round(base_total,2),"model_version":PREVIOUS_VERSION,"predictive_std":SIGMA,"expected_margin":round(expected_margin,2),"p_ot":round(p_ot,6),"ot_points_mean":OT_POINTS,"ot_points_std":5.5,"home_rest_days":rest_days(g["homeCode"],g["date"],[e for e in events if e["completed"]],h),"away_rest_days":rest_days(g["awayCode"],g["date"],[e for e in events if e["completed"]],a),"rest_adjustment_points":0.0,"rest_note":"Repos mesuré; effet points non appliqué sans estimation historique validée."}
+def project(g,ratings,events,league=None):
+    """Production projection (VENUS 1.2); falls back to VENUS 1.1 without enough history."""
+    model=project_venue_split(g,ratings,events)
+    if not model.get("available"):return model
+    home,away=ratings[g["homeCode"]],ratings[g["awayCode"]]
+    total=form_total(home,away,league)
+    if total is None:return model
+    (hp,ho,hd),(ap,ao,ad)=recent_form(home),recent_form(away)
+    pace,home_eff,away_eff=(hp+ap)/2,(ho+ad)/2,(ao+hd)/2
+    margin=pace*(home_eff-away_eff)/100
+    p_ot=overtime_probability(margin)
+    # challenger_total keeps the previous version recorded for prospective comparison.
+    model.update({"challenger_total":model["projected_total"],"projected_total":total,
+                  "predictive_mean":round(total-p_ot*OT_POINTS,2),"model_version":MODEL_VERSION,
+                  "expected_pace":round(pace,2),"home_adjusted_ortg":round(home_eff,2),
+                  "away_adjusted_ortg":round(away_eff,2),"expected_margin":round(margin,2),"p_ot":round(p_ot,6)})
+    return model
 def backtest_report():
     # No historical Polymarket closing-line archive is included in the source project.
     # Therefore ROI and market-side win rate are deliberately null.
@@ -580,9 +608,7 @@ def build():
             # Enforce the exact America/New_York fixture date in the production path.
             m=market_for(markets,g["homeCode"],g["awayCode"],g.get("date")) if markets else None
             if m:g.update({"marketLine":m.get("line"),"overProbability":m.get("over_probability"),"marketName":m.get("question"),"marketUrl":m.get("url"),"volume":m.get("volume"),"market_id":m.get("market_id"),"marketMatched":True})
-            model=project(g,cache.get("teams",{}),events) if not g.get("completed") else {"available":False,"reason":"Match déjà terminé."}
-            if model.get("available"):
-                model["challenger_total"]=challenger_total(cache["teams"][g["homeCode"]],cache["teams"][g["awayCode"]],cache.get("league_avg_total"))
+            model=project(g,cache.get("teams",{}),events,cache.get("league_avg_total")) if not g.get("completed") else {"available":False,"reason":"Match déjà terminé."}
             if model.get("available") and g.get("marketLine") is not None:
                 probs=mixture_probabilities(model, g["marketLine"])
                 raw_probability=(probs["over_prob"]*100 if probs.get("over_prob") is not None else None)
@@ -604,6 +630,7 @@ def build():
         except Exception as ex:
             print("Skipping malformed game",raw_game.get("id","unknown"),str(ex)[:160])
             continue
+    drop_postgame_snapshots(SNAPSHOTS)
     report=capture_ledger(games,now)
     thresholds=report.get("edge_thresholds") or {}
     for g in games:
