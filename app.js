@@ -203,10 +203,15 @@ async function refreshStatistics(){
  const snapshotLatest=snapshotR.data.reduce((v,x)=>{const t=Date.parse(x.captured_at||'');return Number.isFinite(t)?Math.max(v,t):v},0);
  const sourceMeta=history?.sources||{};
  const sourceAgeLabel=value=>{const age=sourceAge(value);return age===null?'âge inconnu':Math.round(age)+' min'};
+ const espnOk=historyR.ok&&sourceMeta.espn?.status==='connected';
+ const teamAge=sourceAge(sourceMeta.team_stats?.cache_generated_at);
+ const teamOk=historyR.ok&&sourceMeta.team_stats?.status==='connected';
+ const marketOk=historyR.ok&&sourceMeta.polymarket?.status==='connected';
+ // A connected provider is not necessarily a fresh provider: always apply an age gate.
  renderSourceHealth([
-  {name:'ESPN scoreboard',state:sourceMeta.espn?.status||'indisponible',detail:(sourceMeta.espn?.events??0)+' événements · '+(sourceMeta.espn?.failures?.length??0)+' erreurs'},
-  {name:'Statistiques équipes',state:sourceMeta.team_stats?.status||'indisponible',detail:(sourceMeta.team_stats?.teams??0)+' équipes · cache '+sourceAgeLabel(sourceMeta.team_stats?.cache_generated_at)},
-  {name:'Polymarket',state:sourceMeta.polymarket?.status||'indisponible',detail:(sourceMeta.polymarket?.price_verified_fixtures??0)+' prix vérifiés / '+(sourceMeta.polymarket?.markets_scanned??0)+' marchés'},
+  {name:'ESPN scoreboard',state:sourceState(espnOk,feedAge,180),detail:(sourceMeta.espn?.events??0)+' événements · snapshot '+(feedTime?Math.round(feedAge)+' min':'horodatage absent')+' · '+(sourceMeta.espn?.failures?.length??0)+' erreurs'},
+  {name:'Statistiques équipes',state:sourceState(teamOk,teamAge,1440),detail:(sourceMeta.team_stats?.teams??0)+' équipes · cache '+sourceAgeLabel(sourceMeta.team_stats?.cache_generated_at)},
+  {name:'Polymarket',state:sourceState(marketOk,feedAge,180),detail:(sourceMeta.polymarket?.price_verified_fixtures??0)+' prix vérifiés / '+(sourceMeta.polymarket?.markets_scanned??0)+' marchés · snapshot '+(feedTime?Math.round(feedAge)+' min':'horodatage absent')},
   {name:'Rapport calibration',state:sourceState(auditR.ok,auditAge,1440),detail:audit?.generated_at?Math.round(auditAge)+' min':'—'},
   {name:'Rapport walk-forward',state:sourceState(walkR.ok,walkAge,2880),detail:walk?.generated_at?Math.round(walkAge)+' min':'—'},
   {name:'Flux scoreboard + marchés',state:sourceState(historyR.ok,feedAge,180),detail:feedTime?Math.round(feedAge)+' min':'—'},
