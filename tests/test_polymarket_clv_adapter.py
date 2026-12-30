@@ -52,18 +52,23 @@ class PolymarketCLVAdapterTests(unittest.TestCase):
         self.assertEqual(result["provider_market_id"], "poly-123")
         self.assertNotEqual(result["market_id"], result["provider_market_id"])
 
-    def test_adapter_06_outcome_probabilities_are_parsed_not_mislabeled_as_odds(self):
+    def test_adapter_06_provider_market_id_is_part_of_canonical_identity(self):
+        first = self.adapt(market={**MARKET, "id": "poly-123"})["snapshot"]["market_id"]
+        second = self.adapt(market={**MARKET, "id": "poly-456"})["snapshot"]["market_id"]
+        self.assertNotEqual(first, second)
+
+    def test_adapter_07_outcome_probabilities_are_parsed_not_mislabeled_as_odds(self):
         market = {**MARKET, "outcomePrices": '["0.55", "NaN"]'}
         result = self.adapt(market=market)["snapshot"]
         self.assertEqual(result["over_probability"], 0.55)
         self.assertIsNone(result["under_probability"])
 
-    def test_adapter_07_no_line_or_valid_prices_is_quarantined(self):
+    def test_adapter_08_no_line_or_valid_prices_is_quarantined(self):
         market = {**MARKET, "outcomePrices": '["NaN", "1.4"]'}
         result = self.adapt(market=market, market_line=None)
         self.assertEqual(result["status"], "quarantined")
 
-    def test_adapter_08_invalid_timestamp_is_quarantined(self):
+    def test_adapter_09_invalid_timestamp_is_quarantined(self):
         result = self.adapt(captured_at="2026-12-29T18:00:00")
         self.assertEqual(result["status"], "quarantined")
 
