@@ -374,6 +374,16 @@ def calculate_clv_points(entry_line, closing_line, projected_total):
     direction=1 if projection>entry else -1 if projection<entry else 0
     return (close-entry)*direction if direction else None
 
+def calculate_clv_price(entry, close):
+    """Closing minus entry probability of the side the model picked at entry."""
+    try:
+        start=float(entry["over_price"]); end=float(close["over_price"])
+        gap=float(entry["projected_total"])-float(entry["market_line"])
+    except (KeyError,TypeError,ValueError):
+        return None
+    if not gap: return None
+    return round((end-start) if gap>0 else (start-end),4)
+
 def clv_window(snapshots, match_id, market_id, game_date):
     """Return (entry, close) for one provider market, or (None, None).
 
@@ -473,18 +483,19 @@ def capture_ledger(games, now, record_observations=True):
             projected=float(pred["projected_total"])
         except (KeyError,TypeError,ValueError): continue
         line=float(pred["market_line"]) if pred.get("market_line") is not None else None
-        result=None; outcome=None; clv=None; closing_line=None; clv_entry_line=None
+        result=None; outcome=None; clv=None; closing_line=None; clv_entry_line=None; clv_price=None
         if line is not None:
             result="PUSH" if actual==line else ("WIN" if (actual>line)==(projected>line) else "LOSS")
             outcome=1 if actual>line else 0 if actual<line else None
             entry,close=clv_window(snaps,mid,pred.get("market_id"),pred.get("game_date"))
             if entry is not None:
+                # A Polymarket total market has a fixed line; only its price moves.
                 clv_entry_line=float(entry["market_line"]); closing_line=close["market_line"]
-                clv=calculate_clv_points(clv_entry_line,closing_line,entry["projected_total"])
+                clv_price=calculate_clv_price(entry,close)
         row={"event_type":"settlement","schema_version":2,"match_id":mid,"window":"settlement",
              "capture_date":day,"settled_at":now.isoformat(),"game_date":pred.get("game_date"),
              "projected_total":projected,"market_line":line,"edge_points":pred.get("edge_points"),
-             "home":pred.get("home"),"away":pred.get("away"),"closing_line":closing_line,"clv_entry_line":clv_entry_line,
+             "home":pred.get("home"),"away":pred.get("away"),"closing_line":closing_line,"clv_entry_line":clv_entry_line,"clv_price":clv_price,
              "actual_total":actual,"absolute_error":abs(actual-projected),"signed_error":actual-projected,
              "result":result,"probability_over":pred.get("probability_over"),"outcome_over":outcome,
              "entry_price_over":pred.get("entry_price_over"),"clv_points":clv,

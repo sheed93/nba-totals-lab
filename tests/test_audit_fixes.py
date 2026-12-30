@@ -31,6 +31,13 @@ class ClvWindowTests(unittest.TestCase):
         self.assertEqual((entry["market_line"], close["market_line"]), (224.5, 227.5))
         self.assertEqual(qp.calculate_clv_points(224.5, 227.5, entry["projected_total"]), 3.0)
 
+    def test_price_clv_follows_model_side(self):
+        entry = {"over_price": 0.48, "market_line": 224.5, "projected_total": 230.0}
+        close = {"over_price": 0.55}
+        self.assertEqual(qp.calculate_clv_price(entry, close), 0.07)
+        self.assertEqual(qp.calculate_clv_price({**entry, "projected_total": 220.0}, close), -0.07)
+        self.assertIsNone(qp.calculate_clv_price(entry, {"over_price": None}))
+
     def test_single_observation_gives_no_clv(self):
         rows = [snap("2026-12-29T12:00:00+00:00", 224.5)]
         self.assertEqual(qp.clv_window(rows, "g", "m1", TIP), (None, None))
