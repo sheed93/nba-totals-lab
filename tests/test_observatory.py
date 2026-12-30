@@ -29,6 +29,12 @@ class ObservatoryGovernanceTests(unittest.TestCase):
         self.assertTrue(result["gating"]["min_forecast_matches"])
         self.assertFalse(result["gating"]["min_clv_observations"])
         self.assertFalse(result["gating"]["min_probability_observations"])
+        self.assertEqual(result["sample_progress"], {
+            "forecast_matches_pct": 100.0,
+            "clv_observations_pct": 10.0,
+            "probability_observations_pct": 15.0,
+        })
+        self.assertEqual(result["overall_sample_progress_pct"], 10.0)
 
     def test_readiness_forecast_gate_counts_only_evaluable_projections(self):
         settled = [
