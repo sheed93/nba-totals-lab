@@ -1,6 +1,6 @@
 'use strict';
 /* Network first, last copy kept for reading offline. */
-const CACHE = 'jupiter-v5';
+const CACHE = 'jupiter-v6';
 const SHELL = ['./', 'index.html', 'style.css', 'odds.js', 'app.js', 'replay.json', 'icon.svg', 'manifest.json'];
 self.addEventListener('install', event => event.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())));
 self.addEventListener('activate', event => event.waitUntil(caches.keys()

@@ -264,6 +264,28 @@ details.panel{margin-top:var(--gap)}
 summary{cursor:pointer;font-weight:680;font-size:16px}
 details p{margin-top:8px}
 
+/* Coach */
+.pickline{display:grid;grid-template-columns:34px minmax(170px,1.2fr) minmax(150px,1.3fr) 92px 30px;gap:18px;align-items:center;padding:14px 20px;width:100%;border:0;background:none;text-align:left}
+.pickline:hover{background:var(--wash)}
+.pickline .rank{font-size:20px;font-weight:740;color:var(--faint)}
+.pickline b{display:block;font-weight:680;font-size:16px}
+.pickline .edge{text-align:right}.pickline .edge b{font-size:19px;color:var(--good)}.pickline .edge.flat b{color:var(--soft)}
+.tag{display:inline-block;padding:0 7px;border-radius:5px;font-size:12px;font-weight:660;background:var(--sand);color:#7a5413}
+.tag.strong{background:#e0f1e8;color:var(--good)}.tag.light{background:var(--wash);color:var(--soft)}
+.voices{display:grid;gap:7px;margin-top:10px}
+.voice{display:grid;grid-template-columns:150px 1fr 48px;gap:12px;align-items:center;font-size:14px}
+.voice b{text-align:right}
+.why{padding:2px 20px 20px 72px;display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.why p{margin-top:8px}
+.versusbar i.mine{border-color:var(--good);background:var(--paper);border-width:4px}
+.bars2{display:flex;align-items:flex-end;gap:2px;height:170px;margin-top:14px;border-bottom:1px solid var(--line)}
+.bars2 span{flex:1;height:100%;display:flex;align-items:flex-end}.bars2 i{width:100%;min-height:1px;border-radius:3px 3px 0 0;background:var(--line);transition:background .2s}
+.bars2 .hit{background:var(--ochre)}
+.played{display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:center;margin-top:14px;font-size:34px;font-weight:760}
+.played>span{display:flex;align-items:center;gap:12px}.played>span:last-child{justify-content:flex-end}
+.played .tile{width:54px;height:34px;font-size:15px}
+.solid{font-size:15px;min-height:44px;padding:0 18px;border:0;border-radius:10px;background:var(--ink);color:#fff;font-weight:640}
+
 @media(max-width:1180px){
   .cols{grid-template-columns:minmax(0,1fr)}
 }
@@ -300,6 +322,9 @@ details p{margin-top:8px}
   .duel{gap:8px}
   .duel .mid{font-size:12.5px}.duel .mid b{font-size:16px}
   .verdict{grid-template-columns:1fr 1fr}.plot:not([style]) text{font-size:17px}
+  .pickline{grid-template-columns:24px minmax(0,1fr) 74px;gap:8px 12px;padding:14px}.pickline .versusbar{grid-column:2/-1;order:3}.pickline .edge b{font-size:17px;white-space:nowrap}
+  .played{grid-template-columns:1fr 1fr;font-size:28px}.played .solid{grid-column:1/-1;order:3}.pickline .go{display:none}
+  .why{grid-template-columns:minmax(0,1fr);padding:0 14px 16px;gap:14px}.voice{grid-template-columns:118px 1fr 44px}.nav a{padding:12px 1px;font-size:12px}
   .leads.wide,.prows.wide,.example{grid-template-columns:minmax(0,1fr)}.example{gap:14px}
   .vrow{grid-template-columns:minmax(0,1fr) 40px;gap:8px 12px;padding:12px 14px}.vrow .versusbar{grid-column:1/-1;order:3}
   .shift{grid-template-columns:minmax(0,1.2fr) 1fr 42px;gap:8px}.gain{grid-template-columns:104px 1fr 56px;gap:8px}

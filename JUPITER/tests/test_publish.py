@@ -14,12 +14,12 @@ HERE = Path(__file__).resolve().parent
 SITE = HERE.parent / "site"
 sys.path[:0] = [str(HERE), str(HERE.parent)]
 
-from jupiter import absences, confidence, ledger, mail, markets, odds, projection, publish, replay, store  # noqa: E402
+from jupiter import absences, confidence, ledger, mail, markets, odds, projection, publish, replay, store, teams as team_engine  # noqa: E402
 from jupiter.facts import parse_time  # noqa: E402
 from test_ledger import GAME, NOW, history, result  # noqa: E402
 from test_markets import market  # noqa: E402
 
-BASE, CANDIDATE = projection.MODEL_VERSION, absences.MODEL_VERSION
+BASE, CANDIDATE, TEAMS = projection.MODEL_VERSION, absences.MODEL_VERSION, team_engine.MODEL_VERSION
 TIPOFF = NOW + timedelta(hours=4)
 NEAR = dict(GAME, tipoff=TIPOFF.isoformat())
 
@@ -145,8 +145,14 @@ class SiteFiles(unittest.TestCase):
     def test_mail(self):
         self.build(NOW)
         text = mail.section(self.folder / "site", NOW)
-        for expected in ("NYK @ BOS", "100–100", "plus de 94,5 points", "Avantage non démontré", mail.SITE):
+        for expected in ("NYK @ BOS", "100–100", "Avantage non démontré", mail.SITE):
             self.assertIn(expected, text)
+        self.assertNotIn("Les choix de Coach", text)
+        pick = {"list": "CHOICE", "result": None, "tipoff": TIPOFF.isoformat(), "edge": 0.031, "name": "P1", "side": "over", "line": 7.5, "stat": "assists"}
+        (self.folder / "site/coach.json").write_text(json.dumps({"lines": [pick, dict(pick, name="P9", list="WATCH"), dict(pick, name="P8", result="WON")]}))
+        text = mail.section(self.folder / "site", NOW)
+        self.assertIn("<b>P1</b>, plus de 7,5 passes", text)
+        self.assertNotRegex(text, "P8|P9")
         self.assertNotIn("données Jupiter anciennes", text)
         self.assertIn("données Jupiter anciennes", mail.section(self.folder / "site", NOW + timedelta(hours=7)))
         self.assertEqual(mail.section(self.folder / "nothing", NOW), "")
@@ -166,6 +172,7 @@ class Site(unittest.TestCase):
         cases = [["player", stat, mean, line, model] for stat in odds.STATS for model in ("base", "candidate")
                  for mean, line in ((0.02, 0.5), (1.3, 1.5), (8.4, 7.5), (31.2, 24.5), (31.2, 45.5))]
         cases += [["team", stat, mean, line, "base"] for stat in projection.TARGETS for mean, line in ((8.2, 7.5), (44.0, 47.5), (113.0, 99.5))]
+        cases += [["team", stat, mean, line, "candidate"] for stat in projection.TARGETS for mean, line in ((8.2, 7.5), (44.0, 47.5), (113.0, 99.5))]
         script = """const O=require(process.argv[1]),i=JSON.parse(require('fs').readFileSync(0));
         console.log(JSON.stringify({c:i.cases.map(c=>O.over(i.odds,...c)),b:O.best(i.rule,.6,.4,.44),r:O.range(i.odds,'player','points',20,'base'),t:O.total(i.odds,224,218.5)}))"""
         given = {"odds": odds.constants(BASE, CANDIDATE), "rule": {"fee": markets.FEE}, "cases": cases}
@@ -173,12 +180,30 @@ class Site(unittest.TestCase):
         answer = json.loads(done.stdout)
         for case, value in zip(cases, answer["c"]):
             kind, stat, mean, line, model = case
-            self.assertAlmostEqual(value, odds.over(kind, stat, mean, line, BASE if model == "base" else CANDIDATE), places=5, msg=str(case))
+            self.assertAlmostEqual(value, odds.over(kind, stat, mean, line, BASE if model == "base" else TEAMS if kind == "team" else CANDIDATE), places=5, msg=str(case))
         self.assertAlmostEqual(answer["b"]["edge"], markets.best_side(0.6, 0.4, 0.44)[0])
         low, _, _, high = answer["r"]
         self.assertGreater(odds.over("player", "points", 20, low - 0.5, BASE), 0.9)
         self.assertLessEqual(odds.over("player", "points", 20, high + 0.5, BASE), 0.1)
         self.assertGreater(answer["t"], 0.5)
+
+    @unittest.skipUnless(shutil.which("node"), "node is not installed")
+    def test_simulation_follows_the_announced_chances(self):
+        script = """const O=require(process.argv[1]),i=JSON.parse(require('fs').readFileSync(0)),n=20000;
+        const run=O.simulate(i.odds,i.game,n,7),same=O.simulate(i.odds,i.game,50,7),again=O.simulate(i.odds,i.game,50,7);
+        const share=f=>{let k=0;for(let j=0;j<n;j++)if(f(j))k++;return k/n;},[p,r,a]=run.lines[0];
+        console.log(JSON.stringify({home:share(j=>run.home[j]>run.away[j]),total:share(j=>run.home[j]+run.away[j]>225.5),tie:share(j=>run.home[j]===run.away[j]),
+          points:share(j=>p[j]>20.5),rebounds:share(j=>r[j]>8.5),sum:share(j=>p[j]+r[j]+a[j]>38.5),same:String(same.home)===String(again.home)}))"""
+        game = {"home": 114.0, "away": 110.0, "model": "candidate", "players": [{"model": "candidate", "means": [21.0, 8.0, 5.0]}]}
+        done = subprocess.run(["node", "-e", script, str(SITE / "odds.js")], input=json.dumps({"odds": odds.constants(BASE, CANDIDATE), "game": game}),
+                              capture_output=True, text=True, check=True)
+        got = json.loads(done.stdout)
+        self.assertEqual((got["tie"], got["same"]), (0, True))
+        self.assertAlmostEqual(got["home"], odds.home_wins(114, 110, TEAMS), delta=0.015)
+        self.assertAlmostEqual(got["total"], odds.total_over(224, 225.5, TEAMS), delta=0.015)
+        self.assertAlmostEqual(got["points"], odds.over("player", "points", 21, 20.5, CANDIDATE), delta=0.02)
+        self.assertAlmostEqual(got["rebounds"], odds.over("player", "rebounds", 8, 8.5, CANDIDATE), delta=0.02)
+        self.assertAlmostEqual(got["sum"], odds.over("player", odds.SUM, 34, 38.5, CANDIDATE), delta=0.02)
 
 
 if __name__ == "__main__":

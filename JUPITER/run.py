@@ -14,7 +14,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import collect  # noqa: E402
-from jupiter import confidence, ledger, markets, publish, replay, store  # noqa: E402
+from jupiter import coach, confidence, ledger, markets, publish, replay, store  # noqa: E402
 from jupiter.espn import read_injuries, upcoming_games  # noqa: E402
 from jupiter.facts import parse_time, season_of  # noqa: E402
 
@@ -41,6 +41,7 @@ def quote(folder, rows, now):
                                                     ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
     print(f"Quotes: {len(quotes)} tight prices, {written} new or changed.",
           {kind: item.get("error") or (item["markets"], item["kept"]) for kind, item in summary.items()})
+    return quotes
 
 
 def injury_report(data):
@@ -75,9 +76,15 @@ def main(folder=collect.OUT, data=collect.DATA, clock=lambda: datetime.now(timez
     rows = ledger.forecast(facts, sorted(games.values(), key=lambda g: (g["tipoff"], g["game_id"])), reports, now)
     written = ledger.record(folder, rows, now)
     print(f"Forecasts: {len(rows)} for {len({r['game_id'] for r in rows})} games, {written} new or moved.")
-    quote(folder, rows, clock())
+    quotes = quote(folder, rows, clock())
+    players, teams, paused = store.load(folder, "players", season), store.load(folder, "teams", season), None
+    try:
+        spoken = coach.speak(folder, data, rows, quotes, collect.download, players, teams, clock())
+        paused = spoken.get("paused")
+        print("Coach:", spoken)
+    except (OSError, KeyError, TypeError, ValueError) as error:  # COACH never blocks the forecasts.
+        print("Coach skipped:", type(error).__name__, error)
     if due:
-        players, teams = store.load(folder, "players", season), store.load(folder, "teams", season)
         quotes = markets.load(folder)
         result = dict(ledger.evaluation(ledger.load(folder), players, teams, now),
                       market=markets.evaluation(quotes, players, teams), confidence=confidence.report(quotes, players, teams))
@@ -88,6 +95,8 @@ def main(folder=collect.OUT, data=collect.DATA, clock=lambda: datetime.now(timez
             covered = {r["game_id"] for r in ledger.load(folder) if parse_time(r["recorded_at"]) < parse_time(r["tipoff"])}
             print("Recomputed for the site:", replay.update(folder, store.latest("players", facts).values(), season, covered), "games")
         print("Site:", publish.build(folder, data, reports, clock()))
+        (folder / "site" / "coach.json").write_text(json.dumps(coach.report(folder, players, teams, clock(), paused), ensure_ascii=False,
+                                                               separators=(",", ":")) + "\n", encoding="utf-8")
     except (OSError, KeyError, TypeError, ValueError) as error:  # The site shows its age; forecasts must be saved anyway.
         print("Site files not refreshed:", type(error).__name__, error)
 

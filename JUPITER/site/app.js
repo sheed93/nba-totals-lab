@@ -18,7 +18,7 @@ const STAT = {
   [SUM]: ['Pts + reb + passes', 'points, rebonds et passes']};
 const state = {index: null, days: {}, replay: null, live: {}, error: null, day: null, luna: true, tab: 'summary', team: '', priced: false, touched: false,
   sort: 'mean', search: '', stat: 'points', lines: {}, open: new Set(), market: 'all', lead: 'points',
-  view: 'match', game: '', club: '', all: false, lunaStat: 'minutes', lab: null, labKind: 'player', labStat: 'points', labTeam: '', labWho: '', labSpan: '0', labSide: 'under'};
+  view: 'match', game: '', club: '', all: false, lunaStat: 'minutes', lab: null, labKind: 'player', labStat: 'points', labTeam: '', labWho: '', labSpan: '0', labSide: 'under', coach: null, coachList: 'CHOICE', coachStat: 'all', sims: {}, replayed: 0};
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const ok = v => v !== null && v !== undefined && Number.isFinite(Number(v));
@@ -52,6 +52,7 @@ async function loadIndex() {
     state.index = await getJSON(DATA + 'index.json?t=' + Date.now());
     state.error = null;
   } catch (error) { state.error = error; }
+  state.coach = await getJSON(DATA + 'coach.json?t=' + Date.now()).catch(() => state.coach);
   if (!state.replay) state.replay = await getJSON('replay.json').catch(() => null);
 }
 async function loadDay(day) {
@@ -93,6 +94,8 @@ const allGames = () => (state.index?.days || []).flatMap(d => d.games.map(g => (
 
 /* ---------- one forecast ---------- */
 const model = person => state.luna && person.candidate ? 'candidate' : 'base';
+const teamMean = t => state.luna && t.candidate ? t.candidate : t.mean;
+const gameOf = game => state.luna && game.game_luna ? game.game_luna : game.game;
 function meanOf(list, stat) {
   if (!list) return null;
   const at = name => list[state.index.stats.indexOf(name)];
@@ -110,8 +113,8 @@ function startLine(game, kind, id, stat, average) {
   return Math.max(0, Math.floor(average)) + .5;
 }
 function read(game, gameId, kind, item, stat) {
-  const isTeam = kind === 'team', which = isTeam ? 'base' : model(item);
-  const mean = meanOf(isTeam ? item.mean : item[which], stat), average = meanOf(item.average, stat);
+  const isTeam = kind === 'team', which = model(item);
+  const mean = meanOf(isTeam ? teamMean(item) : item[which], stat), average = meanOf(item.average, stat);
   const key = [gameId, kind, item.id, stat].join('|');
   const line = state.lines[key] ?? startLine(game, kind, item.id, stat, average);
   const chance = O.over(state.index.odds, kind, stat, mean, line, which);
@@ -139,12 +142,12 @@ function chip(person, final) {
 function castRow(game, gameId, kind, item, stat, scale) {
   const view = read(game, gameId, kind, item, stat), open = state.open.has(view.key), isTeam = kind === 'team';
   const side = view.chance >= .5 ? 'over' : 'under', final = game.status === 'FINAL';
-  const without = !isTeam && view.which === 'candidate' ? meanOf(item.base, stat) : null, shift = ok(without) && num(without) !== num(view.mean);
+  const without = view.which === 'candidate' ? meanOf(isTeam ? item.mean : item.base, stat) : null, shift = ok(without) && num(without) !== num(view.mean);
   const minutes = isTeam ? '' : item.minutes[view.which === 'candidate' ? 1 : 0];
   const outcome = ok(view.actual) ? `Réel ${view.actual}` : view.quote ? `Marché ${cents(view.quote[4])} à ${cents(view.quote[5])}` : 'Pas de prix serré';
   return `<article class="cast"><div class="line">
     <div class="who">${tile(isTeam ? item.id : item.team)}<div><b>${esc(isTeam ? team(item.id) : item.name)}</b>
-      <small>${isTeam ? (item.rest === null ? '' : plural(item.rest, 'jour') + ' depuis le dernier match') : num(minutes, 0) + ' min prévues'}${shift ? `<br>Sans LUNA : ${num(without)}` : ''}</small> ${isTeam ? '' : chip(item, final)}</div></div>
+      <small>${isTeam ? (item.rest === null ? '' : item.rest === 1 ? 'a joué hier' : plural(item.rest, 'jour') + ' de repos') : num(minutes, 0) + ' min prévues'}${shift ? `<br>Sans LUNA : ${num(without)}` : ''}</small> ${isTeam ? '' : chip(item, final)}</div></div>
     ${band(view, scale, shift ? without : null, (isTeam ? team(item.id) : item.name) + ', ' + STAT[stat][1])}
     <div class="step" role="group" aria-label="Ligne ${esc(STAT[stat][0])}"><button type="button" data-line="${esc(view.key)}" data-to="${Math.max(.5, view.line - 1)}" aria-label="Baisser la ligne">−</button><output class="num">${num(view.line)}</output><button type="button" data-line="${esc(view.key)}" data-to="${view.line + 1}" aria-label="Monter la ligne">+</button></div>
     <div class="odd num"><div class="side-${side}"><span>${side === 'over' ? 'Plus' : 'Moins'} de ${num(view.line)}</span><span>${pct(side === 'over' ? view.chance : 1 - view.chance)}</span></div><small>${outcome}</small></div>
@@ -161,9 +164,9 @@ function detail(game, kind, item, stat, view) {
     <div class="names">${past.map(p => `<span>${esc(p.label)}</span>`).join('')}</div>` : '<p class="soft">Aucun match récent.</p>';
   const names = [...state.index.stats, ...(isTeam ? [] : [SUM])], real = Array.isArray(item.actual);
   const cell = (list, name) => `<td>${num(meanOf(list, name))}</td>`;
-  const table = `<div class="scroll"><table><thead><tr><th>Statistique</th><th>Moyenne de saison</th><th>${isTeam ? 'Jupiter' : 'Sans LUNA'}</th>${isTeam ? '' : '<th>Avec LUNA</th>'}${real ? '<th>Réel</th>' : ''}</tr></thead><tbody>
+  const table = `<div class="scroll"><table><thead><tr><th>Statistique</th><th>Moyenne de saison</th><th>${isTeam && !item.candidate ? 'Jupiter' : 'Sans LUNA'}</th>${isTeam && !item.candidate ? '' : '<th>Avec LUNA</th>'}${real ? '<th>Réel</th>' : ''}</tr></thead><tbody>
     ${isTeam ? '' : `<tr><td>Minutes</td><td>${num(item.average_minutes)}</td><td>${num(item.minutes[0])}</td><td>${num(item.minutes[1])}</td>${real ? `<td><b>${item.actual[0]}</b></td>` : ''}</tr>`}
-    ${names.map(n => `<tr><td>${esc(STAT[n][0])}</td>${cell(item.average, n)}${cell(isTeam ? item.mean : item.base, n)}${isTeam ? '' : cell(item.candidate, n)}${real ? `<td><b>${played(item.actual, n, isTeam ? 0 : 1)}</b></td>` : ''}</tr>`).join('')}</tbody></table></div>`;
+    ${names.map(n => `<tr><td>${esc(STAT[n][0])}</td>${cell(item.average, n)}${cell(isTeam ? item.mean : item.base, n)}${isTeam && !item.candidate ? '' : cell(item.candidate, n)}${real ? `<td><b>${played(item.actual, n, isTeam ? 0 : 1)}</b></td>` : ''}</tr>`).join('')}</tbody></table></div>`;
   const quotes = quotesFor(game, kind, item.id, stat);
   const prices = quotes.length ? `<div class="scroll" style="margin-top:16px"><table><thead><tr><th>Ligne du marché</th><th>Vendre</th><th>Acheter</th><th>Jupiter</th></tr></thead><tbody>${quotes.map(q =>
     `<tr><td>Plus de ${num(q[3])}</td><td>${cents(q[4])}</td><td>${cents(q[5])}</td><td><b>${pct(O.over(state.index.odds, kind, stat, view.mean, q[3], view.which))}</b></td></tr>`).join('')}</tbody></table></div>` : '';
@@ -260,7 +263,7 @@ function nightPanel(day) {
 function proof() {
   const r = state.index.results, duel = r.comparison, base = r.models?.[state.index.models.base], paper = r.market;
   const meter = (label, done, goal) => `<div class="meter"><div><span>${label}</span><b class="num">${done} / ${goal}</b></div><progress value="${done}" max="${goal}" aria-label="${label}"></progress></div>`;
-  return meter('Matchs jugés, moteur sans LUNA', base?.games_settled || 0, 400) + meter('Matchs jugés, moteur avec LUNA', duel?.games || 0, 400) + meter('Matchs avec un prix à l\'épreuve', paper?.all?.games || 0, 200);
+  return meter('Matchs jugés, moteur sans LUNA', base?.games_settled || 0, 400) + meter('Joueurs avec LUNA, matchs jugés', duel?.games || 0, 400) + meter('Équipes avec LUNA, matchs jugés', r.team_comparison?.games || 0, 400) + meter('Choix de Coach jugés', state.coach?.score?.choices?.settled || 0, 300) + meter('Matchs avec un prix à l\'épreuve', paper?.all?.games || 0, 200);
 }
 function pageGames() {
   const days = state.index.days.filter(d => d.day >= state.index.today || d.day === shiftDay(state.index.today, -1));
@@ -272,7 +275,7 @@ function pageGames() {
     <p class="lead">${past ? 'Nos pronostics face à la réalité. Clique sur un match pour voir chaque joueur.' : 'Choisis un match pour voir tous les pronostics : équipes, joueurs, et comparaison avec le marché.'}</p>
     <div class="pick days" role="group" aria-label="Jour">${days.map(d => `<button type="button" data-day="${d.day}" aria-pressed="${d === now}">${dayName(d.day)}</button>`).join('')}</div>
     <div class="cols"><div>${past ? legend(['Réel', 'Jupiter', 'Neptune', 'Marché']) : ''}<section class="panel games" aria-label="Matchs">${now.games.map(gameRow).join('')}</section>${again(now.games)}</div>
-    <aside>${past ? nightPanel(now) : leadPanel(now) + tightPanel(now)}</aside></div>`;
+    <aside>${past ? nightPanel(now) : coachPanel(now) + leadPanel(now) + tightPanel(now)}</aside></div>`;
 }
 
 /* ---------- LUNA ---------- */
@@ -310,7 +313,7 @@ async function pageLuna() {
     <section class="panel"><h2>Qui monte, qui descend</h2>${pick('lunaStat', LUNA_STATS, 'Statistique')}${lunaBars(game, state.lunaStat)}<p class="small soft" style="margin-top:10px">À droite : prévision en hausse grâce à LUNA. À gauche : en baisse.</p></section></div>` : '<p class="empty">Aucun match à venir. Les absences arrivent avec les prochaines prévisions.</p>'}
     ${r ? `<section class="panel" style="margin-top:var(--gap)"><h2>Est-ce que LUNA aide ?</h2><p class="small soft">Part d'erreur en moins grâce à LUNA, recalcul sur ${r.games} matchs. En direct : ${state.index.results.comparison?.games || 0} matchs jugés sur 400.</p>
       <div class="gains">${keys.map(k => { const v = r.comparison[k], sure = v.difference_95[1] < 0, name = k === 'minutes' ? 'Minutes' : STAT[k][0]; return `<div class="gain"${tip(name, [['Erreur sans LUNA', num(v.base_mae, 2)], ['Erreur avec LUNA', num(v.candidate_mae, 2)], ['Lignes de joueurs', v.rows]], sure ? 'Gain net dans le recalcul' : 'Différence trop petite pour être sûre')}><span>${name}</span><div class="track"><i style="width:${Math.max(1, gain(k) / best * 100).toFixed(1)}%;background:var(--${sure ? 'ochre' : 'faint'})"></i></div><b class="num">${signed(-gain(k))} %</b></div>`; }).join('')}</div>
-      <p class="small soft" style="margin-top:12px">En gris : non démontré. LUNA ne change pas les équipes, car aucun gain n'a été démontré pour elles.</p></section>` : ''}`;
+      <p class="small soft" style="margin-top:12px">En gris : non démontré. Depuis la version 2.3, les absences corrigent aussi les équipes.</p></section>` : ''}`;
 }
 /* Shared by Joueurs and LUNA. */
 function gamePicker(games, extra) {
@@ -323,21 +326,21 @@ async function pageMatch(id) {
   if (!game) return `<a class="back" href="#/">‹ Matchs</a><h1>Ce match n'est plus affiché</h1><p class="lead">Jupiter garde ici les cinq derniers jours. Reviens à la liste pour en choisir un autre.</p>`;
   for (const code of [game.home, game.away]) game.teams[code].id = code;
   const final = game.status === 'FINAL', score = scoreOf(summary), live = state.live[id], hasForecast = !!game.game;
-  const points = code => score ? score[code === game.home ? 0 : 1] : Math.round(game.teams[code].mean?.[0]);
-  const side = code => `<div>${tile(code)}<h1>${esc(team(code))}</h1><span class="pts num">${ok(points(code)) ? points(code) : '–'}</span><span class="small soft">${score && hasForecast ? 'prévu ' + num(game.teams[code].mean[0], 0) : code === game.home ? 'à domicile' : 'à l\'extérieur'}</span></div>`;
+  const points = code => score ? score[code === game.home ? 0 : 1] : Math.round(teamMean(game.teams[code])?.[0]);
+  const side = code => `<div>${tile(code)}<h1>${esc(team(code))}</h1><span class="pts num">${ok(points(code)) ? points(code) : '–'}</span><span class="small soft">${score && hasForecast ? 'prévu ' + num(teamMean(game.teams[code])[0], 0) : code === game.home ? 'à domicile' : 'à l\'extérieur'}</span></div>`;
   const status = final || live?.over ? '<b>Terminé</b>' : live ? `<b>En cours</b>${live.period > 4 ? 'Prolongation' : 'Quart-temps ' + live.period}, ${esc(live.clock)}` : `<b class="num">${hour(game.tipoff)}</b>${zurich(game.tipoff, {weekday: 'long', day: 'numeric', month: 'long'})}`;
-  const chance = game.game?.home_wins;
+  const chance = gameOf(game)?.home_wins;
   const touched = game.players.filter(p => p.candidate && Math.abs(p.minutes[1] - p.minutes[0]) >= 2).length;
-  const tabs = [['summary', 'Résumé'], ...Object.entries(STAT).map(([k, v]) => [k, v[0]]), ['teams', 'Équipes']];
+  const tabs = [['summary', 'Résumé'], ...(final || game.recomputed ? [] : [['simulation', 'Simulation']]), ...Object.entries(STAT).map(([k, v]) => [k, v[0]]), ['teams', 'Équipes']];
   if (!tabs.some(t => t[0] === state.tab)) state.tab = 'summary';
   return `<a class="back" href="#/">‹ Matchs</a>
   <section class="panel"><div class="duel">${side(game.away)}<div class="mid">${status}</div>${side(game.home)}</div>
     ${ok(chance) ? `<div class="versus"><div class="chances num"><span>${esc(team(game.away))}, chance de gagner ${pct(1 - chance)}</span><span>${pct(chance)}, ${esc(team(game.home))}</span></div><div class="split"><i style="width:${100 - chance * 100}%;background:${color(game.away)}"></i><i style="width:${chance * 100}%;background:${color(game.home)}"></i></div></div>` : ''}</section>
   ${!hasForecast ? '<p class="empty">Jupiter n\'avait pas encore de prévision pour ce match.</p>' : `
-  ${game.recomputed ? '<p class="warn" style="margin-top:var(--gap)"><b>Pronostics recalculés</b> avec les seules données connues avant le match. Ils ne comptent pas dans les verdicts.</p>' : `<section class="lens" aria-label="Lunette LUNA"><p><b>Lunette LUNA</b><br>${state.luna ? `Les absences annoncées sont prises en compte : ${plural(touched, 'joueur gagne ou perd', 'joueurs gagnent ou perdent')} au moins 2 minutes.` : 'Les absences sont ignorées : chaque joueur garde son rythme habituel.'}</p>
+  ${game.recomputed ? '<p class="warn" style="margin-top:var(--gap)"><b>Pronostics recalculés</b> avec les seules données connues avant le match. Ils ne comptent pas dans les verdicts.</p>' : `<section class="lens" aria-label="Lunette LUNA"><p><b>Lunette LUNA</b><br>${state.luna ? `Les absences annoncées sont prises en compte, pour les équipes et les joueurs : ${plural(touched, 'joueur gagne ou perd', 'joueurs gagnent ou perdent')} au moins 2 minutes.` : 'Les absences sont ignorées : chaque joueur garde son rythme habituel.'}</p>
     <div class="switch" role="group" aria-label="Lunette LUNA"><button type="button" data-luna="0" aria-pressed="${!state.luna}">Sans LUNA</button><button type="button" data-luna="1" aria-pressed="${state.luna}">Avec LUNA</button></div></section>`}
   <div class="tabs"><div class="pick" role="tablist" aria-label="Catégories">${tabs.map(([k, v]) => `<button type="button" role="tab" data-tab="${k}" aria-selected="${k === state.tab}">${esc(v)}</button>`).join('')}</div></div>
-  ${state.tab === 'summary' ? matchSummary(game, id) : state.tab === 'teams' ? matchTeams(game, id) : matchPlayers(game, id)}`}`;
+  ${state.tab === 'summary' ? matchSummary(game, id) : state.tab === 'simulation' ? matchSimulation(game, id) : state.tab === 'teams' ? matchTeams(game, id) : matchPlayers(game, id)}`}`;
 }
 const castHelp = final => `<p class="small soft" style="margin:12px 2px 0">La bande montre où le résultat tombe huit fois sur dix, sa partie foncée une fois sur deux. Trait noir : la prévision. Pointillé : la ligne, que tu peux changer.${state.luna ? ' Trait gris : la prévision sans LUNA.' : ''}${final ? ' Point vert : le résultat.' : ' Les chances supposent que le joueur joue.'}</p>`;
 function matchPlayers(game, id) {
@@ -357,10 +360,10 @@ function matchPlayers(game, id) {
 function matchTeams(game, id) {
   return state.index.stats.map(stat => {
     const both = [game.away, game.home].map(c => game.teams[c]);
-    const ends = both.flatMap(t => [...O.range(state.index.odds, 'team', stat, meanOf(t.mean, stat), 'base'), ...(t.actual ? [meanOf(t.actual, stat)] : [])]);
+    const ends = both.flatMap(t => [...O.range(state.index.odds, 'team', stat, meanOf(teamMean(t), stat), model(t)), ...(t.actual ? [meanOf(t.actual, stat)] : [])]);
     const margin = (Math.max(...ends) - Math.min(...ends)) * .35, scale = [Math.max(0, Math.floor(Math.min(...ends) - margin)), Math.ceil(Math.max(...ends) + margin)];
     return `<section class="panel list"><h2 style="padding:16px 20px 4px">${esc(STAT[stat][0])}</h2>${both.map(t => castRow(game, id, 'team', t, stat, scale)).join('')}</section>`;
-  }).join('') + castHelp(game.status === 'FINAL') + '<p class="small soft" style="margin:6px 2px 0">La lunette LUNA ne change pas les équipes : aucun gain n\'a été démontré pour elles.</p>';
+  }).join('') + castHelp(game.status === 'FINAL') + '<p class="small soft" style="margin:6px 2px 0">Avec LUNA, le moteur d\'équipe tient compte des absences des deux côtés, du repos et des adversaires déjà affrontés.</p>';
 }
 function matchSummary(game, id) {
   const leaders = ['points', 'rebounds', 'assists', 'three_pointers_made'].map(stat => {
@@ -371,14 +374,105 @@ function matchSummary(game, id) {
   const forms = [game.away, game.home].map(c => `<section class="panel"><h2>${esc(team(c))}</h2><p class="small soft">${game.teams[c].rest === null ? '' : plural(game.teams[c].rest, 'jour') + ' depuis le dernier match.'}</p>${teamForm(game.teams[c])}</section>`).join('');
   return `<div class="two"><div class="stack">${totalPanel(game)}${forms}</div>${lunaPanel(game)}</div><div class="two" style="margin-top:var(--gap)">${leaders.join('')}</div>`;
 }
+/* ---------- simulation ---------- */
+function simulation(game, id) {
+  const lens = state.luna ? 'candidate' : 'base', key = [id, lens, state.index.generated_at].join('|');
+  if (state.sims.key === key) return state.sims;
+  const players = game.players.filter(p => p.listed !== 'Out'), which = game.teams[game.home].candidate && state.luna ? 'candidate' : 'base';
+  const run = O.simulate(state.index.odds, {home: teamMean(game.teams[game.home])[0], away: teamMean(game.teams[game.away])[0], model: which,
+    players: players.map(p => ({model: model(p), means: [0, 1, 2].map(i => p[model(p)][i])}))}, 4000, Number(id) % 1e9);
+  return state.sims = {key, players, run};
+}
+function matchSimulation(game, id) {
+  const {players, run} = simulation(game, id), {n, home, away, lines} = run, count = test => { let k = 0; for (let i = 0; i < n; i++) if (test(i)) k++; return k / n; };
+  const lineKey = 'sim|' + id, line = state.lines[lineKey] ?? game.neptune?.line ?? Math.floor(gameOf(game).total) + .5;
+  const bars = (value, size, hit, label, name) => {
+    const bins = {}; for (let i = 0; i < n; i++) { const b = Math.floor(value(i) / size); bins[b] = (bins[b] || 0) + 1; }
+    const keys = Object.keys(bins).map(Number).filter(k => bins[k] > n / 400), low = Math.min(...keys), high = Math.max(...keys), most = Math.max(...Object.values(bins));
+    return `<div class="bars2" role="img" aria-label="${esc(name)}">${Array.from({length: high - low + 1}, (_, i) => low + i).map(k => `<span${tip(label(k * size, k * size + size - 1), [['Parties', bins[k] || 0], ['Part', pct((bins[k] || 0) / n)]])}><i class="${hit(k * size + size / 2) ? 'hit' : ''}" style="height:${((bins[k] || 0) / most * 100).toFixed(1)}%"></i></span>`).join('')}</div><div class="axis small soft"><span>${label(low * size, low * size + size - 1)}</span><span>${label(high * size, high * size + size - 1)}</span></div>`;
+  };
+  const best = players.map(() => 0), doubles = players.map(() => 0), thirty = players.map(() => 0);
+  for (let i = 0; i < n; i++) {
+    let top = 0; for (let k = 1; k < players.length; k++) if (lines[k][0][i] > lines[top][0][i]) top = k;
+    best[top]++;
+    lines.forEach((l, k) => { if ((l[0][i] >= 10) + (l[1][i] >= 10) + (l[2][i] >= 10) >= 2) doubles[k]++; if (l[0][i] >= 30) thirty[k]++; });
+  }
+  const ranking = (list, title, note) => { const rows = players.map((p, k) => [p, list[k] / n]).sort((a, b) => b[1] - a[1]).slice(0, 5).filter(r => r[1] >= .01), max = rows[0]?.[1] || 1;
+    return `<section class="panel"><h2>${title}</h2><p class="small soft">${note}</p><div class="leads">${rows.map(([p, v]) => `<div class="lead-row"${tip(p.name, [['Chance', pct(v)], ['Parties', Math.round(v * n)], ['Points prévus', num(p[model(p)][0])], ['Rebonds prévus', num(p[model(p)][1])], ['Passes prévues', num(p[model(p)][2])]])}><b>${esc(p.name)} <span class="soft small">${esc(p.team)}</span></b><span class="num">${pct(v)}</span>${meter(v, null, max, color(p.team))}</div>`).join('') || '<p class="soft small">Très improbable ce soir.</p>'}</div></section>`; };
+  const one = state.replayed % n, stars = players.map((p, k) => [p, lines[k][0][one], lines[k][1][one], lines[k][2][one]]).sort((a, b) => b[1] - a[1]).slice(0, 3);
+  return `<section class="panel"><h2>Le match joué ${n.toLocaleString('fr-CH')} fois</h2><p class="small soft">Chaque partie suit les prévisions de Jupiter${state.luna ? ', absences comprises' : ', sans les absences'}. Les blessures en cours de match ne sont pas simulées.</p>
+      <div class="played num"><span>${tile(game.away)} ${away[one]}</span><button class="solid" type="button" data-again="1">Jouer un autre match</button><span>${home[one]} ${tile(game.home)}</span></div>
+      <p class="small soft" style="margin-top:10px">Dans cette partie : ${stars.map(s => `${esc(s[0].name)} ${s[1]} points, ${s[2]} rebonds, ${s[3]} passes`).join(' ; ')}.</p></section>
+    <div class="two" style="margin-top:var(--gap)"><section class="panel"><h2>Total de points</h2><p class="small soft">En doré : les parties au-dessus de la ligne.</p>${bars(i => home[i] + away[i], 5, v => v > line, (a, b) => `${a} à ${b}`, 'Répartition du total')}
+      <div class="tools" style="margin:14px 0 0"><div class="step" style="width:140px" role="group" aria-label="Ligne du total"><button type="button" data-line="${lineKey}" data-to="${line - 1}" aria-label="Baisser la ligne">−</button><output class="num">${num(line)}</output><button type="button" data-line="${lineKey}" data-to="${line + 1}" aria-label="Monter la ligne">+</button></div><span>Plus de ${num(line)} : <b>${pct(count(i => home[i] + away[i] > line))}</b></span></div></section>
+    <section class="panel"><h2>Écart final</h2><p class="small soft">En doré : ${esc(team(game.home))} gagne. Sinon, ${esc(team(game.away))}.</p>${bars(i => home[i] - away[i], 3, v => v > 0, (a, b) => { const x = (a + b) / 2; return Math.abs(x) < 1.5 ? 'à 1 ou 2 points' : `${x > 0 ? game.home : game.away} +${Math.round(Math.abs(x))}`; }, 'Répartition de l\'écart')}
+      <p class="small" style="margin-top:14px">${esc(team(game.home))} gagne <b>${pct(count(i => home[i] > away[i]))}</b> des parties. Match décidé par 5 points ou moins : <b>${pct(count(i => Math.abs(home[i] - away[i]) <= 5))}</b>.</p></section>
+    ${ranking(best, 'Meilleur marqueur', 'Joueur avec le plus de points du match.')}${ranking(doubles, 'Double-double', 'Au moins 10 dans deux statistiques : points, rebonds, passes.')}</div>`;
+}
+
+/* ---------- Coach ---------- */
+const COACH_STAT = {...STAT, total: ['Total du match', 'points au total'], winner: ['Vainqueur', ''], margin: ['Écart', 'points d\'écart']};
+function coachWhat(l) {
+  if (l.stat === 'winner') return l.side === 'over' ? 'gagne' : 'perd';
+  if (l.stat === 'margin') return `${l.side === 'over' ? '' : 'ne '}gagne ${l.side === 'over' ? '' : 'pas '}${l.line >= 0 ? `de plus de ${num(l.line)}` : `ou perd de moins de ${num(-l.line)}`}`;
+  return `${l.side === 'over' ? 'plus' : 'moins'} de ${num(l.line)} ${COACH_STAT[l.stat][1]}`;
+}
+const coachName = l => l.group === 'total' ? l.name.split('-').map(team).join(' – ') : ['team', 'winner', 'spread'].includes(l.group) ? team(l.name) : l.name;
+const own = (l, v) => ok(v) ? l.side === 'over' ? v : 1 - v : null;
+const strength = l => l.list !== 'CHOICE' ? ['À surveiller', 'light'] : l.edge >= .03 ? ['Écart fort', 'strong'] : l.edge >= .01 ? ['Écart moyen', ''] : ['Petit écart', 'light'];
+function coachBar(l) {
+  const at = v => (own(l, v) * 100).toFixed(1), marks = [[l.market, 'var(--ink)', ''], [l.jupiter, 'var(--ochre)', ''], [l.coach, '', 'mine']], ends = marks.map(m => Number(at(m[0])));
+  return `<span class="versusbar"${tip(`${coachName(l)}, ${coachWhat(l)}`, [['Marché', pct(own(l, l.market))], ['Jupiter', pct(own(l, l.jupiter))], ...(ok(l.neptune) ? [['Neptune', pct(own(l, l.neptune))]] : []), ['Coach', pct(own(l, l.coach))], ['Prix payé, frais compris', num(l.cost * 100) + ' c'], ['Marge attendue', signed(l.edge * 100) + ' c']])}><s style="left:${Math.min(...ends)}%;width:${(Math.max(...ends) - Math.min(...ends)).toFixed(1)}%"></s>${marks.map(m => `<i class="${m[2]}" style="left:${at(m[0])}%;${m[1] ? 'background:' + m[1] : ''}"></i>`).join('')}</span>`;
+}
+function coachWhy(l) {
+  const voices = [['Le marché', l.market, 'var(--ink)'], ['Jupiter sans LUNA', l.without_luna, 'var(--sand)'], ['Jupiter avec LUNA', l.jupiter, 'var(--ochre)'], ...(ok(l.neptune) ? [['Neptune', l.neptune, 'var(--over)']] : []), ['Coach', l.coach, 'var(--good)']];
+  const luna = own(l, l.jupiter) - own(l, l.without_luna), gap = Math.round(own(l, l.jupiter) * 100) - Math.round(own(l, l.market) * 100), g = allGames().find(x => x.id === l.game_id);
+  const reasons = [`Jupiter voit ${gap} points de chance de plus que le marché.`,
+    Math.abs(luna) < .02 ? 'Les absences ne changent presque rien ici.' : luna > 0 ? `LUNA renforce ce choix de ${Math.round(luna * 100)} points : les absences aident.` : `LUNA est plus prudente : les absences retirent ${Math.round(-luna * 100)} points.`,
+    l.list === 'CHOICE' ? `Expérience : ${Math.round(l.weight * 100)} % d'un écart de ce type s'est confirmé jusqu'ici. Coach n'en garde donc que cette part.` : 'Expérience : les écarts de ce type ne se sont pas confirmés jusqu\'ici, ou pas encore mesurés. Coach les note sans les choisir.'];
+  return `<div class="why"><div><h3>Ce que dit chacun</h3><div class="voices">${voices.map(([name, v, tint]) => `<div class="voice"><span>${name}</span>${meter(own(l, v), null, 1, tint)}<b class="num">${pct(own(l, v))}</b></div>`).join('')}</div></div>
+    <div><h3>Pourquoi</h3>${reasons.map(r => `<p>${r}</p>`).join('')}<p class="small soft">Prix relevé ${zurich(l.recorded_at, {weekday: 'long', hour: '2-digit', minute: '2-digit'})} : ${num(l.cost * 100)} centimes, frais compris. Au-dessus de ${num(own(l, l.coach) * 100)} centimes, l'écart disparaît.</p>${g ? `<p><a href="#/match/${esc(l.game_id)}" data-goto="${STAT[l.stat] ? l.group === 'team' ? 'teams' : l.stat : 'simulation'}">Ouvrir le match</a></p>` : ''}</div></div>`;
+}
+function coachLine(l, rank) {
+  const key = 'coach|' + [l.list, l.game_id, l.subject_id, l.stat].join('|'), open = state.open.has(key), g = allGames().find(x => x.id === l.game_id), [word, kind] = strength(l);
+  const result = {WON: mark(true, 'Gagné'), LOST: mark(false, 'Perdu'), VOID: '<span class="tag light">Annulé, n\'a pas joué</span>'}[l.result];
+  return `<article class="cast"><button type="button" class="pickline" data-open="${esc(key)}" aria-expanded="${open}"><span class="rank num">${rank}</span><span><b>${esc(coachName(l))}</b>${esc(coachWhat(l))}<br><span class="small soft">${esc(l.team)}–${esc(l.opponent)}${g ? ', ' + hour(g.tipoff) : ''} </span> ${result || `<span class="tag ${kind}">${word}</span>`}${l.result && l.actual !== null && l.stat !== 'winner' ? ` <span class="small soft">réel ${l.actual}</span>` : ''}</span>
+    ${coachBar(l)}<span class="edge num ${l.list === 'CHOICE' ? '' : 'flat'}"><b>${signed((l.list === 'CHOICE' ? l.edge : own(l, l.jupiter) - l.cost) * 100)} c</b><span class="small soft">${l.list === 'CHOICE' ? 'marge' : 'écart brut'}</span></span><span class="go" aria-hidden="true">›</span></button>${open ? coachWhy(l) : ''}</article>`;
+}
+const comingLines = list => (state.coach?.lines || []).filter(l => l.list === list && !l.result && Date.parse(l.tipoff) > Date.now()).sort((a, b) => list === 'CHOICE' ? b.edge - a.edge : own(b, b.jupiter) - b.cost - own(a, a.jupiter) + a.cost);
+function coachPanel(day) {
+  const rows = comingLines('CHOICE').filter(l => l.day === day.day).slice(0, 4);
+  if (!rows.length) return '';
+  return `<section class="panel night"><h2>Les choix de Coach</h2><div style="margin-top:8px">${rows.map(l => `<div class="move"${tip(`${coachName(l)}, ${coachWhat(l)}`, [['Marché', pct(own(l, l.market))], ['Jupiter', pct(own(l, l.jupiter))], ['Coach', pct(own(l, l.coach))]])}><span><b>${esc(coachName(l))}</b><br><span class="soft small">${esc(coachWhat(l))}</span></span><b class="num">${signed(l.edge * 100)} c</b></div>`).join('')}</div><p class="small" style="margin-top:12px"><a href="#/coach">Voir tous ses choix</a></p></section>`;
+}
+function pageCoach() {
+  const c = state.coach;
+  if (!c) return '<h1>Coach</h1><p class="lead">Coach donne ses premiers choix à la prochaine mise à jour des données.</p>';
+  const coming = comingLines(state.coachList), stats = [...new Set(coming.map(l => l.stat))];
+  if (!stats.includes(state.coachStat)) state.coachStat = 'all';
+  const shown = coming.filter(l => state.coachStat === 'all' || l.stat === state.coachStat), past = c.lines.filter(l => l.list === 'CHOICE' && l.result).sort((a, b) => a.tipoff < b.tipoff ? 1 : -1), s = c.score.choices, playing = c.lines.filter(l => l.list === 'CHOICE' && !l.result && Date.parse(l.tipoff) <= Date.now()).length;
+  const kinds = {'props.over': 'Joueurs, plus de', 'props.under': 'Joueurs, moins de', 'defense.over': 'Interceptions et contres, plus de', 'defense.under': 'Interceptions et contres, moins de', 'team.over': 'Points d\'équipe', 'total.over': 'Total du match', 'winner.over': 'Vainqueur', 'spread.over': 'Écart'};
+  return `<h1>Coach</h1><p class="lead">Il écoute le marché, Neptune, Jupiter et LUNA, puis garde les écarts qui valent le coup d'œil, frais compris.</p>
+    ${c.paused ? `<p class="warn" style="margin-top:18px"><b>Coach fait une pause</b> : ${esc(c.paused)}. Il reprend dès qu'elles sont à jour.</p>` : ''}
+    <div class="tools" style="margin:20px 0 10px">${pick('coachList', [['CHOICE', 'Ses choix', comingLines('CHOICE').length], ['WATCH', 'À surveiller', comingLines('WATCH').length]], 'Liste')}</div>
+    ${stats.length > 1 ? pick('coachStat', [['all', 'Tout'], ...stats.map(k => [k, COACH_STAT[k][0]])], 'Statistique') : ''}
+    <p class="legend small" style="margin-top:14px"><span><i style="background:var(--ink)"></i>Marché</span><span><i style="background:var(--ochre)"></i>Jupiter</span><span><i style="background:var(--paper);box-shadow:inset 0 0 0 3px var(--good)"></i>Coach</span></p>
+    <section class="panel list">${shown.map((l, i) => coachLine(l, i + 1)).join('') || `<p class="empty">${state.coachList === 'CHOICE' ? 'Aucun écart ne passe les règles de Coach pour l\'instant. Les prix se resserrent dans les heures avant les matchs.' : 'Rien à surveiller pour l\'instant.'}</p>`}</section>
+    <p class="small soft" style="margin:10px 2px 0">${state.coachList === 'CHOICE' ? 'Marge : ce que Coach espère par part de 1 dollar, au prix relevé. Clique sur une ligne pour voir ses raisons.' : 'Équipes, totaux, écarts et vainqueurs : Jupiter y voit un écart, mais l\'expérience ne le confirme pas encore.'}</p>
+    <div class="two" style="margin-top:28px"><section class="panel"><h2>Son bilan</h2>${s ? `<div class="tally"><div><b class="num">${s.won} / ${s.settled}</b>choix gagnés</div><div><b class="num side-${s.mean_gain >= 0 ? 'good' : 'under'}">${signed(s.mean_gain * 100)} c</b>par part, frais compris</div></div><div class="run">${past.slice(0, 60).reverse().filter(l => l.result !== 'VOID').map(l => `<i class="${l.result === 'WON' ? 'yes' : 'no'}"${tip(`${coachName(l)}, ${coachWhat(l)}`, [['Réel', l.actual], ['Prix payé', num(l.cost * 100) + ' c']])}></i>`).join('')}</div><p class="small soft" style="margin-top:12px">Vrai gain probable, à 95 % : ${signed(s.gain_95[0] * 100)} à ${signed(s.gain_95[1] * 100)} c.</p>` : `<p style="margin-top:10px">Aucun choix jugé pour l'instant${playing ? `, ${plural(playing, 'match')} en cours` : ''}. Les premiers résultats arrivent après les matchs de cette nuit.</p>`}
+      <div class="meter"><div><span>Verdict à 300 choix jugés</span><b class="num">${s?.settled || 0} / 300</b></div><progress value="${s?.settled || 0}" max="300" aria-label="Choix jugés"></progress></div><p class="small soft" style="margin-top:12px">Suivi sur le papier : aucun pari n'est passé, aucune mise n'est conseillée.</p></section>
+    <section class="panel"><h2>Ce que l'expérience lui a appris</h2><p class="small soft">Sur un écart entre Jupiter et le marché, la part qui s'est confirmée.</p><div class="gains">${c.experience.filter(e => kinds[e.group + '.' + e.side]).map(e => `<div class="gain" style="grid-template-columns:minmax(0,1.3fr) 1fr 48px"${tip(kinds[e.group + '.' + e.side], [['Archive de la saison', pct(e.prior)], ['Lignes jugées en direct', e.lines], ...(ok(e.live) ? [['En direct seulement', pct(e.live)]] : [])], ['winner', 'spread'].includes(e.group) ? 'Pas encore mesuré' : '')}><span>${kinds[e.group + '.' + e.side]}</span><div class="track"><i style="width:${Math.max(1, e.weight * 100).toFixed(0)}%;background:var(--${e.weight > .1 ? 'good' : 'faint'})"></i></div><b class="num">${pct(e.weight)}</b></div>`).join('')}</div>
+      <p class="small soft" style="margin-top:10px">Départ : 85 812 prix de la saison, souvent trop larges pour acheter vraiment. Chaque match jugé corrige ces parts.</p></section></div>
+    ${past.length ? `<h2 style="margin:30px 2px 12px">Ses derniers choix</h2><section class="panel list">${past.slice(0, 40).map((l, i) => coachLine(l, i + 1)).join('')}</section>` : ''}`;
+}
 function totalPanel(game) {
-  const n = game.neptune || {}, total = game.game.total, real = game.teams[game.home].actual ? game.teams[game.home].actual[0] + game.teams[game.away].actual[0] : null;
+  const n = game.neptune || {}, plan = gameOf(game), total = plan.total, real = game.teams[game.home].actual ? game.teams[game.home].actual[0] + game.teams[game.away].actual[0] : null;
   const marks = [['Jupiter', total, '#96651a'], ['Neptune', n.total, 'var(--good)'], ['Marché', n.line, 'var(--ink)'], ['Réel', real, 'var(--bad)']].filter(m => ok(m[1])).sort((a, b) => a[1] - b[1]);
   const low = Math.min(...marks.map(m => m[1])) - 6, high = Math.max(...marks.map(m => m[1])) + 6;
   return `<section class="panel"><h2>Total de points</h2><p class="small soft">Les deux équipes ensemble.</p>
     <div class="scale">${marks.map((m, i) => `<span class="num ${i % 2 ? 'dn' : 'up'}" style="left:${((m[1] - low) / (high - low) * 100).toFixed(1)}%;color:${m[2]}"><b>${m[0]} ${num(m[1])}</b></span>`).join('')}</div>
-    <p class="small" style="margin-top:14px">${ok(n.line) ? `Pour Jupiter, plus de ${num(n.line)} points : <b>${pct(O.total(state.index.odds, total, n.line))}</b>. Marché : <b>${ok(n.over) ? pct(n.over / 100) : '–'}</b>.` : 'Pas de ligne de marché reconnue pour ce total.'}</p>
-    <p class="small soft">Écart prévu : ${esc(team(game.game.margin >= 0 ? game.home : game.away))} de ${num(Math.abs(game.game.margin))} points.</p></section>`;
+    <p class="small" style="margin-top:14px">${ok(n.line) ? `Pour Jupiter, plus de ${num(n.line)} points : <b>${pct(O.total(state.index.odds, total, n.line, plan === game.game_luna ? 'candidate' : 'base'))}</b>. Marché : <b>${ok(n.over) ? pct(n.over / 100) : '–'}</b>.` : 'Pas de ligne de marché reconnue pour ce total.'}</p>
+    <p class="small soft">Écart prévu : ${esc(team(plan.margin >= 0 ? game.home : game.away))} de ${num(Math.abs(plan.margin))} points.</p></section>`;
 }
 function lunaPanel(game) {
   if (game.recomputed) return '';
@@ -434,7 +528,7 @@ async function pageMarket() {
   for (const [id, game] of await upcoming()) for (const q of game.quotes) {
     const [kind, who, stat, line, bid, ask, liquidity] = q, person = kind === 'player' ? game.players.find(p => p.id === who) : null;
     if (kind === 'player' && (!person || person.listed)) continue;
-    const which = kind === 'team' ? 'base' : person.candidate ? 'candidate' : 'base', mean = meanOf(kind === 'team' ? game.teams[who].mean : person[which], stat);
+    const side = game.teams[who], which = (kind === 'team' ? side : person).candidate ? 'candidate' : 'base', mean = meanOf(kind === 'team' ? side.candidate || side.mean : person[which], stat);
     const chance = O.over(state.index.odds, kind, stat, mean, line, which);
     lines.push({id, game, kind, who, name: kind === 'team' ? team(who) : person.name, stat, line, bid, ask, liquidity, chance, market: (bid + ask) / 2, best: O.best(rule, chance, bid, ask), trust: trust[kind + '.' + stat]?.trust || 0});
   }
@@ -590,7 +684,7 @@ async function pageLab() {
 }
 
 /* ---------- navigation ---------- */
-const PAGES = {'': ['games', pageGames], joueurs: ['players', pagePlayers], luna: ['luna', pageLuna], marche: ['market', pageMarket], resultats: ['results', pageResults], fiabilite: ['trust', pageLab], lab: ['trust', pageLab]};
+const PAGES = {'': ['games', pageGames], coach: ['coach', pageCoach], joueurs: ['players', pagePlayers], luna: ['luna', pageLuna], marche: ['market', pageMarket], resultats: ['results', pageResults], fiabilite: ['trust', pageLab], lab: ['trust', pageLab]};
 let turn = 0;
 async function render({top = false} = {}) {
   const mine = ++turn, [name, id] = location.hash.replace(/^#\/?/, '').split('/'), main = $('#main');
@@ -603,7 +697,7 @@ async function render({top = false} = {}) {
   }
   const html = await (name === 'match' ? pageMatch(id) : (PAGES[name] || PAGES[''])[1]());
   if (mine !== turn) return;
-  const field = document.activeElement, focus = field && main.contains(field) ? field.id || ['data-line', 'data-open', 'data-tab', 'data-day', 'data-luna', 'data-set', 'data-flag', 'data-pick'].map(k => field.hasAttribute(k) ? `[${k}="${CSS.escape(field.getAttribute(k))}"]${field.getAttribute('aria-label') ? `[aria-label="${CSS.escape(field.getAttribute('aria-label'))}"]` : ''}` : '').find(Boolean) : null;
+  const field = document.activeElement, focus = field && main.contains(field) ? field.id || ['data-line', 'data-open', 'data-tab', 'data-day', 'data-luna', 'data-set', 'data-flag', 'data-pick', 'data-again'].map(k => field.hasAttribute(k) ? `[${k}="${CSS.escape(field.getAttribute(k))}"]${field.getAttribute('aria-label') ? `[aria-label="${CSS.escape(field.getAttribute('aria-label'))}"]` : ''}` : '').find(Boolean) : null;
   const caret = field?.selectionStart, scroll = main.querySelector('.tabs .pick')?.scrollLeft || 0;
   hideTip();
   const rails = [...main.querySelectorAll('.pick')].map(p => p.scrollLeft);
@@ -631,7 +725,7 @@ function freshness() {
   text.textContent = state.error ? 'Hors ligne' : minutes < 60 ? `Mis à jour il y a ${minutes} min` : `Mis à jour il y a ${Math.round(minutes / 60)} h`;
 }
 document.addEventListener('click', event => {
-  const hit = event.target.closest('[data-line],[data-open],[data-tab],[data-day],[data-luna],[data-pick],[data-reset],[data-goto]');
+  const hit = event.target.closest('[data-line],[data-open],[data-tab],[data-day],[data-luna],[data-pick],[data-again],[data-reset],[data-goto]');
   if (!hit) return;
   const d = hit.dataset;
   if (d.goto) { state.tab = d.goto; return; }
@@ -644,6 +738,7 @@ document.addEventListener('click', event => {
   }
   else if (d.day) state.day = d.day;
   else if (d.luna) state.luna = d.luna === '1';
+  else if (d.again) state.replayed++;
   else if (d.reset) { state.labWho = ''; state.labTeam = ''; }
   else if (d.pick) { const at = d.pick.indexOf(':'); state[d.pick.slice(0, at)] = d.pick.slice(at + 1); }
   render();

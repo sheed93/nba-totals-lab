@@ -12,7 +12,7 @@ import json
 from collections import defaultdict
 from datetime import timedelta
 
-from . import absences, ledger, markets, odds, projection, replay
+from . import absences, ledger, markets, odds, projection, replay, teams as team_engine
 from .facts import parse_time
 from .markets import EASTERN
 from .store import latest, load
@@ -39,8 +39,11 @@ def _json(file):
 
 def _latest_forecasts(rows, starts):
     """{model: {(game, kind, subject): row}}: the last one before tip-off."""
-    return {version: ledger.official([r for r in rows if r["model_version"] == version], starts)
-            for version in (projection.MODEL_VERSION, absences.MODEL_VERSION)}
+    chosen = {version: ledger.official([r for r in rows if r["model_version"] == version], starts)
+              for version in (projection.MODEL_VERSION, absences.MODEL_VERSION, team_engine.MODEL_VERSION)}
+    # With the announced absences: 3.0 for the players, 4.0 for the teams.
+    return {projection.MODEL_VERSION: chosen[projection.MODEL_VERSION],
+            absences.MODEL_VERSION: {**chosen[absences.MODEL_VERSION], **chosen[team_engine.MODEL_VERSION]}}
 
 
 def _form(team, boxes, tipoff):
@@ -110,7 +113,7 @@ def build(folder, data, reports, now):
         kept = before.get("games", {}) if before.get("day") == day.isoformat() else {}
         games = {}
         for game in sorted((g for g in starts if _day(starts[g]) == day), key=lambda g: (starts[g], g)):
-            games[game] = _game(game, starts[game], sides[game], base, people[game], prices[game], finals.get(game), facts,
+            games[game] = _game(game, starts[game], sides[game], base, candidate, people[game], prices[game], finals.get(game), facts,
                                 history, boxes, reports, feed.get(game), luna.get(game), kept.get(game, {}), now)
             if game in again:
                 games[game]["recomputed"] = True
@@ -128,7 +131,7 @@ def build(folder, data, reports, now):
              "models": {"base": projection.MODEL_VERSION, "candidate": absences.MODEL_VERSION},
              "odds": odds.constants(projection.MODEL_VERSION, absences.MODEL_VERSION),
              "rule": {"min_edge": markets.MIN_EDGE, "fee": markets.FEE, "max_spread": markets.MAX_SPREAD}, "days": days,
-             "results": {k: evaluation.get(k) for k in ("generated_at", "models", "announced_status", "comparison", "market", "confidence")},
+             "results": {k: evaluation.get(k) for k in ("generated_at", "models", "announced_status", "comparison", "team_comparison", "market", "confidence")},
              "data": {"collected_at": checked.get("generated_at"), "season": season,
                       **{k: current.get(k) for k in ("games_expected", "games_complete", "played_rows", "comparisons")},
                       "differences": len(current.get("differences", []))},
@@ -198,7 +201,8 @@ def _lab(rows, recomputed, facts, teams):
         if kind == "team":
             if (game, subject) not in teams:
                 continue
-            actual, head = teams[game, subject]["totals"], []
+            other = candidate.get((game, kind, subject))
+            actual, head = teams[game, subject]["totals"], [[round(float(other[n]), 1) for n in STATS] if other else 0]
         else:
             fact = facts.get((game, subject))
             if not fact or fact["status"] != "PLAYED" or float(row["average_minutes"]) < ledger.MIN_SCORED_MINUTES:
@@ -215,20 +219,22 @@ def _lab(rows, recomputed, facts, teams):
                                 [round(float(row["average_" + n]), 1) if row["average_" + n] != "" else None for n in STATS],
                                 [None if actual[n] is None else int(actual[n]) for n in STATS], *head])
     return {"schema": 1, "stats": STATS, "columns": ["game", "subject", "team", "opponent", "live", "forecast", "average", "actual",
-            "minutes", "average_minutes", "actual_minutes", "with_luna"], "games": order, "names": names, **out}
+            "minutes", "average_minutes", "actual_minutes", "with_luna"], "team_columns": ["game", "subject", "team", "opponent", "live", "forecast", "average", "actual", "with_luna"], "games": order, "names": names, **out}
 
 
-def _game(game, tipoff, side, base, people, prices, final, facts, history, boxes, reports, neptune, luna, kept, now):
+def _game(game, tipoff, side, base, candidate, people, prices, final, facts, history, boxes, reports, neptune, luna, kept, now):
     home, away, stage = side
     out = {"tipoff": tipoff, "stage": stage, "home": home, "away": away, "status": "FINAL" if final else "SCHEDULED",
            "teams": {}, "players": [], "quotes": []}
     for team in (home, away):
-        row = base.get((game, "team", team))
+        row, other = base.get((game, "team", team)), candidate.get((game, "team", team))
         out["teams"][team] = {"mean": _numbers(row) if row else None, "average": _numbers(row, "average_") if row else None,
+                              "candidate": _numbers(other) if other else None,
                               "actual": [final[team]["totals"][n] for n in STATS] if final else None, **_form(team, boxes, tipoff)}
-    if all(out["teams"][t]["mean"] for t in (home, away)):
-        h, a = (out["teams"][t]["mean"][0] for t in (home, away))
-        out["game"] = {"home_wins": round(odds.home_wins(h, a), 3), "margin": round(odds.margin(h, a), 1), "total": round(h + a, 1)}
+    for name, key, model in (("game", "mean", projection.MODEL_VERSION), ("game_luna", "candidate", team_engine.MODEL_VERSION)):
+        if all(out["teams"][t][key] for t in (home, away)):
+            h, a = (out["teams"][t][key][0] for t in (home, away))
+            out[name] = {"home_wins": round(odds.home_wins(h, a, model), 3), "margin": round(odds.margin(h, a, model), 1), "total": round(h + a, 1)}
     for subject, row, other in sorted(people, key=lambda p: -float(p[1]["points"])):
         fact = facts.get((game, subject))
         report = (reports or {}).get(subject) if not final else None
@@ -265,7 +271,9 @@ def _summary(game, item):
     for kind, subject, stat, line, bid, ask, *_ in item["quotes"]:
         place = STATS.index(stat)
         if kind == "team":
-            mean, model, name = (item["teams"][subject]["mean"] or [None] * 7)[place], projection.MODEL_VERSION, subject
+            side = item["teams"][subject]
+            mean, model, name = (side["candidate"] or side["mean"] or [None] * 7)[place], \
+                team_engine.MODEL_VERSION if side["candidate"] else projection.MODEL_VERSION, subject
         else:
             person = next((p for p in item["players"] if p["id"] == subject), None)
             if not person or person["listed"] or not person["candidate"]:
@@ -286,8 +294,8 @@ def _summary(game, item):
              for p in item["players"] if p["candidate"] and p["listed"] != "Out" and abs(p["minutes"][1] - p["minutes"][0]) >= 2]
     out = [p["name"] for p in sorted(item["players"], key=lambda p: -p["average"][0]) if _recent_regular(p, item["teams"][p["team"]])]
     return {"id": game, "tipoff": item["tipoff"], "status": item["status"], "home": item["home"], "away": item["away"],
-            "points": [(item["teams"][t]["mean"] or [None])[0] for t in (item["home"], item["away"])],
-            "game": item.get("game"), "neptune": item.get("neptune"), "score": [actual[item["home"]], actual[item["away"]]] if actual else None,
+            "points": [(item["teams"][t]["candidate"] or item["teams"][t]["mean"] or [None])[0] for t in (item["home"], item["away"])],
+            "game": item.get("game_luna") or item.get("game"), "neptune": item.get("neptune"), "score": [actual[item["home"]], actual[item["away"]]] if actual else None,
             "players": len(item["players"]), "quotes": len(item["quotes"]), "gaps": gaps[:3],
             "recomputed": item.get("recomputed", False),
             "moves": sorted(moves, key=lambda m: (-abs(m[2]), m[0]))[:4],

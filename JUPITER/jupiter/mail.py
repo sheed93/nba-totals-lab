@@ -48,6 +48,14 @@ def _last_night(day, folder):
     return _note(text)
 
 
+def _coach(folder, now):
+    """COACH's best coming choices."""
+    file = folder / "coach.json"
+    lines = json.loads(file.read_text(encoding="utf-8"))["lines"] if file.exists() else []
+    coming = [i for i in lines if i["list"] == "CHOICE" and not i["result"] and parse_time(i["tipoff"]) > now]
+    return sorted(coming, key=lambda i: -i["edge"])[:5]
+
+
 def section(folder, now):
     file = folder / "index.json"
     if not file.exists():
@@ -65,15 +73,14 @@ def section(folder, now):
                           f'<span style="font-size:11px;color:{SOFT}">{parse_time(game["tipoff"]).astimezone(SWISS):%H:%M}</span>', "left"),
                          (f'<b>{round(game["points"][1])}–{round(game["points"][0])}</b><br><span style="font-size:11px;color:{SOFT}">score prévu</span>', "center"),
                          (f'<b>{html.escape(favourite)} {round(chance * 100)} %</b><br><span style="font-size:11px;color:{SOFT}">chance de gagner</span>', "right")))
-    gaps = sorted(((gap, g) for g in games for gap in g["gaps"]), key=lambda pair: -pair[0][0])[:3]
-    lines = [_row((f'<b>{html.escape(gap[3])}</b>, {"plus" if gap[6] == "over" else "moins"} de {_number(gap[5])} {NAMES.get(gap[4], "")}', "left"),
-                  (f"<b>+{round(gap[0] * 100)} c</b>", "right")) for gap, _ in gaps]
+    lines = [_row((f'<b>{html.escape(item["name"])}</b>, {"plus" if item["side"] == "over" else "moins"} de {_number(item["line"])} {NAMES.get(item["stat"], "")}', "left"),
+                  (f'<b>+{_number(100 * item["edge"])} c</b>', "right")) for item in _coach(folder, now)]
     old = now - parse_time(index["generated_at"]) > timedelta(hours=6)
     paper = ((index.get("results") or {}).get("market") or {}).get("all") or {}
     return "".join((
         '<div style="padding:26px 0 4px"><div style="font-size:17px;font-weight:bold">Jupiter : équipes et joueurs</div></div>',
         _note("Attention : données Jupiter anciennes.") if old else "", _last_night(days.get(yesterday), folder),
         _table(rows) if rows else _note("Aucun match prévu ce soir."),
-        ('<div style="padding:14px 0 0;font-size:13px;font-weight:bold">Plus gros écarts avec le marché</div>' + _table(lines)) if lines else "",
+        ('<div style="padding:14px 0 0;font-size:13px;font-weight:bold">Les choix de Coach</div>' + _note("Marge espérée par part de 1 dollar, frais compris. Suivi sur le papier.") + _table(lines)) if lines else "",
         _note(f'Avantage non démontré : {paper.get("games", 0)} match(s) sur 200 avant le premier verdict. Aucun pari conseillé.'),
         f'<div style="font-size:13px;padding:4px 0 0"><a href="{SITE}" style="color:{INK}"><b>Ouvrir le site Jupiter</b></a></div>'))

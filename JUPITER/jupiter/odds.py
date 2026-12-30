@@ -9,9 +9,9 @@ from __future__ import annotations
 import math
 from statistics import NormalDist
 
-from . import absences, projection
+from . import absences, projection, teams
 
-VERSION = "jupiter-odds-1.0"
+VERSION = "jupiter-odds-1.1"
 SUM = "points_rebounds_assists"
 STATS = projection.TARGETS + (SUM,)
 # variance = mean + spread x mean^2
@@ -23,9 +23,14 @@ PLAYER = {
 TEAM_NORMAL = {"points": (0.02, 11.93), "rebounds": (-0.05, 6.49), "assists": (0.28, 4.84),
                "three_pointers_made": (0.07, 3.73), "turnovers": (-0.36, 3.74)}  # mean correction, deviation
 TEAM_COUNT = {"steals": 0.0101, "blocks": 0.0285}
+# Same for the 4.0 team engine, measured on the same two seasons.
+TEAM_NORMAL_4 = {"points": (0.0, 11.70), "rebounds": (0.0, 6.40), "assists": (0.0, 4.77),
+                 "three_pointers_made": (0.0, 3.66), "turnovers": (0.0, 3.72)}
+TEAM_COUNT_4 = {"steals": 0.0082, "blocks": 0.0256}
 MIN_MEAN = 0.05
 # Whole game, from the two team means: margin = HOME_EDGE + MARGIN_SLOPE x (home - away).
 HOME_EDGE, MARGIN_SLOPE, MARGIN_DEVIATION, TOTAL_DEVIATION = 1.58, 1.114, 14.53, 18.84
+GAME_4 = (-0.32, 1.056, 14.21, 18.58)  # 4.0 already counts the home court in each team's points
 
 
 def over_count(mean, spread, line):
@@ -44,27 +49,42 @@ def over(kind, stat, mean, line, model):
         return None  # A whole line can end in a tie.
     if kind == "player":
         return over_count(mean, PLAYER[model][stat], line)
-    if stat in TEAM_COUNT:
-        return over_count(mean, TEAM_COUNT[stat], line)
-    if stat not in TEAM_NORMAL:
+    normal, count = (TEAM_NORMAL_4, TEAM_COUNT_4) if model == teams.MODEL_VERSION else (TEAM_NORMAL, TEAM_COUNT)
+    if stat in count:
+        return over_count(mean, count[stat], line)
+    if stat not in normal:
         return None
-    shift, deviation = TEAM_NORMAL[stat]
+    shift, deviation = normal[stat]
     return 1 - NormalDist(mean + shift, deviation).cdf(line)
 
 
-def margin(home, away):
-    return HOME_EDGE + MARGIN_SLOPE * (home - away)
+def _game(model):
+    return GAME_4 if model == teams.MODEL_VERSION else (HOME_EDGE, MARGIN_SLOPE, MARGIN_DEVIATION, TOTAL_DEVIATION)
 
 
-def home_wins(home, away):
+def margin(home, away, model=projection.MODEL_VERSION):
+    return _game(model)[0] + _game(model)[1] * (home - away)
+
+
+def home_wins(home, away, model=projection.MODEL_VERSION):
     """Chance that the home team wins."""
-    return 1 - NormalDist(margin(home, away), MARGIN_DEVIATION).cdf(0)
+    return margin_over(home, away, 0, model)
+
+
+def margin_over(home, away, line, model):
+    """Chance that the home team wins by more than `line` (negative: loses by less)."""
+    return 1 - NormalDist(margin(home, away, model), _game(model)[2]).cdf(line)
+
+
+def total_over(total, line, model):
+    return 1 - NormalDist(total, _game(model)[3]).cdf(line)
 
 
 def constants(base, candidate):
     """Everything the site needs to compute the same chances for any line."""
     return {"version": VERSION, "player": {"base": PLAYER[base], "candidate": PLAYER[candidate]},
             "team_normal": TEAM_NORMAL, "team_count": TEAM_COUNT, "min_mean": MIN_MEAN,
+            "team_normal_4": TEAM_NORMAL_4, "team_count_4": TEAM_COUNT_4, "game_4": GAME_4,
             "margin": [HOME_EDGE, MARGIN_SLOPE, MARGIN_DEVIATION], "total_deviation": TOTAL_DEVIATION}
 
 
