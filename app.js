@@ -160,9 +160,10 @@ async function refreshStatistics(){
   fetchJSON('data/walk_forward_report.json?t='+Date.now(),8000).then(data=>({ok:true,data})).catch(error=>({ok:false,error})),
   fetchJSON('data/market_feed.json?t='+Date.now(),8000).then(data=>({ok:true,data})).catch(error=>({ok:false,error})),
   loadJsonlResource('data/predictions_ledger.jsonl'),
-  loadJsonlResource('data/market_snapshots.jsonl')
+  loadJsonlResource('data/market_snapshots.jsonl'),
+  fetchJSON('data/clv_report.json?t='+Date.now(),8000).then(data=>({ok:true,data})).catch(error=>({ok:false,error}))
  ]);
- const audit=auditR.ok?auditR.data:null,walk=walkR.ok?walkR.data:null,history=historyR.ok?historyR.data:null;
+ const audit=auditR.ok?auditR.data:null,walk=walkR.ok?walkR.data:null,history=historyR.ok?historyR.data:null,clv=clvR.ok?clvR.data:null;
  if(audit){
   renderMorningRecap(audit);
   set('slPredictions',audit.prediction_count??'—');set('slSettled',audit.settled_matches??0);set('slSnapshots',audit.snapshot_count??'—');
@@ -212,16 +213,17 @@ async function refreshStatistics(){
   {name:'ESPN scoreboard',state:sourceState(espnOk,feedAge,180),detail:(sourceMeta.espn?.events??0)+' événements · snapshot '+(feedTime?Math.round(feedAge)+' min':'horodatage absent')+' · '+(sourceMeta.espn?.failures?.length??0)+' erreurs'},
   {name:'Statistiques équipes',state:sourceState(teamOk,teamAge,1440),detail:(sourceMeta.team_stats?.teams??0)+' équipes · cache '+sourceAgeLabel(sourceMeta.team_stats?.cache_generated_at)},
   {name:'Polymarket',state:sourceState(marketOk,feedAge,180),detail:(sourceMeta.polymarket?.price_verified_fixtures??0)+' prix vérifiés / '+(sourceMeta.polymarket?.markets_scanned??0)+' marchés · snapshot '+(feedTime?Math.round(feedAge)+' min':'horodatage absent')},
+  {name:'CLV live',state:sourceState(!!clv,sourceAge(clv?.generated_at),180),detail:clv?(clv.entries??0)+' entrées · '+(clv.closing_observations??0)+' closing · '+(clv.line_movement_observations??0)+' comparaisons': 'Rapport CLV indisponible'},
   {name:'Rapport calibration',state:sourceState(auditR.ok,auditAge,1440),detail:audit?.generated_at?Math.round(auditAge)+' min':'—'},
   {name:'Rapport walk-forward',state:sourceState(walkR.ok,walkAge,2880),detail:walk?.generated_at?Math.round(walkAge)+' min':'—'},
   {name:'Flux scoreboard + marchés',state:sourceState(historyR.ok,feedAge,180),detail:feedTime?Math.round(feedAge)+' min':'—'},
   {name:'Ledger prévisions',state:sourceState(ledgerR.ok,ledgerLatest?sourceAge(new Date(ledgerLatest).toISOString()):null,2880),detail:ledgerR.ok?ledgerR.data.length+' lignes · '+ledgerR.invalid+' invalides':ledgerR.error},
   {name:'Snapshots marché',state:sourceState(snapshotR.ok,snapshotLatest?sourceAge(new Date(snapshotLatest).toISOString()):null,180),detail:snapshotR.ok?snapshotR.data.length+' lignes · '+snapshotR.invalid+' invalides':snapshotR.error}
  ]);
- const sourceAvailable=auditR.ok&&walkR.ok&&historyR.ok&&ledgerR.ok&&snapshotR.ok;
+ const sourceAvailable=auditR.ok&&walkR.ok&&historyR.ok&&ledgerR.ok&&snapshotR.ok&&clvR.ok;
  const freshnessStates=[
   sourceState(espnOk,feedAge,180),sourceState(teamOk,teamAge,1440),
-  sourceState(marketOk,feedAge,180),sourceState(auditR.ok,auditAge,1440),
+  sourceState(marketOk,feedAge,180),sourceState(clvR.ok,sourceAge(clv?.generated_at),180),sourceState(auditR.ok,auditAge,1440),
   sourceState(walkR.ok,walkAge,2880),
   sourceState(ledgerR.ok,ledgerLatest?sourceAge(new Date(ledgerLatest).toISOString()):null,2880),
   sourceState(snapshotR.ok,snapshotLatest?sourceAge(new Date(snapshotLatest).toISOString()):null,180)
