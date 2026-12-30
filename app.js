@@ -296,7 +296,12 @@ let ovMode='time',trust=null,teamCache=null,luna=null;
 // Share of Neptune's disagreement with the market that past games have borne out (0 until proven).
 const trustWeight=()=>Math.max(0,Math.min(1,Number(trust?.trust)||0));
 const ovSigned=v=>Number.isFinite(v)?(v>0?'+':'')+sxNum(v):'—';
-const ovGap=g=>g.model?.available&&g.marketLine!=null?Number(g.model.projected_total)-Number(g.marketLine):null;
+// Games the user has switched to "Neptune + LUNA". The stored Neptune projection is never changed.
+const lunaOn=new Set();
+const lunaFor=g=>status(g)==='upcoming'&&g.model?.available?luna?.games?.[g.id]||null:null;
+const round1=v=>Math.round(v*10)/10;
+const ovProjected=g=>!g.model?.available?null:lunaOn.has(g.id)&&lunaFor(g)?round1(round1(Number(g.model.projected_total))+lunaFor(g).effect):Number(g.model.projected_total);
+const ovGap=g=>g.model?.available&&g.marketLine!=null?ovProjected(g)-Number(g.marketLine):null;
 const ovTime=g=>new Date(g.date).toLocaleTimeString('fr-CH',{timeZone:'Europe/Zurich',hour:'2-digit',minute:'2-digit'});
 function setHtml(el,html){
  if(!el||el.dataset.html===html)return;
@@ -332,39 +337,48 @@ function ovProbability(model,market){
  const raw=Number(model),priced=Number.isFinite(market),over=priced?market+trustWeight()*(raw-market):raw;
  return '<div class="ov-prob" tabindex="0" data-info="'+esc(priced?'Probabilité corrigée : '+sxNum(over)+' % Over. Prix du marché : '+sxNum(market)+' % (trait noir). Avis brut de Neptune, non prouvé : '+sxNum(raw)+' %.':'Avis brut de Neptune, non prouvé : '+sxNum(raw)+' % Over. Prix du marché indisponible.')+'"><div><span>Under '+(100-Math.round(over))+' %</span><span>Over '+Math.round(over)+' %</span></div><div class="ov-split"><i class="under" style="width:'+(100-over).toFixed(1)+'%"></i><i class="over"></i>'+(priced?'<u style="left:'+(100-market).toFixed(1)+'%"></u>':'')+'</div></div>';
 }
-// LUNA: announced absences of recent regulars. Shown beside Neptune, never mixed into it.
+// LUNA: announced absences of recent regulars, shown as an optional filter on top of Neptune.
+const LUNA_WORDS={'Aucune':'Aucun joueur majeur absent','Faible':'Peu d’absents','Modérée':'Plusieurs absents','Forte':'Beaucoup d’absents'};
 function lunaTone(level){return {'Forte':'high','Modérée':'mid'}[level]||'low'}
-function lunaTrend(x){return Math.abs(x.effect)<.5?'Neutre':ovSigned(x.effect)+' pt'+(x.margin?' (±'+sxNum(x.margin)+')':'')}
-function lunaStrip(g,projected){
- const x=luna?.games?.[g.id];if(!x||status(g)!=='upcoming')return '';
- const info='Points habituellement marqués par les absents confirmés : '+sxNum(x.points)+'. Tendance comparée à un soir habituel, mesurée sur '+luna.study.games+' matchs passés'+(x.proven?'.':' : la marge couvre zéro, effet non prouvé.')+(projected==null?'':' Indicatif : Neptune '+sxNum(projected)+' deviendrait '+sxNum(projected+x.effect)+'.');
- return '<div class="lu-strip '+lunaTone(x.level)+'" tabindex="0" data-info="'+esc(info)+'"><div><span>LUNA · absences</span><b>'+esc(x.level)+'</b></div><div><span>Points absents</span><b>'+sxNum(x.points,0)+'</b></div><div><span>Tendance'+(x.proven?'':' · non prouvée')+'</span><b>'+esc(lunaTrend(x))+'</b></div></div>';
+const lunaNeutral=x=>Math.abs(x.effect)<.5;
+function lunaStrip(g){
+ const x=lunaFor(g);if(!x)return '';
+ const on=lunaOn.has(g.id),base=round1(Number(g.model.projected_total)),sum=round1(base+x.effect),sign=x.effect<0?'−':'+';
+ const who=x.points?'Les absents marquent d’habitude '+sxNum(x.points,0)+' pts par match':'Les habituels marqueurs sont disponibles';
+ const effect=(lunaNeutral(x)?'presque rien':ovSigned(x.effect)+' pts')+(x.proven?'':' (pas encore prouvé'+(lunaNeutral(x)?'':', marge ±'+sxNum(x.margin))+')');
+ return '<div class="lu-strip '+lunaTone(x.level)+'"><b>'+esc(LUNA_WORDS[x.level]||x.level)+'</b><span>'+esc(who)+'</span><span>Effet sur le total du match : <strong>'+esc(effect)+'</strong></span>'+
+  (on?'<p class="lu-sum">Neptune '+sxNum(base)+' '+sign+' LUNA '+sxNum(Math.abs(x.effect))+' = <strong>'+sxNum(sum)+'</strong></p>':'')+
+  '<button type="button" data-luna="'+esc(g.id)+'" aria-pressed="'+on+'">'+(on?'✓ LUNA ajouté · revenir à Neptune seul':'＋ Ajouter LUNA à Neptune')+'</button></div>';
 }
 function lunaPlayers(g){
- const x=luna?.games?.[g.id];if(!x||status(g)!=='upcoming')return '';
- const names=(list,note)=>list.map(p=>'<li>'+esc(p.name)+'<span>'+sxNum(p.points)+' pts · '+p.minutes+' min'+note+'</span></li>').join('');
- return '<div class="lu-teams">'+x.teams.map(t=>'<div><b>'+esc(t.code)+'</b><ul>'+(names(t.out,'')+names(t.uncertain,' · incertain')||'<li>Aucun habitué annoncé absent</li>')+'</ul>'+(t.other_listed?'<small>+ '+t.other_listed+' autre'+(t.other_listed>1?'s':'')+' sur la liste (rotation réduite ou absent de longue date)</small>':'')+'</div>').join('')+'</div>';
+ const x=lunaFor(g);if(!x)return '';
+ const names=(list,note)=>list.map(p=>'<li>'+esc(p.name)+'<span>'+note+' · d’habitude '+sxNum(p.points)+' pts en '+p.minutes+' min</span></li>').join('');
+ return '<p class="sx-sub">Qui manque ?</p><div class="lu-teams">'+x.teams.map(t=>'<div><b>'+esc(t.code)+'</b><ul>'+(names(t.out,'Absent')+names(t.uncertain,'Incertain')||'<li>Aucun joueur majeur annoncé absent</li>')+'</ul>'+(t.other_listed?'<small>+ '+t.other_listed+' autre'+(t.other_listed>1?'s':'')+' sur la liste, sans effet compté (peu utilisés ou absents depuis longtemps)</small>':'')+'</div>').join('')+'</div>';
 }
+let todayIds=[];
 function renderLuna(list){
+ todayIds=list.filter(lunaFor).map(g=>g.id);
  const card=$('#luCard');if(!card)return;
- const rows=list.filter(g=>status(g)==='upcoming'&&luna?.games?.[g.id]).map(g=>[g,luna.games[g.id]]).sort((a,b)=>b[1].points-a[1].points);
+ const rows=list.filter(lunaFor).map(g=>[g,lunaFor(g)]).sort((a,b)=>b[1].points-a[1].points);
  card.hidden=!rows.length;if(!rows.length)return;
- const top=Math.max(40,...rows.map(r=>r[1].points));
- setHtml($('#luList'),rows.map(([g,x])=>'<button class="lu-row" data-goto-game="'+esc(g.id)+'"><span>'+esc(g.awayCode+' @ '+g.homeCode)+'</span><span class="lu-bar"><i class="'+lunaTone(x.level)+'" style="width:'+(x.points/top*100).toFixed(0)+'%"></i></span><em>'+sxNum(x.points,0)+' pts</em><b>'+(Math.abs(x.effect)<.5?'≈ 0':esc(ovSigned(x.effect)))+'</b></button>').join(''));
- sxText('luNote','Barre : points habituellement marqués par les absents. À droite : tendance sur le total, en points, mesurée sur '+luna.study.games+' matchs'+(rows.some(r=>r[1].proven)?'.':', non prouvée.')+' Neptune n’est pas modifié.');
+ const top=Math.max(40,...rows.map(r=>r[1].points)),all=rows.every(([g])=>lunaOn.has(g.id));
+ setHtml($('#luList'),'<div class="lu-head"><span>Match</span><span>Points habituels des absents</span><span>Effet total</span></div>'+rows.map(([g,x])=>'<button class="lu-row" data-goto-game="'+esc(g.id)+'"><span>'+esc(g.awayCode+' @ '+g.homeCode)+'</span><span class="lu-bar"><i class="'+lunaTone(x.level)+'" style="width:'+(x.points/top*100).toFixed(0)+'%"></i></span><em>'+sxNum(x.points,0)+' pts</em><b>'+(lunaNeutral(x)?'≈ 0':esc(ovSigned(x.effect)))+'</b></button>').join('')+
+  '<button type="button" class="lu-all" data-luna-all aria-pressed="'+all+'">'+(all?'✓ LUNA ajouté partout · revenir à Neptune seul':'＋ Ajouter LUNA à tous les matchs')+'</button>');
+ sxText('luNote','Quand des joueurs qui marquent beaucoup sont absents, le total du match a un peu tendance à baisser, et inversement. Mesuré sur '+luna.study.games+' matchs'+(rows.some(r=>r[1].proven)?'.':', pas encore prouvé.'));
 }
 function marketCard(g){
  g=effectiveGame(g);
  const state=status(g),tracked=positions.some(x=>x.id===g.id),sig=pickSignal(g),model=g.model||{};
- const validated=feed.backtest?.readiness?.ready===true,gap=ovGap(g),projected=model.available?Number(model.projected_total):null;
+ const validated=feed.backtest?.readiness?.ready===true,gap=ovGap(g),projected=ovProjected(g),withLuna=lunaOn.has(g.id)&&!!lunaFor(g);
  const side=sig.leanSide;
- const badge=state!=='upcoming'?(state==='live'?'EN DIRECT':'TERMINÉ'):!side?'PAS DE LECTURE':!validated?'Tendance '+side:sig.side==='WAIT'?'Surveiller '+side:'Jouer '+side;
+ const badge=withLuna&&gap!=null?'Avec LUNA : '+(gap>0?'OVER':'UNDER'):state!=='upcoming'?(state==='live'?'EN DIRECT':'TERMINÉ'):!side?'PAS DE LECTURE':!validated?'Tendance '+side:sig.side==='WAIT'?'Surveiller '+side:'Jouer '+side;
  const hasProbability=model.available&&model.over_probability_normal_pct!=null&&g.marketLine!=null;
  return '<article class="sx-card ov-game" data-game="'+esc(g.id)+'">'+
-  '<header><div><h4>'+esc(g.awayCode)+' <span>@</span> '+esc(g.homeCode)+'</h4><small>'+esc(g.awayName+' contre '+g.homeName)+'</small></div><div class="ov-when"><b>'+esc(ovTime(g))+'</b><span class="ov-badge '+(side&&state==='upcoming'?side.toLowerCase():'')+'">'+esc(badge)+'</span></div></header>'+
-  '<div class="ov-figures"><div><span>Neptune</span><b>'+sxNum(projected)+'</b></div><div class="ov-diff '+(gap==null?'':gap>0?'over':'under')+'"><span>Écart</span><b>'+ovSigned(gap)+'</b></div><div><span>Marché</span><b>'+(g.marketLine==null?'—':sxNum(Number(g.marketLine)))+'</b></div></div>'+
+  '<header><div><h4>'+esc(g.awayCode)+' <span>@</span> '+esc(g.homeCode)+'</h4><small>'+esc(g.awayName+' contre '+g.homeName)+'</small></div><div class="ov-when"><b>'+esc(ovTime(g))+'</b><span class="ov-badge '+(withLuna&&gap!=null?(gap>0?'over':'under'):side&&state==='upcoming'?side.toLowerCase():'')+'">'+esc(badge)+'</span></div></header>'+
+  '<div class="ov-figures"><div><span>'+(withLuna?'Neptune + LUNA':'Neptune')+'</span><b>'+sxNum(projected)+'</b></div><div class="ov-diff '+(gap==null?'':gap>0?'over':'under')+'"><span>Écart</span><b>'+ovSigned(gap)+'</b></div><div><span>Marché</span><b>'+(g.marketLine==null?'—':sxNum(Number(g.marketLine)))+'</b></div></div>'+
   (gap==null?'':ovScale(Number(g.marketLine),projected))+
-  lunaStrip(g,projected)+
+  lunaStrip(g)+
+  (withLuna?'<p class="sx-sub lu-only">La probabilité et le conseil ci-dessous restent ceux de Neptune seul.</p>':'')+
   (hasProbability?ovProbability(model.over_probability_normal_pct,g.overProbability==null?NaN:Number(g.overProbability)):'<div class="sx-empty">'+esc(sig.reason||'Données insuffisantes.')+'</div>')+
   '<p class="sx-info" aria-live="polite">'+esc(sig.edge==null?sig.reason||'Données insuffisantes.':sig.edge>=5?'Avantage vérifié : '+sxNum(sig.edge)+' pp côté '+side+'.'+(validated?' À étudier.':' Modèle pas encore validé.'):'Pas de pari justifié. Neptune penche '+side+' ('+sxNum(side==='OVER'?sig.raw:100-sig.raw,0)+' % selon lui), mais ses écarts n’ont pas encore fait mieux que le marché.')+'</p>'+
   '<details data-key="'+esc(g.id)+'"><summary>Tendances et détails</summary>'+
@@ -410,6 +424,12 @@ document.addEventListener('click',e=>{
   const card=()=>document.querySelector('#topMarkets [data-game="'+row.dataset.gotoGame+'"]');
   if(!card())$('#ovFilters button').click();
   card()?.scrollIntoView({behavior:'smooth',block:'start'});return;
+ }
+ const one=e.target.closest?.('[data-luna]');
+ if(one){const id=one.dataset.luna;if(!lunaOn.delete(id))lunaOn.add(id);render();return}
+ if(e.target.closest?.('[data-luna-all]')){
+  const ids=todayIds.filter(id=>luna?.games?.[id]),all=ids.every(id=>lunaOn.has(id));
+  ids.forEach(id=>all?lunaOn.delete(id):lunaOn.add(id));render();return;
  }
  const track=e.target.closest?.('[data-track]');
  if(track){const g=games.find(x=>x.id===track.dataset.track);if(g)prefillKelly(g);toggleTrack(track.dataset.track)}
