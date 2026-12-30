@@ -168,6 +168,8 @@ The 0.8 adapter validates the 0.6 Game Context Package through the 0.7 validator
 - Exploratory and unvalidated estimates are quarantined.
 - Social attention, source consensus, Usage Rate before versioned approval, and vector-valued shot profiles cannot become numeric features.
 - Overlap groups are preserved; no automatic summation is performed.
+- A numeric candidate requires an evidence confidence and must not rest on a hypothesis signal.
+- The validator rejects non-finite numbers, blank identifiers, publication times later than observation, and items that are both listed in `exclusions` and included.
 - Even `eligible_for_integration_design` remains non-production. Human authorization and a separately verified JUPITER consumer contract are still required.
 
 ### Current CI status

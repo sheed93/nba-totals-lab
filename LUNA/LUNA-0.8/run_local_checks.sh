@@ -9,17 +9,30 @@ VENV_DIR="${LUNA_VENV_DIR:-${TMPDIR:-/tmp}/nba-totals-lab-luna-venv}"
 OUTPUT_DIR="${TMPDIR:-/tmp}/luna-shadow-check"
 mkdir -p "$OUTPUT_DIR"
 
-if [[ ! -x "$VENV_DIR/bin/python" ]]; then
-  "$PYTHON_BIN" -m venv "$VENV_DIR"
+# Use the current Python if it already meets requirements.txt (works offline).
+has_requirements() {
+  "$1" - <<'PY' >/dev/null 2>&1
+from importlib.metadata import version
+major, minor = (int(part) for part in version("jsonschema").split(".")[:2])
+raise SystemExit(0 if (4, 21) <= (major, minor) < (5, 0) else 1)
+PY
+}
+
+if has_requirements "$PYTHON_BIN"; then
+  VENV_DIR="(none, current Python already meets requirements)"
+else
+  if [[ ! -x "$VENV_DIR/bin/python" ]]; then
+    "$PYTHON_BIN" -m venv "$VENV_DIR"
+  fi
+  PYTHON_BIN="$VENV_DIR/bin/python"
 fi
-PYTHON_BIN="$VENV_DIR/bin/python"
 
 echo "== LUNA 0.7 / 0.8 local verification =="
 echo "Repository: $ROOT"
 echo "Virtual environment: $VENV_DIR"
 echo "Python: $("$PYTHON_BIN" --version)"
 
-"$PYTHON_BIN" -m pip install -r LUNA/LUNA-0.7/requirements.txt
+has_requirements "$PYTHON_BIN" || "$PYTHON_BIN" -m pip install -r LUNA/LUNA-0.7/requirements.txt
 
 echo
 echo "== 1/4 Validate LUNA 0.6 reference package =="

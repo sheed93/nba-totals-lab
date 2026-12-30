@@ -18,6 +18,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: luna-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   validate-handoff:
     runs-on: ubuntu-latest

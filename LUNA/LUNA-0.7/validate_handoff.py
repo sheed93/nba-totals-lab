@@ -45,12 +45,20 @@ def reject_duplicate_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
     return result
 
 
+def parse_finite_float(value: str) -> float:
+    number = float(value)
+    if not math.isfinite(number):
+        raise ValueError(f"Numeric value is out of range: {value}")
+    return number
+
+
 def load_strict_json(path: Path) -> Any:
     with path.open("r", encoding="utf-8") as handle:
         return json.load(
             handle,
             object_pairs_hook=reject_duplicate_keys,
             parse_constant=reject_non_json_constant,
+            parse_float=parse_finite_float,
         )
 
 
@@ -89,6 +97,11 @@ def validate_semantics(package: dict[str, Any]) -> list[str]:
         errors.append("created_at_utc must be at or after information_cutoff_utc.")
 
     game = package["game"]
+    if not package["package_id"].strip():
+        errors.append("package_id must not be blank.")
+    for field in ("game_id", "home_team_id", "away_team_id"):
+        if not game[field].strip():
+            errors.append(f"game.{field} must not be blank.")
     if game["home_team_id"] == game["away_team_id"]:
         errors.append("game.home_team_id and game.away_team_id must be different.")
 
@@ -114,6 +127,12 @@ def validate_semantics(package: dict[str, Any]) -> list[str]:
     signal_ids = unique_ids(signals, "signal_id", "signals", errors)
     unique_ids(influences, "influence_id", "influences", errors)
 
+    withheld = {item["item_ref"] for item in package["exclusions"]}
+    for records, key, label in ((signals, "signal_id", "signals"), (influences, "influence_id", "influences")):
+        for index, record in enumerate(records):
+            if record.get(key) in withheld:
+                errors.append(f"{label}[{index}]: {record[key]!r} is listed in exclusions but still included.")
+
     signal_by_id = {
         signal["signal_id"]: signal
         for signal in signals
@@ -137,6 +156,11 @@ def validate_semantics(package: dict[str, Any]) -> list[str]:
         observed = parse_utc(signal["observed_at_utc"], f"{label}.observed_at_utc", errors)
         if cutoff and observed and observed > cutoff:
             errors.append(f"{label}: observed_at_utc is after the package information cutoff.")
+
+        if signal.get("published_at_utc") is not None and observed:
+            published = parse_utc(signal["published_at_utc"], f"{label}.published_at_utc", [])
+            if published and published > observed:
+                errors.append(f"{label}: published_at_utc is after observed_at_utc.")
 
         for field in ("published_at_utc", "valid_from_utc", "valid_until_utc"):
             raw = signal.get(field)
@@ -172,6 +196,10 @@ def validate_semantics(package: dict[str, Any]) -> list[str]:
         upper = influence.get("upper_bound")
         distribution_ref = influence.get("distribution_ref")
         reason = influence.get("not_estimable_reason")
+
+        for name, value in (("estimate", estimate), ("lower_bound", lower), ("upper_bound", upper)):
+            if value is not None and not math.isfinite(value):
+                errors.append(f"{label}: {name} must be finite.")
 
         if (lower is None) != (upper is None):
             errors.append(f"{label}: lower_bound and upper_bound must either both be null/absent or both be numeric.")
