@@ -209,6 +209,9 @@ def market_for(markets, home, away, game_date=None):
     selected = dict(ranked[0])
     selected["candidate_count"] = len(ranked)
     selected["alternative_market_ids"] = [item["market_id"] for item in ranked[1:]]
+    # Kept so a price move can still be measured once another line becomes the main one.
+    selected["other_prices"] = {item["market_id"]: round(item["over_probability"] / 100, 4)
+                                for item in ranked[1:] if item["over_probability"] is not None}
     selected["selection_method"] = "unique_highest_24h_volume_full_game_total"
     return selected
 
@@ -429,28 +432,34 @@ def calculate_clv_price(entry, close):
     if not gap: return None
     return round((end-start) if gap>0 else (start-end),4)
 
-def clv_window(snapshots, match_id, market_id, game_date):
-    """Return (entry, close) for one provider market, or (None, None).
+def clv_window(snapshots, match_id, game_date):
+    """Return (entry, close) for the market quoted at entry, or (None, None).
 
-    Entry is the first pregame observation with a line and a projection in the
-    T-24h..T-1h window; close is the last one strictly before tipoff.
+    Entry is the first pregame observation with a price and a projection in the
+    T-24h..T-1h window. Close is that same market's last price before tipoff,
+    even when another line has become the main one since.
     """
     def parse(value):
         return datetime.fromisoformat(str(value or "").replace("Z","+00:00"))
     try: tipoff=parse(game_date)
     except ValueError: return None,None
-    if not market_id: return None,None
     rows=[]
     for x in snapshots:
-        if x.get("match_id")!=match_id or x.get("market_id")!=market_id or x.get("market_line") is None: continue
+        if x.get("match_id")!=match_id or x.get("market_line") is None: continue
         try: at=parse(x.get("captured_at"))
         except ValueError: continue
         if at<tipoff: rows.append((at,x))
     rows.sort(key=lambda item:item[0])
-    entry=next(((at,x) for at,x in rows
-                if timedelta(hours=1)<=tipoff-at<=timedelta(hours=24) and x.get("projected_total") is not None),None)
-    if entry is None or rows[-1][0]<=entry[0]: return None,None
-    return entry[1],rows[-1][1]
+    entry=next(((at,x) for at,x in rows if timedelta(hours=1)<=tipoff-at<=timedelta(hours=24)
+                and x.get("market_id") and x.get("over_price") is not None and x.get("projected_total") is not None),None)
+    if entry is None: return None,None
+    market_id=entry[1]["market_id"]
+    for at,x in reversed(rows):
+        if at<=entry[0]: break
+        price=x.get("over_price") if x.get("market_id")==market_id else (x.get("other_prices") or {}).get(market_id)
+        if price is not None:
+            return entry[1],{"market_line":entry[1]["market_line"],"over_price":price,"captured_at":x["captured_at"]}
+    return None,None
 
 def capture_ledger(games, now, record_observations=True):
     """Append-only event store: periodic market/model observations plus immutable settlements."""
@@ -470,7 +479,7 @@ def capture_ledger(games, now, record_observations=True):
                   "game_date":game_date,"home":g.get("homeCode"),"away":g.get("awayCode"),
                   "market_available":g.get("marketLine") is not None,"market_line":g.get("marketLine"),
                   "over_price":(g.get("overProbability")/100 if g.get("overProbability") is not None else None),
-                  "market_id":g.get("market_id"),"market_url":g.get("marketUrl"),"market_volume":g.get("volume"),
+                  "market_id":g.get("market_id"),"other_prices":g.get("marketOtherPrices"),"market_url":g.get("marketUrl"),"market_volume":g.get("volume"),
                   "model_available":bool(model.get("available")),"projected_total":model.get("projected_total"),
                   "edge_points":model.get("edge_points"),"probability_over":(model.get("over_probability_normal_pct")/100 if model.get("over_probability_normal_pct") is not None else None),
                   "probability_under":(model.get("under_probability_normal_pct")/100 if model.get("under_probability_normal_pct") is not None else None),
@@ -533,11 +542,11 @@ def capture_ledger(games, now, record_observations=True):
         if line is not None:
             result="PUSH" if actual==line else ("WIN" if (actual>line)==(projected>line) else "LOSS")
             outcome=1 if actual>line else 0 if actual<line else None
-            entry,close=clv_window(snaps,mid,pred.get("market_id"),pred.get("game_date"))
-            if entry is not None:
-                # A Polymarket total market has a fixed line; only its price moves.
-                clv_entry_line=float(entry["market_line"]); closing_line=close["market_line"]
-                clv_price=calculate_clv_price(entry,close)
+        entry,close=clv_window(snaps,mid,pred.get("game_date"))
+        if entry is not None:
+            # A Polymarket total market has a fixed line; only its price moves.
+            clv_entry_line=float(entry["market_line"]); closing_line=close["market_line"]
+            clv_price=calculate_clv_price(entry,close)
         row={"event_type":"settlement","schema_version":2,"match_id":mid,"window":"settlement",
              "capture_date":day,"settled_at":now.isoformat(),"game_date":pred.get("game_date"),
              "projected_total":projected,"market_line":line,"edge_points":pred.get("edge_points"),
@@ -607,7 +616,7 @@ def build():
             g.setdefault("volume",None); g.setdefault("market_id",None); g.setdefault("marketMatched",False)
             # Enforce the exact America/New_York fixture date in the production path.
             m=market_for(markets,g["homeCode"],g["awayCode"],g.get("date")) if markets else None
-            if m:g.update({"marketLine":m.get("line"),"overProbability":m.get("over_probability"),"marketName":m.get("question"),"marketUrl":m.get("url"),"volume":m.get("volume"),"market_id":m.get("market_id"),"marketMatched":True})
+            if m:g.update({"marketLine":m.get("line"),"overProbability":m.get("over_probability"),"marketName":m.get("question"),"marketUrl":m.get("url"),"volume":m.get("volume"),"market_id":m.get("market_id"),"marketOtherPrices":m.get("other_prices"),"marketMatched":True})
             model=project(g,cache.get("teams",{}),events,cache.get("league_avg_total")) if not g.get("completed") else {"available":False,"reason":"Match déjà terminé."}
             if model.get("available") and g.get("marketLine") is not None:
                 probs=mixture_probabilities(model, g["marketLine"])
