@@ -1,6 +1,6 @@
 # JUPITER : statistiques joueurs et équipes NBA
 
-**État : Jupiter 2.1.** Jupiter collecte les statistiques, enregistre ses prévisions et ses probabilités avant chaque match, relève les vrais prix du marché, compare le tout aux résultats et publie son propre site (`JUPITER/site`). **Aucun avantage sur le marché n'est démontré : ne pas miser sur ses sorties.**
+**État : Jupiter 2.3.** Jupiter collecte les statistiques, enregistre ses prévisions et ses probabilités avant chaque match, relève les vrais prix du marché, compare le tout aux résultats et publie son propre site (`JUPITER/site`). **Aucun avantage sur le marché n'est démontré : ne pas miser sur ses sorties.**
 
 ## Contenu
 - `run.py` : passage complet : collecte et règlement (toutes les 3 h), prévisions, prix du marché. Écrit dans la branche `data`, dossier `data/jupiter`.
@@ -13,6 +13,7 @@
 - `jupiter/stats.py` : moyennes, taux par 36 minutes, usage, parts de rebonds et de passes, rythme.
 - `jupiter/ledger.py` : registre des prévisions et bilan ; `jupiter/scoring.py` : erreurs et intervalles.
 - `jupiter/odds.py` : probabilités ; `jupiter/markets.py` : prix Polymarket et suivi sur le papier.
+- `jupiter/teams.py` : moteur `jupiter-4.0-teams`, équipes ; `jupiter/coach.py` : COACH.
 - `jupiter/confidence.py` : note de confiance ; `jupiter/publish.py` : fichiers du site ; `jupiter/mail.py` : partie Jupiter du mail quotidien.
 - `site/` : le site, sans dépendance ni compilation.
 - `jupiter/projection.py` : moteur `jupiter-2.0-baseline`, joueurs et équipes. Figé pendant son évaluation.
@@ -53,6 +54,50 @@
 
 - Verdict de 3.0 contre 2.0 lu à 400 puis 700 matchs communs, sur les minutes et les points. Règle fixée avant sa première prévision réelle.
 
+## Équipes (moteur 4.0)
+- Chaque équipe reçoit une note d'attaque et de défense, calculée sur tous les matchs de la saison : adversaires vraiment affrontés, domicile, matchs récents plus lourds (demi-vie 60 jours pour les points, 80 pour le reste), saison précédente comme point de départ. Points = rythme × efficacité.
+- S'ajoutent les matchs joués la veille et les absences annoncées des deux côtés.
+- Réglé sur 2024-25 et 2025-26 avec ce code (4 304 lignes). Validation croisée (une saison règle, l'autre juge) contre le moteur 2.0, puis 2026-27 (670 lignes) :
+
+| Statistique | 2.0 | 4.0 | Écart à 95 % | 2026-27 : 2.0 | 4.0 |
+| --- | --- | --- | --- | --- | --- |
+| Points | 9,52 | 9,44 | -0,156 à -0,011 | 9,33 | 9,28 |
+| Rebonds | 5,15 | 5,08 | -0,098 à -0,036 | 4,99 | 5,00 |
+| Passes | 3,83 | 3,79 | -0,071 à -0,023 | 3,76 | 3,70 |
+| Tirs à 3 points | 2,98 | 2,94 | -0,066 à -0,023 | 2,84 | 2,84 |
+| Interceptions | 2,41 | 2,39 | -0,035 à -0,009 | 2,26 | 2,23 |
+| Contres | 1,90 | 1,86 | -0,052 à -0,026 | 1,72 | 1,71 |
+| Balles perdues | 3,03 | 2,98 | -0,064 à -0,033 | 2,88 | 2,83 |
+
+- Sur 2026-27 seule, le gain n'est net que pour les interceptions et les balles perdues. Les absences utilisées dans ces rejeux sont les vraies, supposées annoncées.
+- Vainqueur : Brier 0,2016 contre 0,2076 sur les saisons de réglage, mais 0,2281 contre 0,2254 sur 2026-27 (335 matchs).
+- **Face au marché, toujours aucun avantage** : sur 335 totaux de match, erreur 14,06 pour le marché, 14,23 pour NEPTUNE, 14,54 pour ce moteur.
+- Tourne à côté de 2.0. Verdict sur les points à 400 puis 700 matchs communs, règle fixée le 31.12.2026.
+
+## COACH
+- Il lit le marché, JUPITER avec et sans LUNA et NEPTUNE (totaux), et n'écrit que dans `coach_AAAA-MM-JJ.csv`. Aucun ordre, aucune mise conseillée.
+- Chance de COACH = prix du marché + part × écart de JUPITER (écart limité à 15 points). Un choix demande une marge positive au prix payable, frais compris, et un prix entre 12 et 88 centimes.
+- Au plus 20 choix par soir, 3 par match, 7 par statistique, 1 par joueur. Les plus gros écarts sans expérience favorable (équipes, totaux, vainqueurs, écarts) vont dans « À surveiller ».
+- **Expérience** : la part de départ vient de 85 812 prix d'avant-match de 2026-27, dont 60 679 comparables à une prévision. Pour des écarts de 2 à 15 points :
+
+| Type d'écart | Appris avant le 5.12 | Vérifié après | Départ retenu |
+| --- | --- | --- | --- |
+| Joueurs, « plus de » (points, rebonds, passes, 3 points) | 0,66 | 0,68 | 0,65 |
+| Joueurs, « moins de » | -0,44 | -0,20 | 0 |
+| Interceptions et contres, « plus de » | 0,69 | 0,67 | 0,65 |
+| Interceptions et contres, « moins de » | 0,39 | 0,55 | 0,40 |
+| Points d'équipe | -0,22 à -0,42 | 0,21 à 0,24 | 0 |
+
+- **Limite importante** : ces prix sont souvent le milieu d'un écart très large, donc pas achetables. Le gain du rejeu ne prouve rien. Le volume total ne sert pas de filtre : il contient les échanges faits pendant le match.
+- Une absence qui va dans le même sens (LUNA) n'a pas donné de meilleurs choix dans ce rejeu : COACH l'affiche, sans bonus.
+- Chaque match jugé corrige les parts : l'archive pèse autant qu'environ 300 lignes en direct.
+- Verdict à 300 puis 600 choix jugés : l'intervalle à 95 % du gain, par match, doit être entièrement au-dessus de zéro. Règle fixée le 31.12.2026, avant le premier choix.
+- Si la collecte a plus de 9 heures, COACH se tait.
+
+## Simulation
+- Dans le navigateur (`odds.js`), chaque match à venir est joué 4 000 fois. Marge et total suivent les chances affichées ; points, rebonds et passes d'un joueur partagent une part de hasard.
+- Contrôle : doubles-doubles annoncés 10,8 % et observés 10,9 % en 2025-26 ; 11,6 % et 11,8 % en 2026-27.
+
 ## Probabilités
 - Chance de dépasser une ligne (toujours en demi-point), si le joueur joue. Joueurs : loi binomiale négative, plus points + rebonds + passes. Équipes : loi normale, sauf interceptions et contres.
 - Constantes réglées sur 2024-25 et 2025-26, contrôlées sur 2026-27. Exemple, points des joueurs (moteur 3.0, 5 lignes par joueur-match) : annoncé 28 %, observé 28 % ; 50 % / 51 % ; 73 % / 74 %.
@@ -81,7 +126,7 @@ Rejeu ponctuel du 30.12.2026 sur les marchés déjà réglés de la saison (dern
 - `lab.json` : une ligne par pronostic réglé de la saison, pour le Statistic Lab. Tous les calculs du laboratoire se font dans le navigateur.
 - Les résultats de NEPTUNE sont copiés de `predictions_ledger.jsonl` et `backtest_report.json`, en lecture seule.
 - `odds.js` refait les calculs de `odds.py` dans le navigateur, pour toutes les lignes. Un test compare les deux.
-- Lunette LUNA : « Sans LUNA » montre le moteur 2.0, « Avec LUNA » le moteur 3.0. Les minutes et les points des joueurs changent ; les équipes n'ont qu'un moteur.
+- Lunette LUNA : « Sans LUNA » montre le moteur 2.0, « Avec LUNA » le moteur 3.0 (joueurs) et 4.0 (équipes). Les minutes et les points des joueurs changent.
 - Page LUNA : absents récents (annoncés « Out », vus dans l'un des cinq derniers matchs de leur équipe), incertains, et joueurs dont la prévision change. Une absence plus longue est déjà dans les moyennes.
 - ORBIT surveille Jupiter en lecture seule, aux mêmes passages que NEPTUNE (dépôt `agents-maintenance`).
 - Vainqueur du match : écart prévu = 1,58 + 1,114 × (domicile − extérieur), écart-type 14,53. Rejeu 2026-27 (335 matchs) : 65,4 % de vainqueurs trouvés, erreur de Brier 0,225 contre 0,250 au hasard.
