@@ -42,6 +42,10 @@
   <div class="sx-legend"><span><i class="sx-dot ov-under"></i>Sous la ligne (Under)</span><span><i class="sx-dot ov-over"></i>Au-dessus (Over)</span></div>
   <div id="ovGapMap"></div>
  </article>
+ <article class="sx-card" id="ovTrustCard" hidden>
+  <h3>Que vaut un écart ?</h3><p class="sx-sub" id="ovTrustNote"></p>
+  <div id="ovTrust"></div><p class="sx-info" aria-live="polite" id="ovTrustError"></p>
+ </article>
  <div class="sx-chips" id="ovFilters" role="group" aria-label="Filtrer les matchs du jour"><button data-ov="time" class="on">Par heure</button><button data-ov="gap">Plus gros écarts</button><button data-ov="over">Over</button><button data-ov="under">Under</button></div>
  <div id="topMarkets" class="ov-list"><div class="sx-empty">En attente des sources…</div></div>
  <article class="panel morning-recap" aria-live="polite">
@@ -58,7 +62,7 @@
   <div><b id="statLive">—</b><span>en direct</span></div><div><b id="statMarkets">—</b><span>marchés reliés</span></div><div><b id="statTracked">0</b><span>suivis</span></div><div><b id="statRoi">—</b><span>gain réalisé</span></div>
  </div>
  <details class="sx-card sx-health"><summary><span>Comment lire cette page ?</span></summary>
-  <p class="sx-sub"><strong>OVER</strong> : Neptune voit plus de points que la ligne du marché. <strong>UNDER</strong> : moins. La barre de probabilité compare Neptune au prix du marché (trait noir). Il faut au moins 5 points de probabilité d’avantage pour étudier un pari, et le modèle n’est pas encore validé.</p>
+  <p class="sx-sub"><strong>OVER</strong> : Neptune voit plus de points que la ligne du marché. <strong>UNDER</strong> : moins. La barre affiche une probabilité corrigée : elle ne s’éloigne du prix du marché (trait noir) que dans la mesure où les écarts passés de Neptune se sont vérifiés. Il faut au moins 5 points d’avantage vérifié pour étudier un pari.</p>
  </details>
 </section>
 <section id="tab-live" class="tab-panel">

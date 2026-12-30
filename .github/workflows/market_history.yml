@@ -1,10 +1,13 @@
-name: NEPTUNE — Market history (research)
+name: NEPTUNE — Model trust (weekly)
 on:
   workflow_dispatch:
+  schedule:
+    - cron: "17 9 * * 1"
   push:
     branches: [main, claude/calibration]
     paths:
       - "engine/market_history.py"
+      - "engine/model_trust.py"
       - ".github/workflows/market_history.yml"
 permissions:
   contents: write
@@ -17,15 +20,20 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-      - name: Collect and publish to the data branch
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Collect market lines, measure trust, publish to the data branch
         run: |
-          cp engine/market_history.py "$RUNNER_TEMP/market_history.py"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          PYTHONPATH=engine python engine/market_history.py
-          cp data/market_history.json "$RUNNER_TEMP/market_history.json"
+          git fetch origin data
+          mkdir -p data && git show FETCH_HEAD:data/game_history.json > data/game_history.json
+          python engine/market_history.py
+          python engine/model_trust.py
+          cp data/market_history.json data/model_trust.json "$RUNNER_TEMP/"
           git fetch origin data && git checkout -f FETCH_HEAD
-          mkdir -p data && cp "$RUNNER_TEMP/market_history.json" data/
-          git add -f data/market_history.json
-          git commit -m "research: collect resolved market lines"
+          cp "$RUNNER_TEMP/market_history.json" "$RUNNER_TEMP/model_trust.json" data/
+          git add -f data/market_history.json data/model_trust.json
+          git diff --cached --quiet || git commit -m "research: update market history and model trust"
           git push origin HEAD:data

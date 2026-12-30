@@ -211,6 +211,7 @@ async function refresh(){
   }
  }catch(err){console.warn('Live scoreboard refresh failed; verified snapshot retained',err)}
  await refreshStatistics();
+ trust=await fetchJSON(DATA_BASE+'data/model_trust.json?t='+Date.now(),8000).catch(()=>trust);
  settlePositions();render();
  const dot=$('#connectionDot'),label=$('#connectionLabel');
  dot.className=eOK&&pOK?'live':eOK?'':'down';
@@ -278,18 +279,20 @@ function pickSignal(g){
  const m=g.model||{}, modelOver=m.over_probability_normal_pct==null?NaN:Number(m.over_probability_normal_pct), marketOver=g.overProbability==null?NaN:Number(g.overProbability);
  if(!m.available||!Number.isFinite(modelOver)||!Number.isFinite(marketOver)||g.marketLine===null||g.marketLine===undefined||g.marketMatched!==true)
   return {side:'WAIT',label:'PAS DE PARI',prob:null,marketProb:null,edge:null,price:null,reason:!g.marketMatched?'Marché total non reconnu':!m.available?'Projection indisponible':'Probabilité ou prix manquant'};
- const overEdge=modelOver-marketOver,underEdge=-overEdge;
+ const overEdge=trustWeight()*(modelOver-marketOver),underEdge=-overEdge;
  const side=overEdge>=5?'OVER':underEdge>=5?'UNDER':'WAIT';
- const leanSide=overEdge>=0?'OVER':'UNDER';
- const prob=leanSide==='OVER'?modelOver:100-modelOver;
+ const leanSide=modelOver>=marketOver?'OVER':'UNDER';
+ const adjusted=marketOver+overEdge,prob=leanSide==='OVER'?adjusted:100-adjusted;
  const marketProb=leanSide==='OVER'?marketOver:100-marketOver;
  const edge=Math.abs(overEdge);
  const price=marketProb/100,payout=price>0?10/price:null,profit=payout===null?null:payout-10;
  const strength=edge>=8?'SIGNAL FORT':edge>=5?'VALEUR À ÉTUDIER':'PAS DE VALEUR SUFFISANTE';
- return {side,leanSide,label:side==='OVER'?'JOUER OVER':side==='UNDER'?'JOUER UNDER':'PAS DE PARI',prob,marketProb,edge,price,payout,profit,strength,reason:side==='WAIT'?'Tendance '+leanSide+' : le prix du marché absorbe presque tout l’avantage estimé.':'Avantage estimé de '+edge.toFixed(1)+' points face au prix indicatif du marché.'};
+ return {side,leanSide,adjusted,raw:modelOver,label:side==='OVER'?'JOUER OVER':side==='UNDER'?'JOUER UNDER':'PAS DE PARI',prob,marketProb,edge,price,payout,profit,strength,reason:side==='WAIT'?'Tendance '+leanSide+' : le prix du marché absorbe presque tout l’avantage estimé.':'Avantage estimé de '+edge.toFixed(1)+' points face au prix indicatif du marché.'};
 }
 // Programme & marchés: same visual language as the Statistics Lab.
-let ovMode='time';
+let ovMode='time',trust=null;
+// Share of Neptune's disagreement with the market that past games have borne out (0 until proven).
+const trustWeight=()=>Math.max(0,Math.min(1,Number(trust?.trust)||0));
 const ovSigned=v=>Number.isFinite(v)?(v>0?'+':'')+sxNum(v):'—';
 const ovGap=g=>g.model?.available&&g.marketLine!=null?Number(g.model.projected_total)-Number(g.marketLine):null;
 const ovTime=g=>new Date(g.date).toLocaleTimeString('fr-CH',{timeZone:'Europe/Zurich',hour:'2-digit',minute:'2-digit'});
@@ -318,8 +321,8 @@ function ovScale(line,projected){
  return '<div class="ov-scale" tabindex="0" data-info="'+esc('Ligne du marché '+sxNum(line)+' points, projection Neptune '+sxNum(projected)+' points : écart de '+ovSigned(projected-line)+'.')+'"><i class="ov-axis"></i><i class="ov-join '+(projected>line?'over':'under')+'" style="left:'+Math.min(50,x(projected))+'%;width:'+Math.abs(x(projected)-50).toFixed(1)+'%"></i><i class="ov-line"></i><i class="ov-dot '+(projected>line?'over':'under')+'" style="left:'+x(projected)+'%"></i></div>';
 }
 function ovProbability(model,market){
- const over=Number(model);
- return '<div class="ov-prob" tabindex="0" data-info="'+esc('Neptune : '+sxNum(over)+' % Over, '+sxNum(100-over)+' % Under.'+(Number.isFinite(market)?' Prix du marché : '+sxNum(market)+' % Over (trait noir), soit '+ovSigned(over-market)+' points d’écart.':' Prix du marché indisponible.'))+'"><div><span>Under '+Math.round(100-over)+' %</span><span>Over '+Math.round(over)+' %</span></div><div class="ov-split"><i class="under" style="width:'+(100-over).toFixed(1)+'%"></i><i class="over"></i>'+(Number.isFinite(market)?'<u style="left:'+(100-market).toFixed(1)+'%"></u>':'')+'</div></div>';
+ const raw=Number(model),priced=Number.isFinite(market),over=priced?market+trustWeight()*(raw-market):raw;
+ return '<div class="ov-prob" tabindex="0" data-info="'+esc(priced?'Probabilité corrigée : '+sxNum(over)+' % Over. Prix du marché : '+sxNum(market)+' % (trait noir). Avis brut de Neptune, non prouvé : '+sxNum(raw)+' %.':'Avis brut de Neptune, non prouvé : '+sxNum(raw)+' % Over. Prix du marché indisponible.')+'"><div><span>Under '+Math.round(100-over)+' %</span><span>Over '+Math.round(over)+' %</span></div><div class="ov-split"><i class="under" style="width:'+(100-over).toFixed(1)+'%"></i><i class="over"></i>'+(priced?'<u style="left:'+(100-market).toFixed(1)+'%"></u>':'')+'</div></div>';
 }
 function marketCard(g){
  g=effectiveGame(g);
@@ -333,7 +336,7 @@ function marketCard(g){
   '<div class="ov-figures"><div><span>Neptune</span><b>'+sxNum(projected)+'</b></div><div class="ov-diff '+(gap==null?'':gap>0?'over':'under')+'"><span>Écart</span><b>'+ovSigned(gap)+'</b></div><div><span>Marché</span><b>'+(g.marketLine==null?'—':sxNum(Number(g.marketLine)))+'</b></div></div>'+
   (gap==null?'':ovScale(Number(g.marketLine),projected))+
   (hasProbability?ovProbability(model.over_probability_normal_pct,g.overProbability==null?NaN:Number(g.overProbability)):'<div class="sx-empty">'+esc(sig.reason||'Données insuffisantes.')+'</div>')+
-  '<p class="sx-info" aria-live="polite">'+esc((sig.edge==null?sig.reason||'Données insuffisantes.':'Avantage estimé : '+sxNum(sig.edge)+' pp côté '+side+'. '+(sig.edge<5?'Trop faible pour agir.':validated?'À étudier.':'Modèle non validé : à observer seulement.')))+'</p>'+
+  '<p class="sx-info" aria-live="polite">'+esc(sig.edge==null?sig.reason||'Données insuffisantes.':sig.edge>=5?'Avantage vérifié : '+sxNum(sig.edge)+' pp côté '+side+'.'+(validated?' À étudier.':' Modèle pas encore validé.'):'Pas de pari justifié. Neptune penche '+side+' ('+sxNum(side==='OVER'?sig.raw:100-sig.raw,0)+' % selon lui), mais ses écarts n’ont pas encore fait mieux que le marché.')+'</p>'+
   '<details data-key="'+esc(g.id)+'"><summary>Tendances et détails</summary>'+
    '<p class="sx-sub">Total des points lors des 5 derniers matchs de chaque équipe, comparé à la ligne du jour.</p><div class="ov-forms">'+ovTrend(g.awayCode,g.marketLine)+ovTrend(g.homeCode,g.marketLine)+'</div>'+
    (model.available?'<div class="ov-facts"><div><span>Rythme attendu</span><b>'+sxNum(Number(model.expected_pace))+'</b></div><div><span>Prolongation</span><b>'+(model.p_ot!=null?sxNum(model.p_ot*100,0):'6')+' %</b></div><div><span>Repos (ext. / dom.)</span><b>'+esc((model.away_rest_days??'—')+' j / '+(model.home_rest_days??'—')+' j')+'</b></div><div><span>Prix '+esc(side||'Over')+'</span><b>'+(sig.marketProb==null?'—':sxNum(sig.marketProb)+' %')+'</b></div></div>':'<p class="sx-sub">Projection indisponible : '+esc(model.reason||'données insuffisantes')+'</p>')+
@@ -346,8 +349,8 @@ function renderOverview(today){
  const overs=withGap.filter(g=>ovGap(g)>0).length,edges=withGap.filter(g=>(pickSignal(g).edge??0)>=5).length;
  sxText('todayGameCount',today.length?today.length+(today.length>1?' matchs ce soir':' match ce soir'):'Aucun match ce soir');
  const top=[...withGap].sort((a,b)=>Math.abs(ovGap(b))-Math.abs(ovGap(a)))[0];
- sxText('ovHeadline',top?'Plus gros écart : '+top.awayCode+' @ '+top.homeCode+', '+ovSigned(ovGap(top))+' pts.'+(feed.backtest?.readiness?.ready===true?'':' Modèle pas encore validé.'):'Aucun écart à comparer pour le moment.');
- setHtml($('#ovKpis'),[[overs,'penchent Over'],[withGap.length-overs,'penchent Under'],[edges,'avantage ≥ 5 pp']].map(x=>'<div><b>'+x[0]+'</b><span>'+x[1]+'</span></div>').join(''));
+ sxText('ovHeadline',top?'Plus gros écart : '+top.awayCode+' @ '+top.homeCode+', '+ovSigned(ovGap(top))+' pts.'+(edges?'':' Aucun pari justifié par les résultats passés.'):'Aucun écart à comparer pour le moment.');
+ setHtml($('#ovKpis'),[[overs,'penchent Over'],[withGap.length-overs,'penchent Under'],[edges,'paris justifiés']].map(x=>'<div><b>'+x[0]+'</b><span>'+x[1]+'</span></div>').join(''));
  const scale=Math.max(6,...withGap.map(g=>Math.abs(ovGap(g))));
  setHtml($('#ovGapMap'),withGap.length?[...withGap].sort((a,b)=>ovGap(b)-ovGap(a)).map(g=>{const d=ovGap(g),w=(Math.abs(d)/scale*34).toFixed(1);
   return '<button class="ov-row" data-goto-game="'+esc(g.id)+'"><span>'+esc(g.awayCode+' @ '+g.homeCode)+'</span><span class="ov-track"><i class="'+(d>0?'over':'under')+'" style="width:'+w+'%"></i><em style="'+(d>0?'left:'+(51+Number(w)):'right:'+(51+Number(w)))+'%">'+ovSigned(d)+'</em></span></button>'}).join(''):'<div class="sx-empty">Les écarts apparaîtront avec les prochaines lignes.</div>');
@@ -355,6 +358,17 @@ function renderOverview(today){
  if(ovMode==='gap')shown=[...list].sort((a,b)=>Math.abs(ovGap(b)??0)-Math.abs(ovGap(a)??0));
  if(ovMode==='over'||ovMode==='under')shown=list.filter(g=>ovGap(g)!=null&&(ovMode==='over'?ovGap(g)>0:ovGap(g)<=0));
  setHtml($('#topMarkets'),shown.length?shown.map(marketCard).join(''):'<div class="sx-empty">'+(today.length?'Aucun match dans ce filtre.':'La liste se remplira à la prochaine actualisation.')+'</div>');
+}
+// Past record of Neptune's disagreements with the pregame market line.
+function renderTrust(){
+ const box=$('#ovTrust');if(!box)return;
+ const usable=(trust?.buckets||[]).filter(b=>b.games);
+ $('#ovTrustCard').hidden=!usable.length;
+ if(!usable.length)return;
+ sxText('ovTrustNote','Quand Neptune s’écarte de la ligne, à quelle fréquence a-t-il eu raison ? '+trust.games+' matchs passés. Le trait marque 50 %, le hasard.');
+ setHtml(box,usable.map(b=>{const share=b.won/b.games*100;
+  return '<div class="ov-hit" tabindex="0" data-info="'+esc('Écart de '+b.label+' : '+b.won+' fois juste sur '+b.games+' matchs.')+'"><span>'+esc(b.label)+'</span><span class="ov-meter"><i style="width:'+share.toFixed(1)+'%"></i><u></u></span><b>'+Math.round(share)+' %</b></div>'}).join(''));
+ sxText('ovTrustError','Erreur moyenne : marché '+sxNum(trust.line_mae,1)+' pts, Neptune '+sxNum(trust.model_mae,1)+' pts.');
 }
 document.addEventListener('click',e=>{
  const chip=e.target.closest?.('#ovFilters button');
@@ -398,7 +412,7 @@ function render(){
  const todayKey=nbaDateKey(new Date());
  const todayGames=games.filter(g=>nbaDateKey(new Date(g.date))===todayKey&&status(g)!=='final').sort((a,b)=>new Date(a.date)-new Date(b.date));
  sxText('sessionDate',new Date().toLocaleDateString('fr-CH',{timeZone:'Europe/Zurich',weekday:'long',day:'numeric',month:'long'}).toUpperCase());
- renderOverview(todayGames);
+ renderOverview(todayGames);renderTrust();
  $('#ovLiveBlock').hidden=!live.length;
  $('#overviewLive').innerHTML=live.map(liveCard).join('');
  if($('#liveGames'))$('#liveGames').innerHTML=live.length?live.map(liveCard).join(''):'<div class="empty">Aucun match en cours. Les scores se mettent à jour automatiquement.</div>';
