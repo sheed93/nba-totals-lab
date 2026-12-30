@@ -2,7 +2,21 @@
 const ESPN='https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard';
 const TRACK_KEY='ntl_apex_positions_v1', BANK_KEY='ntl_apex_bankroll_v1', BRIDGE_KEY='ntl_neptune_live_overrides_v1';
 let feed={games:[],sources:{}},games=[],positions=loadPositions(),deferredInstall=null,refreshBusy=false;
-const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const $=s=>document.querySelector(s),$=s=>[...document.querySelectorAll(s)];
+function switchTab(t){
+ const target=document.getElementById('tab-'+t);
+ if(!target)return;
+ $('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));
+ $('.tab-panel').forEach(p=>p.classList.toggle('active',p===target));
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('.nav-btn[data-tab], [data-goto]');
+ if(!b)return;
+ const tab=b.dataset.tab||b.dataset.goto;
+ if(tab){e.preventDefault();switchTab(tab);}
+});
+
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>Number.isFinite(Number(n))?Number(n).toFixed(1):'—';
 function toast(s){const el=$('#toast');el.textContent=s;el.classList.remove('hidden');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.add('hidden'),2400)}
@@ -428,8 +442,6 @@ $('#saveBankroll').onclick=()=>{localStorage.setItem(BANK_KEY,JSON.stringify({ba
 $('#exportPortfolio').onclick=()=>download('nba-totals-apex-portfolio.json',JSON.stringify({exportedAt:new Date().toISOString(),positions},null,2),'application/json');
 $('#clearPortfolio').onclick=()=>{if(confirm('Effacer tous les suivis ?')){positions=[];persistPositions();render()}};
 function download(name,content,type){const a=document.createElement('a'),url=URL.createObjectURL(new Blob([content],{type}));a.href=url;a.download=name;a.click();URL.revokeObjectURL(url)}
-$$('.nav-btn').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));$$('[data-goto]').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.goto)));
-function switchTab(t){$$('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));$$('.tab-panel').forEach(p=>p.classList.toggle('active',p.id==='tab-'+t));window.scrollTo({top:0,behavior:'smooth'})}
 ['#search','#marketFilter','#marketSort'].forEach(s=>$(s).addEventListener(s==='#search'?'input':'change',renderBoard));
 const syncBtn=$('#syncNow');if(syncBtn)syncBtn.addEventListener('click',async()=>{syncBtn.disabled=true;syncBtn.textContent='Synchronisation…';try{await refresh();toast('Synchronisation terminée.')}finally{syncBtn.disabled=false;syncBtn.textContent='Synchroniser maintenant'}});
 window.addEventListener('online',refresh);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
