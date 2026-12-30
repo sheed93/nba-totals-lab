@@ -688,3 +688,46 @@ footer{color:#8794a4;border-color:#dce5ed}
  .market-card{padding:14px}
  .panel{padding:14px}
 }
+
+/* NEPTUNE — structural dashboard pass */
+:root{--navy:#071d38;--navy2:#0d3156;--ice:#eaf4ff;--electric:#1688ed;--teal:#2ac7c0}
+body{background:linear-gradient(145deg,#dcecff 0%,#edf5ff 42%,#e7f1ff 100%);padding-left:76px}
+.app{max-width:1680px;padding:20px clamp(16px,2.4vw,38px) 56px}
+.side-rail{position:fixed;z-index:50;left:0;top:0;bottom:0;width:66px;padding:18px 8px;display:flex;flex-direction:column;align-items:center;gap:12px;background:linear-gradient(180deg,#061a34,#0b3156 65%,#092541);border-right:1px solid rgba(111,190,255,.24);box-shadow:8px 0 28px rgba(8,31,59,.14)}
+.rail-mark{width:42px;height:42px;display:grid;place-items:center;margin-bottom:22px;border:2px solid #75c7ff;border-radius:50%;color:#fff;font-weight:900;font-size:21px}
+.rail-btn{width:46px;height:46px;min-height:46px;padding:0;border:1px solid transparent;border-radius:13px;background:transparent;color:#d7eaff;font-size:24px;line-height:1;cursor:pointer}
+.rail-btn.active{background:linear-gradient(135deg,#168ff0,#0754c8);border-color:#69bdff;color:white;box-shadow:0 5px 16px rgba(0,95,210,.35)}
+.rail-btn:hover{background:rgba(91,175,255,.17)}.rail-spacer{flex:1}.rail-foot{color:#81a9c9;font:9px var(--mono);letter-spacing:1px;padding-bottom:8px}
+.topbar{min-height:90px;padding:17px 23px;border:1px solid #173c60;border-radius:20px;background:linear-gradient(105deg,#061a34 0%,#0b3762 54%,#087b9c 100%);box-shadow:0 13px 34px rgba(7,36,68,.2);margin-bottom:18px}
+.brand{color:#fff}.brand-icon{width:54px;height:54px;flex-basis:54px;border:1px solid rgba(132,213,255,.5);border-radius:50%;background:linear-gradient(145deg,#0756a5,#0c2b57)}
+.brand-copy b{font-size:22px;letter-spacing:4px}.brand-copy small{color:#b8d9f3;letter-spacing:3px}
+.topbar .install{border-color:rgba(93,207,255,.35);background:rgba(28,148,225,.2);color:#e2f6ff}.topbar .connection{background:rgba(1,18,39,.48);border-color:rgba(124,201,255,.32);color:#e6f5ff}
+.welcome{padding:17px 22px;margin:0 0 17px;border:1px solid #d1e5fb;border-radius:18px;background:linear-gradient(110deg,rgba(255,255,255,.94),rgba(228,242,255,.9));box-shadow:0 9px 24px rgba(22,69,115,.07)}
+.welcome h1{font-size:clamp(30px,3.4vw,46px);color:#0a2343;letter-spacing:-1.8px;margin:8px 0}.welcome p{color:#526c88;font-size:13px}.welcome-kicker{color:#087eaa}
+.nav{display:flex;gap:7px;padding:7px;margin:0 0 18px;border:1px solid #c5ddf4;border-radius:18px;background:rgba(255,255,255,.92);box-shadow:0 7px 22px rgba(16,67,112,.1)}
+.nav-btn{min-height:48px;border-radius:12px;color:#163758;font-size:12px;font-weight:800}.nav-btn.active{background:linear-gradient(120deg,#138cf0,#075bc9);color:#fff;box-shadow:0 5px 14px rgba(0,94,203,.23)}
+#tab-overview{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(330px,1fr);grid-template-areas:"heading heading" "guide guide" "schedule livehead" "schedule live" "stats stats";gap:0 16px;align-items:start}
+#tab-overview>.home-section-head{grid-area:heading;margin:8px 0 12px}#tab-overview>.how-to-read{grid-area:guide;margin:0 0 16px}
+#tab-overview>.stat-grid{grid-area:stats;margin:18px 0 0;grid-template-columns:repeat(4,minmax(0,1fr))}
+#tab-overview>.section-head:not(.home-section-head):not(.live-section-head){grid-area:schedule;margin:4px 0 10px}
+#topMarkets{grid-area:schedule;margin-top:45px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#tab-overview>.live-section-head{grid-area:livehead;margin:4px 0 10px}#overviewLive{grid-area:live;margin-top:45px;display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.market-card,.live-card,.panel,.stat{border:1px solid #d3e4f4;border-radius:17px;background:linear-gradient(150deg,#fff,#f4f9ff);box-shadow:0 7px 22px rgba(17,58,99,.09)}
+.market-card{padding:15px}.decision-teams{font-size:20px;color:#0c2c50}
+.total-cell.forecast{background:linear-gradient(135deg,#e1f1ff,#d7eaff);border:1px solid #c5def5}.total-cell.market{background:#f0f5fa;border:1px solid #dce7f0}
+.clean-decision{border-radius:12px}.clean-decision.pick-over{background:#e8f7f1}.clean-decision.pick-under{background:#fff0f1}
+.live-card{padding:17px}.live-head{color:#0c3156}.live-badge{background:#0ba85c;color:white;border-radius:20px;padding:5px 9px}
+.live-metric{background:#edf5fc;border-color:#d7e6f3}.stat{padding:17px}.stat b{color:#0c2c50;font-size:27px}
+.section-head h2{color:#0a294c}.eyebrow{color:#087eb5}.small-mono{color:#6d849c}
+.how-to-read{background:linear-gradient(110deg,#e7f5ff,#e9f8f5);border-color:#c7e4f3}
+#tab-overview>.stat-grid .stat:nth-child(4){background:linear-gradient(145deg,#e3f8f3,#f7fffd)}
+#tab-portfolio .bankroll,#tab-bridge .bridge-panel,#tab-engine .panel{background:#fff;border-color:#d3e4f4}
+@media(max-width:1050px){body{padding-left:0}.side-rail{display:none}#tab-overview{grid-template-columns:minmax(0,1fr);grid-template-areas:"heading" "guide" "schedule" "livehead" "live" "stats"}#topMarkets{margin-top:0;grid-template-columns:repeat(2,minmax(0,1fr))}#overviewLive{margin-top:0;grid-template-columns:repeat(2,minmax(0,1fr))}#tab-overview>.section-head:not(.home-section-head):not(.live-section-head),#tab-overview>.live-section-head{grid-area:auto}}
+@media(max-width:680px){.app{padding:12px 12px 38px}.topbar{padding:12px;border-radius:15px;min-height:0}.brand-copy b{font-size:17px}.brand-copy small{font-size:8px}.top-actions{gap:6px}.topbar .install{font-size:10px;padding:9px}.nav{overflow-x:auto;justify-content:flex-start}.nav-btn{flex:0 0 auto;padding:10px 12px}#topMarkets,#overviewLive{grid-template-columns:minmax(0,1fr)}#tab-overview>.stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.market-card,.live-card{padding:13px}}
+
+/* Grid placement correction: keep section titles above their content panels */
+@media(min-width:1051px){
+ #tab-overview{grid-template-areas:"heading heading" "guide guide" "scheduleHead livehead" "schedule live" "stats stats"}
+ #tab-overview>.section-head:not(.home-section-head):not(.live-section-head){grid-area:scheduleHead}
+ #topMarkets{grid-area:schedule}
+}
