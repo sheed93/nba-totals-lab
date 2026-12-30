@@ -203,44 +203,64 @@ def _gain(rows, samples=1000):
             "gain_95": [round(draws[int(samples * 0.025)], 4), round(draws[int(samples * 0.975) - 1], 4)]}
 
 
-def evaluation(quotes, players, teams):
-    """Settle the paper positions, and compare the last tight quote with JUPITER's chance."""
+def finished(quotes, players, teams):
+    """(quote, result) for finished regular-season games; the result is None when the player did not play."""
     players, teams = latest("players", players), latest("teams", teams)
     tipoffs = {game: row["tipoff"] for (game, _), row in teams.items() if row["stage"] == "REGULAR"}
-
-    def result(row):
+    pairs = []
+    for row in quotes:
+        game = row["game_id"]
+        if game not in tipoffs or parse_time(row["recorded_at"]) >= parse_time(tipoffs[game]):
+            continue
         if row["kind"] == "team":
-            return teams[row["game_id"], row["subject_id"]]["totals"][row["stat"]]
-        fact = players.get((row["game_id"], row["subject_id"]))
-        return fact["stats"][row["stat"]] if fact and fact["status"] == "PLAYED" else None
+            actual = teams[game, row["subject_id"]]["totals"][row["stat"]]
+        else:
+            fact = players.get((game, row["subject_id"]))
+            actual = fact["stats"][row["stat"]] if fact and fact["status"] == "PLAYED" else None
+        pairs.append((row, actual))
+    return pairs
 
-    settled = [r for r in quotes if r["game_id"] in tipoffs
-               and parse_time(r["recorded_at"]) < parse_time(tipoffs[r["game_id"]])]
+
+def chance_of(row):
+    return float(row["chance_2_0" if row["kind"] == "team" else "chance_3_0"])
+
+
+def middle(row):
+    return (float(row["bid"]) + float(row["ask"])) / 2
+
+
+def last_lines(pairs):
+    """(quote, happened) for the last tight quote of each line; announced players are left out."""
+    last = {}
+    for row, actual in sorted(pairs, key=lambda pair: pair[0]["recorded_at"]):
+        last[tuple(row[k] for k in KEY)] = row, actual
+    return [(row, actual > float(row["line"])) for row, actual in last.values() if actual is not None and not row["listed"]]
+
+
+def evaluation(quotes, players, teams):
+    """Settle the paper positions, and compare the last tight quote with JUPITER's chance."""
+    pairs = finished(quotes, players, teams)
+    results = {tuple(row[k] for k in KEY): actual for row, actual in pairs}
     held, not_played = [], 0
-    for row in positions(settled):
-        actual = result(row)
+    for row in positions([row for row, _ in pairs]):
+        actual = results[tuple(row[k] for k in KEY)]
         if actual is None:
             not_played += 1
             continue
         won = (actual > float(row["line"])) == (row["side"] == "over")
         held.append(dict(row, won=won, gain=won - row["cost"]))
-    order = sorted({r["game_id"] for r in held}, key=lambda game: (tipoffs[game], game))
+    order = sorted({(r["tipoff"], r["game_id"]) for r in held})
     checkpoints = {}
     for size in CHECKPOINTS:
         if len(order) < size:
             checkpoints[str(size)] = {"status": "WAITING", "games_left": size - len(order)}
         else:
-            first = set(order[:size])
+            first = {game for _, game in order[:size]}
             low = _gain([r for r in held if r["game_id"] in first])["gain_95"][0]
             checkpoints[str(size)] = {"status": "SHOWN" if low > 0 else "NOT_SHOWN"}
-    last, compared = {}, defaultdict(list)
-    for row in settled:
-        last[tuple(row[k] for k in KEY)] = row
-    for row in last.values():
-        actual = result(row)
-        if actual is not None and not row["listed"]:
-            chance = float(row["chance_2_0" if row["kind"] == "team" else "chance_3_0"])
-            compared[f"{row['kind']}.{row['stat']}"].append(((float(row["bid"]) + float(row["ask"])) / 2, chance, actual > float(row["line"])))
+    compared = defaultdict(list)
+    for row, happened in last_lines(pairs):
+        compared[f"{row['kind']}.{row['stat']}"].append((middle(row), chance_of(row), happened))
     return {"rule": {"min_edge": MIN_EDGE, "max_spread": MAX_SPREAD, "fee": FEE}, "checkpoints": checkpoints,
             "not_played": not_played, "all": _gain(held) if held else None,
             "by_statistic": {name: _gain(rows) for name in sorted({f"{r['kind']}.{r['stat']}" for r in held})

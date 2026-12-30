@@ -1,0 +1,144 @@
+"""Confidence, site files, e-mail and the site's own computations. Run: python -m unittest discover -s JUPITER/tests"""
+import json
+import random
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from datetime import timedelta
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+SITE = HERE.parent / "site"
+sys.path[:0] = [str(HERE), str(HERE.parent)]
+
+from jupiter import absences, confidence, ledger, mail, markets, odds, projection, publish, store  # noqa: E402
+from jupiter.facts import parse_time  # noqa: E402
+from test_ledger import GAME, NOW, history, result  # noqa: E402
+from test_markets import market  # noqa: E402
+
+BASE, CANDIDATE = projection.MODEL_VERSION, absences.MODEL_VERSION
+TIPOFF = NOW + timedelta(hours=4)
+NEAR = dict(GAME, tipoff=TIPOFF.isoformat())
+
+
+class Confidence(unittest.TestCase):
+    def entry(self, games, useful):
+        rng, rows = random.Random(3), []
+        for game in range(games):
+            for _ in range(5):
+                truth = rng.uniform(0.2, 0.8)
+                price, chance = (0.5, truth) if useful else (truth, rng.uniform(0.2, 0.8))
+                rows.append((str(game), price, chance, rng.random() < truth))
+        return confidence._entry(rows, 200)
+
+    def test_stays_at_zero_without_enough_games(self):
+        entry = self.entry(confidence.MIN_GAMES - 1, True)
+        self.assertEqual((entry["trust"], entry["status"]), (0.0, "COLLECTING"))
+        self.assertNotIn("weight", entry)
+
+    def test_needs_a_proof(self):
+        good, bad = self.entry(300, True), self.entry(300, False)
+        self.assertEqual((good["status"], bad["status"], bad["trust"]), ("PROVEN", "NOT_PROVEN", 0.0))
+        self.assertAlmostEqual(good["trust"], good["interval_95"][0])
+        self.assertGreater(good["weight"], good["trust"])
+
+
+class SiteFiles(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.data = Path(folder.name)
+        self.folder = self.data / "jupiter"
+        facts = history()
+        store.append(self.folder, "players", 2027, facts)
+        from jupiter.espn import make_team
+        from jupiter.stats import team_games
+        store.append(self.folder, "teams", 2027, [make_team(
+            game_id=b["game_id"], tipoff=b["tipoff"], stage="REGULAR", team=b["team"], opponent=b["opponent"], is_home=b["is_home"],
+            totals=b["totals"], source="t", ingested_at="2026-11-05T12:00:00Z") for b in team_games(facts).values()])
+        self.reports = {"2": {"status": "Out", "return_date": "2026-12-01"}}
+        rows = ledger.forecast(facts, [NEAR], self.reports, NOW)
+        ledger.record(self.folder, rows, NOW)
+        item = market("team-total-bos-94pt5", "x", 0.4, 0.44, 94.5, outcomes='["Over", "Under"]')
+        markets.record(self.folder, markets.read("team_totals", [item], rows, NOW)[0], NOW)
+        (self.data / "market_feed.json").write_text(json.dumps({"games": [{"id": "9000", "state": "pre", "marketLine": 201.5, "overProbability": 48,
+                                                                          "model": {"available": True, "projected_total": 203.2}}]}))
+        team = {"code": "BOS", "out": [{"name": "P2", "points": 20, "minutes": 48}], "uncertain": [], "points": 20}
+        (self.data / "luna_index.json").write_text(json.dumps({"games": {"9000": {"level": "Faible", "points": 20, "teams": [team]}}}))
+
+    def build(self, now):
+        publish.build(self.folder, self.data, self.reports, now)
+        index = json.loads((self.folder / "site/index.json").read_text())
+        day = next(d for d in index["days"] if any(g["id"] == "9000" for g in d["games"]))
+        return index, next(g for g in day["games"] if g["id"] == "9000"), json.loads((self.folder / "site" / day["file"]).read_text())["games"]["9000"]
+
+    def test_before_and_after_the_game(self):
+        index, line, game = self.build(NOW)
+        self.assertEqual((line["home"], line["away"], line["status"], line["players"], line["quotes"]), ("BOS", "NYK", "SCHEDULED", 10, 1))
+        self.assertEqual((line["points"], line["neptune"]["line"], line["luna"]["out"]), ([100.0, 100.0], 201.5, ["P2"]))
+        self.assertEqual(line["gaps"][0][1:4] + line["gaps"][0][6:], ["team", "BOS", "BOS", "over"])
+        self.assertGreater(line["game"]["home_wins"], 0.5)  # equal teams: home court decides
+        absent = next(p for p in game["players"] if p["id"] == "2")
+        self.assertEqual((absent["listed"], absent["return"], len(absent["last"]), absent["actual"]), ("Out", "2026-12-01", 10, None))
+        self.assertEqual(game["teams"]["BOS"]["form"][-1][3:], [100, 100])
+        self.assertEqual(index["results"]["confidence"], None)
+
+        facts, teams = result(tipoff=TIPOFF, absent=(2,))
+        store.append(self.folder, "players", 2027, facts)
+        store.append(self.folder, "teams", 2027, teams)
+        (self.data / "market_feed.json").write_text('{"games": []}')
+        (self.data / "luna_index.json").write_text('{"games": {}}')
+        _, line, game = self.build(NOW + timedelta(hours=14))
+        self.assertEqual((line["status"], line["score"], line["neptune"]["line"], line["luna"]["level"]), ("FINAL", [104, 130], 201.5, "Faible"))
+        actual = {p["id"]: p["actual"] for p in game["players"]}
+        self.assertEqual((actual["1"][:2], actual["2"]), ([48, 26.0], "DID_NOT_PLAY"))
+        self.assertEqual([p["last"][-1][0] for p in game["players"]].count("2026-11-06"), 0)  # the game itself is not "recent form"
+
+        text = mail.section(self.folder / "site", parse_time("2026-11-07T14:00:00Z"))
+        self.assertIn("vainqueur trouvé 0 fois sur 1", text)
+        self.assertIn("Aucun match prévu ce soir", text)
+
+    def test_mail(self):
+        self.build(NOW)
+        text = mail.section(self.folder / "site", NOW)
+        for expected in ("NYK @ BOS", "100–100", "plus de 94,5 points", "Avantage non démontré", mail.SITE):
+            self.assertIn(expected, text)
+        self.assertNotIn("données Jupiter anciennes", text)
+        self.assertIn("données Jupiter anciennes", mail.section(self.folder / "site", NOW + timedelta(hours=7)))
+        self.assertEqual(mail.section(self.folder / "nothing", NOW), "")
+
+
+class Site(unittest.TestCase):
+    def test_every_file_the_page_needs_exists(self):
+        page, worker = (SITE / "index.html").read_text(), (SITE / "sw.js").read_text()
+        wanted = set(re.findall(r'(?:src|href)="([\w./-]+\.(?:js|css|svg|json))"', page)) | set(re.findall(r"'([\w-]+\.\w+)'", worker))
+        self.assertTrue(wanted >= {"app.js", "odds.js", "style.css"})
+        self.assertEqual([name for name in wanted if not (SITE / name).exists()], [])
+        json.loads((SITE / "manifest.json").read_text())
+        self.assertEqual(json.loads((SITE / "replay.json").read_text())["games"], 347)
+
+    @unittest.skipUnless(shutil.which("node"), "node is not installed")
+    def test_site_and_engine_give_the_same_chances(self):
+        cases = [["player", stat, mean, line, model] for stat in odds.STATS for model in ("base", "candidate")
+                 for mean, line in ((0.02, 0.5), (1.3, 1.5), (8.4, 7.5), (31.2, 24.5), (31.2, 45.5))]
+        cases += [["team", stat, mean, line, "base"] for stat in projection.TARGETS for mean, line in ((8.2, 7.5), (44.0, 47.5), (113.0, 99.5))]
+        script = """const O=require(process.argv[1]),i=JSON.parse(require('fs').readFileSync(0));
+        console.log(JSON.stringify({c:i.cases.map(c=>O.over(i.odds,...c)),b:O.best(i.rule,.6,.4,.44),r:O.range(i.odds,'player','points',20,'base'),t:O.total(i.odds,224,218.5)}))"""
+        given = {"odds": odds.constants(BASE, CANDIDATE), "rule": {"fee": markets.FEE}, "cases": cases}
+        done = subprocess.run(["node", "-e", script, str(SITE / "odds.js")], input=json.dumps(given), capture_output=True, text=True, check=True)
+        answer = json.loads(done.stdout)
+        for case, value in zip(cases, answer["c"]):
+            kind, stat, mean, line, model = case
+            self.assertAlmostEqual(value, odds.over(kind, stat, mean, line, BASE if model == "base" else CANDIDATE), places=5, msg=str(case))
+        self.assertAlmostEqual(answer["b"]["edge"], markets.best_side(0.6, 0.4, 0.44)[0])
+        low, _, _, high = answer["r"]
+        self.assertGreater(odds.over("player", "points", 20, low - 0.5, BASE), 0.9)
+        self.assertLessEqual(odds.over("player", "points", 20, high + 0.5, BASE), 0.1)
+        self.assertGreater(answer["t"], 0.5)
+
+
+if __name__ == "__main__":
+    unittest.main()

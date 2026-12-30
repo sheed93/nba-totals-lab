@@ -24,6 +24,8 @@ TEAM_NORMAL = {"points": (0.02, 11.93), "rebounds": (-0.05, 6.49), "assists": (0
                "three_pointers_made": (0.07, 3.73), "turnovers": (-0.36, 3.74)}  # mean correction, deviation
 TEAM_COUNT = {"steals": 0.0101, "blocks": 0.0285}
 MIN_MEAN = 0.05
+# Whole game, from the two team means: margin = HOME_EDGE + MARGIN_SLOPE x (home - away).
+HOME_EDGE, MARGIN_SLOPE, MARGIN_DEVIATION, TOTAL_DEVIATION = 1.58, 1.114, 14.53, 18.84
 
 
 def over_count(mean, spread, line):
@@ -48,6 +50,22 @@ def over(kind, stat, mean, line, model):
         return None
     shift, deviation = TEAM_NORMAL[stat]
     return 1 - NormalDist(mean + shift, deviation).cdf(line)
+
+
+def margin(home, away):
+    return HOME_EDGE + MARGIN_SLOPE * (home - away)
+
+
+def home_wins(home, away):
+    """Chance that the home team wins."""
+    return 1 - NormalDist(margin(home, away), MARGIN_DEVIATION).cdf(0)
+
+
+def constants(base, candidate):
+    """Everything the site needs to compute the same chances for any line."""
+    return {"version": VERSION, "player": {"base": PLAYER[base], "candidate": PLAYER[candidate]},
+            "team_normal": TEAM_NORMAL, "team_count": TEAM_COUNT, "min_mean": MIN_MEAN,
+            "margin": [HOME_EDGE, MARGIN_SLOPE, MARGIN_DEVIATION], "total_deviation": TOTAL_DEVIATION}
 
 
 def value(row, stat, prefix=""):

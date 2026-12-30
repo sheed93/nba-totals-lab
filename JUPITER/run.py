@@ -14,7 +14,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import collect  # noqa: E402
-from jupiter import ledger, markets, store  # noqa: E402
+from jupiter import confidence, ledger, markets, publish, store  # noqa: E402
 from jupiter.espn import read_injuries, upcoming_games  # noqa: E402
 from jupiter.facts import parse_time, season_of  # noqa: E402
 
@@ -71,17 +71,22 @@ def main(folder=collect.OUT, data=collect.DATA, clock=lambda: datetime.now(timez
     for shift in range(-1, 3):  # ESPN days follow US Eastern time.
         board = collect.download(f"{collect.ESPN}/scoreboard?dates={now + timedelta(days=shift):%Y%m%d}")
         games.update({game["game_id"]: game for game in upcoming_games(json.loads(board))})
-    rows = ledger.forecast(facts, sorted(games.values(), key=lambda g: (g["tipoff"], g["game_id"])),
-                           injury_report(data), now)
+    reports = injury_report(data)
+    rows = ledger.forecast(facts, sorted(games.values(), key=lambda g: (g["tipoff"], g["game_id"])), reports, now)
     written = ledger.record(folder, rows, now)
     print(f"Forecasts: {len(rows)} for {len({r['game_id'] for r in rows})} games, {written} new or moved.")
     quote(folder, rows, clock())
     if due:
         players, teams = store.load(folder, "players", season), store.load(folder, "teams", season)
+        quotes = markets.load(folder)
         result = dict(ledger.evaluation(ledger.load(folder), players, teams, now),
-                      market=markets.evaluation(markets.load(folder), players, teams))
+                      market=markets.evaluation(quotes, players, teams), confidence=confidence.report(quotes, players, teams))
         (folder / "evaluation.json").write_text(json.dumps(result, separators=(",", ":")) + "\n", encoding="utf-8")
         print(f"Settled games: {result['comparison']['games']}.")
+    try:
+        print("Site:", publish.build(folder, data, reports, clock()))
+    except (OSError, KeyError, TypeError, ValueError) as error:  # The site shows its age; forecasts must be saved anyway.
+        print("Site files not refreshed:", type(error).__name__, error)
 
 
 if __name__ == "__main__":
