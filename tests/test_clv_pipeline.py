@@ -9,6 +9,9 @@ class CLVPipelineTests(unittest.TestCase):
   with tempfile.TemporaryDirectory() as tmp:
    now=datetime(2026,12,30,14,tzinfo=timezone.utc); r=capture_clv_observations([fixture("2026-12-31T00:00:00Z")],now,Path(tmp))
    self.assertEqual((r["snapshots_appended"],r["forecasts_appended"],r["entries_appended"]),(1,1,1))
+   report=json.loads((Path(tmp)/"clv_report.json").read_text())
+   self.assertEqual(report["rows"][0]["projected_total"],224)
+   self.assertEqual(report["rows"][0]["edge_initial"],3.5)
  def test_entry_immutable_on_retry(self):
   with tempfile.TemporaryDirectory() as tmp:
    p=Path(tmp); now=datetime(2026,12,30,14,tzinfo=timezone.utc)
