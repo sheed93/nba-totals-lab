@@ -126,6 +126,16 @@ async function refreshStatistics(){
   const brierEl=document.getElementById('slBrier');if(brierEl)brierEl.classList.toggle('is-fail',audit.brier_score==null||audit.brier_score>=0.25);
   statisticsDiagnostics=audit.diagnostics||{};renderDiagnostics();
   set('statsUpdated',audit.generated_at?'RAPPORT '+new Date(audit.generated_at).toLocaleString('fr-CH',{timeZone:'Europe/Zurich'}):'RAPPORT DISPONIBLE');
+  const feedHealth=document.getElementById('slFeedHealth');
+  if(feedHealth){
+   const src=history.sources||{},poly=src.polymarket||{},team=src.team_stats||{};
+   const feedAt=history.generated_at?new Date(history.generated_at).toLocaleString('fr-CH',{timeZone:'Europe/Zurich'}):'horodatage absent';
+   const matches=Number(poly.price_verified_fixtures??0),scanned=Number(poly.markets_scanned??0);
+   const teamAge=team.cache_generated_at?Math.max(0,(Date.now()-Date.parse(team.cache_generated_at))/3600000):null;
+   feedHealth.textContent='Flux marché : '+feedAt+' · Polymarket '+matches+' marchés vérifiés / '+scanned+' scannés · Stats équipes : '+(teamAge==null?'âge inconnu':teamAge.toFixed(1)+' h');
+   feedHealth.classList.toggle('is-stale',!history.generated_at||Date.now()-Date.parse(history.generated_at)>3*3600000||teamAge===null||teamAge>6);
+  }
+
   const comparisons=walk.common_cohort?.comparisons||walk.comparisons||{};
   renderWalkChart(walk.common_cohort?.comparisons||walk.comparisons||{});
   renderSlateChart(ledgerEvents);
