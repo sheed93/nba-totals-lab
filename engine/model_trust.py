@@ -25,12 +25,20 @@ def eastern_day(stamp):
 
 def main_lines(markets):
     """One line per game: the one priced closest to even money before tip-off."""
+    def key_of(market):
+        return (Q.canonical_code(market["away"]), Q.canonical_code(market["home"]), market["date"])
+
+    # A settled-looking price means the provider answered with an after-tip-off
+    # quote: none of that game's prices can then be trusted to pick the line.
+    leaked = {key_of(m) for m in markets if m.get("over_price") is not None and not 0.03 < m["over_price"] < 0.97}
     lines = {}
     for market in markets:
         price = market.get("over_price")
         if price is None or not 0.35 <= price <= 0.65:
             continue
-        key = (Q.canonical_code(market["away"]), Q.canonical_code(market["home"]), market["date"])
+        key = key_of(market)
+        if key in leaked:
+            continue
         if key not in lines or abs(price - 0.5) < abs(lines[key]["over_price"] - 0.5):
             lines[key] = market
     return lines
@@ -50,9 +58,9 @@ def replay(archive, lines):
                 continue
             if day not in caches:
                 prior = [e for e in events if eastern_day(e["date"]) < day]
-                caches[day] = (Q.build_team_cache(prior, None)["teams"], prior)
-            teams, prior = caches[day]
-            model = Q.project(event, teams, prior)
+                caches[day] = (Q.build_team_cache(prior, None), prior)
+            cache, prior = caches[day]
+            model = Q.project(event, cache["teams"], prior, cache.get("league_avg_total"))
             if not model.get("available"):
                 continue
             actual, line = event["homeScore"] + event["awayScore"], market["line"]
