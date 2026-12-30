@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "generated_at": "2026-12-30T02:07:26.938899+00:00",
+  "generated_at": "2026-12-30T02:09:58.297540+00:00",
   "timezone": "UTC",
   "sources": {
     "espn": {
@@ -17051,12 +17051,12 @@
       "awayCode": "CHI",
       "homeName": "Atlanta Hawks",
       "awayName": "Chicago Bulls",
-      "homeScore": 95,
-      "awayScore": 95,
+      "homeScore": 96,
+      "awayScore": 98,
       "state": "in",
-      "status": "5:17 - 4th",
+      "status": "4:35 - 4th",
       "period": 4,
-      "displayClock": "5:17",
+      "displayClock": "4:35",
       "completed": false,
       "inProgress": true,
       "marketLine": 233.5,
@@ -17102,9 +17102,9 @@
       "homeScore": 88,
       "awayScore": 66,
       "state": "in",
-      "status": "8:53 - 4th",
+      "status": "8:41 - 4th",
       "period": 4,
-      "displayClock": "8:53",
+      "displayClock": "8:41",
       "completed": false,
       "inProgress": true,
       "marketLine": 203.5,
@@ -17150,9 +17150,9 @@
       "homeScore": 94,
       "awayScore": 107,
       "state": "in",
-      "status": "7:56 - 4th",
+      "status": "7:46 - 4th",
       "period": 4,
-      "displayClock": "7:56",
+      "displayClock": "7:46",
       "completed": false,
       "inProgress": true,
       "marketLine": 221.5,
@@ -23084,7 +23084,7 @@
     }
   },
   "backtest": {
-    "generated_at": "2026-12-30T02:07:56.738816+00:00",
+    "generated_at": "2026-12-30T02:10:28.404402+00:00",
     "status": "calibration",
     "sample_size": 4,
     "edge_thresholds": {
