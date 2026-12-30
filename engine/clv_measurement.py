@@ -39,7 +39,7 @@ def iso_utc(value: str | datetime) -> str:
     return parse_utc(value).isoformat().replace("+00:00", "Z")
 
 
-def market_id_from_identity(identity: dict[str, Any]) -> str:
+def market_id_from_identity(identity: dict[str, Any], *, provider_market_id: str | None = None) -> str:
     """Stable provider-scoped market identity; line and odds are intentionally excluded."""
     missing = [key for key in MARKET_ID_FIELDS if key not in identity or identity[key] is None or identity[key] == ""]
     if missing:
@@ -47,6 +47,11 @@ def market_id_from_identity(identity: dict[str, Any]) -> str:
     if not isinstance(identity["overtime_included"], bool):
         raise CLVValidationError("overtime_included must be boolean")
     canonical = {key: identity[key] for key in MARKET_ID_FIELDS}
+    if provider_market_id is not None:
+        provider_market_id = str(provider_market_id).strip()
+        if not provider_market_id:
+            raise CLVValidationError("provider_market_id must be non-empty when supplied")
+        canonical["provider_market_id"] = provider_market_id
     payload = json.dumps(canonical, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
     return "mkt_" + hashlib.sha256(payload.encode("utf-8")).hexdigest()[:24]
 
