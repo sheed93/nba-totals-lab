@@ -1,10 +1,7 @@
 """Run from the repository root: python -m unittest discover -s JUPITER/tests"""
 import re
-import sqlite3
 import sys
-import tempfile
 import unittest
-import warnings
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -13,7 +10,6 @@ sys.path.insert(0, str(ROOT))
 
 from jupiter import facts as F  # noqa: E402
 from jupiter import stats as S  # noqa: E402
-from jupiter.archive import Archive  # noqa: E402
 from jupiter.espn import read_rows  # noqa: E402
 from jupiter.projection import MIN_GAMES, TARGETS, Projector  # noqa: E402
 
@@ -24,7 +20,7 @@ LATER = "2027-06-30T00:00:00Z"
 def row(player, game, team, opponent, day=0, start=START, **changes):
     base = {"athlete_id": player, "athlete_display_name": f"P{player}", "game_id": game,
             "game_date_time": start + timedelta(days=day), "team_abbreviation": team,
-            "opponent_team_abbreviation": opponent, "home_away": "home" if team == "BOS" else "away",
+            "opponent_team_abbreviation": opponent, "season_type": 2, "home_away": "home" if team == "BOS" else "away",
             "starter": True, "minutes": 48.0, "did_not_play": False, "points": 20.0, "rebounds": 9.0,
             "assists": 5.0, "three_point_field_goals_made": 2.0, "steals": 1.0, "blocks": 1.0, "turnovers": 2.0,
             "offensive_rebounds": 2.0, "defensive_rebounds": 7.0, "field_goals_made": 8.0,
@@ -138,36 +134,16 @@ class Projections(unittest.TestCase):
         self.assertEqual(one.player(1, "NYK"), two.player(1, "NYK"))
         self.assertEqual(one.team("BOS", "NYK"), two.team("BOS", "NYK"))
 
+    def test_playoffs_do_not_enter_the_regular_season_rates(self):
+        facts, cutoff = season(15), START + timedelta(days=30)
+        extra = read_rows([row(1, 2000, "BOS", "NYK", 20, points=60.0, season_type=3)], ingested_at=LATER)[0]
+        self.assertEqual(Projector(facts, cutoff, replay=True).player(1, "NYK"),
+                         Projector(facts + extra, cutoff, replay=True).player(1, "NYK"))
+
     def test_small_sample_is_refused(self):
         projector = Projector(season(MIN_GAMES - 1), START + timedelta(days=20), replay=True)
         self.assertFalse(projector.player(1, "NYK")["available"])
         self.assertFalse(projector.team("BOS", "NYK")["available"])
-
-
-class Storage(unittest.TestCase):
-    def test_append_only_idempotent_and_closed(self):
-        with tempfile.TemporaryDirectory() as folder, warnings.catch_warnings():
-            warnings.simplefilter("error", ResourceWarning)
-            archive, facts = Archive(Path(folder) / "jupiter.sqlite3"), season(2)
-            bad = [{"row": 0, "reason": "test"}]
-            self.assertTrue(archive.add(b"raw", facts, bad, source="test", ingested_at=LATER))
-            self.assertFalse(archive.add(b"raw", facts, bad, source="test", ingested_at=LATER))
-            self.assertEqual(archive.facts(), facts)
-            self.assertEqual(archive.audit(), {"payloads": 1, "facts": 20, "rejected": 1, "corrupt": []})
-            db = sqlite3.connect(archive.path)
-            try:
-                for query in ("DELETE FROM facts", "UPDATE payloads SET source='x'"):
-                    with self.assertRaises(sqlite3.IntegrityError):
-                        db.execute(query)
-            finally:
-                db.close()
-
-    def test_failed_import_leaves_nothing(self):
-        with tempfile.TemporaryDirectory() as folder:
-            archive, facts = Archive(Path(folder) / "jupiter.sqlite3"), season(1)
-            with self.assertRaises(sqlite3.IntegrityError):
-                archive.add(b"raw", facts + facts[:1], [], source="test", ingested_at=LATER)
-            self.assertEqual(archive.audit()["payloads"], 0)
 
 
 if __name__ == "__main__":

@@ -11,7 +11,7 @@ from datetime import datetime, timedelta, timezone
 STATS = ("points", "rebounds", "assists", "three_pointers_made", "steals", "blocks", "turnovers",
          "offensive_rebounds", "defensive_rebounds", "field_goals_made", "field_goals_attempted",
          "three_pointers_attempted", "free_throws_made", "free_throws_attempted", "fouls")
-STATUSES = ("PLAYED", "DID_NOT_PLAY", "UNKNOWN")
+STAGES = {2: "REGULAR", 3: "PLAYOFFS", 5: "PLAY_IN"}  # ESPN season types; preseason is never kept
 TEAMS = frozenset("ATL BOS BKN CHA CHI CLE DAL DEN DET GSW HOU IND LAC LAL MEM MIA MIL MIN NOP NYK "
                   "OKC ORL PHI PHX POR SAC SAS TOR UTA WAS".split())
 ESPN_TO_NBA = {"GS": "GSW", "NO": "NOP", "NY": "NYK", "UTAH": "UTA", "SA": "SAS", "WSH": "WAS"}
@@ -87,7 +87,7 @@ def _statistic(name, value):
 
 
 def make_fact(*, player_id, player_name, game_id, tipoff, team, opponent, is_home, started, minutes,
-              did_not_play, stats, source, ingested_at):
+              did_not_play, stats, source, ingested_at, stage="REGULAR"):
     """Validate one row and return the canonical record."""
     player_id, game_id = espn_id(player_id), espn_id(game_id)
     unknown = set(stats) - set(STATS)
@@ -95,6 +95,8 @@ def make_fact(*, player_id, player_name, game_id, tipoff, team, opponent, is_hom
         raise ValueError(f"unknown statistics: {sorted(unknown)}")
     start, seen = parse_time(tipoff), parse_time(ingested_at)
     team, opponent = team_code(team), team_code(opponent)
+    if stage not in STAGES.values():
+        raise ValueError(f"unknown stage: {stage}")
     if team == opponent:
         raise ValueError("a team cannot play itself")
     seconds = parse_minutes(minutes)
@@ -108,7 +110,7 @@ def make_fact(*, player_id, player_name, game_id, tipoff, team, opponent, is_hom
         if None not in (values[made], values[tried]) and values[made] > values[tried]:
             raise ValueError(f"{made} exceeds {tried}")
     return {"player_id": player_id, "player_name": player_name, "game_id": game_id,
-            "tipoff": start.isoformat(), "season": season_of(start), "team": team, "opponent": opponent,
+            "tipoff": start.isoformat(), "season": season_of(start), "stage": stage, "team": team, "opponent": opponent,
             "is_home": bool(is_home), "started": bool(started), "status": status, "seconds": seconds or 0,
             "stats": values, "source": source, "ingested_at": seen.isoformat()}
 

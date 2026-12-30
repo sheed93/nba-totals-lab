@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
 """Replay a season with the production engine and compare it with season averages.
 
-    pip install pandas pyarrow
-    python JUPITER/evaluate.py player_box_2026.parquet player_box_2027.parquet
+    python JUPITER/evaluate.py data/jupiter 2027
 
-Files: https://github.com/sportsdataverse/sportsdataverse-data (release
-espn_nba_player_boxscores). The last file is evaluated; earlier ones are history.
-Each day is forecast at 15:00 UTC with replay=True. Regular season only.
+The folder holds the files written by collect.py (data branch). The season
+before is used as history. Each day is forecast at 15:00 UTC with replay=True.
+Regular season only.
 """
 from __future__ import annotations
 
@@ -19,19 +18,12 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from jupiter.espn import read_rows  # noqa: E402
+from jupiter import store  # noqa: E402
 from jupiter.facts import parse_time, played  # noqa: E402
 from jupiter.projection import TARGETS, Projector  # noqa: E402
 from jupiter.stats import team_games  # noqa: E402
 
 MIN_AVERAGE_MINUTES = 20
-
-
-def load(path):
-    import pandas
-    frame = pandas.read_parquet(path)
-    rows = frame[frame.season_type == 2].to_dict("records")
-    return read_rows(rows, ingested_at=datetime.now(timezone.utc))
 
 
 def mean(values):
@@ -60,7 +52,8 @@ def summarize(errors, samples=1000):
 def evaluate(facts, season):
     days = defaultdict(list)
     for fact in played(facts, season=season):
-        days[game_day(fact["tipoff"])].append(fact)
+        if fact["stage"] == "REGULAR":
+            days[game_day(fact["tipoff"])].append(fact)
     players, teams, minutes = (defaultdict(lambda: defaultdict(list)) for _ in range(3))
     for day, today in sorted(days.items()):
         projector = Projector(facts, datetime(day.year, day.month, day.day, 15, tzinfo=timezone.utc), replay=True)
@@ -88,13 +81,6 @@ def evaluate(facts, season):
 
 
 if __name__ == "__main__":
-    everything, refused = [], []
-    for path in sys.argv[1:]:
-        accepted, rejected = load(path)
-        if len(rejected) > 0.01 * (len(accepted) + len(rejected)):
-            raise SystemExit(f"{path}: {len(rejected)} rows refused, first: {rejected[0]['reason']}")
-        everything += accepted
-        refused += rejected
-    season = max(f["season"] for f in everything)
-    print(json.dumps({"season": season, "facts": len(everything), "rejected": len(refused),
-                      "rejected_examples": refused[:3], **evaluate(everything, season)}, indent=1))
+    folder, season = Path(sys.argv[1]), int(sys.argv[2])
+    everything = store.load(folder, "players", season - 1) + store.load(folder, "players", season)
+    print(json.dumps({"season": season, "facts": len(everything), **evaluate(everything, season)}, indent=1))
