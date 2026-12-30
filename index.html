@@ -82,23 +82,29 @@
   <h2 id="sxVerdict">Est-ce que ça marche ?</h2>
   <p id="sxVerdictNote">Chargement des résultats…</p>
   <div class="sx-rings" id="sxRings"></div>
+  <p class="sx-info" aria-live="polite">Touche un élément pour voir le détail.</p>
  </article>
- <div class="sx-grid">
-  <article class="sx-card sx-gauge"><h3>Erreur moyenne</h3><div id="sxMaeGauge"></div><strong id="slMae">—</strong><small>points · objectif sous 15</small></article>
-  <article class="sx-card sx-gauge"><h3>Over / Under gagnés</h3><div id="sxHitGauge"></div><strong id="slMarketHitRate">—</strong><small id="slHitCount">—</small></article>
- </div>
+ <article class="sx-card sx-plain"><div class="sx-grid">
+  <article class="sx-card sx-gauge" tabindex="0" data-info="Erreur moyenne : écart, en points, entre ta projection et le total final. Plus bas, c’est mieux."><h3>Erreur moyenne</h3><div id="sxMaeGauge"></div><strong id="slMae">—</strong><small>points · objectif sous 15</small></article>
+  <article class="sx-card sx-gauge" tabindex="0" data-info="Part des côtés Over / Under gagnés face à la ligne. Le trait marque 50 %, qui ne suffit pas toujours à être rentable."><h3>Over / Under gagnés</h3><div id="sxHitGauge"></div><strong id="slMarketHitRate">—</strong><small id="slHitCount">—</small></article>
+ </div><p class="sx-info" aria-live="polite">Touche une jauge pour comprendre ce qu’elle mesure.</p></article>
+ <article class="sx-card">
+  <h3>Courbe de l’erreur</h3><p class="sx-sub">Du plus ancien au plus récent. Glisse le doigt pour lire chaque match.</p>
+  <div id="sxTrend"></div><p class="sx-info" aria-live="polite">La ligne pointillée marque l’objectif de 15 points.</p>
+ </article>
  <article class="sx-card">
   <h3>Match par match</h3><p class="sx-sub">Plus le point bleu est près du noir, mieux c’est.</p>
   <div class="sx-legend"><span><i class="sx-dot model"></i>Ta projection</span><span><i class="sx-tick"></i>Ligne du marché</span><span><i class="sx-dot actual"></i>Total réel</span></div>
+  <div class="sx-chips" id="sxFilters" role="group" aria-label="Filtrer les matchs"><button data-filter="all" class="on">Tous</button><button data-filter="WIN">Gagnés</button><button data-filter="LOSS">Perdus</button><button data-filter="gap">Plus gros écarts</button></div>
   <div id="slRecentRows"></div>
  </article>
  <article class="sx-card">
   <h3>Le duel</h3><p class="sx-sub">Erreur moyenne sur les mêmes matchs. La barre la plus courte gagne.</p>
-  <div id="sxDuel"></div>
+  <div id="sxDuel"></div><p class="sx-info" aria-live="polite">Touche une barre pour le détail.</p>
  </article>
  <article class="sx-card">
   <h3>Test sur l’historique</h3><p class="sx-sub" id="slWalkNote">—</p>
-  <div id="slWalkChart"></div>
+  <div id="slWalkChart"></div><p class="sx-info" aria-live="polite">Touche une barre pour le détail.</p>
  </article>
  <details class="sx-card sx-health"><summary><span>État des données</span><b id="statsLoadState">…</b></summary><div id="slSourceHealthRows"></div><p class="sx-sub" id="sourceHealthUpdated"></p></details>
 </section>

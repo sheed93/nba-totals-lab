@@ -90,51 +90,82 @@ function sxArc(value,min,max,mark,label){
  return '<svg viewBox="0 0 120 70" role="img" aria-label="'+esc(label)+'"><path class="sx-track" d="'+arc(max)+'"/>'+
   (Number.isFinite(value)?'<path class="sx-fill" d="'+arc(value)+'"/>':'')+'<path class="sx-mark" d="M '+point(mark,39)+' L '+point(mark,57)+'"/></svg>';
 }
-function sxRing(done,target,label){
+function sxRing(done,target,label,info){
  const share=Math.min(1,done/target),c=2*Math.PI*24;
- return '<div><svg viewBox="0 0 60 60"><circle class="sx-track" cx="30" cy="30" r="24"/>'+(share?'<circle class="sx-fill" cx="30" cy="30" r="24" stroke-dasharray="'+(share*c).toFixed(1)+' '+c.toFixed(1)+'" transform="rotate(-90 30 30)"/>':'')+
+ return '<div tabindex="0" data-info="'+esc(label+' : '+done+' sur '+target+'. '+info)+'"><svg viewBox="0 0 60 60"><circle class="sx-track" cx="30" cy="30" r="24"/>'+(share?'<circle class="sx-fill" cx="30" cy="30" r="24" stroke-dasharray="'+(share*c).toFixed(1)+' '+c.toFixed(1)+'" transform="rotate(-90 30 30)"/>':'')+
   '<text x="30" y="34">'+done+'/'+target+'</text></svg><span>'+esc(label)+'</span></div>';
 }
 function sxBars(items,empty){
  const usable=items.filter(x=>Number.isFinite(x.value));
  if(!usable.length)return '<div class="sx-empty">'+esc(empty)+'</div>';
  const max=Math.max(...usable.map(x=>x.value))*1.12,best=Math.min(...usable.map(x=>x.value));
- return usable.map(x=>'<div class="sx-bar'+(x.value===best?' best':'')+'"><span>'+esc(x.label)+'</span><b>'+sxNum(x.value,2)+'</b><i style="width:'+(x.value/max*100).toFixed(1)+'%"></i></div>').join('');
+ return usable.map(x=>'<div tabindex="0" data-info="'+esc(x.info||x.label+' : '+sxNum(x.value,2)+' points')+'" class="sx-bar'+(x.value===best?' best':'')+'"><span>'+esc(x.label)+'</span><b>'+sxNum(x.value,2)+'</b><i style="width:'+(x.value/max*100).toFixed(1)+'%"></i></div>').join('');
 }
-function sxMatches(rows){
- if(!rows.length)return '<div class="sx-empty">Les matchs apparaîtront après les premiers résultats.</div>';
- const all=rows.flatMap(x=>[x.projected_total,x.market_line,x.actual_total]).filter(Number.isFinite);
+let sxFilter='all',sxRows=[],sxStamp='';
+function sxDetail(w,x){return x?w+' derniers matchs : erreur '+sxNum(x.mae,2)+' pts sur '+x.sample_size+' matchs, biais '+sxNum(x.mean_bias,1)+' pts.':''}
+function sxMatches(source){
+ let rows=source;
+ if(sxFilter==='WIN'||sxFilter==='LOSS')rows=source.filter(x=>x.result===sxFilter);
+ if(sxFilter==='gap')rows=[...source].sort((a,b)=>Math.abs(b.actual_total-b.projected_total)-Math.abs(a.actual_total-a.projected_total));
+ if(!rows.length)return '<div class="sx-empty">'+(source.length?'Aucun match dans ce filtre.':'Les matchs apparaîtront après les premiers résultats.')+'</div>';
+ const all=source.flatMap(x=>[x.projected_total,x.market_line,x.actual_total]).filter(Number.isFinite);
  const lo=Math.floor((Math.min(...all)-4)/10)*10,hi=Math.ceil((Math.max(...all)+4)/10)*10,pos=v=>((v-lo)/(hi-lo)*100).toFixed(1)+'%';
  return rows.map(x=>{const line=Number.isFinite(x.market_line);
   return '<details class="sx-match"><summary><span>'+esc((x.away||'?')+' @ '+(x.home||'?'))+'</span><div class="sx-lane"><em style="left:'+pos(Math.min(x.projected_total,x.actual_total))+';right:calc(100% - '+pos(Math.max(x.projected_total,x.actual_total))+')"></em>'+
    (line?'<i class="sx-tick" style="left:'+pos(x.market_line)+'"></i>':'')+'<i class="sx-dot model" style="left:'+pos(x.projected_total)+'"></i><i class="sx-dot actual" style="left:'+pos(x.actual_total)+'"></i></div></summary>'+
-   '<p>Projection '+sxNum(x.projected_total)+' · Ligne '+sxNum(x.market_line)+' · Réel '+x.actual_total+' · Écart '+sxNum(Math.abs(x.actual_total-x.projected_total))+' pts</p></details>'}).join('')+
+   '<p>Projection '+sxNum(x.projected_total)+' · Ligne '+sxNum(x.market_line)+' · Réel '+x.actual_total+' · Écart '+sxNum(Math.abs(x.actual_total-x.projected_total))+' pts'+(x.result?' · '+({WIN:'Gagné',LOSS:'Perdu',PUSH:'Nul'}[x.result]||''):'')+'</p></details>'}).join('')+
   '<div class="sx-axis"><span></span><div><small>'+lo+'</small><small>'+(lo+hi)/2+'</small><small>'+hi+'</small></div></div>';
 }
+function sxTrend(rows){
+ const games=[...rows].reverse();
+ if(games.length<2)return '<div class="sx-empty">La courbe apparaîtra après deux résultats.</div>';
+ const errors=games.map(x=>Math.abs(x.actual_total-x.projected_total)),max=Math.max(30,...errors)*1.08;
+ const px=i=>8+i*304/(games.length-1),py=v=>112-v/max*104;
+ const path=errors.map((v,i)=>(i?'L':'M')+px(i).toFixed(1)+' '+py(v).toFixed(1)).join(' ');
+ return '<svg class="sx-trend" viewBox="0 0 320 120" role="img" aria-label="Erreur par match"><path class="sx-base" d="M 8 112 H 312"/><path class="sx-goal" d="M 8 '+py(15).toFixed(1)+' H 312"/><path class="sx-line" d="'+path+'"/>'+
+  errors.map((v,i)=>{const x=games[i],info=(x.away||'?')+' @ '+(x.home||'?')+' : erreur '+sxNum(v)+' pts (projeté '+sxNum(x.projected_total)+', réel '+x.actual_total+').';
+   return '<g tabindex="0" data-info="'+esc(info)+'"><rect x="'+(px(i)-152/(games.length-1)).toFixed(1)+'" y="0" width="'+(304/(games.length-1)).toFixed(1)+'" height="120"/><circle cx="'+px(i).toFixed(1)+'" cy="'+py(v).toFixed(1)+'" r="4.5"/></g>'}).join('')+'</svg>';
+}
+// One handler for mouse, finger and keyboard: show the element's detail in its card.
+function sxShow(target){
+ const item=target?.closest?.('#tab-statistics [data-info]');if(!item)return;
+ const card=item.closest('article.sx-card:not(.sx-gauge)');if(!card)return;
+ card.querySelectorAll('.picked').forEach(e=>e.classList.remove('picked'));item.classList.add('picked');
+ const out=card.querySelector('.sx-info');if(out)out.textContent=item.getAttribute('data-info');
+}
+for(const type of ['pointerover','click','focusin'])document.addEventListener(type,e=>sxShow(e.target));
+document.addEventListener('pointermove',e=>{if(e.target.closest?.('.sx-trend'))sxShow(document.elementFromPoint(e.clientX,e.clientY))});
+document.addEventListener('click',e=>{
+ const chip=e.target.closest?.('#sxFilters button');if(!chip)return;
+ sxFilter=chip.dataset.filter;
+ document.querySelectorAll('#sxFilters button').forEach(b=>b.classList.toggle('on',b===chip));
+ sxHtml('slRecentRows',sxMatches(sxRows));
+});
 function sxRender(audit,walk){
  const ready=audit.readiness||{},n=audit.settled_matches??0;
  sxText('statsUpdated','MIS À JOUR '+new Date(audit.generated_at).toLocaleString('fr-CH',{timeZone:'Europe/Zurich',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}));
  sxText('sxVerdict',ready.ready?'Critères de validation atteints':'Pas encore prouvé');
  sxText('sxVerdictNote',ready.ready?'Cela ne garantit aucun gain futur.':'Il faut plus de matchs avant de juger. Voici où tu en es.');
- sxHtml('sxRings',sxRing(ready.forecast_matches??n,20,'Résultats')+sxRing(ready.probability_observations??0,20,'Probabilités')+sxRing(ready.clv_observations??0,20,'CLV (prix)'));
+ sxHtml('sxRings',sxRing(ready.forecast_matches??n,20,'Résultats','Matchs terminés comparés à une projection faite avant le match.')+sxRing(ready.probability_observations??0,20,'Probabilités','Matchs dont la probabilité Over peut être vérifiée.')+sxRing(ready.clv_observations??0,20,'CLV (prix)','Matchs où le prix a été suivi jusqu’au coup d’envoi.'));
  sxHtml('sxMaeGauge',sxArc(audit.model_mae,0,30,15,'Erreur moyenne en points'));
  sxText('slMae',sxNum(audit.model_mae));
  const won=audit.market_wins??0,decided=won+(audit.market_losses??0);
  sxHtml('sxHitGauge',sxArc(audit.market_win_rate,0,100,50,'Part des pronostics gagnés'));
  sxText('slMarketHitRate',audit.market_win_rate==null?'—':sxNum(audit.market_win_rate,0)+' %');
  sxText('slHitCount',decided?won+' sur '+decided+(decided<30?' · trop peu pour conclure':''):'aucun pronostic réglé');
- sxHtml('slRecentRows',sxMatches((audit.recent_ledger||[]).filter(x=>Number.isFinite(x.projected_total)&&Number.isFinite(x.actual_total))));
+ sxRows=(audit.recent_ledger||[]).filter(x=>Number.isFinite(x.projected_total)&&Number.isFinite(x.actual_total));
+ sxHtml('slRecentRows',sxMatches(sxRows));sxHtml('sxTrend',sxTrend(sxRows));
  const duel=audit.model_comparison||{};
  sxHtml('sxDuel',sxBars([{label:'Ta projection',value:duel.production_mae},{label:'Modèle parallèle',value:duel.challenger_mae},{label:'Ligne du marché',value:duel.market_line_mae}],'En attente des premiers matchs comparables.')+'<p class="sx-sub">'+(duel.sample_size??0)+' match(s) comparé(s) · premier avis vers 20 à 30.</p>');
  const cohort=walk?.common_cohort?.comparisons||{};
- sxHtml('slWalkChart',sxBars([5,10,15].map(w=>({label:w+' derniers matchs',value:cohort['last_'+w+'_blend']?.mae})),'Historique indisponible.'));
+ sxHtml('slWalkChart',sxBars([5,10,15].map(w=>({label:w+' derniers matchs',value:cohort['last_'+w+'_blend']?.mae,info:sxDetail(w,cohort['last_'+w+'_blend'])})),'Historique indisponible.'));
  sxText('slWalkNote',walk?(walk.common_cohort?.sample_size??0)+' matchs passés · erreur en points selon la forme prise en compte.':'—');
 }
 async function refreshStatistics(){
  const load=path=>fetchJSON(DATA_BASE+path+'?t='+Date.now(),8000).catch(()=>null);
  // The market feed is already loaded by refresh(); raw ledgers are never downloaded by the browser.
  const [audit,walk]=await Promise.all([load('data/backtest_report.json'),load('data/walk_forward_report.json')]);
- if(audit){feed.backtest=audit;renderMorningRecap(audit);sxRender(audit,walk)}
+ if(audit){feed.backtest=audit;renderMorningRecap(audit);const stamp=audit.generated_at+'|'+walk?.generated_at;if(stamp!==sxStamp){sxStamp=stamp;sxRender(audit,walk)}}
  else sxText('statsUpdated','RAPPORT INDISPONIBLE');
  const items=[['Scores et marchés',feed.generated_at,180],['Résultats et calibration',audit?.generated_at,1440],['Test historique',walk?.generated_at,2880]]
   .map(([name,stamp,max])=>({name,age:sourceAge(stamp),state:sourceState(!!stamp,sourceAge(stamp),max)}));

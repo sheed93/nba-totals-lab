@@ -818,3 +818,9 @@ body{background:linear-gradient(145deg,#dcecff 0%,#edf5ff 42%,#e7f1ff 100%);padd
 .sx-bar{display:grid;grid-template-columns:1fr auto;gap:4px;font-size:12px;margin-bottom:10px}.sx-bar i{grid-column:1/-1;height:10px;border-radius:0 4px 4px 0;background:#9db4d3}.sx-bar.best i{background:#2a78d6}.sx-bar.best span::after{content:" ★"}
 .sx-empty{border:1px dashed #cbd4e1;border-radius:12px;padding:16px;text-align:center;font-size:12px;color:#64728a;margin-bottom:10px}
 .sx-health summary{display:flex;justify-content:space-between;font-size:13px;font-weight:700;cursor:pointer;min-height:24px}
+.sx-plain{background:transparent;border:0;box-shadow:none;padding:0}.sx-plain>.sx-info{margin-top:0}
+.sx-info{margin:12px 0 0;padding:10px 12px;border-radius:10px;background:#eef3fa;color:#2c3b55;font-size:12px;line-height:1.5;min-height:3em}.sx-verdict .sx-info{background:#ffffff1c;color:#fff;margin-top:12px}
+.sx-card [data-info]{cursor:pointer;border-radius:12px;outline-offset:2px}.sx-rings [data-info].picked{background:#ffffff1a}.sx-gauge.picked{border-color:#2a78d6;box-shadow:0 0 0 2px #2a78d655}.sx-bar.picked span{color:#2a78d6;font-weight:700}
+.sx-chips{display:flex;gap:6px;overflow-x:auto;margin:0 0 8px}.sx-chips button{flex:none;border:1px solid #dbe2ec;background:#fff;color:#4a586e;border-radius:99px;padding:8px 12px;font-size:12px;min-height:40px}.sx-chips button.on{background:#182538;color:#fff;border-color:#182538}
+.sx-match summary:hover,.sx-match[open] summary{background:#f4f7fb;border-radius:8px}
+.sx-trend{width:100%;display:block;touch-action:pan-y}.sx-trend path{fill:none}.sx-trend .sx-base{stroke:#dbe2ec}.sx-trend .sx-goal{stroke:#7b889d;stroke-dasharray:4 4}.sx-trend .sx-line{stroke:#2a78d6;stroke-width:2}.sx-trend rect{fill:transparent}.sx-trend circle{fill:#2a78d6;stroke:#fff;stroke-width:2}.sx-trend g{outline:none}.sx-trend g.picked circle{r:7;fill:#182538}
