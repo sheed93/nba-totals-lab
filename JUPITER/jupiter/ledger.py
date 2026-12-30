@@ -1,7 +1,7 @@
 """Forecast ledger: written before tip-off, never modified, settled from the collected facts.
 
-A forecast is recorded again only when its content changes. The official one is
-the last recorded before the real tip-off. Season averages are stored beside it,
+A forecast is recorded again only when it really moves (see MOVE). The official
+one is the last recorded before the real tip-off. Season averages are stored beside it,
 so the comparison uses exactly what was known at that moment.
 
 Two models run side by side: 2.0, whose evaluation must not be disturbed, and
@@ -14,7 +14,7 @@ from collections import defaultdict
 from datetime import timedelta
 from zoneinfo import ZoneInfo
 
-from . import absences
+from . import absences, odds
 from .facts import known_facts, parse_time
 from .projection import MODEL_VERSION, TARGETS, Projector
 from .scoring import mean, summarize
@@ -30,6 +30,7 @@ GATE = tuple((group, name) for group in ("players", "teams") for name in ("point
 CANDIDATE_GATE = (("players", "minutes"), ("players", "points"))  # 3.0 against 2.0
 SUBJECT = ("game_id", "kind", "subject_id")
 VERSION = SUBJECT + ("model_version",)
+MOVE = 0.02                  # 2 %, or 0.02 for values under one
 EASTERN = ZoneInfo("America/New_York")
 COLUMNS = SUBJECT + ("name", "tipoff", "stage", "team", "opponent", "is_home", "listed", "games", "minutes",
                      "average_minutes") + TARGETS + tuple(f"average_{name}" for name in TARGETS) + (
@@ -110,16 +111,24 @@ def load(folder):
     return rows
 
 
+def _moved(old, new):
+    """Has the forecast changed enough to be written again?"""
+    if any(old[k] != str(new[k]) for k in ("tipoff", "team", "opponent", "listed", "games")):
+        return True
+    return any(abs(float(old[k]) - float(new[k])) > MOVE * max(1.0, abs(float(old[k])))
+               for k in ("minutes",) + TARGETS if new[k] != "")
+
+
 def record(folder, rows, now):
-    """Append the forecasts whose content is new. Returns how many were written."""
-    seen = {tuple(row[k] for k in VERSION): tuple(row[k] for k in COLUMNS) for row in load(folder)}
+    """Append the new forecasts and those that moved. Returns how many were written."""
+    seen = {tuple(row[k] for k in VERSION): row for row in load(folder)}
     files = defaultdict(list)
     for row in rows:
         if parse_time(row["tipoff"]) <= now:
             raise ValueError("a forecast cannot be recorded after tip-off")
-        content = tuple(str(row[k]) for k in COLUMNS)
-        if seen.get(tuple(str(row[k]) for k in VERSION)) != content:
-            files[_file(folder, row["tipoff"])].append(content + (now.isoformat(),))
+        old = seen.get(tuple(str(row[k]) for k in VERSION))
+        if not old or _moved(old, row):
+            files[_file(folder, row["tipoff"])].append([row[k] for k in COLUMNS] + [now.isoformat()])
     for file, lines in files.items():
         folder.mkdir(parents=True, exist_ok=True)
         fresh = not file.exists()
@@ -164,6 +173,32 @@ def _errors(chosen, players, teams):
                 target[name][game].append((abs(float(row[name]) - actual[name]),
                                            abs(float(row[f"average_{name}"]) - actual[name])))
     return {"players": summarize(people), "teams": summarize(sides)}, void
+
+
+def _calibration(chosen, players, teams):
+    """Do announced chances come true? Read at the season average + 1/2, a line that owes nothing to the model."""
+    pairs, reference = defaultdict(list), defaultdict(list)
+    for (game, kind, subject), row in chosen.items():
+        if kind == "team":
+            actual = teams[game, subject]["totals"]
+        else:
+            fact = players.get((game, subject))
+            if not fact or fact["status"] != "PLAYED" or float(row["average_minutes"]) < MIN_SCORED_MINUTES:
+                continue
+            actual = fact["stats"]
+        for stat in odds.STATS:
+            average, forecast = odds.value(row, stat, "average_"), odds.value(row, stat)
+            parts = ("points", "rebounds", "assists") if stat == odds.SUM else (stat,)
+            if average is None or any(actual[name] is None for name in parts):
+                continue
+            line, model = int(average) + 0.5, row["model_version"]
+            chance = odds.over(kind, stat, forecast, line, model)
+            if chance is not None:
+                happened = sum(actual[name] for name in parts) > line
+                pairs[f"{kind}.{stat}"].append((chance, happened))
+                reference[f"{kind}.{stat}"].append((odds.over(kind, stat, average, line, model), happened))
+    return {name: {"cases": len(rows), "brier": odds.brier(rows), "season_average_brier": odds.brier(reference[name]),
+                   "announced_observed_cases": odds.reliability(rows)} for name, rows in sorted(pairs.items())}
 
 
 def _duel(candidate, base, players):
@@ -215,7 +250,8 @@ def evaluation(rows, players, teams, now):
         scores, void = _errors(picked, players, teams)
         models[version] = {
             "games_settled": len(order),
-            "void_player_forecasts": {"total": len(void), "listed_out": sum(r["listed"] == "Out" for r in void)}, **scores}
+            "void_player_forecasts": {"total": len(void), "listed_out": sum(r["listed"] == "Out" for r in void)}, **scores,
+            "chances": _calibration(picked, players, teams)}
         if version == MODEL_VERSION:
             models[version]["checkpoints"] = _checkpoints(
                 order, GATE, lambda games: _errors(keep(MODEL_VERSION, games), players, teams)[0])

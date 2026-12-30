@@ -1,7 +1,7 @@
 name: JUPITER — Player and team data
 on:
   schedule:
-    - cron: "17 1,5,9,13,17,21 * * *"  # GitHub drops many scheduled runs; the watchdog fills the gaps.
+    - cron: "11,41 * * * *"  # GitHub drops many scheduled runs; the watchdog fills the gaps.
   workflow_dispatch:
   push:
     branches: [main]
@@ -29,6 +29,6 @@ jobs:
         run: |
           python -m pip install -r JUPITER/requirements.txt
           python -m unittest discover -s JUPITER/tests
-      - name: Collect, settle, forecast and publish to the data branch
+      - name: Collect, settle, forecast, quote and publish to the data branch
         run: |
-          bash scripts/publish_data.sh "chore: JUPITER data and forecasts" JUPITER/run.py
+          bash scripts/publish_data.sh "chore: JUPITER data, forecasts and prices" JUPITER/run.py

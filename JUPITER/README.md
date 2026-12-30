@@ -1,9 +1,9 @@
 # JUPITER : statistiques joueurs et équipes NBA
 
-**État : phase 3.** Jupiter collecte les statistiques, enregistre les prévisions de deux moteurs avant chaque match et les compare aux résultats. Rien n'est affiché sur le site et aucune probabilité n'est produite. Ne pas miser sur ses sorties.
+**État : phase 5.** Jupiter collecte les statistiques, enregistre ses prévisions et ses probabilités avant chaque match, relève les vrais prix du marché et compare le tout aux résultats. Rien n'est affiché sur le site. **Aucun avantage sur le marché n'est démontré : ne pas miser sur ses sorties.**
 
 ## Contenu
-- `run.py` : passage complet : collecte, règlement, prévisions. Écrit dans la branche `data`, dossier `data/jupiter`.
+- `run.py` : passage complet : collecte et règlement (toutes les 3 h), prévisions, prix du marché. Écrit dans la branche `data`, dossier `data/jupiter`.
 - `collect.py` : collecte seule.
 - `evaluate.py` : rejoue une saison et compare le moteur à la moyenne de saison.
 - `jupiter/facts.py` : format unique (un joueur, un match) et règle « ce qui était connu à cette date ».
@@ -12,19 +12,20 @@
 - `jupiter/quality.py` : matchs manquants et écarts avec les totaux officiels.
 - `jupiter/stats.py` : moyennes, taux par 36 minutes, usage, parts de rebonds et de passes, rythme.
 - `jupiter/ledger.py` : registre des prévisions et bilan ; `jupiter/scoring.py` : erreurs et intervalles.
+- `jupiter/odds.py` : probabilités ; `jupiter/markets.py` : prix Polymarket et suivi sur le papier.
 - `jupiter/projection.py` : moteur `jupiter-2.0-baseline`, joueurs et équipes. Figé pendant son évaluation.
 - `jupiter/absences.py` : moteur `jupiter-3.0-absences`, joueurs seulement, à côté du premier.
 
 ## Données
 - `players_AAAA.csv` et `teams_AAAA.csv` : saison régulière, play-in et playoffs, de 2024-25 à aujourd'hui. AAAA est l'année de fin de saison.
 - `quality.json` : matchs attendus et présents, écarts, lignes refusées, dernier passage.
-- Un passage toutes les 4 heures. GitHub en saute beaucoup : le gardien de NEPTUNE relance Jupiter après 4 h de silence. Les quatre derniers jours sont relus : une correction ajoute une nouvelle version, l'ancienne reste.
+- Un passage toutes les 30 minutes. GitHub en saute beaucoup : le gardien de NEPTUNE relance Jupiter après 1 h de silence. Les quatre derniers jours sont relus : une correction ajoute une nouvelle version, l'ancienne reste.
 - Les matchs attendus viennent du calendrier ESPN et de l'archive de NEPTUNE. S'il en manque plus de 1 % (et plus d'un), rien n'est publié et la tâche échoue.
 - Les écarts avec les totaux officiels sont listés, jamais corrigés : ils existent déjà chez ESPN.
 
 ## Prévisions
 - `forecasts_AAAA-MM.csv` : 7 statistiques par joueur et par équipe, pour les matchs des 36 prochaines heures.
-- Une ligne n'est jamais modifiée. Si la prévision change, une nouvelle ligne est ajoutée. La dernière enregistrée avant le vrai début du match fait foi.
+- Une ligne n'est jamais modifiée. Une nouvelle ligne est ajoutée si la prévision bouge de plus de 2 %, ou si le statut du joueur change. La dernière enregistrée avant le vrai début du match fait foi.
 - Joueurs concernés : au moins 10 matchs dans la saison et 10 minutes de moyenne. Le statut annoncé (« Out », « Day-To-Day ») est noté.
 - Un joueur qui ne joue pas annule sa prévision : ni réussite, ni erreur.
 - `evaluation.json` : bilan sur les matchs réglés, pour les joueurs à 20 minutes de moyenne ou plus et pour les équipes.
@@ -49,6 +50,23 @@
 | Balles perdues | 1,05 | 1,04 | 1,03 | -0,012 à -0,004 |
 
 - Verdict de 3.0 contre 2.0 lu à 400 puis 700 matchs communs, sur les minutes et les points. Règle fixée avant sa première prévision réelle.
+
+## Probabilités
+- Chance de dépasser une ligne (toujours en demi-point), si le joueur joue. Joueurs : loi binomiale négative, plus points + rebonds + passes. Équipes : loi normale, sauf interceptions et contres.
+- Constantes réglées sur 2024-25 et 2025-26, contrôlées sur 2026-27. Exemple, points des joueurs (moteur 3.0, 5 lignes par joueur-match) : annoncé 28 %, observé 28 % ; 50 % / 51 % ; 73 % / 74 %.
+- `chances` dans `evaluation.json` : annoncé, observé et nombre de cas, à la moyenne de saison + 1/2.
+- Points faibles connus sur 2026-27 : points d'équipe surestimés d'environ 1 point, balles perdues d'équipe d'environ 0,2.
+
+## Marchés
+- `quotes_AAAA-MM-JJ.csv` : meilleurs prix d'achat et de vente Polymarket dans les 12 h avant le match, pour les points d'équipe et six statistiques de joueurs. Seuls les écarts d'au plus 10 centimes sont gardés ; `markets.json` compte les autres.
+- Un joueur dont le nom n'est pas reconnu sans ambiguïté est laissé de côté et listé.
+- Suivi sur le papier, sans aucun ordre : première fois où l'avantage dépasse 5 centimes au prix réellement payé, frais compris (0,05 × prix × (1 − prix)). Une position par joueur ou équipe et par statistique ; les joueurs annoncés absents ou incertains sont exclus.
+- Verdict lu à 200 puis 400 matchs ayant au moins une position : le gain moyen doit être positif avec un intervalle à 95 % entièrement au-dessus de zéro. Règle fixée le 30.12.2026, avant le premier prix enregistré.
+- Limite : la quantité disponible au meilleur prix n'est pas connue ; un joueur qui ne joue pas est compté à part.
+
+Rejeu ponctuel du 30.12.2026 sur les marchés déjà réglés de la saison (dernier prix affiché avant le match) :
+- **Points d'équipe : le marché est meilleur.** Erreur 8,90 points contre 9,33 pour Jupiter (670 cas). L'écart entre les deux n'annonce rien (poids -0,06, intervalle -0,40 à +0,30).
+- **Joueurs : Jupiter bat le prix affiché, mais ce n'est pas un gain.** Ce prix est souvent le milieu d'un écart de 20 à 30 centimes, sur des marchés à environ 200 $ de volume. Personne ne peut acheter à ce prix, d'où l'enregistrement des vrais prix.
 
 ## Règles
 - L'identifiant ESPN fait référence, comme dans NEPTUNE et LUNA.

@@ -81,7 +81,7 @@ class Forecasts(unittest.TestCase):
         before = file.read_text()
         self.assertEqual(ledger.record(self.folder, rows, NOW + timedelta(hours=1)), 0)
         self.assertEqual(file.read_text(), before)
-        rows[0] = dict(rows[0], points=101.0)
+        rows[0] = dict(rows[0], points=110.0)
         self.assertEqual(ledger.record(self.folder, rows, NOW + timedelta(hours=2)), 1)
         self.assertTrue(file.read_text().startswith(before))
 

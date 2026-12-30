@@ -40,7 +40,7 @@ class WatchdogTest(unittest.TestCase):
         with patch.dict("os.environ", {"GITHUB_STEP_SUMMARY": ""}):
             self.assertEqual(watchdog.main(fake, NOW), 0)
         self.assertEqual([path.split("/")[2] for path, _ in calls],
-                         ["intraday_markets.yml", "settlement_monitor.yml", "luna-context.yml"])
+                         ["intraday_markets.yml", "settlement_monitor.yml", "luna-context.yml", "jupiter_data.yml"])
         self.assertTrue(all(path.endswith("/dispatches") and payload == {"ref": "main"} for path, payload in calls))
 
 
