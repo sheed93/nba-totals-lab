@@ -63,12 +63,16 @@ def capture_clv_observations(games,now,data_dir):
             if close:
                 rec={"record_type":"closing_record","record_id":f"closing:{gid}:{snap['market_id']}","game_id":gid,"market_id":snap["market_id"],"source":SOURCE,"closing_line":close.get("market_line"),"closing_over_odds":None,"closing_under_odds":None,"closing_captured_at":close["captured_at"],"closing_source":"neptune_last_valid_snapshot_before_tipoff","tipoff_at":tip.isoformat().replace("+00:00","Z")}
                 if append_once(lp,rec): counts["closings_appended"]+=1
-    ledger=_read(lp); entries=[x for x in ledger if x.get("record_type")=="entry_record"]; closes={(x.get("game_id"),x.get("market_id"),x.get("source")):x for x in ledger if x.get("record_type")=="closing_record"}
+    ledger=_read(lp); entries=[x for x in ledger if x.get("record_type")=="entry_record"]
+    forecasts={(x.get("game_id"),x.get("market_id"),x.get("source"),x.get("forecast_captured_at")):x for x in ledger if x.get("record_type")=="forecast_record"}
+    closes={(x.get("game_id"),x.get("market_id"),x.get("source")):x for x in ledger if x.get("record_type")=="closing_record"}
     rows=[]
     for e in entries:
         c=closes.get((e.get("game_id"),e.get("market_id"),e.get("source")))
-        metrics=calculate_metrics(entry_line=e.get("entry_line"),closing_line=c.get("closing_line") if c else None,side=e.get("side"))
-        rows.append({"game_id":e.get("game_id"),"market_id":e.get("market_id"),"source":SOURCE,"entry_line":e.get("entry_line"),"closing_line":c.get("closing_line") if c else None,"entry_captured_at":e.get("entry_captured_at"),"closing_captured_at":c.get("closing_captured_at") if c else None,"side":e.get("side"),**metrics})
+        forecast=forecasts.get((e.get("game_id"),e.get("market_id"),e.get("source"),e.get("entry_captured_at")))
+        projected=forecast.get("projected_total") if forecast else None
+        metrics=calculate_metrics(entry_line=e.get("entry_line"),closing_line=c.get("closing_line") if c else None,side=e.get("side"),projected_total=projected)
+        rows.append({"game_id":e.get("game_id"),"market_id":e.get("market_id"),"source":SOURCE,"projected_total":projected,"entry_line":e.get("entry_line"),"closing_line":c.get("closing_line") if c else None,"entry_captured_at":e.get("entry_captured_at"),"closing_captured_at":c.get("closing_captured_at") if c else None,"side":e.get("side"),**metrics})
     obs=[x for x in rows if x["line_movement_raw"] is not None]; fav=[x for x in rows if x["clv_favorable"] is not None]
     report={"schema_version":1,"generated_at":datetime.now(timezone.utc).isoformat(),"status":"observations_available" if obs else "collecting","entries":len(entries),"closing_observations":len(closes),"line_movement_observations":len(obs),"clv_favorable_observations":len(fav),"mean_line_movement_raw":round(sum(x["line_movement_raw"] for x in obs)/len(obs),4) if obs else None,"mean_clv_favorable":round(sum(x["clv_favorable"] for x in fav)/len(fav),4) if fav else None,"rows":rows,"note":"Same-game, same-canonical-market, same-provider comparisons only; missing observations remain null."}
     (data_dir/"clv_report.json").write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
