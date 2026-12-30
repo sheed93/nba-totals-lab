@@ -24,6 +24,15 @@ class CLVPipelineTests(unittest.TestCase):
    r=capture_clv_observations([fixture(tip.isoformat(),224.5)],tip+timedelta(minutes=5),p)
    report=json.loads((p/"clv_report.json").read_text())
    self.assertEqual(r["closings_appended"],1); self.assertEqual(report["line_movement_observations"],1); self.assertEqual(report["rows"][0]["closing_line"],222.5)
+ def test_market_expiry_still_records_closing_from_prior_snapshots(self):
+  with tempfile.TemporaryDirectory() as tmp:
+   p=Path(tmp); tip=datetime(2026,12,31,tzinfo=timezone.utc)
+   capture_clv_observations([fixture(tip.isoformat())],tip-timedelta(hours=3),p)
+   capture_clv_observations([fixture(tip.isoformat(),222.5)],tip-timedelta(minutes=20),p)
+   expired=fixture(tip.isoformat(),224.5); expired["marketMatched"]=False; expired["market_id"]=None
+   r=capture_clv_observations([expired],tip+timedelta(minutes=3),p)
+   report=json.loads((p/"clv_report.json").read_text())
+   self.assertEqual(r["closings_appended"],1); self.assertEqual(report["rows"][0]["closing_line"],222.5)
  def test_unmatched_market_is_ignored(self):
   with tempfile.TemporaryDirectory() as tmp:
    g=fixture("2026-12-31T00:00:00Z"); g["marketMatched"]=False
