@@ -80,6 +80,7 @@ class SiteFiles(unittest.TestCase):
         self.assertEqual((line["home"], line["away"], line["status"], line["players"], line["quotes"]), ("BOS", "NYK", "SCHEDULED", 10, 1))
         self.assertEqual((line["points"], line["neptune"]["line"], line["luna"]["out"]), ([100.0, 100.0], 201.5, ["P2"]))
         self.assertEqual(line["gaps"][0][1:4] + line["gaps"][0][6:], ["team", "BOS", "BOS", "over"])
+        self.assertEqual([m[:2] for m in line["moves"]], [[f"P{n}", "BOS"] for n in (1, 3, 4, 5)])  # team-mates of P2, never P2
         self.assertGreater(line["game"]["home_wins"], 0.5)  # equal teams: home court decides
         absent = next(p for p in game["players"] if p["id"] == "2")
         self.assertEqual((absent["listed"], absent["return"], len(absent["last"]), absent["actual"]), ("Out", "2026-12-01", 10, None))

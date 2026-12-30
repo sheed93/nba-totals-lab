@@ -107,12 +107,12 @@ function read(game, gameId, kind, item, stat) {
   if (Array.isArray(item.actual)) actual = played(item.actual, stat, isTeam ? 0 : 1);
   return {key, mean, average, line, chance, which, quote, actual, range: O.range(state.index.odds, kind, stat, mean, which)};
 }
-function band(view, [min, max]) {
+function band(view, [min, max], without) {
   const at = v => Math.max(0, Math.min(100, (v - min) / (max - min) * 100)).toFixed(1) + '%', wide = (a, b) => ((Math.min(b, max) - Math.max(a, min)) / (max - min) * 100).toFixed(1) + '%';
   const [low, q1, q3, high] = view.range, place = parseFloat(at(view.mean));
   return `<div class="band" role="img" aria-label="Prévu ${num(view.mean)}. Huit fois sur dix entre ${Math.round(low)} et ${Math.round(high)}.${ok(view.actual) ? ' Réel ' + view.actual + '.' : ''}">
     <i class="wide" style="left:${at(low)};width:${wide(low, high)}"></i><i class="core" style="left:${at(q1)};width:${wide(q1, Math.max(q3, q1 + (max - min) * .012))}"></i>
-    <i class="cut" style="left:${at(view.line)}"></i><i class="mean" style="left:${at(view.mean)}"></i>${ok(view.actual) ? `<i class="real" style="left:${at(view.actual)}"></i>` : ''}
+    ${ok(without) ? `<i class="ghost" style="left:${at(without)}"></i>` : ''}<i class="cut" style="left:${at(view.line)}"></i><i class="mean" style="left:${at(view.mean)}"></i>${ok(view.actual) ? `<i class="real" style="left:${at(view.actual)}"></i>` : ''}
     ${place > 9 ? `<small style="left:0">${Math.round(min)}</small>` : ''}<strong class="num" style="left:${at(view.mean)}">${num(view.mean)}</strong>${place < 88 ? `<small class="end">${Math.round(max)}</small>` : ''}</div>`;
 }
 function chip(person, final) {
@@ -120,17 +120,18 @@ function chip(person, final) {
   if (person.listed === 'Out') return '<span class="chip">Annoncé absent</span>';
   if (person.listed === 'Day-To-Day') return '<span class="chip maybe">Incertain</span>';
   const moved = person.minutes[1] === null ? 0 : person.minutes[1] - person.minutes[0];
-  return state.luna && Math.abs(moved) >= 2 ? `<span class="chip ${moved > 0 ? 'plus' : 'maybe'}">${signed(moved, 0)} min</span>` : '';
+  return state.luna && Math.abs(moved) >= 2 ? `<span class="chip ${moved > 0 ? 'plus' : 'maybe'}">LUNA ${signed(moved, 0)} min</span>` : '';
 }
 function castRow(game, gameId, kind, item, stat, scale) {
   const view = read(game, gameId, kind, item, stat), open = state.open.has(view.key), isTeam = kind === 'team';
   const side = view.chance >= .5 ? 'over' : 'under', final = game.status === 'FINAL';
+  const without = !isTeam && view.which === 'candidate' ? meanOf(item.base, stat) : null, shift = ok(without) && num(without) !== num(view.mean);
   const minutes = isTeam ? '' : item.minutes[view.which === 'candidate' ? 1 : 0];
   const outcome = ok(view.actual) ? `Réel ${view.actual}` : view.quote ? `Marché ${cents(view.quote[4])} à ${cents(view.quote[5])}` : 'Pas de prix serré';
   return `<article class="cast"><div class="line">
     <div class="who">${tile(isTeam ? item.id : item.team)}<div><b>${esc(isTeam ? team(item.id) : item.name)}</b>
-      <small>${isTeam ? (item.rest === null ? '' : plural(item.rest, 'jour') + ' depuis le dernier match') : num(minutes, 0) + ' min prévues'}</small> ${isTeam ? '' : chip(item, final)}</div></div>
-    ${band(view, scale)}
+      <small>${isTeam ? (item.rest === null ? '' : plural(item.rest, 'jour') + ' depuis le dernier match') : num(minutes, 0) + ' min prévues'}${shift ? `<br>Sans LUNA : ${num(without)}` : ''}</small> ${isTeam ? '' : chip(item, final)}</div></div>
+    ${band(view, scale, shift ? without : null)}
     <div class="step" role="group" aria-label="Ligne ${esc(STAT[stat][0])}"><button type="button" data-line="${esc(view.key)}" data-to="${Math.max(.5, view.line - 1)}" aria-label="Baisser la ligne">−</button><output class="num">${num(view.line)}</output><button type="button" data-line="${esc(view.key)}" data-to="${view.line + 1}" aria-label="Monter la ligne">+</button></div>
     <div class="odd num"><div class="side-${side}"><span>${side === 'over' ? 'Plus' : 'Moins'} de ${num(view.line)}</span><span>${pct(side === 'over' ? view.chance : 1 - view.chance)}</span></div><small>${outcome}</small></div>
     <button class="more" type="button" data-open="${esc(view.key)}" aria-expanded="${open}" aria-label="Détail de ${esc(isTeam ? team(item.id) : item.name)}">›</button>
@@ -177,7 +178,7 @@ function gameRow(g) {
   if (score && g.points[0] !== null) facts.push(`Prévu <b>${Math.round(g.points[1])}–${Math.round(g.points[0])}</b>`);
   if (g.game) facts.push(`Total prévu <b>${num(g.game.total, 0)}</b>${ok(g.neptune?.line) ? ', marché <b>' + num(g.neptune.line) + '</b>' : ''}`);
   if (g.players) facts.push(`<b>${g.players * 8 + 14}</b> pronostics${g.quotes ? ', ' + plural(g.quotes, 'prix', 'prix') : ''}`);
-  if (g.luna && g.status !== 'FINAL') facts.push(g.luna.out.length ? 'Absents : ' + esc(g.luna.out.slice(0, 2).join(', ')) + (g.luna.out.length > 2 ? '…' : '') : 'Aucun titulaire annoncé absent');
+  if (g.luna) facts.push(`<b class="luna-tag">LUNA</b> ${g.luna.out.length ? `${plural(g.luna.out.length, 'absent récent', 'absents récents')} : ${esc(g.luna.out.slice(0, 2).join(', '))}${g.luna.out.length > 2 ? '…' : ''}` : 'aucun absent récent important'}`);
   if (!g.players) facts.push('Match joué avant le lancement de Jupiter');
   const chance = g.game?.home_wins;
   return `<a class="row" href="#/match/${esc(g.id)}">${gameTime(g)}
@@ -209,10 +210,46 @@ function pageGames() {
     <p class="lead">Choisis un match pour voir tous les pronostics : équipes, joueurs, et comparaison avec le marché.</p>
     <div class="pick days" role="group" aria-label="Jour">${days.map(d => `<button type="button" data-day="${d.day}" aria-pressed="${d === now}">${dayName(d.day)}</button>`).join('')}</div>
     <div class="cols"><section class="panel games" aria-label="Matchs">${now.games.map(gameRow).join('')}</section>
-    <aside><section class="panel"><h2>Écarts avec le marché</h2><p class="small soft">Avantage calculé au prix réel, frais compris. Rien ne prouve encore qu'il existe.</p>
+    <aside>${lunaBrief(now)}<section class="panel"><h2>Écarts avec le marché</h2><p class="small soft">Avantage calculé au prix réel, frais compris. Rien ne prouve encore qu'il existe.</p>
       ${gaps.length ? gaps.map(([g, x]) => gapRow(g, x)).join('') : '<p class="small soft" style="margin-top:12px">Les prix sont relevés 12 heures avant chaque match.</p>'}</section>
     <section class="panel"><h2>Où en est la preuve</h2>${proof()}<p class="small" style="margin-top:14px"><a href="#/fiabilite">Voir la fiabilité</a></p></section></aside></div>`;
 }
+
+const moveRow = (name, code, minutes, points) => `<div class="move"><span><b>${esc(name)}</b> <span class="soft small">${esc(code)}</span></span><span class="num side-${minutes > 0 ? 'over' : 'under'}">${signed(minutes, 0)} min, ${signed(points)} pts</span></div>`;
+function lunaBrief(day) {
+  const moves = day.games.filter(g => g.status !== 'FINAL').flatMap(g => g.moves || []).sort((a, b) => Math.abs(b[3]) - Math.abs(a[3])).slice(0, 5);
+  if (!moves.length) return '';
+  return `<section class="panel night"><h2>Ce que LUNA change</h2><p class="small soft">Joueurs dont la prévision bouge le plus à cause des absences annoncées.</p>${moves.map(m => moveRow(...m)).join('')}
+    <p class="small" style="margin-top:12px"><a href="#/luna">Tout voir avec LUNA</a></p></section>`;
+}
+async function pageLuna() {
+  const games = await upcoming(), v = state.replay?.comparison, r = state.replay;
+  const row = (name, key) => `<tr><td>${name}</td><td>${num(r.base.players[key].engine_mae, 2)}</td><td><b>${num(r.candidate.players[key].engine_mae, 2)}</b></td><td>${v[key].difference_95[1] < 0 ? 'gain en rejeu' : 'non démontré'}</td></tr>`;
+  const days = [...new Set(games.map(([id]) => allGames().find(g => g.id === id).day))];
+  return `<h1>Les matchs vus par LUNA</h1><p class="lead">LUNA lit les absences annoncées. Jupiter en déduit qui jouera plus, qui jouera moins, et corrige les pronostics des joueurs.</p>
+    ${games.length ? days.map(day => `<h2 style="margin:28px 2px 12px">${dayName(day)}</h2><div class="two">${games.filter(([id]) => allGames().find(g => g.id === id).day === day).map(([id, game]) => lunaCard(id, game)).join('')}</div>`).join('') : '<p class="empty">Aucun match à venir. Les absences arrivent avec les prochaines prévisions.</p>'}
+    ${v ? `<section class="panel" style="margin-top:28px"><h2>Est-ce que LUNA aide ?</h2><p class="small soft">Erreur moyenne par joueur, rejeu sur ${r.games} matchs. En direct : ${state.index.results.comparison?.games || 0} matchs jugés sur 400.</p>
+      <div class="scroll" style="margin-top:12px"><table><thead><tr><th>Statistique</th><th>Sans LUNA</th><th>Avec LUNA</th><th>Résultat</th></tr></thead><tbody>${row('Minutes', 'minutes')}${state.index.stats.map(s => row(STAT[s][0], s)).join('')}</tbody></table></div>
+      <p class="small soft" style="margin-top:12px">LUNA change les joueurs, pas les équipes : pour elles, aucun gain n'a été démontré.</p></section>` : ''}`;
+}
+/* A long absence is already in every average: only the recent ones move the forecasts. */
+function lunaAbsences(game) {
+  const recent = p => p.last.length && game.teams[p.team].form.length && p.last[p.last.length - 1][0] >= game.teams[p.team].form[0][0];
+  const list = (word, keep) => game.players.filter(p => p.listed === word && keep(p)).sort((a, b) => b.average[0] - a.average[0]);
+  const names = people => people.map(p => `${esc(p.name)} <span class="soft small">${esc(p.team)}, ${num(p.average[0])} pts de moyenne</span>`).join('<br>');
+  const out = list('Out', recent), maybe = list('Day-To-Day', () => true), long = list('Out', p => !recent(p));
+  return `${out.length ? `<h3 class="gapless">Absents récents</h3><p>${names(out)}</p>` : ''}${maybe.length ? `<h3 class="gapless">Incertains</h3><p>${names(maybe)}</p>` : ''}
+    ${!out.length && !maybe.length ? '<p style="margin-top:12px">Aucun absent récent, aucun joueur incertain.</p>' : ''}
+    ${long.length ? `<p class="small soft" style="margin-top:12px">Absents depuis longtemps, déjà compris dans les moyennes : ${long.map(p => esc(p.name)).join(', ')}.</p>` : ''}`;
+}
+function lunaCard(id, game) {
+  const moves = lunaMoves(game, 5);
+  return `<section class="panel"><h2><a class="plain" href="#/match/${esc(id)}">${esc(team(game.away))} – ${esc(team(game.home))}</a></h2>
+    <p class="small soft">${hour(game.tipoff)}${game.luna ? `, absence selon l\'indice LUNA : ${esc(game.luna.level.toLowerCase())}` : ''}</p>${lunaAbsences(game)}
+    ${moves.length ? `<h3 class="gapless">Ce que ça change</h3>${moves.map(m => moveRow(...m)).join('')}` : '<p class="small soft" style="margin-top:12px">Aucun joueur ne gagne ou ne perd 2 minutes.</p>'}</section>`;
+}
+const lunaMoves = (game, most) => game.players.filter(p => p.candidate && p.listed !== 'Out' && Math.abs(p.minutes[1] - p.minutes[0]) >= 2)
+  .map(p => [p.name, p.team, p.minutes[1] - p.minutes[0], p.candidate[0] - p.base[0]]).sort((a, b) => Math.abs(b[2]) - Math.abs(a[2])).slice(0, most);
 
 async function pageMatch(id) {
   const summary = allGames().find(g => g.id === id), day = summary && await loadDay(summary.day), game = day?.games[id];
@@ -235,7 +272,7 @@ async function pageMatch(id) {
   <div class="tabs"><div class="pick" role="tablist" aria-label="Catégories">${tabs.map(([k, v]) => `<button type="button" role="tab" data-tab="${k}" aria-selected="${k === state.tab}">${esc(v)}</button>`).join('')}</div></div>
   ${state.tab === 'summary' ? matchSummary(game, id) : state.tab === 'teams' ? matchTeams(game, id) : matchPlayers(game, id)}`}`;
 }
-const castHelp = final => `<p class="small soft" style="margin:12px 2px 0">La bande montre où le résultat tombe huit fois sur dix, sa partie foncée une fois sur deux. Trait noir : la prévision. Pointillé : la ligne, que tu peux changer.${final ? ' Point vert : le résultat.' : ' Les chances supposent que le joueur joue.'}</p>`;
+const castHelp = final => `<p class="small soft" style="margin:12px 2px 0">La bande montre où le résultat tombe huit fois sur dix, sa partie foncée une fois sur deux. Trait noir : la prévision. Pointillé : la ligne, que tu peux changer.${state.luna ? ' Trait gris : la prévision sans LUNA.' : ''}${final ? ' Point vert : le résultat.' : ' Les chances supposent que le joueur joue.'}</p>`;
 function matchPlayers(game, id) {
   const stat = state.tab;
   let people = game.players.filter(p => (!state.team || p.team === state.team) && (!state.priced || quotesFor(game, 'player', p.id, stat).length)
@@ -277,12 +314,9 @@ function totalPanel(game) {
     <p class="small soft">Écart prévu : ${esc(team(game.game.margin >= 0 ? game.home : game.away))} de ${num(Math.abs(game.game.margin))} points.</p></section>`;
 }
 function lunaPanel(game) {
-  const luna = game.luna, moved = game.players.filter(p => p.candidate && p.listed !== 'Out').map(p => [p, p.minutes[1] - p.minutes[0]]).filter(m => Math.abs(m[1]) >= 2).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 6);
-  const people = (list, word) => list.map(p => `<div class="move"><span><b>${esc(p.name)}</b> <span class="soft small">${word}</span></span><span class="num small">${num(p.points)} pts habituels</span></div>`).join('');
-  return `<section class="panel"><h2>Ce que voit LUNA</h2>
-    <p class="small soft">${luna ? `Niveau d'absence : ${esc(luna.level.toLowerCase())}, ${num(luna.points)} points habituels en moins sur le terrain.` : 'Pas de rapport LUNA pour ce match.'}</p>
-    ${luna ? luna.teams.map(t => people(t.out, 'absent, ' + t.code) + people(t.uncertain, 'incertain, ' + t.code)).join('') || '<p class="small" style="margin-top:10px">Aucun joueur important annoncé absent.</p>' : ''}
-    ${moved.length ? `<h3 style="margin-top:16px">Qui en profite, qui y perd</h3>${moved.map(([p, v]) => `<div class="move"><span><b>${esc(p.name)}</b> <span class="soft small">${esc(p.team)}</span></span><span class="num side-${v > 0 ? 'over' : 'under'}">${signed(v, 0)} min, ${signed(p.candidate[0] - p.base[0])} pts</span></div>`).join('')}` : ''}</section>`;
+  const luna = game.luna, moves = lunaMoves(game, 6);
+  return `<section class="panel"><h2>Ce que voit LUNA</h2>${luna ? `<p class="small soft">Indice d'absence du match : ${esc(luna.level.toLowerCase())}.</p>` : ''}${lunaAbsences(game)}
+    ${moves.length ? `<h3 style="margin-top:16px">Qui en profite, qui y perd</h3>${moves.map(m => moveRow(...m)).join('')}` : ''}</section>`;
 }
 
 async function upcoming() {
@@ -293,6 +327,10 @@ async function upcoming() {
   }
   return list;
 }
+function lunaShift(person, stat) {
+  const by = person.candidate ? meanOf(person.candidate, stat) - meanOf(person.base, stat) : 0;
+  return Math.abs(by) < .05 ? '<span class="soft">0</span>' : `<span class="side-${by > 0 ? 'over' : 'under'}">${signed(by)}</span>`;
+}
 async function pagePlayers() {
   const stat = state.stat, words = state.search.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   const clean = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -302,8 +340,8 @@ async function pagePlayers() {
   return `<h1>Tous les joueurs à venir</h1><p class="lead">Classés par prévision. Les joueurs annoncés absents ne sont pas listés. Lunette LUNA ${state.luna ? 'active' : 'coupée'}.</p>
     <div class="tools" style="margin-top:22px"><input id="search" type="search" placeholder="Chercher un joueur ou une équipe" value="${esc(state.search)}" aria-label="Chercher un joueur ou une équipe">
     <select data-set="stat" aria-label="Statistique">${Object.entries(STAT).map(([k, v]) => `<option value="${k}" ${k === stat ? 'selected' : ''}>${esc(v[0])}</option>`).join('')}</select></div>
-    <section class="panel scroll">${rows.length ? `<table class="people"><thead><tr><th>Joueur</th><th>Match</th><th>Moyenne</th><th>Prévu</th><th>Ligne</th><th>Plus</th><th>Moins</th></tr></thead><tbody>${rows.slice(0, 120).map(r =>
-    `<tr><td><a href="#/match/${esc(r.id)}" data-goto="${stat}"><b>${esc(r.p.name)}</b></a> ${chip(r.p, false)}</td><td>${esc(r.game.away)}–${esc(r.game.home)}</td><td>${num(r.v.average)}</td><td><b>${num(r.v.mean)}</b></td><td>${num(r.v.line)}</td><td>${pct(r.v.chance)}</td><td>${pct(1 - r.v.chance)}</td></tr>`).join('')}</tbody></table>${rows.length > 120 ? `<p class="small soft" style="margin-top:12px">120 premiers sur ${rows.length}. Affine la recherche pour voir les autres.</p>` : ''}` : '<p class="empty">Aucun joueur trouvé. Vérifie le nom ou efface la recherche.</p>'}</section>`;
+    <section class="panel scroll">${rows.length ? `<table class="people"><thead><tr><th>Joueur</th><th>Match</th><th>Moyenne</th><th>Prévu</th><th>LUNA</th><th>Ligne</th><th>Plus</th><th>Moins</th></tr></thead><tbody>${rows.slice(0, 120).map(r =>
+    `<tr><td><a href="#/match/${esc(r.id)}" data-goto="${stat}"><b>${esc(r.p.name)}</b></a> ${chip(r.p, false)}</td><td>${esc(r.game.away)}–${esc(r.game.home)}</td><td>${num(r.v.average)}</td><td><b>${num(r.v.mean)}</b></td><td>${lunaShift(r.p, stat)}</td><td>${num(r.v.line)}</td><td>${pct(r.v.chance)}</td><td>${pct(1 - r.v.chance)}</td></tr>`).join('')}</tbody></table>${rows.length > 120 ? `<p class="small soft" style="margin-top:12px">120 premiers sur ${rows.length}. Affine la recherche pour voir les autres.</p>` : ''}` : '<p class="empty">Aucun joueur trouvé. Vérifie le nom ou efface la recherche.</p>'}</section>`;
 }
 async function pageMarket() {
   const lines = [], rule = state.index.rule, trust = state.index.results.confidence || {};
@@ -371,7 +409,7 @@ function pageTrust() {
 }
 
 /* ---------- navigation ---------- */
-const PAGES = {'': ['games', pageGames], joueurs: ['players', pagePlayers], marche: ['market', pageMarket], resultats: ['results', pageResults], fiabilite: ['trust', pageTrust]};
+const PAGES = {'': ['games', pageGames], joueurs: ['players', pagePlayers], luna: ['luna', pageLuna], marche: ['market', pageMarket], resultats: ['results', pageResults], fiabilite: ['trust', pageTrust]};
 let turn = 0;
 async function render({top = false} = {}) {
   const mine = ++turn, [name, id] = location.hash.replace(/^#\/?/, '').split('/'), main = $('#main');

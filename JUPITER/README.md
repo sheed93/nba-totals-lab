@@ -79,6 +79,8 @@ Rejeu ponctuel du 30.12.2026 sur les marchés déjà réglés de la saison (dern
 - Il lit `data/jupiter/site` dans la branche `data` : `index.json` (matchs, bilan, constantes) et `day_0.json` à `day_6.json`, un fichier par jour de semaine américain, réécrit chaque semaine. Fenêtre : 4 jours passés, 2 jours à venir.
 - `odds.js` refait les calculs de `odds.py` dans le navigateur, pour toutes les lignes. Un test compare les deux.
 - Lunette LUNA : « Sans LUNA » montre le moteur 2.0, « Avec LUNA » le moteur 3.0. Les minutes et les points des joueurs changent ; les équipes n'ont qu'un moteur.
+- Page LUNA : absents récents (annoncés « Out », vus dans l'un des cinq derniers matchs de leur équipe), incertains, et joueurs dont la prévision change. Une absence plus longue est déjà dans les moyennes.
+- ORBIT surveille Jupiter en lecture seule, aux mêmes passages que NEPTUNE (dépôt `agents-maintenance`).
 - Vainqueur du match : écart prévu = 1,58 + 1,114 × (domicile − extérieur), écart-type 14,53. Rejeu 2026-27 (335 matchs) : 65,4 % de vainqueurs trouvés, erreur de Brier 0,225 contre 0,250 au hasard.
 - Scores en direct : ESPN, lu par le navigateur. Si ESPN ne répond pas, le site reste utilisable.
 

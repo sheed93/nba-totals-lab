@@ -153,6 +153,12 @@ def _game(game, tipoff, side, base, people, prices, final, facts, history, boxes
     return out
 
 
+def _recent_regular(person, team):
+    """LUNA's rule: announced out, 20 minutes or more, and seen in one of the team's last five games."""
+    return (person["listed"] == "Out" and person["average_minutes"] >= 20 and bool(person["last"]) and bool(team["form"])
+            and person["last"][-1][0] >= team["form"][0][0])
+
+
 def _summary(game, item):
     """One line of the home page."""
     gaps = []
@@ -176,8 +182,12 @@ def _summary(game, item):
     gaps = list(best.values())
     actual = {t: v["actual"][0] for t, v in item["teams"].items() if v["actual"]}
     luna = item.get("luna") or {}
+    moves = [[p["name"], p["team"], round(p["minutes"][1] - p["minutes"][0], 1), round(p["candidate"][0] - p["base"][0], 1)]
+             for p in item["players"] if p["candidate"] and p["listed"] != "Out" and abs(p["minutes"][1] - p["minutes"][0]) >= 2]
+    out = [p["name"] for p in sorted(item["players"], key=lambda p: -p["average"][0]) if _recent_regular(p, item["teams"][p["team"]])]
     return {"id": game, "tipoff": item["tipoff"], "status": item["status"], "home": item["home"], "away": item["away"],
             "points": [(item["teams"][t]["mean"] or [None])[0] for t in (item["home"], item["away"])],
             "game": item.get("game"), "neptune": item.get("neptune"), "score": [actual[item["home"]], actual[item["away"]]] if actual else None,
             "players": len(item["players"]), "quotes": len(item["quotes"]), "gaps": gaps[:3],
-            "luna": {"level": luna["level"], "points": luna["points"], "out": [p["name"] for t in luna["teams"] for p in t["out"]][:4]} if luna else None}
+            "moves": sorted(moves, key=lambda m: (-abs(m[2]), m[0]))[:4],
+            "luna": {"level": luna.get("level"), "out": out} if item["players"] else None}
