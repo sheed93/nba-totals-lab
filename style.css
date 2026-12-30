@@ -608,3 +608,22 @@ body{
  #tab-statistics .stats-chart-grid-clean .stats-bar-row{grid-template-columns:92px minmax(35px,1fr) 44px;gap:7px}
  #tab-statistics .stats-chart-grid-clean .stats-slate-row{grid-template-columns:68px minmax(50px,1fr) 82px;gap:7px}
 }
+
+/* NEPTUNE validation gate — explicit evidence, no performance theatre */
+#tab-statistics .stats-gate-panel{margin:18px 0 25px;padding:20px 21px;border:1px solid #e3e9ee;border-radius:17px;background:#fff;box-shadow:0 6px 22px rgba(28,46,66,.035)}
+#tab-statistics .stats-gate-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin-bottom:16px}
+#tab-statistics .stats-gate-heading h3{margin:0;color:#1c354a;font-size:17px;letter-spacing:-.35px}
+#tab-statistics .stats-gate-heading p{margin:6px 0 0;color:#778699;font-size:10px;line-height:1.55}
+#tab-statistics .stats-gate-status{flex:0 0 auto;padding:7px 9px;border:1px solid #ead9bd;border-radius:8px;background:#fff8ed;color:#95651f;font:9px var(--mono);letter-spacing:.7px}
+#tab-statistics .stats-gate-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+#tab-statistics .stats-gate-item{display:grid;grid-template-columns:25px minmax(0,1fr) auto;gap:9px;align-items:center;min-height:52px;padding:10px 12px;border:1px solid #e8edf1;border-radius:11px;background:#fafcfd}
+#tab-statistics .stats-gate-item>span{color:#8b99a7;font:9px var(--mono)}
+#tab-statistics .stats-gate-item b{color:#43586b;font-size:10px;font-weight:650}
+#tab-statistics .stats-gate-item strong{color:#a66e27;font:8px var(--mono);letter-spacing:.25px;text-align:right}
+#tab-statistics .stats-gate-item.is-pass{border-color:#cfe8df;background:#f4faf7}
+#tab-statistics .stats-gate-item.is-pass strong{color:#187b62}
+#tab-statistics #slBrier.is-fail{color:#a66e27}
+#tab-statistics .stats-gate-footnote{margin:13px 0 0;color:#8794a2;font-size:9px;line-height:1.5}
+#tab-statistics .stats-legacy-metrics{display:none!important}
+#tab-engine #btWin,#tab-engine #btRoi,#tab-engine #ledgerRoi,#tab-engine #ledgerQuarterRoi{display:none!important}
+@media(max-width:700px){#tab-statistics .stats-gate-panel{padding:15px 12px}#tab-statistics .stats-gate-grid{grid-template-columns:1fr}#tab-statistics .stats-gate-item{grid-template-columns:22px minmax(0,1fr) auto;padding:9px}#tab-statistics .stats-gate-item b{font-size:9px}#tab-statistics .stats-gate-item strong{font-size:7px}}
