@@ -43,6 +43,8 @@ for (const path of [
   assert.ok(app.includes(path), 'Statistics Lab does not load ' + path);
 }
 assert.ok(app.includes('function renderMorningRecap(audit)'), 'Morning recap renderer missing');
+assert.ok(app.includes('function nbaEasternDateParam(now=new Date())'), 'ESPN date must follow the US Eastern NBA calendar');
+assert.ok(app.includes("fetchJSON(ESPN+'?dates='+nbaEasternDateParam(),8000)"), 'ESPN must request the explicit current NBA date');
 assert.match(app, /await refreshStatistics\(\)/);
 assert.match(app, /setInterval\(\(\)=>\{if\(!document\.hidden\)refresh\(\)\},30000\)/);
 assert.match(app, /visibilitychange/);
