@@ -18,7 +18,7 @@ PIPELINES = {
     "intraday_markets.yml": 1,
     "settlement_monitor.yml": 1,
     "luna-context.yml": 2,
-    "jupiter_data.yml": 4,
+    "jupiter_data.yml": 1,
     "auto_sync.yml": 26,
     "luna-evaluation.yml": 26,
     "market_history.yml": 8 * 24,
