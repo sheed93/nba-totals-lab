@@ -190,10 +190,14 @@ def build_intraday(now=None):
     ]
     matched_count = sum(game.get("marketMatched") is True for game in games)
     price_verified_count = sum(game.get("marketMatchStatus") == "identity_date_unique_price_verified" for game in games)
+    completed_excluded_count = sum(game.get("marketMatchStatus") == "not_applicable_completed" for game in games)
+    unmatched_or_ambiguous_count = sum(game.get("marketMatchStatus") == "not_found_in_scanned_markets" for game in games)
     source_status["polymarket"].update({
         "matched_fixtures": matched_count,
         "price_verified_fixtures": price_verified_count,
-        "unmatched_or_ambiguous_fixtures": len(games) - matched_count,
+        "unmatched_or_ambiguous_fixtures": unmatched_or_ambiguous_count,
+        "completed_fixtures_excluded": completed_excluded_count,
+        "coverage_total_fixtures": len(games),
     })
 
     clv_status = capture_clv_observations(games, now, DATA)
