@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-30T18:43:17.965643+00:00",
+  "generated_at": "2026-12-30T18:43:45.464603+00:00",
   "status": "calibration",
   "sample_size": 13,
   "edge_thresholds": {
@@ -10,9 +10,9 @@
   "settled_matches": 13,
   "prediction_count": 318,
   "prediction_match_count": 28,
-  "snapshot_count": 13024,
-  "snapshot_match_count": 573,
-  "market_observation_count": 239,
+  "snapshot_count": 327,
+  "snapshot_match_count": 31,
+  "market_observation_count": 163,
   "model_mae": 16.448,
   "model_rmse": 18.734,
   "mean_bias": -0.298,
@@ -34,16 +34,40 @@
   "theoretical_roi": 29.85,
   "calibration_curve": [
     {
+      "range": "0-35%",
+      "count": 0,
+      "predicted_mean": null,
+      "observed_rate": null
+    },
+    {
+      "range": "35-40%",
+      "count": 0,
+      "predicted_mean": null,
+      "observed_rate": null
+    },
+    {
+      "range": "40-45%",
+      "count": 0,
+      "predicted_mean": null,
+      "observed_rate": null
+    },
+    {
+      "range": "45-50%",
+      "count": 0,
+      "predicted_mean": null,
+      "observed_rate": null
+    },
+    {
       "range": "50-55%",
-      "count": 2,
-      "predicted_mean": 0.5364,
-      "observed_rate": 1.0
+      "count": 0,
+      "predicted_mean": null,
+      "observed_rate": null
     },
     {
       "range": "55-60%",
-      "count": 2,
-      "predicted_mean": 0.5877,
-      "observed_rate": 0.5
+      "count": 0,
+      "predicted_mean": null,
+      "observed_rate": null
     },
     {
       "range": "60-65%",
@@ -53,9 +77,9 @@
     },
     {
       "range": "65-100%",
-      "count": 2,
-      "predicted_mean": 0.7153,
-      "observed_rate": 0.0
+      "count": 0,
+      "predicted_mean": null,
+      "observed_rate": null
     }
   ],
   "sigma_empirical": 19.497,
@@ -67,22 +91,22 @@
   "b2b_residual_difference": -22.438,
   "readiness": {
     "ready": false,
-    "settled_matches": 13,
-    "forecast_matches": 13,
+    "settled_matches": 0,
+    "forecast_matches": 0,
     "clv_observations": 0,
-    "probability_observations": 12,
+    "probability_observations": 0,
     "required_matches": 20,
-    "progress_pct": 65.0,
+    "progress_pct": 0.0,
     "sample_progress": {
-      "forecast_matches_pct": 65.0,
+      "forecast_matches_pct": 0.0,
       "clv_observations_pct": 0.0,
-      "probability_observations_pct": 60.0
+      "probability_observations_pct": 0.0
     },
     "overall_sample_progress_pct": 0.0,
-    "mae": 16.448,
-    "mean_bias": -0.298,
+    "mae": null,
+    "mean_bias": null,
     "clv_mean": null,
-    "brier_score": 0.2584,
+    "brier_score": null,
     "gating": {
       "min_forecast_matches": false,
       "min_clv_observations": false,
@@ -91,7 +115,8 @@
       "min_probability_observations": false,
       "brier_below_0_25": false
     },
-    "status": "calibration"
+    "status": "calibration",
+    "model_version": "venus-1.2-form5"
   },
   "diagnostics": {
     "by_team": [
@@ -295,15 +320,15 @@
     "prediction_events": 318,
     "prediction_matches": 28,
     "settled_matches": 13,
-    "snapshot_events": 13024,
-    "snapshot_matches": 573,
-    "market_observations": 239,
+    "snapshot_events": 327,
+    "snapshot_matches": 31,
+    "market_observations": 163,
     "predictions_without_market": 158,
     "predictions_without_probability": 158,
     "last_prediction_at": "2026-12-30T18:43:03.419799+00:00",
     "last_snapshot_at": "2026-12-30T18:43:03.419799+00:00",
     "last_settlement_at": "2026-12-30T09:54:13.473466+00:00",
-    "data_policy": "append_only; prediction-time values immutable; missing values remain null"
+    "data_policy": "append_only except post-tipoff snapshots, which are removed; prediction-time values immutable; missing values remain null"
   },
   "recent_ledger": [
     {
