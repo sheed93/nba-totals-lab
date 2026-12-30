@@ -155,7 +155,7 @@ async function refreshStatistics(){
  const set=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value};
  const cell=n=>n==null?'—':fmt(n);
  // Each resource is isolated: one missing report must not suppress the other panels.
- const [auditR,walkR,historyR,ledgerR,snapshotR]=await Promise.all([
+ const [auditR,walkR,historyR,ledgerR,snapshotR,clvR]=await Promise.all([
   fetchJSON('data/backtest_report.json?t='+Date.now(),8000).then(data=>({ok:true,data})).catch(error=>({ok:false,error})),
   fetchJSON('data/walk_forward_report.json?t='+Date.now(),8000).then(data=>({ok:true,data})).catch(error=>({ok:false,error})),
   fetchJSON('data/market_feed.json?t='+Date.now(),8000).then(data=>({ok:true,data})).catch(error=>({ok:false,error})),
