@@ -112,6 +112,16 @@ async function refreshStatistics(){
   set('slArchived',walk.games_archived??history.games?.length??'—');
   set('slPredictions',audit.prediction_count??'—');
   set('slSettled',audit.settled_matches??0);
+  const settled=Number(audit.readiness?.settled_matches??audit.settled_matches??0);
+  const required=Number(audit.readiness?.required_matches??20);
+  const progress=required>0?Math.max(0,Math.min(100,settled/required*100)):0;
+  set('slProgressText',settled+' / '+required+' matchs');
+  set('slVerdictTitle',audit.readiness?.ready?'Seuil de calibration atteint':'NEPTUNE est en calibration');
+  set('slVerdictNote',audit.readiness?.ready?'Le seuil minimal est atteint. Les autres critères restent à examiner.':'Échantillon encore trop réduit : les indicateurs sont descriptifs, pas une validation.');
+  const progressBar=document.getElementById('slProgressBar');
+  if(progressBar){progressBar.setAttribute('aria-valuemax',String(required));progressBar.setAttribute('aria-valuenow',String(settled));}
+  const progressFill=document.getElementById('slProgressFill');
+  if(progressFill)progressFill.style.width=progress+'%';
   set('slSnapshots',audit.snapshot_count??'—');
   set('slMae',cell(audit.model_mae));
   set('slRmse',cell(audit.model_rmse));
