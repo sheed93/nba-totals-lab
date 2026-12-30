@@ -16,6 +16,10 @@ class PolymarketKeysetTests(unittest.TestCase):
         self.assertEqual([x["id"] for x in rows],["1","2","3"])
         self.assertIn("after_cursor=cursor%2B%2F%3D",calls[1])
         self.assertIn("/markets/keyset?",calls[0])
+        self.assertIn("tag_id=745",calls[0])
+        self.assertIn("sports_market_types=totals",calls[0])
+        self.assertIn("closed=false",calls[0])
+        self.assertNotIn("active=true",calls[0])
 
     def test_stops_when_provider_omits_next_cursor(self):
         with patch.object(pipeline,"get_json",return_value={"markets":[{"id":"1"}],"next_cursor":"LTE="}) as get:
