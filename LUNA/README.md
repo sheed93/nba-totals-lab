@@ -179,3 +179,7 @@ The unified macOS/CI verification script passed on GitHub Actions: 21 LUNA 0.7 t
 ## LUNA 0.1–0.8 completion boundary
 
 The current releases establish source strategy, qualification rules, historical-testing protocols, influence contracts, game-context packaging, strict validation and a local downstream shadow adapter. They do **not** establish that live collection is running, that contextual effects are calibrated, that the real JUPITER engine has accepted the envelope, or that production predictions are modified. The next integration step requires the actual JUPITER consumer schema and a chronological baseline-versus-shadow evaluation.
+
+## LUNA 0.9 — Live context and measurement
+
+See `LUNA-0.9/README.md`. Real announced absences are packaged and measured; nothing is connected to the model.
