@@ -42,13 +42,13 @@ for (const path of [
 ]) {
   assert.ok(app.includes(path), 'Statistics Lab does not load ' + path);
 }
-assert.match(app, /async function refreshStatistics\(\)/);
+assert.match(app, /function renderMorningRecap\\(audit\\)/);
 assert.match(app, /await refreshStatistics\(\)/);
 assert.match(app, /setInterval\(\(\)=>\{if\(!document\.hidden\)refresh\(\)\},30000\)/);
 assert.match(app, /visibilitychange/);
 assert.match(app, /addEventListener\('online',refresh\)/);
 
-assert.match(daily, /cron: "0 5 \* \* \*"/);
+assert.match(daily, /cron: "0 8 \\* \\* \\*"/);
 assert.match(intraday, /cron: "0 \*\/2 \* \* \*"/);
 assert.match(settlement, /cron: "\*\/5 \* \* \* \*"/);
 assert.match(settlementEngine, /record_observations=False/);
