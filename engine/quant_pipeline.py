@@ -475,7 +475,7 @@ def build():
     if not cache.get("teams") or cache.get("stats_parser_version")!=5 or age>CACHE_HOURS:
         try:cache=build_team_cache(events,cache);CACHE.write_text(json.dumps(cache,indent=2)+"\n");fresh=True
         except Exception as ex:src["team_stats"]={"status":"error","error":str(ex)[:200]}
-    src["team_stats"]={"status":"connected" if cache.get("teams") else "unavailable","teams":len(cache.get("teams",{})),"cache_refreshed":fresh}
+    src["team_stats"]={"status":"connected" if cache.get("teams") else "unavailable","teams":len(cache.get("teams",{})),"cache_generated_at":cache.get("generated_at"),"cache_refreshed":fresh}
     markets=[]
     try:
         raw=get_json(GAMMA);markets=raw if isinstance(raw,list) else raw.get("markets",[]);src["polymarket"]={"status":"connected","markets_scanned":len(markets)}
