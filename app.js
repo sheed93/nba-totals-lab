@@ -1,4 +1,6 @@
 'use strict';
+// Generated files live on the `data` branch so that data updates never redeploy the site.
+const DATA_BASE='https://raw.githubusercontent.com/sheed93/nba-totals-lab/data/';
 // Live scoreboard is fetched through the same-origin Vercel API proxy.
 const TRACK_KEY='ntl_apex_positions_v1', BANK_KEY='ntl_apex_bankroll_v1', BRIDGE_KEY='ntl_neptune_live_overrides_v1';
 let feed={games:[],sources:{}},games=[],positions=loadPositions(),deferredInstall=null,refreshBusy=false;
@@ -120,7 +122,7 @@ async function refreshStatistics(){
  const set=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value};
  const cell=n=>n==null?'—':fmt(n);
  // Each resource is isolated: one missing report must not suppress the other panels.
- const load=path=>fetchJSON(path+'?t='+Date.now(),8000).then(data=>({ok:true,data})).catch(error=>({ok:false,error}));
+ const load=path=>fetchJSON(DATA_BASE+path+'?t='+Date.now(),8000).then(data=>({ok:true,data})).catch(error=>({ok:false,error}));
  // The market feed is already loaded by refresh(); raw ledgers are never downloaded by the browser.
  const [auditR,walkR]=await Promise.all([load('data/backtest_report.json'),load('data/walk_forward_report.json')]);
  const historyR={ok:!!feed.generated_at,data:feed};
@@ -197,7 +199,7 @@ async function refreshStatistics(){
 async function refresh(){
  if(refreshBusy)return;refreshBusy=true;let eOK=false,pOK=false;
  try{
-  const snapshot=await fetchJSON('data/market_feed.json?t='+Date.now(),10000);
+  const snapshot=await fetchJSON(DATA_BASE+'data/market_feed.json?t='+Date.now(),10000);
   if(Array.isArray(snapshot.games)){
    feed=snapshot;
    games=snapshot.games.map(g=>({...g}));
@@ -207,7 +209,8 @@ async function refresh(){
  // ESPN may refresh scores/status, but the generated snapshot remains the sole
  // authority for model outputs and Polymarket matching.
  try{
-  const board=await fetchJSON('/api/scoreboard?dates='+nbaEasternDateParam(),8000);
+  const board=await fetchJSON('/api/scoreboard?dates='+nbaEasternDateParam(),8000)
+   .catch(()=>fetchJSON('https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates='+nbaEasternDateParam(),8000));
   const fresh=normalizeESPN(board);
   if(fresh.length){
    const byId=new Map(games.map(g=>[String(g.id),g]));

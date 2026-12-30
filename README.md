@@ -8,14 +8,14 @@ Research app for NBA game totals: ESPN box scores, a pre-game projection, Polyma
 - `index.html`, `app.js`, `style.css`, `sw.js`, `bridge_core.js`: web app (installable on iPhone).
 - `api/scoreboard.js`: Vercel function proxying ESPN live scores.
 - `engine/`: data pipelines, model and evaluation.
-- `data/`: generated files, written by GitHub Actions only.
+- `data` branch: generated files, written by GitHub Actions only, read directly by the app.
 - `LUNA/`: separate research drafts, not used by the app.
 - `docs/NEPTUNE_AUTOMATION.md`: scheduled workflows.
 
-`data/clv_ledger.jsonl` and `data/clv_market_snapshots.jsonl` are the frozen history of the former line-based CLV module.
+On the `data` branch, `data/clv_ledger.jsonl` and `data/clv_market_snapshots.jsonl` are the frozen history of the former line-based CLV module.
 
 ## Deploy
-Vercel deploys `main`. Other branches get a preview.
+Vercel deploys `main`. Other branches get a preview, except `data` (see `vercel.json`).
 
 ## Evaluation
 - CLV is the closing minus entry price of the model's side, for the same Polymarket market.

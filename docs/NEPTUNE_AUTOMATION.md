@@ -4,6 +4,7 @@
 - `auto_sync.yml` runs the full quantitative pipeline daily at 08:00 UTC.
 - This corresponds to 09:00 Europe/Zurich during winter time and 10:00 during summer time; GitHub Actions cron is UTC-based and is not DST-aware.
 - It refreshes the ESPN-derived season/team cache, market feed, ledger calibration and walk-forward artifacts.
+- All generated files are published to the `data` branch by `scripts/publish_data.sh`.
 - On `main`, publication is recomputed from the latest fetched main and retried after a non-fast-forward rejection. Generated data is validated before commit.
 
 ## Intraday cycle

@@ -1,25 +1,22 @@
 name: NEPTUNE — Frequent ESPN Settlement Monitor
-
 on:
   schedule:
     - cron: "*/5 * * * *"
   workflow_dispatch:
   push:
+    branches: [main]
     paths:
       - "engine/settlement_monitor.py"
-      - "engine/calibration_engine.py"
       - "tests/**"
+      - "scripts/**"
       - ".github/workflows/settlement_monitor.yml"
-
 permissions:
   contents: write
-
 concurrency:
   group: neptune-settlement-monitor
   cancel-in-progress: false
-
 jobs:
-  reconcile-results:
+  run:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -29,41 +26,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Run quantitative unit tests
-        run: python -m unittest discover -s tests -v
-      - name: Reconcile and publish without stale-report conflicts
-        if: github.ref == 'refs/heads/main'
+      - name: Run tests
         run: |
-          set -e
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-
-          for attempt in 1 2 3; do
-            echo "Settlement publish attempt ${attempt}/3"
-            git fetch origin main
-            git reset --hard origin/main
-
-            python engine/settlement_monitor.py
-            python -m json.tool data/backtest_report.json > /dev/null
-            python -c "import json; [json.loads(x) for x in open('data/predictions_ledger.jsonl') if x.strip()]"
-
-            # The monitor refreshes report timestamps on every run. Publish only
-            # when the append-only ledger actually gained a settlement event.
-            if git diff --quiet -- data/predictions_ledger.jsonl; then
-              echo "No new settlement events; no data commit required."
-              exit 0
-            fi
-
-            git add data/predictions_ledger.jsonl data/backtest_report.json
-            git commit -m "chore: reconcile NBA results and calibration"
-
-            if git push origin HEAD:main; then
-              echo "Settlement ledger published successfully."
-              exit 0
-            fi
-
-            echo "Main advanced during publication; refreshing and retrying."
-          done
-
-          echo "Could not publish settlement updates after 3 attempts."
-          exit 1
+          python -m unittest discover -s tests
+          node tests/test_bridge_core.js
+          node tests/test_statistics_lab_ui.js
+      - name: Compute and publish to the data branch
+        run: bash scripts/publish_data.sh "chore: reconcile NBA results and calibration" engine/settlement_monitor.py predictions_ledger.jsonl

@@ -1,5 +1,5 @@
 'use strict';
-const CACHE='ntl-neptune-v4';
+const CACHE='ntl-neptune-v5';
 const SHELL=['./','./index.html','./style.css','./app.js','./bridge_core.js','./manifest.json','./assets/icon.svg'];
 const DATA_RE=/\/data\/.*\.jsonl?(?:\?.*)?$/i;
 const STATIC_RE=/\/(?:index\.html|app\.js|bridge_core\.js|style\.css)(?:\?.*)?$/i;
@@ -17,7 +17,8 @@ async function staleWhileRevalidate(request){
 }
 self.addEventListener('fetch',event=>{
  if(event.request.method!=='GET')return;
- const url=new URL(event.request.url);if(url.origin!==self.location.origin)return;
+ const url=new URL(event.request.url);
+ if(url.origin!==self.location.origin&&url.hostname!=='raw.githubusercontent.com')return;
  // One cache entry per data file: the ?t= cache-buster must not create a new copy every refresh.
  if(DATA_RE.test(url.pathname)){event.respondWith(networkFirst(event.request,url.origin+url.pathname));return}
  // Live scores must come from the network first.

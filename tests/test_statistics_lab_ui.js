@@ -46,6 +46,7 @@ for (const path of [
 assert.ok(app.includes('function renderMorningRecap(audit)'), 'Morning recap renderer missing');
 assert.ok(app.includes('function nbaEasternDateParam(now=new Date())'), 'ESPN date must follow the US Eastern NBA calendar');
 assert.ok(app.includes("fetchJSON('/api/scoreboard?dates='+nbaEasternDateParam(),8000)"), 'ESPN must request the explicit current NBA date through the same-origin proxy');
+assert.ok(app.includes('DATA_BASE+path'), 'Data must be read from the data branch');
 assert.ok(scoreboardApi.includes("searchParams.get('dates')"), 'Scoreboard proxy must parse the requested date');
 assert.ok(scoreboardApi.includes("if (!/^\\d{8}$/.test(dates))"), 'Scoreboard proxy must validate YYYYMMDD');
 assert.match(app, /await refreshStatistics\(\)/);

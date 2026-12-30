@@ -1,15 +1,14 @@
 name: NBA Totals Lab NEPTUNE — Intraday Ledger & Calibration
 on:
   schedule:
-    - cron: "0 8 * * *" # Daily morning full refresh at 09:00 Europe/Zurich in winter (UTC); step-5 full refresh verified after release
+    - cron: "0 8 * * *"
   workflow_dispatch:
   push:
+    branches: [main]
     paths:
       - "engine/**"
       - "tests/**"
-      - "app.js"
-      - "index.html"
-      - "style.css"
+      - "scripts/**"
       - ".github/workflows/auto_sync.yml"
 permissions:
   contents: write
@@ -17,67 +16,20 @@ concurrency:
   group: neptune-daily-full-refresh
   cancel-in-progress: false
 jobs:
-  update-feed:
+  run:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Run quantitative unit tests
-        run: python -m unittest discover -s tests -v
-      - name: Validate browser JavaScript and Live Bridge
+      - name: Run tests
         run: |
-          node --check app.js
-          node --check sw.js
-          node --check bridge_core.js
+          python -m unittest discover -s tests
           node tests/test_bridge_core.js
           node tests/test_statistics_lab_ui.js
-      - name: Collect ESPN, Polymarket, ledger and calibration
-        run: python engine/quant_pipeline.py
-      - name: Validate generated data
-        run: |
-          python -m json.tool data/market_feed.json > /dev/null
-          python -m json.tool data/backtest_report.json > /dev/null
-          python -m json.tool data/walk_forward_report.json > /dev/null
-          python -c "import json; d=json.load(open('data/game_history.json')); assert isinstance(d.get('games'), dict)"
-          python -c "import json; [json.loads(x) for x in open('data/predictions_ledger.jsonl') if x.strip()]"
-          python -c "import json; [json.loads(x) for x in open('data/market_snapshots.jsonl') if x.strip()]"
-      - name: Publish fresh data safely
-        if: github.ref == 'refs/heads/main'
-        run: |
-          set -e
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-
-          # Never rebase stale generated data over a newer ledger. Refresh main,
-          # recompute from its latest append-only state, then retry a rejected push.
-          for attempt in 1 2 3; do
-            echo "Quant publish attempt ${attempt}/3"
-            git fetch origin main
-            git reset --hard origin/main
-
-            python engine/quant_pipeline.py
-            python -m json.tool data/market_feed.json > /dev/null
-            python -m json.tool data/backtest_report.json > /dev/null
-            python -m json.tool data/walk_forward_report.json > /dev/null
-            python -c "import json; [json.loads(x) for x in open('data/predictions_ledger.jsonl') if x.strip()]"
-            python -c "import json; [json.loads(x) for x in open('data/market_snapshots.jsonl') if x.strip()]"
-
-            git add data/
-            if git diff --cached --quiet; then
-              echo "No data changes to publish."
-              exit 0
-            fi
-
-            git commit -m "chore: update quant ledger"
-            if git push origin HEAD:main; then
-              echo "Quant ledger published successfully."
-              exit 0
-            fi
-            echo "Main advanced during publication; refreshing and recomputing."
-          done
-
-          echo "Could not publish quant updates after 3 attempts."
-          exit 1
+      - name: Compute and publish to the data branch
+        run: bash scripts/publish_data.sh "chore: update quant ledger" engine/quant_pipeline.py

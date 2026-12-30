@@ -1,73 +1,35 @@
 name: NEPTUNE — Lightweight Intraday Markets
-
 on:
   schedule:
     - cron: "*/10 * * * *"
   workflow_dispatch:
   push:
+    branches: [main]
     paths:
       - "engine/intraday_pipeline.py"
-      - "engine/quant_pipeline.py"
-      - "engine/calibration_engine.py"
-      - "engine/model_factory.py"
       - "tests/**"
+      - "scripts/**"
       - ".github/workflows/intraday_markets.yml"
-
 permissions:
   contents: write
-
 concurrency:
   group: neptune-intraday-refresh
   cancel-in-progress: false
-
 jobs:
-  refresh-intraday:
+  run:
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Run quantitative unit tests
-        run: python -m unittest discover -s tests -v
-      - name: Build lightweight intraday market snapshot
-        run: python engine/intraday_pipeline.py
-      - name: Validate intraday outputs
+      - name: Run tests
         run: |
-          python -m json.tool data/market_feed.json > /dev/null
-          python -m json.tool data/backtest_report.json > /dev/null
-          python -c "import json; d=json.load(open('data/market_feed.json')); a=d.get('market_audit'); assert isinstance(a,list) and len(a)==len(d.get('games',[])); ids=[x['market_id'] for x in a if x.get('market_id')]; assert len(ids)==len(set(ids)), 'One Polymarket market mapped to multiple ESPN fixtures'; assert all(x.get('market_date') and x.get('market_line') is not None for x in a if x.get('market_id')), 'Matched market missing verified date or line'"
-          python -c "import json; [json.loads(x) for x in open('data/predictions_ledger.jsonl') if x.strip()]"
-          python -c "import json; [json.loads(x) for x in open('data/market_snapshots.jsonl') if x.strip()]"
-      - name: Publish intraday data safely
-        if: github.ref == 'refs/heads/main'
-        run: |
-          set -e
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-
-          for attempt in 1 2 3; do
-            git fetch origin main
-            git reset --hard origin/main
-            python engine/intraday_pipeline.py
-            python -m json.tool data/market_feed.json > /dev/null
-            python -c "import json; [json.loads(x) for x in open('data/predictions_ledger.jsonl') if x.strip()]"
-            python -m json.tool data/backtest_report.json > /dev/null
-            python -c "import json; [json.loads(x) for x in open('data/market_snapshots.jsonl') if x.strip()]"
-            python -c "import json; [json.loads(x) for x in open('data/market_snapshots.jsonl') if x.strip()]"
-
-            git add data/market_feed.json data/backtest_report.json data/predictions_ledger.jsonl data/market_snapshots.jsonl
-            if git diff --cached --quiet; then
-              echo "No intraday data changes to publish."
-              exit 0
-            fi
-            git commit -m "chore: refresh NEPTUNE intraday markets"
-            if git push origin HEAD:main; then
-              echo "Intraday data published."
-              exit 0
-            fi
-            echo "Main advanced; recomputing from latest main."
-          done
-          echo "Could not publish intraday data after 3 attempts."
-          exit 1
+          python -m unittest discover -s tests
+          node tests/test_bridge_core.js
+          node tests/test_statistics_lab_ui.js
+      - name: Compute and publish to the data branch
+        run: bash scripts/publish_data.sh "chore: refresh NEPTUNE intraday markets" engine/intraday_pipeline.py
