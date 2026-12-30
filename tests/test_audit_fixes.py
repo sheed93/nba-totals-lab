@@ -95,13 +95,23 @@ class LedgerHygieneTests(unittest.TestCase):
 
 
 class ClvWindowTests(unittest.TestCase):
-    def test_entry_and_close_use_same_market(self):
-        rows = [snap("2026-12-29T12:00:00+00:00", 224.5),
-                snap("2026-12-29T23:00:00+00:00", 227.5),
-                snap("2026-12-29T23:30:00+00:00", 240.5, market="other"),
-                snap("2026-12-30T00:30:00+00:00", 250.5)]
-        entry, close = qp.clv_window(rows, "g", "m1", TIP)
-        self.assertEqual((entry["market_line"], close["market_line"]), (224.5, 227.5))
+    def quote(self, at, line, market, price, **extra):
+        return {**snap(at, line, market), "over_price": price, **extra}
+
+    def test_close_is_the_entry_market_last_pregame_price(self):
+        rows = [self.quote("2026-12-29T12:00:00+00:00", 224.5, "m1", 0.48),
+                self.quote("2026-12-29T23:00:00+00:00", 224.5, "m1", 0.52),
+                self.quote("2026-12-29T23:30:00+00:00", 227.5, "m2", 0.50),
+                self.quote("2026-12-30T00:30:00+00:00", 224.5, "m1", 0.99)]
+        entry, close = qp.clv_window(rows, "g", TIP)
+        self.assertEqual((entry["over_price"], close["over_price"]), (0.48, 0.52))
+
+    def test_close_follows_entry_market_after_main_line_moves(self):
+        rows = [self.quote("2026-12-29T12:00:00+00:00", 224.5, "m1", 0.48),
+                self.quote("2026-12-29T23:30:00+00:00", 227.5, "m2", 0.50, other_prices={"m1": 0.57})]
+        entry, close = qp.clv_window(rows, "g", TIP)
+        self.assertEqual((close["market_line"], close["over_price"]), (224.5, 0.57))
+        self.assertEqual(qp.calculate_clv_price(entry, close), 0.09)
 
     def test_price_clv_follows_model_side(self):
         entry = {"over_price": 0.48, "market_line": 224.5, "projected_total": 230.0}
@@ -111,8 +121,8 @@ class ClvWindowTests(unittest.TestCase):
         self.assertIsNone(qp.calculate_clv_price(entry, {"over_price": None}))
 
     def test_single_observation_gives_no_clv(self):
-        rows = [snap("2026-12-29T12:00:00+00:00", 224.5)]
-        self.assertEqual(qp.clv_window(rows, "g", "m1", TIP), (None, None))
+        rows = [self.quote("2026-12-29T12:00:00+00:00", 224.5, "m1", 0.48)]
+        self.assertEqual(qp.clv_window(rows, "g", TIP), (None, None))
 
 
 if __name__ == "__main__":

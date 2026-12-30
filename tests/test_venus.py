@@ -61,6 +61,7 @@ class TeamReferenceTests(unittest.TestCase):
         result = market_for(markets, "SAS", "DAL", "2026-12-29T01:00:00Z")
         self.assertEqual(result["market_id"], "high-volume")
         self.assertEqual(result["candidate_count"], 2)
+        self.assertEqual(result["other_prices"], {"low-volume": 0.51})
         self.assertEqual(result["selection_method"], "unique_highest_24h_volume_full_game_total")
 
     def test_equal_volume_total_lines_fail_closed(self):

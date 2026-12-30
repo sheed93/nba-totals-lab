@@ -122,6 +122,7 @@ def build_intraday(now=None):
                 "marketDate": matched.get("market_date"),
                 "marketCandidateCount": matched.get("candidate_count"),
                 "marketAlternativeIds": matched.get("alternative_market_ids", []),
+                "marketOtherPrices": matched.get("other_prices"),
                 "marketSelectionMethod": matched.get("selection_method"),
                 "marketUpdatedAt": matched.get("market_updated_at"),
                 "priceSource": matched.get("price_source"),
