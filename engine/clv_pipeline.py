@@ -2,8 +2,14 @@
 import json
 from datetime import datetime, timezone
 from pathlib import Path
-from engine.clv_measurement import append_once, calculate_metrics, create_entry_record, parse_utc, select_closing_snapshot, select_entry_snapshot
-from engine.polymarket_clv_adapter import adapt_polymarket_observation
+try:
+    from engine.clv_measurement import append_once, calculate_metrics, create_entry_record, parse_utc, select_closing_snapshot, select_entry_snapshot
+    from engine.polymarket_clv_adapter import adapt_polymarket_observation
+except ModuleNotFoundError as exc:
+    if exc.name != "engine":
+        raise
+    from clv_measurement import append_once, calculate_metrics, create_entry_record, parse_utc, select_closing_snapshot, select_entry_snapshot
+    from polymarket_clv_adapter import adapt_polymarket_observation
 CONTRACT={"market_type":"game_total","period":"full_game","scope":"combined_score","overtime_included":True,"settlement_rules":"polymarket_nba_full_game_total_nba_com_official_final_score_including_overtime_50_50_no_result_v1"}
 SOURCE="polymarket"
 def _read(path):
