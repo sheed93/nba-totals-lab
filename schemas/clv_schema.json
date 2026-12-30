@@ -1,0 +1,343 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nba-totals-lab/schemas/clv_schema.json",
+  "title": "NEPTUNE CLV measurement records",
+  "description": "Validation contract for immutable forecast, entry, closing and tipoff-correction records. Cross-record and relative-time rules are enforced by application logic and tests.",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/forecast_record"
+    },
+    {
+      "$ref": "#/$defs/entry_record"
+    },
+    {
+      "$ref": "#/$defs/closing_record"
+    },
+    {
+      "$ref": "#/$defs/tipoff_correction_event"
+    }
+  ],
+  "$defs": {
+    "utc_timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$",
+      "description": "UTC ISO-8601 timestamp ending in Z."
+    },
+    "nullable_number": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "forecast_record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "record_type",
+        "record_id",
+        "game_id",
+        "market_id",
+        "source",
+        "projected_total",
+        "model_version",
+        "forecast_captured_at",
+        "tipoff_at"
+      ],
+      "properties": {
+        "record_type": {
+          "const": "forecast_record"
+        },
+        "record_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "game_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "market_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1
+        },
+        "projected_total": {
+          "type": "number"
+        },
+        "model_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "forecast_captured_at": {
+          "$ref": "#/$defs/utc_timestamp"
+        },
+        "tipoff_at": {
+          "$ref": "#/$defs/utc_timestamp"
+        },
+        "market_line_at_forecast": {
+          "$ref": "#/$defs/nullable_number"
+        },
+        "predicted_over_probability": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        },
+        "predicted_under_probability": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        }
+      }
+    },
+    "entry_record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "record_type",
+        "record_id",
+        "game_id",
+        "market_id",
+        "source",
+        "entry_line",
+        "entry_captured_at",
+        "entry_created_at",
+        "entry_is_partial",
+        "side",
+        "tipoff_at"
+      ],
+      "properties": {
+        "record_type": {
+          "const": "entry_record"
+        },
+        "record_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "game_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "market_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1
+        },
+        "entry_line": {
+          "$ref": "#/$defs/nullable_number"
+        },
+        "entry_over_odds": {
+          "$ref": "#/$defs/nullable_number"
+        },
+        "entry_under_odds": {
+          "$ref": "#/$defs/nullable_number"
+        },
+        "entry_captured_at": {
+          "$ref": "#/$defs/utc_timestamp"
+        },
+        "entry_created_at": {
+          "$ref": "#/$defs/utc_timestamp"
+        },
+        "entry_source": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "entry_is_partial": {
+          "type": "boolean"
+        },
+        "side": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "over",
+            "under",
+            null
+          ]
+        },
+        "late_snapshot_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "late_snapshot_detected_at": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/utc_timestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "tipoff_at": {
+          "$ref": "#/$defs/utc_timestamp"
+        },
+        "entry_over_probability": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        },
+        "entry_under_probability": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        }
+      }
+    },
+    "closing_record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "record_type",
+        "record_id",
+        "game_id",
+        "market_id",
+        "source",
+        "closing_line",
+        "closing_captured_at",
+        "tipoff_at"
+      ],
+      "properties": {
+        "record_type": {
+          "const": "closing_record"
+        },
+        "record_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "game_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "market_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1
+        },
+        "closing_line": {
+          "$ref": "#/$defs/nullable_number"
+        },
+        "closing_over_odds": {
+          "$ref": "#/$defs/nullable_number"
+        },
+        "closing_under_odds": {
+          "$ref": "#/$defs/nullable_number"
+        },
+        "closing_captured_at": {
+          "$ref": "#/$defs/utc_timestamp"
+        },
+        "closing_source": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "tipoff_at": {
+          "$ref": "#/$defs/utc_timestamp"
+        }
+      }
+    },
+    "tipoff_correction_event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "event_type",
+        "game_id",
+        "old_tipoff_at",
+        "new_tipoff_at",
+        "corrected_at",
+        "policy"
+      ],
+      "properties": {
+        "event_type": {
+          "const": "tipoff_correction"
+        },
+        "game_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "old_tipoff_at": {
+          "$ref": "#/$defs/utc_timestamp"
+        },
+        "new_tipoff_at": {
+          "$ref": "#/$defs/utc_timestamp"
+        },
+        "corrected_at": {
+          "$ref": "#/$defs/utc_timestamp"
+        },
+        "policy": {
+          "enum": [
+            "preserve_entry_and_context",
+            "use_latest_official_value_for_future_entry"
+          ]
+        }
+      }
+    }
+  },
+  "x-measurement-policy": {
+    "entry_window": {
+      "anchor": "tipoff_at",
+      "start_offset_hours": -24,
+      "end_offset_hours": -1,
+      "bounds": "inclusive"
+    },
+    "entry_selection": "first valid snapshot in entry window, ordered by captured_at ascending",
+    "closing_selection": "latest valid snapshot strictly before tipoff",
+    "late_snapshot_policy": "freeze_and_count",
+    "entry_mutability": "immutable_after_creation",
+    "timezone_storage": "UTC; render in Europe/Zurich only",
+    "market_identity_fields": [
+      "provider",
+      "market_type",
+      "period",
+      "scope",
+      "overtime_included",
+      "settlement_rules"
+    ],
+    "metrics": {
+      "line_movement_raw": "closing_line - entry_line",
+      "clv_favorable": {
+        "over": "entry_line - closing_line",
+        "under": "closing_line - entry_line"
+      },
+      "edge_initial": "projected_total - entry_line",
+      "accuracy": "projected_total - actual_total"
+    },
+    "null_policy": "Missing inputs remain null; side is nullable and not required to calculate raw line movement.",
+    "provenance": {
+      "source": "market provider",
+      "entry_source": "entry acquisition method",
+      "closing_source": "closing acquisition method"
+    },
+    "safety": [
+      "no prediction formula or coefficient changes",
+      "no historical forecast or settlement rewrites",
+      "no future-data leakage",
+      "forecasts must be captured strictly before tipoff",
+      "Excel is inspection-only, never the ledger"
+    ]
+  }
+}

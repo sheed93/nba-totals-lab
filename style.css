@@ -580,3 +580,50 @@ body{
 .stats-compare-values b{color:#4a9bd6}.stats-compare-values span{color:#28a58b}
 .stats-market-kpis{margin-top:16px}
 @media(max-width:640px){.stats-compare-row{grid-template-columns:85px minmax(80px,1fr) 62px;gap:7px}.stats-compare-match{font-size:10px}.stats-compare-values{font-size:10px}}
+
+/* Statistics Lab v2 — visual hierarchy, larger charts, fewer repeated micro-metrics */
+#tab-statistics .stats-hero-compact{margin-bottom:24px}
+#tab-statistics .stats-intro-tight{margin-top:22px;margin-bottom:10px}
+#tab-statistics .stats-quality-main .quality-card{min-height:125px}
+#tab-statistics .stats-chart-grid-clean{gap:14px;margin-top:10px}
+#tab-statistics .stats-chart-grid-clean .stats-chart-card{padding:21px}
+#tab-statistics .stats-chart-grid-clean .stats-chart-area{min-height:160px;margin-top:20px}
+#tab-statistics .stats-chart-grid-clean .stats-bar-row{grid-template-columns:minmax(105px,150px) minmax(60px,1fr) 52px;gap:12px}
+#tab-statistics .stats-chart-grid-clean .stats-bar-track{height:14px}
+#tab-statistics .stats-chart-grid-clean .stats-slate-row{grid-template-columns:90px minmax(90px,1fr) 100px;gap:12px}
+#tab-statistics .stats-chart-grid-clean .stats-slate-track{height:16px}
+#tab-statistics .stats-chart-grid-clean .stats-slate-dot{top:4px;width:9px;height:9px}
+#tab-statistics .stats-details{padding:0 18px;margin:12px 0}
+#tab-statistics .stats-details>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;list-style:none;cursor:pointer;padding:16px 0}
+#tab-statistics .stats-details>summary::-webkit-details-marker{display:none}
+#tab-statistics .stats-details>summary b{display:block;color:#1c354a;font-size:12px}
+#tab-statistics .stats-details>summary small{display:block;margin-top:4px;color:#8492a0;font-size:10px}
+#tab-statistics .stats-details[open]>summary{border-bottom:1px solid #e8edf1;margin-bottom:12px}
+#tab-statistics .stats-details-plus{color:#168f83;font-size:18px}
+#tab-statistics .stats-details[open] .stats-details-plus{transform:rotate(45deg)}
+#tab-statistics .stats-legacy-metrics{display:none}
+@media(max-width:700px){
+ #tab-statistics .stats-chart-grid-clean{grid-template-columns:minmax(0,1fr)}
+ #tab-statistics .stats-chart-grid-clean .stats-chart-card{padding:16px 13px}
+ #tab-statistics .stats-chart-grid-clean .stats-bar-row{grid-template-columns:92px minmax(35px,1fr) 44px;gap:7px}
+ #tab-statistics .stats-chart-grid-clean .stats-slate-row{grid-template-columns:68px minmax(50px,1fr) 82px;gap:7px}
+}
+
+/* NEPTUNE validation gate — explicit evidence, no performance theatre */
+#tab-statistics .stats-gate-panel{margin:18px 0 25px;padding:20px 21px;border:1px solid #e3e9ee;border-radius:17px;background:#fff;box-shadow:0 6px 22px rgba(28,46,66,.035)}
+#tab-statistics .stats-gate-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin-bottom:16px}
+#tab-statistics .stats-gate-heading h3{margin:0;color:#1c354a;font-size:17px;letter-spacing:-.35px}
+#tab-statistics .stats-gate-heading p{margin:6px 0 0;color:#778699;font-size:10px;line-height:1.55}
+#tab-statistics .stats-gate-status{flex:0 0 auto;padding:7px 9px;border:1px solid #ead9bd;border-radius:8px;background:#fff8ed;color:#95651f;font:9px var(--mono);letter-spacing:.7px}
+#tab-statistics .stats-gate-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+#tab-statistics .stats-gate-item{display:grid;grid-template-columns:25px minmax(0,1fr) auto;gap:9px;align-items:center;min-height:52px;padding:10px 12px;border:1px solid #e8edf1;border-radius:11px;background:#fafcfd}
+#tab-statistics .stats-gate-item>span{color:#8b99a7;font:9px var(--mono)}
+#tab-statistics .stats-gate-item b{color:#43586b;font-size:10px;font-weight:650}
+#tab-statistics .stats-gate-item strong{color:#a66e27;font:8px var(--mono);letter-spacing:.25px;text-align:right}
+#tab-statistics .stats-gate-item.is-pass{border-color:#cfe8df;background:#f4faf7}
+#tab-statistics .stats-gate-item.is-pass strong{color:#187b62}
+#tab-statistics #slBrier.is-fail{color:#a66e27}
+#tab-statistics .stats-gate-footnote{margin:13px 0 0;color:#8794a2;font-size:9px;line-height:1.5}
+#tab-statistics .stats-legacy-metrics{display:none!important}
+#tab-engine #btWin,#tab-engine #btRoi,#tab-engine #ledgerRoi,#tab-engine #ledgerQuarterRoi{display:none!important}
+@media(max-width:700px){#tab-statistics .stats-gate-panel{padding:15px 12px}#tab-statistics .stats-gate-grid{grid-template-columns:1fr}#tab-statistics .stats-gate-item{grid-template-columns:22px minmax(0,1fr) auto;padding:9px}#tab-statistics .stats-gate-item b{font-size:9px}#tab-statistics .stats-gate-item strong{font-size:7px}}
