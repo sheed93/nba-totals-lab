@@ -12,9 +12,9 @@ HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parent)]
 
 import run  # noqa: E402
-from jupiter import ledger  # noqa: E402
-from jupiter.espn import upcoming_games  # noqa: E402
-from jupiter.projection import TARGETS  # noqa: E402
+from jupiter import absences, ledger  # noqa: E402
+from jupiter.espn import read_injuries, upcoming_games  # noqa: E402
+from jupiter.projection import MODEL_VERSION, TARGETS  # noqa: E402
 from test_jupiter import START, row, season  # noqa: E402
 from jupiter.espn import make_team, read_rows  # noqa: E402
 from jupiter.stats import team_games  # noqa: E402
@@ -47,10 +47,15 @@ class Forecasts(unittest.TestCase):
         self.folder = Path(folder.name)
 
     def test_content(self):
-        rows = ledger.forecast(history(), [GAME], {"BOS": {"1": "Out"}}, NOW)
-        self.assertEqual((len(rows), sum(r["kind"] == "team" for r in rows)), (12, 2))
+        rows = ledger.forecast(history(), [GAME], {"1": {"status": "Out", "return_date": "2026-12-01"}}, NOW)
+        self.assertEqual((len(rows), sum(r["kind"] == "team" for r in rows)), (22, 2))
+        candidate = {r["subject_id"]: r for r in rows if r["model_version"] == absences.MODEL_VERSION}
+        rows = [r for r in rows if r["model_version"] == MODEL_VERSION]
+        self.assertEqual(len(rows), 12)
+        self.assertGreater(candidate["2"]["points"], candidate["12"]["points"])  # his teammate is out
+        self.assertEqual(len(ledger.forecast(history(), [GAME], None, NOW)), 12)  # no report: 2.0 alone
         status = {r["subject_id"]: r["listed"] for r in rows if r["kind"] == "player"}
-        self.assertEqual((status["1"], status["2"], status["11"]), ("Out", "", "UNKNOWN"))
+        self.assertEqual((status["1"], status["2"]), ("Out", ""))
         self.assertTrue(all(abs(r["points"] - r["average_points"]) < 0.01 for r in rows))
 
     def test_started_or_distant_games_are_left_out(self):
@@ -67,11 +72,11 @@ class Forecasts(unittest.TestCase):
     def test_traded_player_follows_his_new_team(self):
         moved = read_rows([row(1, 1500, "NYK", "BOS", 13)], ingested_at=SEEN)[0]
         rows = ledger.forecast(history() + moved, [GAME], {}, NOW)
-        self.assertEqual([r["team"] for r in rows if r["subject_id"] == "1"], ["NYK"])
+        self.assertEqual([r["team"] for r in rows if r["subject_id"] == "1"], ["NYK", "NYK"])
 
     def test_nothing_is_rewritten(self):
         rows = ledger.forecast(history(), [GAME], {}, NOW)
-        self.assertEqual(ledger.record(self.folder, rows, NOW), 12)
+        self.assertEqual(ledger.record(self.folder, rows, NOW), 22)
         file = next(self.folder.glob("forecasts_*.csv"))
         before = file.read_text()
         self.assertEqual(ledger.record(self.folder, rows, NOW + timedelta(hours=1)), 0)
@@ -81,17 +86,23 @@ class Forecasts(unittest.TestCase):
         self.assertTrue(file.read_text().startswith(before))
 
     def test_settlement(self):
-        rows = ledger.forecast(history(), [GAME], {"BOS": {"2": "Out"}, "NYK": {}}, NOW)
+        rows = ledger.forecast(history(), [GAME], {"2": {"status": "Out", "return_date": None}}, NOW)
         ledger.record(self.folder, rows, NOW)
         facts, teams = result(absent=(2,))
         report = ledger.evaluation(ledger.load(self.folder), facts, teams, NOW + timedelta(days=1))
-        self.assertEqual((report["games_settled"], report["void_player_forecasts"]), (1, {"total": 1, "listed_out": 1}))
-        self.assertEqual(report["players"]["points"]["rows"], 9)
-        self.assertAlmostEqual(report["players"]["points"]["engine_mae"], 6, places=1)
-        self.assertEqual(report["checkpoints"]["400"], {"status": "WAITING", "games_left": 399})
+        base, duel = report["models"][MODEL_VERSION], report["comparison"]
+        self.assertEqual((base["games_settled"], base["void_player_forecasts"]), (1, {"total": 1, "listed_out": 1}))
+        self.assertEqual(base["players"]["points"]["rows"], 9)
+        self.assertAlmostEqual(base["players"]["points"]["engine_mae"], 6, places=1)
+        self.assertEqual((duel["games"], duel["players"]["points"]["rows"]), (1, 9))
+        self.assertEqual(duel["players"]["points"]["base_mae"], base["players"]["points"]["engine_mae"])
+        self.assertEqual(report["announced_status"], {"NOT_LISTED": {"forecasts": 9, "played": 9}, "Out": {"forecasts": 1, "played": 0}})
+        self.assertNotIn("checkpoints", report["models"][absences.MODEL_VERSION])
+        self.assertEqual(duel["checkpoints"]["400"], {"status": "WAITING", "games_left": 399})
+        self.assertEqual(base["checkpoints"]["400"], {"status": "WAITING", "games_left": 399})
         # A game played earlier than announced: forecasts recorded after the real start do not count.
         early = result(tipoff=NOW - timedelta(hours=1))
-        self.assertEqual(ledger.evaluation(ledger.load(self.folder), *early, NOW + timedelta(days=1))["games_settled"], 0)
+        self.assertEqual(ledger.evaluation(ledger.load(self.folder), *early, NOW + timedelta(days=1))["comparison"]["games"], 0)
 
     def test_last_forecast_before_tipoff_is_official(self):
         base = {"game_id": "1", "kind": "team", "subject_id": "BOS"}
@@ -102,7 +113,7 @@ class Forecasts(unittest.TestCase):
 
     def test_checkpoint_is_read_on_its_first_games_only(self):
         rows, facts, teams = [], [], []
-        template = [dict({k: str(v) for k, v in r.items()}) for r in ledger.forecast(history(), [GAME], {}, NOW)]
+        template = [dict({k: str(v) for k, v in r.items()}) for r in ledger.forecast(history(), [GAME], None, NOW)]
         for i in range(4):
             tipoff = TIPOFF + timedelta(days=i)
             for r in template:
@@ -116,7 +127,7 @@ class Forecasts(unittest.TestCase):
                 box["totals"].update({n: box["totals"][n] + 10 for n in ("rebounds", "assists")})
             facts, teams = facts + f, teams + t
         with mock.patch.object(ledger, "CHECKPOINTS", (2, 4)):
-            checks = ledger.evaluation(rows, facts, teams, TIPOFF + timedelta(days=9))["checkpoints"]
+            checks = ledger.evaluation(rows, facts, teams, TIPOFF + timedelta(days=9))["models"][MODEL_VERSION]["checkpoints"]
         self.assertEqual((checks["2"]["status"], checks["4"]["status"]), ("SHOWN", "NOT_SHOWN"))
 
 
@@ -136,11 +147,23 @@ class Job(unittest.TestCase):
                 run.main(Path(folder), Path(folder))
             self.assertEqual(list(Path(folder).iterdir()), [])
 
-    def test_last_injury_report_wins(self):
-        with tempfile.TemporaryDirectory() as folder:
-            lines = [{"team": "BOS", "players": [{"id": "1", "status": "Out"}]}, {"team": "BOS", "players": [{"id": None, "status": "Out"}]}]
-            (Path(folder) / "injury_reports.jsonl").write_text("\n".join(map(json.dumps, lines)))
-            self.assertEqual(run.injury_status(Path(folder)), {"BOS": {}})
+    def test_injury_report(self):
+        link = [{"href": "https://www.espn.com/nba/player/_/id/77/x"}]
+        item = {"athlete": {"displayName": "X", "links": link}, "status": "Out", "details": {"returnDate": "2026-11-09"}}
+        payload = {"injuries": [{"displayName": str(i), "injuries": [item] if i == 0 else []} for i in range(12)]}
+        expected = {"77": {"status": "Out", "return_date": "2026-11-09"}}
+        self.assertEqual(read_injuries(payload), expected)
+        with self.assertRaises(ValueError):
+            read_injuries({"injuries": payload["injuries"][:3]})
+        with tempfile.TemporaryDirectory() as folder, mock.patch("builtins.print"):
+            with mock.patch.object(run.collect, "download", return_value=json.dumps(payload).encode()):
+                self.assertEqual(run.injury_report(Path(folder)), expected)
+            with mock.patch.object(run.collect, "download", side_effect=OSError("down")):
+                self.assertIsNone(run.injury_report(Path(folder)))
+                lines = [{"team": "BOS", "players": [{"id": "1", "status": "Out"}]},
+                         {"team": "BOS", "players": [{"id": "2", "status": "Day-To-Day", "return_date": "2026-11-08"}]}]
+                (Path(folder) / "injury_reports.jsonl").write_text("\n".join(map(json.dumps, lines)))
+                self.assertEqual(run.injury_report(Path(folder)), {"2": {"status": "Day-To-Day", "return_date": "2026-11-08"}})
 
     def test_watchdog_knows_the_job(self):
         root = HERE.parents[1]
