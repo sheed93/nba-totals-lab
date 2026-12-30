@@ -48,7 +48,7 @@ assert.match(app, /setInterval\(\(\)=>\{if\(!document\.hidden\)refresh\(\)\},300
 assert.match(app, /visibilitychange/);
 assert.match(app, /addEventListener\('online',refresh\)/);
 
-assert.match(daily, /cron: "0 8 \\* \\* \\*"/);
+assert.ok(daily.includes('cron: "0 8 * * *"'), 'Daily 09:00 Zurich winter schedule missing');
 assert.match(intraday, /cron: "0 \*\/2 \* \* \*"/);
 assert.match(settlement, /cron: "\*\/5 \* \* \* \*"/);
 assert.match(settlementEngine, /record_observations=False/);
