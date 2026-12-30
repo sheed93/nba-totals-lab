@@ -333,8 +333,10 @@ def build_team_cache(events,old):
 def rest_days(team,date,completed):
     prior=[e for e in completed if team in (e["homeCode"],e["awayCode"]) and e["date"]<date]
     if not prior:return None
-    d1=datetime.fromisoformat(max(prior,key=lambda e:e["date"])["date"].replace("Z","+00:00")).date()
-    d2=datetime.fromisoformat(date.replace("Z","+00:00")).date()
+    # NBA game days follow US Eastern time: a UTC date would shift late games by one day.
+    eastern=ZoneInfo("America/New_York")
+    d1=datetime.fromisoformat(max(prior,key=lambda e:e["date"])["date"].replace("Z","+00:00")).astimezone(eastern).date()
+    d2=datetime.fromisoformat(date.replace("Z","+00:00")).astimezone(eastern).date()
     return (d2-d1).days
 def project(g,ratings,events):
     h=ratings.get(g["homeCode"]); a=ratings.get(g["awayCode"])
@@ -372,6 +374,29 @@ def calculate_clv_points(entry_line, closing_line, projected_total):
     direction=1 if projection>entry else -1 if projection<entry else 0
     return (close-entry)*direction if direction else None
 
+def clv_window(snapshots, match_id, market_id, game_date):
+    """Return (entry, close) for one provider market, or (None, None).
+
+    Entry is the first pregame observation with a line and a projection in the
+    T-24h..T-1h window; close is the last one strictly before tipoff.
+    """
+    def parse(value):
+        return datetime.fromisoformat(str(value or "").replace("Z","+00:00"))
+    try: tipoff=parse(game_date)
+    except ValueError: return None,None
+    if not market_id: return None,None
+    rows=[]
+    for x in snapshots:
+        if x.get("match_id")!=match_id or x.get("market_id")!=market_id or x.get("market_line") is None: continue
+        try: at=parse(x.get("captured_at"))
+        except ValueError: continue
+        if at<tipoff: rows.append((at,x))
+    rows.sort(key=lambda item:item[0])
+    entry=next(((at,x) for at,x in rows
+                if timedelta(hours=1)<=tipoff-at<=timedelta(hours=24) and x.get("projected_total") is not None),None)
+    if entry is None or rows[-1][0]<=entry[0]: return None,None
+    return entry[1],rows[-1][1]
+
 def capture_ledger(games, now, record_observations=True):
     """Append-only event store: periodic market/model observations plus immutable settlements."""
     hour=now.hour
@@ -399,7 +424,8 @@ def capture_ledger(games, now, record_observations=True):
                   "home_rest_days":model.get("home_rest_days"),"away_rest_days":model.get("away_rest_days"),
                   "home_back_to_back":g.get("homeBackToBack"),"away_back_to_back":g.get("awayBackToBack"),
                   "data_freshness_utc":model.get("data_freshness_utc")}
-            append_once(SNAPSHOTS,snap,["match_id","capture_slot"])
+            # Post-tipoff rows are never used for evaluation and bloat the repository.
+            if pregame: append_once(SNAPSHOTS,snap,["match_id","capture_slot"])
             # Store every scheduled pregame observation, even when no market is matched.
             if pregame and window!="settlement" and model.get("available"):
                 row={"event_type":"prediction","schema_version":2,"match_id":g["id"],
@@ -447,23 +473,18 @@ def capture_ledger(games, now, record_observations=True):
             projected=float(pred["projected_total"])
         except (KeyError,TypeError,ValueError): continue
         line=float(pred["market_line"]) if pred.get("market_line") is not None else None
-        result=None; outcome=None; clv=None; closing_line=None
+        result=None; outcome=None; clv=None; closing_line=None; clv_entry_line=None
         if line is not None:
             result="PUSH" if actual==line else ("WIN" if (actual>line)==(projected>line) else "LOSS")
-            close=[x for x in snaps if x.get("match_id")==mid and x.get("market_line") is not None]
-            # CLV close must be observed after entry but strictly before scheduled tipoff.
-            try: tipoff_iso=datetime.fromisoformat(str(pred["game_date"]).replace("Z","+00:00"))
-            except (KeyError,TypeError,ValueError): tipoff_iso=None
-            close=[x for x in close if str(x.get("captured_at") or "")>str(pred.get("captured_at") or "") and tipoff_iso is not None and datetime.fromisoformat(str(x.get("captured_at") or "").replace("Z","+00:00"))<tipoff_iso]
-            if close:
-                close.sort(key=lambda x:str(x.get("captured_at") or ""))
-                closing_line=close[-1].get("market_line")
-            clv=calculate_clv_points(line,closing_line,projected) if closing_line is not None else None
             outcome=1 if actual>line else 0 if actual<line else None
+            entry,close=clv_window(snaps,mid,pred.get("market_id"),pred.get("game_date"))
+            if entry is not None:
+                clv_entry_line=float(entry["market_line"]); closing_line=close["market_line"]
+                clv=calculate_clv_points(clv_entry_line,closing_line,entry["projected_total"])
         row={"event_type":"settlement","schema_version":2,"match_id":mid,"window":"settlement",
              "capture_date":day,"settled_at":now.isoformat(),"game_date":pred.get("game_date"),
              "projected_total":projected,"market_line":line,"edge_points":pred.get("edge_points"),
-             "home":pred.get("home"),"away":pred.get("away"),"closing_line":closing_line,
+             "home":pred.get("home"),"away":pred.get("away"),"closing_line":closing_line,"clv_entry_line":clv_entry_line,
              "actual_total":actual,"absolute_error":abs(actual-projected),"signed_error":actual-projected,
              "result":result,"probability_over":pred.get("probability_over"),"outcome_over":outcome,
              "entry_price_over":pred.get("entry_price_over"),"clv_points":clv,

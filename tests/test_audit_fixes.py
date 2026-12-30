@@ -1,0 +1,40 @@
+import sys
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "engine"))
+import quant_pipeline as qp
+
+
+def snap(at, line, market="m1", projected=230.0):
+    return {"match_id": "g", "market_id": market, "market_line": line,
+            "projected_total": projected, "captured_at": at}
+
+
+TIP = "2026-12-30T00:00Z"
+
+
+class RestDaysTests(unittest.TestCase):
+    def test_late_utc_tipoff_keeps_us_game_day(self):
+        # Dec 28 7pm ET, then Dec 29 7:30pm ET (already Dec 30 in UTC): back-to-back.
+        played = [{"homeCode": "BOS", "awayCode": "NYK", "date": "2026-12-29T00:00Z"}]
+        self.assertEqual(qp.rest_days("BOS", "2026-12-30T00:30Z", played), 1)
+
+
+class ClvWindowTests(unittest.TestCase):
+    def test_entry_and_close_use_same_market(self):
+        rows = [snap("2026-12-29T12:00:00+00:00", 224.5),
+                snap("2026-12-29T23:00:00+00:00", 227.5),
+                snap("2026-12-29T23:30:00+00:00", 240.5, market="other"),
+                snap("2026-12-30T00:30:00+00:00", 250.5)]
+        entry, close = qp.clv_window(rows, "g", "m1", TIP)
+        self.assertEqual((entry["market_line"], close["market_line"]), (224.5, 227.5))
+        self.assertEqual(qp.calculate_clv_points(224.5, 227.5, entry["projected_total"]), 3.0)
+
+    def test_single_observation_gives_no_clv(self):
+        rows = [snap("2026-12-29T12:00:00+00:00", 224.5)]
+        self.assertEqual(qp.clv_window(rows, "g", "m1", TIP), (None, None))
+
+
+if __name__ == "__main__":
+    unittest.main()
