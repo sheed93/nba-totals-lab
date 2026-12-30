@@ -292,7 +292,7 @@ function liveInsight(g,model){
  const l=liveCalc(g);
  const projected=l?.projected;
  const baseline=model?.available?Number(model.projected_total):null;
- const delta=Number.isFinite(Number(projected))&&Number.isFinite(baseline)?Number(projected)-baseline:null;
+ const delta=projected!==null&&projected!==undefined&&Number.isFinite(Number(projected))&&Number.isFinite(baseline)?Number(projected)-baseline:null;
  const tone=delta===null?'neutral':Math.abs(delta)<4?'steady':delta>0?'up':'down';
  const label=delta===null?'Comparaison indisponible':Math.abs(delta)<4?'Rythme proche de la projection':delta>0?'Rythme au-dessus de la projection':'Rythme sous la projection';
  return '<div class="live-insight-live"><div class="live-insight-top"><span><i></i> NEPTUNE LIVE TRACK</span><b>'+esc(g.period?'Q'+g.period+' · '+(g.displayClock||''):'EN DIRECT')+'</b></div><div class="live-insight-main"><div><small>RYTHME FINAL BRUT</small><strong>'+(projected==null?'—':fmt(projected))+'</strong><em>points extrapolés</em></div><div class="live-insight-delta '+tone+'"><small>ÉCART VS PROJECTION INITIALE</small><strong>'+(delta===null?'—':(delta>0?'+':'')+fmt(delta))+'</strong><em>'+esc(label)+'</em></div></div><div class="live-insight-foot">Indicateur descriptif basé sur le score et le temps écoulé · non calibré</div></div>';
