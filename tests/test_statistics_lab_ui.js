@@ -1,0 +1,51 @@
+'use strict';
+const fs = require('node:fs');
+const assert = require('node:assert/strict');
+
+const read = path => fs.readFileSync(path, 'utf8');
+const html = read('index.html');
+const app = read('app.js');
+const css = read('style.css');
+const daily = read('.github/workflows/auto_sync.yml');
+const intraday = read('.github/workflows/intraday_markets.yml');
+const settlement = read('.github/workflows/settlement_monitor.yml');
+
+const requiredIds = [
+  'tab-statistics',
+  'slSourceHealthRows',
+  'sourceHealthUpdated',
+  'statsUpdated',
+  'slMae',
+  'slMarketHitRate',
+  'slWalkChart',
+  'slRecentRows'
+];
+for (const id of requiredIds) {
+  assert.match(html, new RegExp('id="' + id + '"'), 'Statistics Lab missing #' + id);
+}
+assert.match(html, /NEPTUNE \/ DATA STATUS/);
+assert.match(html, /Fraîcheur des données/);
+assert.match(css, /\.stats-source-panel/);
+assert.match(css, /\.stats-source-list/);
+
+for (const path of [
+  'data/backtest_report.json',
+  'data/walk_forward_report.json',
+  'data/market_feed.json',
+  'data/predictions_ledger.jsonl',
+  'data/market_snapshots.jsonl'
+]) {
+  assert.ok(app.includes(path), 'Statistics Lab does not load ' + path);
+}
+assert.match(app, /async function refreshStatistics\(\)/);
+assert.match(app, /await refreshStatistics\(\)/);
+assert.match(app, /setInterval\(\(\)=>\{if\(!document\.hidden\)refresh\(\)\},30000\)/);
+assert.match(app, /visibilitychange/);
+assert.match(app, /addEventListener\('online',refresh\)/);
+
+assert.match(daily, /cron: "0 5 \* \* \*"/);
+assert.match(intraday, /cron: "0 \*\/2 \* \* \*"/);
+assert.match(settlement, /cron: "\*\/5 \* \* \* \*"/);
+assert.match(settlement, /record_observations=False/);
+
+console.log('Statistics Lab UI structure, data sources, browser refresh and NEPTUNE schedules: PASS');
