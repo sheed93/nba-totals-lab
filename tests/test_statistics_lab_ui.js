@@ -42,7 +42,7 @@ for (const path of [
 ]) {
   assert.ok(app.includes(path), 'Statistics Lab does not load ' + path);
 }
-assert.match(app, /function renderMorningRecap\\(audit\\)/);
+assert.ok(app.includes('function renderMorningRecap(audit)'), 'Morning recap renderer missing');
 assert.match(app, /await refreshStatistics\(\)/);
 assert.match(app, /setInterval\(\(\)=>\{if\(!document\.hidden\)refresh\(\)\},30000\)/);
 assert.match(app, /visibilitychange/);
