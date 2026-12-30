@@ -318,7 +318,7 @@ function marketCard(g){
 }
 
 function liveCard(g){
- const l=liveCalc(g),diff=l?.projected!==null&&g.marketLine!==null?l.projected-g.marketLine:null;
+ const l=liveCalc(g),diff=l&&l.projected!==null&&g.marketLine!==null?l.projected-g.marketLine:null;
  const pct=diff===null||!Number(g.marketLine)?null:diff/Number(g.marketLine)*100;
  const alert=diff===null?'Ligne de marché indisponible':Math.abs(diff)>8?(diff>0?'Rythme au-dessus de la ligne':'Rythme sous la ligne'):'Rythme proche de la ligne';
  const total=Number(g.awayScore||0)+Number(g.homeScore||0),paceText=l?.projected?fmt(l.projected):'—';
