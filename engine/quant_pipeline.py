@@ -45,7 +45,7 @@ def fetch_polymarket_markets(page_size=100, max_pages=20):
             if market_id:
                 markets_by_id[market_id]=item
         next_cursor=raw.get("next_cursor")
-        if not next_cursor:
+        if not next_cursor or str(next_cursor).strip() in {"LTE=", "null"}:
             return list(markets_by_id.values())
         if next_cursor == cursor:
             raise RuntimeError("Polymarket Gamma keyset cursor did not advance.")
