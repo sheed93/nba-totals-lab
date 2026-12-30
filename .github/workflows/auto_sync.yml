@@ -1,7 +1,7 @@
 name: NBA Totals Lab NEPTUNE — Intraday Ledger & Calibration
 on:
   schedule:
-    - cron: "0 5 * * *" # Daily full season/cache/walk-forward refresh (UTC)
+    - cron: "0 8 * * *" # Daily morning full refresh at 09:00 Europe/Zurich in winter (UTC)
   workflow_dispatch:
   push:
     paths:
