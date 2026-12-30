@@ -143,6 +143,17 @@ async function refreshStatistics(){
   const wb=document.getElementById('slWalkRows');
   if(wb)wb.innerHTML=rows.length?rows.map(x=>'<tr><td>'+esc(x.name.replaceAll('_',' '))+'</td><td>'+cell(x.sample)+'</td><td>'+cell(x.mae)+'</td><td>'+cell(x.rmse)+'</td><td>'+cell(x.bias)+'</td></tr>').join(''):'<tr><td colspan="5">Aucune comparaison historique disponible.</td></tr>';
   const rb=document.getElementById('slRecentRows'),recent=Array.isArray(audit.recent_ledger)?audit.recent_ledger:[];
+  const settledEvents=[...new Map(ledgerEvents.filter(x=>x.event_type==='settlement'&&x.match_id).map(x=>[String(x.match_id),x])).values()];
+  const wins=settledEvents.filter(x=>String(x.result||'').toUpperCase()==='WIN').length;
+  const losses=settledEvents.filter(x=>String(x.result||'').toUpperCase()==='LOSS').length;
+  const pushes=settledEvents.filter(x=>['PUSH','VOID','TIE'].includes(String(x.result||'').toUpperCase())).length;
+  const graded=wins+losses,rate=graded?wins/graded*100:null,total=graded+pushes;
+  set('slWinRate',rate==null?'—':rate.toFixed(1).replace('.',',')+'%');
+  set('slWinRateSample',graded?wins+' gagnés / '+graded+' décisions':'Aucun pronostic réglé');
+  set('slWins',wins);set('slLosses',losses);set('slPushes',pushes);
+  const winSeg=document.getElementById('slWinSegment'),lossSeg=document.getElementById('slLossSegment'),pushSeg=document.getElementById('slPushSegment');
+  if(total){if(winSeg)winSeg.style.width=(wins/total*100)+'%';if(lossSeg)lossSeg.style.width=(losses/total*100)+'%';if(pushSeg)pushSeg.style.width=(pushes/total*100)+'%';}
+  set('slWinRateNote',graded<20?'Lecture provisoire : '+graded+' décisions évaluées seulement. Le taux décrit le passé observé, mais ne valide pas NEPTUNE. Les push sont exclus du dénominateur.':'Taux calculé sur '+graded+' décisions réglées. Les push sont exclus du dénominateur.');
   renderErrorChart(recent);
   renderMatchComparisonChart(recent);
   // Performance/ROI figures remain intentionally suppressed at overview levels; tiny samples are not decision-grade.
