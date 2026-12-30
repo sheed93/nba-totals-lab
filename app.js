@@ -2,7 +2,7 @@
 const ESPN='https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard';
 const TRACK_KEY='ntl_apex_positions_v1', BANK_KEY='ntl_apex_bankroll_v1', BRIDGE_KEY='ntl_neptune_live_overrides_v1';
 let feed={games:[],sources:{}},games=[],positions=loadPositions(),deferredInstall=null,refreshBusy=false;
-const $=s=>document.querySelector(s),$=s=>[...document.querySelectorAll(s)];
+const $=s=>document.querySelector(s);\nconst $=s=>[...document.querySelectorAll(s)];
 function switchTab(t){
  const target=document.getElementById('tab-'+t);
  if(!target)return;
