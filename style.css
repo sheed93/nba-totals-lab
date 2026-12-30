@@ -781,3 +781,14 @@ body{background:linear-gradient(145deg,#dcecff 0%,#edf5ff 42%,#e7f1ff 100%);padd
 .stats-source-list .source-status span{color:#607487}
 .stats-source-list .source-status b{text-align:right;color:#24445a;font:600 10px var(--mono)}
 @media(max-width:680px){.stats-source-panel-head{display:block}.stats-source-list{grid-template-columns:1fr}.stats-source-list .source-status{align-items:flex-start;flex-direction:column;gap:4px}.stats-source-list .source-status b{text-align:left}}
+
+/* Morning recap: evidence-first summary of settled overnight games. */
+.morning-recap{margin:0 0 26px;padding:20px 22px;border:1px solid var(--line);background:var(--panel)}
+.morning-recap-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.morning-recap-head h3{margin:7px 0 4px;font-size:20px}
+.morning-recap-head p,.morning-recap-note{margin:0;color:var(--muted);font-size:12px;line-height:1.5}
+.morning-recap-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0 12px}
+.morning-recap-metrics>div{padding:12px;border-radius:10px;background:var(--surface-soft,var(--bg));border:1px solid var(--line)}
+.morning-recap-metrics span{display:block;color:var(--muted);font:10px var(--mono);letter-spacing:.06em}
+.morning-recap-metrics b{display:block;margin-top:7px;font-size:21px;font-variant-numeric:tabular-nums}
+@media(max-width:680px){.morning-recap-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.morning-recap-head{flex-direction:column}}
