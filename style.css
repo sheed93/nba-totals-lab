@@ -649,3 +649,18 @@ body{
 .stats-record-track{height:10px;display:flex;overflow:hidden;border-radius:20px;background:#e8edef;margin-top:4px}.stats-record-track span{height:100%;min-width:0;transition:width .25s ease}.stats-record-track #slWinSegment{background:#2caa8e}.stats-record-track #slLossSegment{background:#d46b70}.stats-record-track #slPushSegment{background:#a6b1ba}
 .stats-performance-note{margin:16px 0 0;padding-top:12px;border-top:1px solid rgba(100,130,150,.14);font-size:11px;line-height:1.6;color:#6e7e89}
 @media(max-width:620px){.stats-performance{padding:18px}.stats-performance-main{grid-template-columns:1fr;gap:18px}.stats-rate strong{font-size:42px}}
+
+
+/* Headline metrics: consistent large-number language */
+.stats-average-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:22px}
+.stats-average-card{min-width:0;padding:14px 15px;border:1px solid rgba(100,130,150,.15);border-radius:13px;background:rgba(255,255,255,.78);display:flex;flex-direction:column;gap:5px}
+.stats-average-card span,.stats-win-trend-head span{font-size:9px;letter-spacing:.12em;font-weight:800;color:#687b87}
+.stats-average-card strong{font-size:clamp(22px,2.6vw,31px);font-weight:800;letter-spacing:-.045em;color:#213b4a;font-variant-numeric:tabular-nums;line-height:1.1}
+.stats-average-card small{font-size:10px;color:#82909a;line-height:1.4}
+.stats-win-trend-wrap{margin-top:20px;padding:14px 16px;border-radius:13px;background:rgba(232,244,241,.58);border:1px solid rgba(100,130,150,.12)}
+.stats-win-trend-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.stats-win-trend-head b{font-size:20px;color:#137b70;font-variant-numeric:tabular-nums}
+.stats-win-trend{width:100%;min-height:94px}.stats-win-trend svg{width:100%;height:auto;display:block;overflow:visible}
+.stats-win-trend-wrap>small{display:block;color:#7b8991;font-size:10px;margin-top:4px}
+@media(max-width:760px){.stats-average-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:420px){.stats-average-grid{gap:7px}.stats-average-card{padding:11px}.stats-average-card span{font-size:8px}}
