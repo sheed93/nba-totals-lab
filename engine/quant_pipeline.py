@@ -20,6 +20,24 @@ ALIASES={"ATL":["atlanta hawks","hawks"],"BOS":["boston celtics","celtics"],"BKN
 def get_json(url,timeout=18):
     req=urllib.request.Request(url,headers={"Accept":"application/json","User-Agent":"Mozilla/5.0 NBA-Totals-Lab/1.0"})
     with urllib.request.urlopen(req,timeout=timeout) as r:return json.loads(r.read().decode())
+
+def fetch_polymarket_markets(page_size=100, max_pages=10):
+    """Fetch NBA-tagged Gamma markets page by page and deduplicate provider IDs."""
+    page_size=max(1,min(int(page_size),100))
+    markets_by_id={}
+    for page in range(max(1,int(max_pages))):
+        url=GAMMA.replace("limit=500",f"limit={page_size}")+f"&offset={page*page_size}"
+        raw=get_json(url)
+        items=raw if isinstance(raw,list) else raw.get("markets",[])
+        if not isinstance(items,list):
+            raise RuntimeError("Polymarket Gamma returned an invalid market page.")
+        for item in items:
+            market_id=str(item.get("id") or "").strip()
+            if market_id:
+                markets_by_id[market_id]=item
+        if len(items)<page_size:
+            break
+    return list(markets_by_id.values())
 def parse_array(v):
     if isinstance(v,list):return v
     try:return json.loads(v or "[]")
@@ -478,7 +496,7 @@ def build():
     src["team_stats"]={"status":"connected" if cache.get("teams") else "unavailable","teams":len(cache.get("teams",{})),"cache_generated_at":cache.get("generated_at"),"cache_refreshed":fresh}
     markets=[]
     try:
-        raw=get_json(GAMMA);markets=raw if isinstance(raw,list) else raw.get("markets",[]);src["polymarket"]={"status":"connected","markets_scanned":len(markets)}
+        markets=fetch_polymarket_markets();src["polymarket"]={"status":"connected","markets_scanned":len(markets)}
     except Exception as ex:src["polymarket"]={"status":"error","error":str(ex)[:200]}
     games=[]
     for raw_game in events:
