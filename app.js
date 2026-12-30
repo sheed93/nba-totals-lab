@@ -287,6 +287,16 @@ function pickSignal(g){
  const strength=edge>=8?'SIGNAL FORT':edge>=5?'VALEUR À ÉTUDIER':'PAS DE VALEUR SUFFISANTE';
  return {side,leanSide,label:side==='OVER'?'JOUER OVER':side==='UNDER'?'JOUER UNDER':'PAS DE PARI',prob,marketProb,edge,price,payout,profit,strength,reason:side==='WAIT'?'Tendance '+leanSide+' : le prix du marché absorbe presque tout l’avantage estimé.':'Avantage estimé de '+edge.toFixed(1)+' points face au prix indicatif du marché.'};
 }
+function liveInsight(g,model){
+ if(status(g)!=='live')return '<div class="live-insight-idle"><span class="live-insight-pulse"></span><span>NEPTUNE LIVE TRACK</span><small>En attente des données de match en direct</small></div>';
+ const l=liveCalc(g);
+ const projected=l?.projected;
+ const baseline=model?.available?Number(model.projected_total):null;
+ const delta=Number.isFinite(Number(projected))&&Number.isFinite(baseline)?Number(projected)-baseline:null;
+ const tone=delta===null?'neutral':Math.abs(delta)<4?'steady':delta>0?'up':'down';
+ const label=delta===null?'Comparaison indisponible':Math.abs(delta)<4?'Rythme proche de la projection':delta>0?'Rythme au-dessus de la projection':'Rythme sous la projection';
+ return '<div class="live-insight-live"><div class="live-insight-top"><span><i></i> NEPTUNE LIVE TRACK</span><b>'+esc(g.period?'Q'+g.period+' · '+(g.displayClock||''):'EN DIRECT')+'</b></div><div class="live-insight-main"><div><small>RYTHME FINAL BRUT</small><strong>'+(projected==null?'—':fmt(projected))+'</strong><em>points extrapolés</em></div><div class="live-insight-delta '+tone+'"><small>ÉCART VS PROJECTION INITIALE</small><strong>'+(delta===null?'—':(delta>0?'+':'')+fmt(delta))+'</strong><em>'+esc(label)+'</em></div></div><div class="live-insight-foot">Indicateur descriptif basé sur le score et le temps écoulé · non calibré</div></div>';
+}
 function marketCard(g){
  g=effectiveGame(g);
  const state=status(g),tracked=positions.some(x=>x.id===g.id);
@@ -325,6 +335,7 @@ function marketCard(g){
    <small class="clean-legend">Edge : différence entre la probabilité Neptune et le prix implicite du marché, en points de pourcentage. Les seuils actuels restent expérimentaux.</small>
    ${g.bridgeOverride?'<span class="bridge-tag">CONTEXTE EXTERNE NON VÉRIFIÉ</span>':''}
   </details>
+  <div class="neptune-live-insight">${liveInsight(g,model)}</div>
   <div class="market-actions"><button class="track-btn ${tracked?'on':''}" data-track="${esc(g.id)}">${tracked?'✓ Suivi actif':'＋ Ajouter au suivi'}</button>${g.marketUrl?`<a class="market-link" href="${esc(g.marketUrl)}" target="_blank" rel="noopener">Voir le marché ↗</a>`:'<span class="market-link">Marché indisponible</span>'}</div>
  </article>`;
 }
