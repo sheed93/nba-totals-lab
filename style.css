@@ -731,3 +731,7 @@ body{background:linear-gradient(145deg,#dcecff 0%,#edf5ff 42%,#e7f1ff 100%);padd
  #tab-overview>.section-head:not(.home-section-head):not(.live-section-head){grid-area:scheduleHead}
  #topMarkets{grid-area:schedule}
 }
+
+/* Keep the sync timestamp target present for the existing refresh routine. */
+.last-update{font:9px var(--mono);color:#c6def2;white-space:nowrap;opacity:.9}
+@media(max-width:680px){.last-update{font-size:8px;order:3;width:100%;text-align:right}}
