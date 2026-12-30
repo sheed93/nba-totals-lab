@@ -34,10 +34,13 @@ def parse_market(market):
 
 
 def pregame_price(points, start):
-    """Last Over price strictly before tip-off (timestamps in s or ms)."""
-    seconds = lambda p: p["timestamp"] / 1000 if p["timestamp"] > 1e11 else p["timestamp"]
-    before = [p for p in points if seconds(p) < start]
-    return float(max(before, key=seconds)["price"]) if before else None
+    """Last Over price from a bucket closed by tip-off (epoch seconds).
+
+    On resolved markets the provider appends the on-chain payout (0 or 1) with
+    resolution_seconds 0. It is the result of the game, never a pregame price.
+    """
+    before = [p for p in points if p.get("resolution_seconds") and p["timestamp"] + p["resolution_seconds"] <= start]
+    return float(max(before, key=lambda p: p["timestamp"])["price"]) if before else None
 
 
 def fetch_price(row):
