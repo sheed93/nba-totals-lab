@@ -1,5 +1,5 @@
 'use strict';
-const ESPN='https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard';
+// Live scoreboard is fetched through the same-origin Vercel API proxy.
 const TRACK_KEY='ntl_apex_positions_v1', BANK_KEY='ntl_apex_bankroll_v1', BRIDGE_KEY='ntl_neptune_live_overrides_v1';
 let feed={games:[],sources:{}},games=[],positions=loadPositions(),deferredInstall=null,refreshBusy=false;
 const $=s=>document.querySelector(s);
@@ -243,7 +243,7 @@ async function refresh(){
  // ESPN may refresh scores/status, but the generated snapshot remains the sole
  // authority for model outputs and Polymarket matching.
  try{
-  const board=await fetchJSON(ESPN+'?dates='+nbaEasternDateParam(),8000);
+  const board=await fetchJSON('/api/scoreboard?dates='+nbaEasternDateParam(),8000);
   const fresh=normalizeESPN(board);
   if(fresh.length){
    const byId=new Map(games.map(g=>[String(g.id),g]));
@@ -264,7 +264,7 @@ async function refresh(){
    games=[...byId.values()].sort((a,b)=>new Date(a.date)-new Date(b.date));
    eOK=true;
   }
- }catch(err){console.warn('ESPN direct refresh failed; verified snapshot retained',err)}
+ }catch(err){console.warn('Live scoreboard refresh failed; verified snapshot retained',err)}
  await refreshAudit();
  await refreshStatistics();
  settlePositions();render();
