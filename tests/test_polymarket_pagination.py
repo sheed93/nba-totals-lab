@@ -18,7 +18,7 @@ class PolymarketKeysetTests(unittest.TestCase):
         self.assertIn("/markets/keyset?",calls[0])
 
     def test_stops_when_provider_omits_next_cursor(self):
-        with patch.object(pipeline,"get_json",return_value={"markets":[{"id":"1"}]}) as get:
+        with patch.object(pipeline,"get_json",return_value={"markets":[{"id":"1"}],"next_cursor":"LTE="}) as get:
             rows=pipeline.fetch_polymarket_markets()
         self.assertEqual(len(rows),1)
         get.assert_called_once()
@@ -29,10 +29,17 @@ class PolymarketKeysetTests(unittest.TestCase):
                 pipeline.fetch_polymarket_markets()
 
     def test_page_cap_with_remaining_cursor_fails_closed(self):
-        response={"markets":[{"id":"1"}],"next_cursor":"still-more"}
-        with patch.object(pipeline,"get_json",return_value=response):
+        responses=[{"markets":[{"id":"1"}],"next_cursor":"cursor-1"},
+                   {"markets":[{"id":"2"}],"next_cursor":"cursor-2"}]
+        with patch.object(pipeline,"get_json",side_effect=responses):
             with self.assertRaisesRegex(RuntimeError,"incomplete"):
                 pipeline.fetch_polymarket_markets(page_size=1,max_pages=2)
+
+    def test_lte_cursor_is_terminal(self):
+        with patch.object(pipeline,"get_json",return_value={"markets":[{"id":"1"}],"next_cursor":"LTE="}) as get:
+            rows=pipeline.fetch_polymarket_markets()
+        self.assertEqual(len(rows),1)
+        get.assert_called_once()
 
     def test_repeated_cursor_fails_closed(self):
         response={"markets":[{"id":"1"}],"next_cursor":"same"}
