@@ -9,6 +9,9 @@ from statistics import NormalDist
 
 _NORMAL = NormalDist()
 
+# Version recorded with every production projection; readiness only counts this one.
+MODEL_VERSION = "venus-1.2-form5"
+
 def _valid(x):
     return isinstance(x, (int, float)) and math.isfinite(x)
 
