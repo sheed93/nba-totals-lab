@@ -8,6 +8,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import evaluate  # noqa: E402
+import luna_index  # noqa: E402
 import live_context as live  # noqa: E402
 
 NOW = datetime(2026, 12, 30, 18, tzinfo=timezone.utc)
@@ -54,6 +55,14 @@ class EvaluationTests(unittest.TestCase):
         minutes["1"]["DET"]["9"] = [35.0, 0, "long absence"]
         row = {"tipoff": "2026-12-20T00:00:00Z", "absences": {"DET": [["7", "Out"], ["8", "Out"], ["9", "Out"]]}}
         self.assertEqual(evaluate.missing_minutes(row, archive, minutes), 30.0)
+
+    def test_index_counts_confirmed_regulars_only(self):
+        past = [{"7": [30.0, 18.0, "Star"], "8": [30.0, 12.0, "Doubt"], "9": [8.0, 4.0, "Bench"]}]
+        view = luna_index.team_view("DET", [["7", "Out"], ["8", "Day-To-Day"], ["9", "Out"]], past)
+        self.assertEqual((view["points"], view["other_listed"], view["uncertain"][0]["name"]), (18.0, 1, "Doubt"))
+        study = {"per_point": -0.05, "margin_per_point": 0.08, "mean_points": 28.0, "games": 400}
+        index = luna_index.game_index([view, view], study)
+        self.assertEqual((index["level"], index["effect"], index["margin"], index["proven"]), ("Modérée", -0.4, 0.6, False))
 
     def test_gate_stays_closed_without_enough_games(self):
         games = [(str(i).zfill(4), i % 5 * 10.0, -(i % 5) * 3.0) for i in range(150)]

@@ -20,7 +20,8 @@ sys.path.insert(0, str(ROOT / "engine"))
 import player_minutes  # noqa: E402
 from calibration_engine import read_jsonl  # noqa: E402
 from quant_pipeline import canonical_code  # noqa: E402
-from live_context import parse_time  # noqa: E402
+import luna_index  # noqa: E402
+from live_context import load_history, parse_time, team_history  # noqa: E402
 
 DATA = ROOT / "data"
 WARMUP, REQUIRED = 50, 200
@@ -29,18 +30,10 @@ WARMUP, REQUIRED = 50, 200
 def missing_minutes(row, archive, minutes):
     """Minutes of recent regulars listed Out, both teams, using games before tip-off only."""
     tipoff = parse_time(row["tipoff"])
-    past = sorted((when, game_id) for game_id, game in archive.items()
-                  if (when := parse_time(game["event"]["date"])) and when < tipoff and game_id in minutes)
     total = 0.0
     for team, listed in row["absences"].items():
-        games = [minutes[game_id][team] for _, game_id in past if team in minutes[game_id]]
-        for player_id, status in listed:
-            played = [game[player_id][0] for game in games if player_id in game]
-            if status != "Out" or not any(player_id in game for game in games[-5:]):
-                continue
-            average = sum(played[-10:]) / len(played[-10:])
-            if average >= 20:
-                total += average
+        usual = luna_index.regulars(team_history(team, tipoff, archive, minutes))
+        total += sum(usual[player][0] for player, status in listed if status == "Out" and player in usual)
     return total
 
 
@@ -90,9 +83,9 @@ def evaluate(games):
 
 def main():
     player_minutes.main()  # Keep minutes current for the games settled since the last run.
-    archive = json.loads((DATA / "game_history.json").read_text(encoding="utf-8"))["games"]
-    minutes = json.loads((DATA / "player_minutes.json").read_text(encoding="utf-8"))
-    minutes = {key: {canonical_code(team): players for team, players in value.items()} for key, value in minutes.items()}
+    archive, minutes = load_history(DATA)
+    effect = luna_index.effect_study({"games": archive}, minutes)
+    (DATA / "luna_effect.json").write_text(json.dumps(effect) + "\n", encoding="utf-8")
     games = scored_games(read_jsonl(DATA / "luna_snapshots.jsonl"), read_jsonl(DATA / "predictions_ledger.jsonl"), archive, minutes)
     report = evaluate(games)
     (DATA / "luna_evaluation.json").write_text(json.dumps(report) + "\n", encoding="utf-8")

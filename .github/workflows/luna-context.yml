@@ -30,4 +30,4 @@ jobs:
           python -m unittest discover -s LUNA/LUNA-0.9/tests
       - name: Compute and publish to the data branch
         run: |
-          bash scripts/publish_data.sh "chore: LUNA live context" LUNA/LUNA-0.9/live_context.py luna_snapshots.jsonl
+          bash scripts/publish_data.sh "chore: LUNA live context" LUNA/LUNA-0.9/live_context.py luna_index.json

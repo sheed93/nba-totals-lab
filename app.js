@@ -213,6 +213,7 @@ async function refresh(){
  await refreshStatistics();
  trust=await fetchJSON(DATA_BASE+'data/model_trust.json?t='+Date.now(),8000).catch(()=>trust);
  teamCache=await fetchJSON(DATA_BASE+'data/team_ratings_cache.json?t='+Date.now(),8000).catch(()=>teamCache);
+ luna=await fetchJSON(DATA_BASE+'data/luna_index.json?t='+Date.now(),8000).catch(()=>luna);
  settlePositions();render();
  const dot=$('#connectionDot'),label=$('#connectionLabel');
  dot.className=eOK&&pOK?'live':eOK?'':'down';
@@ -291,7 +292,7 @@ function pickSignal(g){
  return {side,leanSide,adjusted,raw:modelOver,label:side==='OVER'?'JOUER OVER':side==='UNDER'?'JOUER UNDER':'PAS DE PARI',prob,marketProb,edge,price,payout,profit,strength,reason:side==='WAIT'?'Tendance '+leanSide+' : le prix du marché absorbe presque tout l’avantage estimé.':'Avantage estimé de '+edge.toFixed(1)+' points face au prix indicatif du marché.'};
 }
 // Programme & marchés: same visual language as the Statistics Lab.
-let ovMode='time',trust=null,teamCache=null;
+let ovMode='time',trust=null,teamCache=null,luna=null;
 // Share of Neptune's disagreement with the market that past games have borne out (0 until proven).
 const trustWeight=()=>Math.max(0,Math.min(1,Number(trust?.trust)||0));
 const ovSigned=v=>Number.isFinite(v)?(v>0?'+':'')+sxNum(v):'—';
@@ -331,6 +332,27 @@ function ovProbability(model,market){
  const raw=Number(model),priced=Number.isFinite(market),over=priced?market+trustWeight()*(raw-market):raw;
  return '<div class="ov-prob" tabindex="0" data-info="'+esc(priced?'Probabilité corrigée : '+sxNum(over)+' % Over. Prix du marché : '+sxNum(market)+' % (trait noir). Avis brut de Neptune, non prouvé : '+sxNum(raw)+' %.':'Avis brut de Neptune, non prouvé : '+sxNum(raw)+' % Over. Prix du marché indisponible.')+'"><div><span>Under '+(100-Math.round(over))+' %</span><span>Over '+Math.round(over)+' %</span></div><div class="ov-split"><i class="under" style="width:'+(100-over).toFixed(1)+'%"></i><i class="over"></i>'+(priced?'<u style="left:'+(100-market).toFixed(1)+'%"></u>':'')+'</div></div>';
 }
+// LUNA: announced absences of recent regulars. Shown beside Neptune, never mixed into it.
+function lunaTone(level){return {'Forte':'high','Modérée':'mid'}[level]||'low'}
+function lunaTrend(x){return Math.abs(x.effect)<.5?'Neutre':ovSigned(x.effect)+' pt'+(x.margin?' (±'+sxNum(x.margin)+')':'')}
+function lunaStrip(g,projected){
+ const x=luna?.games?.[g.id];if(!x||status(g)!=='upcoming')return '';
+ const info='Points habituellement marqués par les absents confirmés : '+sxNum(x.points)+'. Tendance comparée à un soir habituel, mesurée sur '+luna.study.games+' matchs passés'+(x.proven?'.':' : la marge couvre zéro, effet non prouvé.')+(projected==null?'':' Indicatif : Neptune '+sxNum(projected)+' deviendrait '+sxNum(projected+x.effect)+'.');
+ return '<div class="lu-strip '+lunaTone(x.level)+'" tabindex="0" data-info="'+esc(info)+'"><div><span>LUNA · absences</span><b>'+esc(x.level)+'</b></div><div><span>Points absents</span><b>'+sxNum(x.points,0)+'</b></div><div><span>Tendance'+(x.proven?'':' · non prouvée')+'</span><b>'+esc(lunaTrend(x))+'</b></div></div>';
+}
+function lunaPlayers(g){
+ const x=luna?.games?.[g.id];if(!x||status(g)!=='upcoming')return '';
+ const names=(list,note)=>list.map(p=>'<li>'+esc(p.name)+'<span>'+sxNum(p.points)+' pts · '+p.minutes+' min'+note+'</span></li>').join('');
+ return '<div class="lu-teams">'+x.teams.map(t=>'<div><b>'+esc(t.code)+'</b><ul>'+(names(t.out,'')+names(t.uncertain,' · incertain')||'<li>Aucun habitué annoncé absent</li>')+'</ul>'+(t.other_listed?'<small>+ '+t.other_listed+' autre'+(t.other_listed>1?'s':'')+' sur la liste (rotation réduite ou absent de longue date)</small>':'')+'</div>').join('')+'</div>';
+}
+function renderLuna(list){
+ const card=$('#luCard');if(!card)return;
+ const rows=list.filter(g=>status(g)==='upcoming'&&luna?.games?.[g.id]).map(g=>[g,luna.games[g.id]]).sort((a,b)=>b[1].points-a[1].points);
+ card.hidden=!rows.length;if(!rows.length)return;
+ const top=Math.max(40,...rows.map(r=>r[1].points));
+ setHtml($('#luList'),rows.map(([g,x])=>'<button class="lu-row" data-goto-game="'+esc(g.id)+'"><span>'+esc(g.awayCode+' @ '+g.homeCode)+'</span><span class="lu-bar"><i class="'+lunaTone(x.level)+'" style="width:'+(x.points/top*100).toFixed(0)+'%"></i></span><em>'+sxNum(x.points,0)+' pts</em><b>'+(Math.abs(x.effect)<.5?'≈ 0':esc(ovSigned(x.effect)))+'</b></button>').join(''));
+ sxText('luNote','Barre : points habituellement marqués par les absents. À droite : tendance sur le total, en points, mesurée sur '+luna.study.games+' matchs'+(rows.some(r=>r[1].proven)?'.':', non prouvée.')+' Neptune n’est pas modifié.');
+}
 function marketCard(g){
  g=effectiveGame(g);
  const state=status(g),tracked=positions.some(x=>x.id===g.id),sig=pickSignal(g),model=g.model||{};
@@ -342,11 +364,13 @@ function marketCard(g){
   '<header><div><h4>'+esc(g.awayCode)+' <span>@</span> '+esc(g.homeCode)+'</h4><small>'+esc(g.awayName+' contre '+g.homeName)+'</small></div><div class="ov-when"><b>'+esc(ovTime(g))+'</b><span class="ov-badge '+(side&&state==='upcoming'?side.toLowerCase():'')+'">'+esc(badge)+'</span></div></header>'+
   '<div class="ov-figures"><div><span>Neptune</span><b>'+sxNum(projected)+'</b></div><div class="ov-diff '+(gap==null?'':gap>0?'over':'under')+'"><span>Écart</span><b>'+ovSigned(gap)+'</b></div><div><span>Marché</span><b>'+(g.marketLine==null?'—':sxNum(Number(g.marketLine)))+'</b></div></div>'+
   (gap==null?'':ovScale(Number(g.marketLine),projected))+
+  lunaStrip(g,projected)+
   (hasProbability?ovProbability(model.over_probability_normal_pct,g.overProbability==null?NaN:Number(g.overProbability)):'<div class="sx-empty">'+esc(sig.reason||'Données insuffisantes.')+'</div>')+
   '<p class="sx-info" aria-live="polite">'+esc(sig.edge==null?sig.reason||'Données insuffisantes.':sig.edge>=5?'Avantage vérifié : '+sxNum(sig.edge)+' pp côté '+side+'.'+(validated?' À étudier.':' Modèle pas encore validé.'):'Pas de pari justifié. Neptune penche '+side+' ('+sxNum(side==='OVER'?sig.raw:100-sig.raw,0)+' % selon lui), mais ses écarts n’ont pas encore fait mieux que le marché.')+'</p>'+
   '<details data-key="'+esc(g.id)+'"><summary>Tendances et détails</summary>'+
    '<p class="sx-sub">Total des points lors des 5 derniers matchs de chaque équipe, comparé à la ligne du jour.</p><div class="ov-forms">'+ovTrend(g.awayCode,g.marketLine)+ovTrend(g.homeCode,g.marketLine)+'</div>'+
    (model.available?'<div class="ov-facts"><div><span>Rythme attendu</span><b>'+sxNum(Number(model.expected_pace))+'</b></div><div><span>Prolongation</span><b>'+(model.p_ot!=null?sxNum(model.p_ot*100,0):'6')+' %</b></div><div><span>Repos (ext. / dom.)</span><b>'+esc((model.away_rest_days??ovRest(g.awayCode,g.date)??'—')+' j / '+(model.home_rest_days??ovRest(g.homeCode,g.date)??'—')+' j')+'</b></div><div><span>Prix '+esc(side||'Over')+'</span><b>'+(sig.marketProb==null?'—':sxNum(sig.marketProb)+' %')+'</b></div></div>':'<p class="sx-sub">Projection indisponible : '+esc(model.reason||'données insuffisantes')+'</p>')+
+   lunaPlayers(g)+
    (g.bridgeOverride?'<span class="bridge-tag">CONTEXTE EXTERNE NON VÉRIFIÉ</span>':'')+
   '</details>'+
   '<div class="market-actions"><button class="track-btn '+(tracked?'on':'')+'" data-track="'+esc(g.id)+'">'+(tracked?'✓ Suivi actif':'＋ Ajouter au suivi')+'</button>'+(g.marketUrl?'<a class="market-link" href="'+esc(g.marketUrl)+'" target="_blank" rel="noopener">Voir le marché ↗</a>':'<span class="market-link">Marché indisponible</span>')+'</div></article>';
@@ -361,6 +385,7 @@ function renderOverview(today){
  const scale=Math.max(6,...withGap.map(g=>Math.abs(ovGap(g))));
  setHtml($('#ovGapMap'),withGap.length?[...withGap].sort((a,b)=>ovGap(b)-ovGap(a)).map(g=>{const d=ovGap(g),w=(Math.abs(d)/scale*34).toFixed(1);
   return '<button class="ov-row" data-goto-game="'+esc(g.id)+'"><span>'+esc(g.awayCode+' @ '+g.homeCode)+'</span><span class="ov-track"><i class="'+(d>0?'over':'under')+'" style="width:'+w+'%"></i><em style="'+(d>0?'left:'+(51+Number(w)):'right:'+(51+Number(w)))+'%">'+ovSigned(d)+'</em></span></button>'}).join(''):'<div class="sx-empty">Les écarts apparaîtront avec les prochaines lignes.</div>');
+ renderLuna(list);
  let shown=list;
  if(ovMode==='gap')shown=[...list].sort((a,b)=>Math.abs(ovGap(b)??0)-Math.abs(ovGap(a)??0));
  if(ovMode==='over'||ovMode==='under')shown=list.filter(g=>ovGap(g)!=null&&(ovMode==='over'?ovGap(g)>0:ovGap(g)<=0));
