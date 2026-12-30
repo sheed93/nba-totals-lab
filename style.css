@@ -690,3 +690,17 @@ body::before{content:"";position:fixed;inset:0;z-index:8;pointer-events:none;bac
 .press-depth{transform:translateY(2px) scale(.985)!important;box-shadow:0 2px 7px rgba(20,50,65,.12)!important}
 @media(hover:none),(pointer:coarse){body::before{display:none}.market-card,.live-card,.stats-performance,.stats-chart-card,.stats-verdict,.bankroll,.engine-grid .panel{transform:none!important;transition:box-shadow .2s ease}}
 @media(prefers-reduced-motion:reduce){body::before{display:none}.market-card,.live-card,.stats-performance,.stats-chart-card,.stats-verdict,.bankroll,.engine-grid .panel,.nav-btn,.primary-btn,.secondary-btn,.install,.track-btn{transition:none!important;transform:none!important}}
+
+
+/* Statistics Lab — forecast bars with quiet on-demand values */
+#tab-statistics .stats-forecast-card{overflow:visible}
+#tab-statistics .stats-forecast-card .stats-compare-rows{gap:15px;margin-top:8px}
+#tab-statistics .stats-forecast-card .stats-compare-row{padding:8px 0;border-bottom:1px solid rgba(100,130,150,.09)}
+#tab-statistics .stats-forecast-card .stats-compare-bars{gap:6px}
+#tab-statistics .stats-forecast-card .stats-compare-bar{height:11px;position:relative;cursor:help;transition:filter .18s ease,transform .18s ease;outline-offset:4px}
+#tab-statistics .stats-forecast-card .stats-compare-bar:hover,#tab-statistics .stats-forecast-card .stats-compare-bar:focus-visible{filter:brightness(1.08);transform:scaleY(1.45)}
+#tab-statistics .stats-forecast-card .bar-value-pop{position:absolute;left:calc(100% + 8px);top:50%;transform:translateY(-50%);z-index:5;padding:4px 7px;border-radius:6px;background:#203743;color:white;font:600 10px 'DM Mono',monospace;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s ease}
+#tab-statistics .stats-forecast-card .stats-compare-bar:hover .bar-value-pop,#tab-statistics .stats-forecast-card .stats-compare-bar:focus-visible .bar-value-pop{opacity:1}
+#tab-statistics .stats-hover-hint{margin-left:auto;color:#82909a;font-size:10px}
+#tab-statistics .stats-forecast-card .stats-compare-values{font-size:10px}
+@media(max-width:620px){#tab-statistics .stats-forecast-card .stats-compare-row{grid-template-columns:1fr 54px;gap:7px}#tab-statistics .stats-forecast-card .stats-compare-match{grid-column:1/-1}#tab-statistics .stats-forecast-card .stats-compare-bars{grid-column:1}#tab-statistics .stats-forecast-card .stats-compare-values{grid-column:2;grid-row:2}}
