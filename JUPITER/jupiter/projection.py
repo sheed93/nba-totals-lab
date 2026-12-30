@@ -31,6 +31,8 @@ class Projector:
         self.players, self.previous = defaultdict(list), defaultdict(list)
         self.league, self.conceded = [], defaultdict(list)
         for fact in played(known):
+            if fact["stage"] != "REGULAR":  # measured on the regular season only
+                continue
             if fact["season"] == self.season:
                 self.players[fact["player_id"]].append(fact)
                 self.league.append(fact)
