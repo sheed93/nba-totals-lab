@@ -133,7 +133,7 @@ async function refreshStatistics(){
   const recent=Array.isArray(audit.recent_ledger)?audit.recent_ledger:[];
   renderErrorChart(recent);renderMatchComparisonChart(recent);
   const rb=document.getElementById('slRecentRows');
-  if(rb)rb.innerHTML=recent.length?recent.map(x=>'<tr><td>'+esc((x.away||'')+' @ '+(x.home||''))+'</td><td>'+cell(x.projected_total)+'</td><td>'+cell(x.actual_total)+'</td><td>'+cell(x.absolute_error)+'</td><td>'+cell(x.market_line)+'</td><td>'+esc(x.result||'Sans marché')+'</td></tr>').join(''):'<tr><td colspan="6">Aucun règlement prospectif disponible.</td></tr>';
+  if(rb)rb.innerHTML=recent.length?recent.map(x=>'<tr><td>'+esc((x.away||'')+' @ '+(x.home||''))+'</td><td>'+cell(x.projected_total)+'</td><td>'+cell(x.actual_total)+'</td><td>'+cell(x.absolute_error)+'</td><td>'+cell(x.signed_error)+'</td><td>'+esc(x.result||'Non évalué')+'</td></tr>').join(''):'<tr><td colspan="6">Aucun règlement prospectif disponible.</td></tr>';
   set('statsUpdated',audit.generated_at?'RAPPORT '+new Date(audit.generated_at).toLocaleString('fr-CH',{timeZone:'Europe/Zurich'}):'RAPPORT SANS HORODATAGE');
   set('slDataNote',(audit.prediction_count??0)+' prévisions · '+(audit.snapshot_count??0)+' snapshots · '+(audit.settled_matches??0)+' règlements. Les données absentes ne sont pas extrapolées.');
  }else{set('statsUpdated','RAPPORT DE CALIBRATION INDISPONIBLE');}
