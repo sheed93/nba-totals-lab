@@ -103,6 +103,51 @@ def diagnostic_breakdowns(settled):
       "warning":"Segments descriptifs; petits échantillons instables et aucune causalité démontrée. Aucune correction automatique n'est appliquée."
     }
 
+def market_performance(settled):
+    """Evaluate only resolved, priced market decisions; forecast-only rows stay out."""
+    wins = losses = 0
+    flat_pnl = 0.0
+    quarter_kelly_pnl = 0.0
+    quarter_kelly_stakes = 0.0
+    eligible = 0
+    for row in settled:
+        line = row.get("market_line")
+        projection = row.get("projected_total")
+        price_over = row.get("entry_price_over")
+        outcome_over = row.get("outcome_over")
+        if not all(isinstance(v, (int, float)) for v in (line, projection, price_over)):
+            continue
+        if projection == line or not 0 < price_over < 1 or outcome_over not in (0, 1):
+            continue
+        over_side = projection > line
+        chosen_price = price_over if over_side else 1 - price_over
+        chosen_win = outcome_over == (1 if over_side else 0)
+        eligible += 1
+        if chosen_win:
+            wins += 1
+            flat_pnl += 1 / chosen_price - 1
+        else:
+            losses += 1
+            flat_pnl -= 1
+        probability_over = row.get("probability_over")
+        if isinstance(probability_over, (int, float)) and 0 <= probability_over <= 1:
+            chosen_probability = probability_over if over_side else 1 - probability_over
+            kelly = max(0.0, min(1.0, (chosen_probability - chosen_price) / (1 - chosen_price)))
+            stake = kelly * 0.25
+            quarter_kelly_stakes += stake
+            quarter_kelly_pnl += stake * ((1 / chosen_price - 1) if chosen_win else -1)
+    decided = wins + losses
+    return {
+        "eligible_market_bets": eligible,
+        "market_wins": wins,
+        "market_losses": losses,
+        "market_win_rate": round(wins / decided * 100, 2) if decided else None,
+        "flat_roi_pct": round(flat_pnl / decided * 100, 2) if decided else None,
+        "quarter_kelly_roi_pct": round(quarter_kelly_pnl / quarter_kelly_stakes * 100, 2) if quarter_kelly_stakes > 0 else None,
+        "roi_denominator": decided,
+    }
+
+
 def build_report():
     rows=read_jsonl(LEDGER)
     settled=[r for r in rows if r.get("event_type")=="settlement" and r.get("actual_total") is not None]
@@ -125,30 +170,7 @@ def build_report():
     for lo,hi in [(0.50,0.55),(0.55,0.60),(0.60,0.65),(0.65,1.001)]:
         group=[x for x in settled if isinstance(x.get("probability_over"),(int,float)) and lo<=x["probability_over"]<hi and x.get("outcome_over") in (0,1)]
         bins.append({"range":f"{int(lo*100)}-{int(min(hi,1)*100)}%","count":len(group),"predicted_mean":round(sum(x["probability_over"] for x in group)/len(group),4) if group else None,"observed_rate":round(sum(x["outcome_over"] for x in group)/len(group),4) if group else None})
-    wins=losses=pushes=0; pnl=0.0; q_pnl=0.0; q_stakes=0.0
-    for x in settled:
-        if x.get("result")=="WIN": wins+=1
-        elif x.get("result")=="LOSS": losses+=1
-        elif x.get("result")=="PUSH": pushes+=1
-        p=x.get("entry_price_over"); y=x.get("outcome_over")
-        # Forecasts without a matched market still count for model accuracy,
-        # but must never enter market-side ROI calculations.
-        line=x.get("market_line"); projection=x.get("projected_total")
-        if not isinstance(line,(int,float)) or not isinstance(projection,(int,float)):
-            continue
-        direction=1 if projection>line else -1
-        chosen_price=p if direction==1 else (1-p if isinstance(p,(int,float)) else None)
-        chosen_win=(y==1) if direction==1 else (y==0)
-        if isinstance(chosen_price,(int,float)) and 0<chosen_price<1 and y in (0,1):
-            pnl += (1/chosen_price-1) if chosen_win else -1
-            prob_over=x.get("probability_over")
-            chosen_prob=prob_over if direction==1 else (1-prob_over if isinstance(prob_over,(int,float)) else None)
-            if isinstance(chosen_prob,(int,float)):
-                kelly=max(0.0,min(1.0,(chosen_prob-chosen_price)/(1-chosen_price)))
-                stake=kelly*0.25
-                q_stakes+=stake
-                q_pnl+=stake*((1/chosen_price-1) if chosen_win else -1)
-    nbet=wins+losses
+    market_metrics = market_performance(settled)
     edges=sorted(abs(x["edge_points"]) for x in settled if isinstance(x.get("edge_points"),(int,float)))
     def quantile(q):
         if not edges:return None
@@ -161,9 +183,7 @@ def build_report():
     report={"generated_at":datetime.now(timezone.utc).isoformat(),"status":readiness["status"],"sample_size":len(settled),"edge_thresholds":edge_thresholds,
       "settled_matches":len(settled),"prediction_count":len(predictions),"prediction_match_count":prediction_matches,"snapshot_count":len(snapshots),"snapshot_match_count":snapshot_matches,"market_observation_count":len(market_observations),"model_mae":readiness["mae"],"model_rmse":round(rmse,3) if rmse is not None else None,"mean_bias":readiness["mean_bias"],
       "clv_mean":readiness["clv_mean"],"brier_score":readiness["brier_score"],
-      "market_win_rate":round(wins/nbet*100,2) if nbet else None,
-      "flat_roi_pct":round(pnl/nbet*100,2) if nbet else None,"theoretical_roi":round(pnl/nbet*100,2) if nbet else None,
-      "quarter_kelly_roi_pct":round(q_pnl/q_stakes*100,2) if q_stakes>0 else None,"calibration_curve":bins,"sigma_empirical":round(empirical_sigma,3) if empirical_sigma is not None else None,
+      **market_metrics,"theoretical_roi":market_metrics["flat_roi_pct"],"calibration_curve":bins,"sigma_empirical":round(empirical_sigma,3) if empirical_sigma is not None else None,
       "sigma_shrunk":round(sigma,3),"b2b_sample_size":len(b2b_res),"rested_sample_size":len(rest_res),"b2b_mean_residual":round(sum(b2b_res)/len(b2b_res),3) if b2b_res else None,"rested_mean_residual":round(sum(rest_res)/len(rest_res),3) if rest_res else None,"b2b_residual_difference":round(rest_impact,3) if rest_impact is not None else None,"readiness":readiness,"diagnostics":diagnostic_breakdowns(settled),
       "observatory":{"prediction_events":len(predictions),"prediction_matches":prediction_matches,
         "settled_matches":len(settled),"snapshot_events":len(snapshots),

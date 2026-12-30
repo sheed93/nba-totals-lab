@@ -41,6 +41,26 @@ class ObservatoryGovernanceTests(unittest.TestCase):
         self.assertFalse(result["gating"]["min_forecast_matches"])
         self.assertEqual(result["progress_pct"], 5.0)
 
+    def test_market_roi_excludes_forecast_only_and_unpriced_settlements(self):
+        settled = [
+            {"actual_total": 220, "projected_total": 221, "market_line": None,
+             "entry_price_over": None, "outcome_over": 1},
+            {"actual_total": 220, "projected_total": 221, "market_line": 219.5,
+             "entry_price_over": None, "outcome_over": 1},
+            {"actual_total": 220, "projected_total": 221, "market_line": 219.5,
+             "entry_price_over": 0.5, "outcome_over": 1, "probability_over": 0.6},
+            {"actual_total": 220, "projected_total": 218, "market_line": 219.5,
+             "entry_price_over": 0.4, "outcome_over": 1, "probability_over": 0.55},
+            {"actual_total": 220, "projected_total": 220, "market_line": 220,
+             "entry_price_over": 0.5, "outcome_over": 1},
+        ]
+        result = calibration.market_performance(settled)
+        self.assertEqual(result["eligible_market_bets"], 2)
+        self.assertEqual(result["market_wins"], 1)
+        self.assertEqual(result["market_losses"], 1)
+        self.assertEqual(result["roi_denominator"], 2)
+        self.assertEqual(result["market_win_rate"], 50.0)
+
     def test_monitor_settles_only_existing_pregame_forecast_and_is_idempotent(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
