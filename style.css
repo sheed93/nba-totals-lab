@@ -774,6 +774,8 @@ body{background:linear-gradient(145deg,#dcecff 0%,#edf5ff 42%,#e7f1ff 100%);padd
 /* NEPTUNE automatic data status */
 .stats-source-panel{padding:18px;margin:12px 0 22px}
 .stats-source-panel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:14px}
+.stats-source-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+@media(max-width:680px){.stats-source-actions{justify-content:flex-start;margin-top:10px}}
 .stats-source-panel-head h3{margin:5px 0 3px;font-size:18px}
 .stats-source-panel-head p{margin:0;color:#8492a0;font-size:11px}
 .stats-source-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
