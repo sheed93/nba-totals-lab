@@ -218,7 +218,16 @@ async function refreshStatistics(){
   {name:'Ledger prévisions',state:sourceState(ledgerR.ok,ledgerLatest?sourceAge(new Date(ledgerLatest).toISOString()):null,2880),detail:ledgerR.ok?ledgerR.data.length+' lignes · '+ledgerR.invalid+' invalides':ledgerR.error},
   {name:'Snapshots marché',state:sourceState(snapshotR.ok,snapshotLatest?sourceAge(new Date(snapshotLatest).toISOString()):null,180),detail:snapshotR.ok?snapshotR.data.length+' lignes · '+snapshotR.invalid+' invalides':snapshotR.error}
  ]);
- const sourceLoadState=auditR.ok&&walkR.ok&&historyR.ok&&ledgerR.ok&&snapshotR.ok?'TOUTES LES SOURCES RÉPONDENT':'CHARGEMENT PARTIEL · VOIR DIAGNOSTIC DES SOURCES';
+ const sourceAvailable=auditR.ok&&walkR.ok&&historyR.ok&&ledgerR.ok&&snapshotR.ok;
+ const freshnessStates=[
+  sourceState(espnOk,feedAge,180),sourceState(teamOk,teamAge,1440),
+  sourceState(marketOk,feedAge,180),sourceState(auditR.ok,auditAge,1440),
+  sourceState(walkR.ok,walkAge,2880),
+  sourceState(ledgerR.ok,ledgerLatest?sourceAge(new Date(ledgerLatest).toISOString()):null,2880),
+  sourceState(snapshotR.ok,snapshotLatest?sourceAge(new Date(snapshotLatest).toISOString()):null,180)
+ ];
+ const allFresh=freshnessStates.every(state=>state==='À JOUR');
+ const sourceLoadState=!sourceAvailable?'CHARGEMENT PARTIEL · VOIR LE DIAGNOSTIC':allFresh?'SOURCES ACCESSIBLES · DONNÉES À JOUR':'SOURCES ACCESSIBLES · FRAÎCHEUR À CONTRÔLER';
  set('statsLoadState',sourceLoadState);set('engineStatsLoadState',sourceLoadState);
 }
 async function refresh(){
