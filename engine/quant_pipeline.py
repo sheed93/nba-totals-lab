@@ -32,7 +32,7 @@ def fetch_polymarket_markets(page_size=100, max_pages=20):
     cursor=None
     markets_by_id={}
     for page in range(max_pages):
-        params=f"tag_id=745&active=true&closed=false&limit={page_size}"
+        params=f"tag_id=745&sports_market_types=totals&closed=false&limit={page_size}"
         if cursor:
             params += "&after_cursor=" + urllib.parse.quote(cursor, safe="")
         url="https://gamma-api.polymarket.com/markets/keyset?" + params
