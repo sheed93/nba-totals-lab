@@ -37,6 +37,11 @@ function liveCalc(g){
  const projected=total/elapsed*totalDuration;
  return {total,elapsed,projected,pace:total/elapsed*60,signal:overtime?'Overtime':'Rythme brut'};
 }
+function nbaEasternDateParam(now=new Date()){
+ const parts=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(now);
+ const part=type=>parts.find(x=>x.type===type)?.value||'';
+ return part('year')+part('month')+part('day');
+}
 function normalizeESPN(data){
  return (data.events||[]).map(ev=>{
   const c=ev.competitions?.[0],cs=c?.competitors||[],h=cs.find(x=>x.homeAway==='home'),a=cs.find(x=>x.homeAway==='away');
@@ -224,7 +229,7 @@ async function refresh(){
  // ESPN may refresh scores/status, but the generated snapshot remains the sole
  // authority for model outputs and Polymarket matching.
  try{
-  const board=await fetchJSON(ESPN,8000);
+  const board=await fetchJSON(ESPN+'?dates='+nbaEasternDateParam(),8000);
   const fresh=normalizeESPN(board);
   if(fresh.length){
    const byId=new Map(games.map(g=>[String(g.id),g]));
