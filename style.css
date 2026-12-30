@@ -627,3 +627,14 @@ body{
 #tab-statistics .stats-legacy-metrics{display:none!important}
 #tab-engine #btWin,#tab-engine #btRoi,#tab-engine #ledgerRoi,#tab-engine #ledgerQuarterRoi{display:none!important}
 @media(max-width:700px){#tab-statistics .stats-gate-panel{padding:15px 12px}#tab-statistics .stats-gate-grid{grid-template-columns:1fr}#tab-statistics .stats-gate-item{grid-template-columns:22px minmax(0,1fr) auto;padding:9px}#tab-statistics .stats-gate-item b{font-size:9px}#tab-statistics .stats-gate-item strong{font-size:7px}}
+
+/* Daily Statistics Lab review */
+.stats-daily-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0 18px}
+.stats-day-card{padding:16px;border:1px solid #dce7ed;border-radius:14px;background:#fff}
+.stats-day-head{display:flex;justify-content:space-between;gap:12px;color:#244057;font:700 12px var(--mono)}
+.stats-day-head span{color:#7c8b99;font-weight:500}
+.stats-day-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.stats-day-kpis small{display:block;color:#8492a0;font-size:9px;line-height:1.35}
+.stats-day-kpis strong{display:block;margin-top:5px;color:#1d4058;font:800 16px var(--mono)}
+#slDailyRows td{white-space:nowrap}
+@media(max-width:760px){.stats-daily-grid{grid-template-columns:1fr}.stats-day-kpis{gap:6px}.stats-day-kpis strong{font-size:13px}#slDailyRows{font-size:10px}}
