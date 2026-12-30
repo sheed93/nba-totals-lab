@@ -1,0 +1,24 @@
+name: JUPITER — Archive des prix (temporaire)
+on:
+  push:
+    branches: ["jupiter/price-archive"]
+    paths: [".github/workflows/jupiter_try.yml", "JUPITER/research/price_archive.py"]
+permissions:
+  contents: write
+jobs:
+  essai:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: |
+          git fetch --depth 1 origin data && git archive FETCH_HEAD data | tar x
+          python -u JUPITER/research/price_archive.py 2>&1 | tee out.txt
+      - if: always()
+        run: |
+          mkdir -p archive && cp prices.csv out.txt archive/
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f archive && git commit -qm "archive des prix" && git push origin HEAD:refs/heads/jupiter/price-archive-out
