@@ -309,6 +309,12 @@ function ovForm(code){
  return (teamCache?.teams?.[code]?.recent_games||[]).filter(x=>Number.isFinite(x.points)&&Number.isFinite(x.opp_points)).slice(0,5).reverse()
   .map(x=>({total:x.points+x.opp_points,where:x.home?'à domicile':'à l’extérieur',date:new Date(x.date).toLocaleDateString('fr-CH',{timeZone:'America/New_York',day:'2-digit',month:'2-digit'})}));
 }
+// Calendar days since a team's previous game, on NBA (US Eastern) dates.
+function ovRest(code,date){
+ const day=d=>Date.parse(new Date(d).toLocaleDateString('en-CA',{timeZone:'America/New_York'}));
+ const last=(teamCache?.teams?.[code]?.recent_games||[]).find(x=>Date.parse(x.date)<Date.parse(date));
+ return last?Math.round((day(date)-day(last.date))/864e5):null;
+}
 function ovTrend(code,line){
  const last=ovForm(code);
  if(!last.length)return '<div class="ov-form"><b>'+esc(code)+'</b><small>Pas de match récent.</small></div>';
@@ -323,7 +329,7 @@ function ovScale(line,projected){
 }
 function ovProbability(model,market){
  const raw=Number(model),priced=Number.isFinite(market),over=priced?market+trustWeight()*(raw-market):raw;
- return '<div class="ov-prob" tabindex="0" data-info="'+esc(priced?'Probabilité corrigée : '+sxNum(over)+' % Over. Prix du marché : '+sxNum(market)+' % (trait noir). Avis brut de Neptune, non prouvé : '+sxNum(raw)+' %.':'Avis brut de Neptune, non prouvé : '+sxNum(raw)+' % Over. Prix du marché indisponible.')+'"><div><span>Under '+Math.round(100-over)+' %</span><span>Over '+Math.round(over)+' %</span></div><div class="ov-split"><i class="under" style="width:'+(100-over).toFixed(1)+'%"></i><i class="over"></i>'+(priced?'<u style="left:'+(100-market).toFixed(1)+'%"></u>':'')+'</div></div>';
+ return '<div class="ov-prob" tabindex="0" data-info="'+esc(priced?'Probabilité corrigée : '+sxNum(over)+' % Over. Prix du marché : '+sxNum(market)+' % (trait noir). Avis brut de Neptune, non prouvé : '+sxNum(raw)+' %.':'Avis brut de Neptune, non prouvé : '+sxNum(raw)+' % Over. Prix du marché indisponible.')+'"><div><span>Under '+(100-Math.round(over))+' %</span><span>Over '+Math.round(over)+' %</span></div><div class="ov-split"><i class="under" style="width:'+(100-over).toFixed(1)+'%"></i><i class="over"></i>'+(priced?'<u style="left:'+(100-market).toFixed(1)+'%"></u>':'')+'</div></div>';
 }
 function marketCard(g){
  g=effectiveGame(g);
@@ -340,7 +346,7 @@ function marketCard(g){
   '<p class="sx-info" aria-live="polite">'+esc(sig.edge==null?sig.reason||'Données insuffisantes.':sig.edge>=5?'Avantage vérifié : '+sxNum(sig.edge)+' pp côté '+side+'.'+(validated?' À étudier.':' Modèle pas encore validé.'):'Pas de pari justifié. Neptune penche '+side+' ('+sxNum(side==='OVER'?sig.raw:100-sig.raw,0)+' % selon lui), mais ses écarts n’ont pas encore fait mieux que le marché.')+'</p>'+
   '<details data-key="'+esc(g.id)+'"><summary>Tendances et détails</summary>'+
    '<p class="sx-sub">Total des points lors des 5 derniers matchs de chaque équipe, comparé à la ligne du jour.</p><div class="ov-forms">'+ovTrend(g.awayCode,g.marketLine)+ovTrend(g.homeCode,g.marketLine)+'</div>'+
-   (model.available?'<div class="ov-facts"><div><span>Rythme attendu</span><b>'+sxNum(Number(model.expected_pace))+'</b></div><div><span>Prolongation</span><b>'+(model.p_ot!=null?sxNum(model.p_ot*100,0):'6')+' %</b></div><div><span>Repos (ext. / dom.)</span><b>'+esc((model.away_rest_days??'—')+' j / '+(model.home_rest_days??'—')+' j')+'</b></div><div><span>Prix '+esc(side||'Over')+'</span><b>'+(sig.marketProb==null?'—':sxNum(sig.marketProb)+' %')+'</b></div></div>':'<p class="sx-sub">Projection indisponible : '+esc(model.reason||'données insuffisantes')+'</p>')+
+   (model.available?'<div class="ov-facts"><div><span>Rythme attendu</span><b>'+sxNum(Number(model.expected_pace))+'</b></div><div><span>Prolongation</span><b>'+(model.p_ot!=null?sxNum(model.p_ot*100,0):'6')+' %</b></div><div><span>Repos (ext. / dom.)</span><b>'+esc((model.away_rest_days??ovRest(g.awayCode,g.date)??'—')+' j / '+(model.home_rest_days??ovRest(g.homeCode,g.date)??'—')+' j')+'</b></div><div><span>Prix '+esc(side||'Over')+'</span><b>'+(sig.marketProb==null?'—':sxNum(sig.marketProb)+' %')+'</b></div></div>':'<p class="sx-sub">Projection indisponible : '+esc(model.reason||'données insuffisantes')+'</p>')+
    (g.bridgeOverride?'<span class="bridge-tag">CONTEXTE EXTERNE NON VÉRIFIÉ</span>':'')+
   '</details>'+
   '<div class="market-actions"><button class="track-btn '+(tracked?'on':'')+'" data-track="'+esc(g.id)+'">'+(tracked?'✓ Suivi actif':'＋ Ajouter au suivi')+'</button>'+(g.marketUrl?'<a class="market-link" href="'+esc(g.marketUrl)+'" target="_blank" rel="noopener">Voir le marché ↗</a>':'<span class="market-link">Marché indisponible</span>')+'</div></article>';
