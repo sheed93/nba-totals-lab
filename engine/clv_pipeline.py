@@ -20,10 +20,23 @@ def capture_clv_observations(games,now,data_dir):
     sp=data_dir/"clv_market_snapshots.jsonl"; lp=data_dir/"clv_ledger.jsonl"
     counts={"matched_markets_seen":0,"snapshots_appended":0,"forecasts_appended":0,"entries_appended":0,"closings_appended":0,"quarantined":0}
     for g in games:
-        if not g.get("marketMatched") or not g.get("market_id"): continue
-        counts["matched_markets_seen"]+=1; gid=str(g.get("id") or "")
+        gid=str(g.get("id") or "")
         try: tip=parse_utc(g["date"])
         except (KeyError,TypeError,ValueError): counts["quarantined"]+=1; continue
+        if not g.get("marketMatched") or not g.get("market_id"):
+            # A full-game market disappears from the active feed after tipoff.
+            # Recover its canonical identity from our own immutable pregame snapshots.
+            if tip <= now:
+                prior=[x for x in _read(sp) if x.get("game_id")==gid and x.get("source")==SOURCE]
+                prior_ids={x.get("market_id") for x in prior if x.get("market_id")}
+                if len(prior_ids)==1:
+                    old_market_id=next(iter(prior_ids))
+                    close=select_closing_snapshot(prior,game_id=gid,market_id=old_market_id,source=SOURCE,tipoff_at=tip.isoformat())
+                    if close:
+                        rec={"record_type":"closing_record","record_id":f"closing:{gid}:{old_market_id}","game_id":gid,"market_id":old_market_id,"source":SOURCE,"closing_line":close.get("market_line"),"closing_over_odds":None,"closing_under_odds":None,"closing_captured_at":close["captured_at"],"closing_source":"neptune_last_valid_snapshot_before_tipoff","tipoff_at":tip.isoformat().replace("+00:00","Z")}
+                        if append_once(lp,rec): counts["closings_appended"]+=1
+            continue
+        counts["matched_markets_seen"]+=1
         market={"id":g["market_id"],"question":g.get("marketName"),"slug":str(g.get("marketUrl") or "").rsplit("/",1)[-1],"outcomes":g.get("marketOutcomes"),"outcomePrices":g.get("marketOutcomePrices")}
         adapted=adapt_polymarket_observation(market,game_id=gid,captured_at=now.isoformat(),market_line=g.get("marketLine"),market_contract=CONTRACT,acquisition_method="neptune_intraday_live_feed")
         if adapted.get("status")!="accepted": counts["quarantined"]+=1; continue
@@ -37,7 +50,11 @@ def capture_clv_observations(games,now,data_dir):
         if tip>now:
             selected=select_entry_snapshot(snapshots,game_id=gid,market_id=snap["market_id"],source=SOURCE,tipoff_at=tip.isoformat())
             if selected:
-                line=selected.get("market_line"); proj=model.get("projected_total")
+                line=selected.get("market_line")
+                prior_ledger=_read(lp)
+                entry_time=selected.get("captured_at")
+                entry_forecast=next((x for x in reversed(prior_ledger) if x.get("record_type")=="forecast_record" and x.get("game_id")==gid and x.get("market_id")==snap["market_id"] and x.get("source")==SOURCE and x.get("forecast_captured_at")==entry_time),None)
+                proj=entry_forecast.get("projected_total") if entry_forecast else None
                 side="over" if isinstance(proj,(int,float)) and isinstance(line,(int,float)) and proj>line else ("under" if isinstance(proj,(int,float)) and isinstance(line,(int,float)) and proj<line else None)
                 entry=create_entry_record(selected,record_id=f"entry:{gid}:{snap['market_id']}",game_id=gid,market_id=snap["market_id"],source=SOURCE,tipoff_at=tip.isoformat(),created_at=now.isoformat(),entry_source="neptune_first_valid_snapshot_in_window",side=side)
                 if entry and append_once(lp,entry): counts["entries_appended"]+=1
