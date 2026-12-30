@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-30T14:37:12.612159+00:00",
+  "generated_at": "2026-12-30T14:41:23.748655+00:00",
   "status": "collecting",
   "entries": 6,
   "closing_observations": 0,
@@ -13,6 +13,7 @@
       "game_id": "401910220",
       "market_id": "mkt_ff5068e66422641113767810",
       "source": "polymarket",
+      "projected_total": 220.54,
       "entry_line": 220.5,
       "closing_line": null,
       "entry_captured_at": "2026-12-30T14:37:09.272722Z",
@@ -20,13 +21,14 @@
       "side": "over",
       "line_movement_raw": null,
       "clv_favorable": null,
-      "edge_initial": null,
+      "edge_initial": 0.03999999999999204,
       "accuracy": null
     },
     {
       "game_id": "401910221",
       "market_id": "mkt_ff5068e66422641113767810",
       "source": "polymarket",
+      "projected_total": 219.55,
       "entry_line": 220.5,
       "closing_line": null,
       "entry_captured_at": "2026-12-30T14:37:09.272722Z",
@@ -34,13 +36,14 @@
       "side": "under",
       "line_movement_raw": null,
       "clv_favorable": null,
-      "edge_initial": null,
+      "edge_initial": -0.9499999999999886,
       "accuracy": null
     },
     {
       "game_id": "401910222",
       "market_id": "mkt_ff5068e66422641113767810",
       "source": "polymarket",
+      "projected_total": 225.02,
       "entry_line": 226.5,
       "closing_line": null,
       "entry_captured_at": "2026-12-30T14:37:09.272722Z",
@@ -48,13 +51,14 @@
       "side": "under",
       "line_movement_raw": null,
       "clv_favorable": null,
-      "edge_initial": null,
+      "edge_initial": -1.4799999999999898,
       "accuracy": null
     },
     {
       "game_id": "401910223",
       "market_id": "mkt_ff5068e66422641113767810",
       "source": "polymarket",
+      "projected_total": 221.08,
       "entry_line": 217.5,
       "closing_line": null,
       "entry_captured_at": "2026-12-30T14:37:09.272722Z",
@@ -62,13 +66,14 @@
       "side": "over",
       "line_movement_raw": null,
       "clv_favorable": null,
-      "edge_initial": null,
+      "edge_initial": 3.5800000000000125,
       "accuracy": null
     },
     {
       "game_id": "401910224",
       "market_id": "mkt_ff5068e66422641113767810",
       "source": "polymarket",
+      "projected_total": 229.8,
       "entry_line": 226.5,
       "closing_line": null,
       "entry_captured_at": "2026-12-30T14:37:09.272722Z",
@@ -76,13 +81,14 @@
       "side": "over",
       "line_movement_raw": null,
       "clv_favorable": null,
-      "edge_initial": null,
+      "edge_initial": 3.3000000000000114,
       "accuracy": null
     },
     {
       "game_id": "401910225",
       "market_id": "mkt_ff5068e66422641113767810",
       "source": "polymarket",
+      "projected_total": 228.8,
       "entry_line": 220.5,
       "closing_line": null,
       "entry_captured_at": "2026-12-30T14:37:09.272722Z",
@@ -90,7 +96,7 @@
       "side": "over",
       "line_movement_raw": null,
       "clv_favorable": null,
-      "edge_initial": null,
+      "edge_initial": 8.300000000000011,
       "accuracy": null
     }
   ],
