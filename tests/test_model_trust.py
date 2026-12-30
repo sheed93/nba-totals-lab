@@ -14,9 +14,9 @@ class ModelTrustTest(unittest.TestCase):
         lines = main_lines([dict(base, line=200.5, over_price=.62), dict(base, line=226.5, over_price=.48)])
         self.assertEqual(lines[("NYK", "UTA", "2026-12-30")]["line"], 226.5)
 
-    def test_game_with_a_settled_line_is_skipped(self):
-        base = {"away": "NY", "home": "UTAH", "date": "2026-12-30"}
-        self.assertEqual(main_lines([dict(base, line=200.5, over_price=1.0), dict(base, line=226.5, over_price=.48)]), {})
+    def test_game_with_after_tip_off_prices_is_dropped(self):
+        base = {"away": "BOS", "home": "CHI", "date": "2026-12-27"}
+        self.assertEqual(main_lines([dict(base, line=214.5, over_price=1.0), dict(base, line=226.5, over_price=.5)]), {})
 
     def test_uninformative_gaps_earn_no_trust(self):
         rows = [row(g, r) for g in (-5, 5) for r in (-10, 10)] * 60
