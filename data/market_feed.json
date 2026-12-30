@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "generated_at": "2026-12-30T14:55:17.572316+00:00",
+  "generated_at": "2026-12-30T15:02:45.985684+00:00",
   "timezone": "UTC",
   "sources": {
     "espn": {
@@ -17532,7 +17532,7 @@
       "completed": false,
       "inProgress": false,
       "marketLine": 226.5,
-      "overProbability": 49.0,
+      "overProbability": 48.5,
       "marketName": "Knicks vs. Jazz: O/U 226.5",
       "marketUrl": "https://polymarket.com/event/nba-nyk-uta-2026-12-30-total-226pt5",
       "volume": 3094.66667,
@@ -22956,7 +22956,7 @@
     }
   },
   "backtest": {
-    "generated_at": "2026-12-30T14:56:11.521650+00:00",
+    "generated_at": "2026-12-30T15:03:46.780807+00:00",
     "status": "calibration",
     "sample_size": 13,
     "edge_thresholds": {
@@ -22965,11 +22965,11 @@
       "b": 3.64
     },
     "settled_matches": 13,
-    "prediction_count": 231,
+    "prediction_count": 237,
     "prediction_match_count": 28,
-    "snapshot_count": 11263,
+    "snapshot_count": 11827,
     "snapshot_match_count": 573,
-    "market_observation_count": 197,
+    "market_observation_count": 203,
     "model_mae": 16.448,
     "model_rmse": 18.734,
     "mean_bias": -0.298,
@@ -23237,16 +23237,16 @@
       "warning": "Segments descriptifs; petits échantillons instables et aucune causalité démontrée. Aucune correction automatique n'est appliquée."
     },
     "observatory": {
-      "prediction_events": 231,
+      "prediction_events": 237,
       "prediction_matches": 28,
       "settled_matches": 13,
-      "snapshot_events": 11263,
+      "snapshot_events": 11827,
       "snapshot_matches": 573,
-      "market_observations": 197,
+      "market_observations": 203,
       "predictions_without_market": 113,
       "predictions_without_probability": 113,
-      "last_prediction_at": "2026-12-30T14:46:35.911506+00:00",
-      "last_snapshot_at": "2026-12-30T14:55:17.572316+00:00",
+      "last_prediction_at": "2026-12-30T15:02:45.985684+00:00",
+      "last_snapshot_at": "2026-12-30T15:02:45.985684+00:00",
       "last_settlement_at": "2026-12-30T09:54:13.473466+00:00",
       "data_policy": "append_only; prediction-time values immutable; missing values remain null"
     },
