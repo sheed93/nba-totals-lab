@@ -318,8 +318,27 @@ function marketCard(g){
 }
 
 function liveCard(g){
- const l=liveCalc(g),diff=l?.projected!==null&&g.marketLine!==null?l.projected-g.marketLine:null,alert=diff===null?'Rythme disponible, marché total non identifié':Math.abs(diff)>8?(diff>0?'Rythme nettement au-dessus de la ligne':'Rythme nettement sous la ligne'):'Rythme proche de la ligne';
- return `<article class="live-card"><div class="live-head"><span>${esc(g.awayCode)} @ ${esc(g.homeCode)}</span><span class="live-badge">● LIVE ${esc(g.status||'IN PLAY')}</span></div><div class="live-main"><div class="live-team">${esc(g.awayName)}<b>${g.awayScore}</b></div><div class="live-score">${g.awayScore} : ${g.homeScore}</div><div class="live-team right">${esc(g.homeName)}<b>${g.homeScore}</b></div></div><div class="live-metrics"><div class="live-metric"><span>PERIOD / CLOCK</span><b>${g.period?`Q${g.period} ${esc(g.displayClock||'')}`:'—'}</b></div><div class="live-metric"><span>RAW FINAL PACE</span><b>${l?.projected?fmt(l.projected):'Calcul indisponible'}</b></div><div class="live-metric"><span>MARKET LINE</span><b>${g.marketLine??'—'}</b></div></div><div class="pace-alert ${diff!==null&&Math.abs(diff)>8?'hot':''}">${esc(alert)}${diff!==null?' · '+(diff>0?'+':'')+fmt(diff)+' pts':''}</div></article>`;
+ const l=liveCalc(g),diff=l?.projected!==null&&g.marketLine!==null?l.projected-g.marketLine:null;
+ const alert=diff===null?'Ligne de marché indisponible':Math.abs(diff)>8?(diff>0?'Rythme au-dessus de la ligne':'Rythme sous la ligne'):'Rythme proche de la ligne';
+ const total=Number(g.awayScore||0)+Number(g.homeScore||0);
+ const paceText=l?.projected?fmt(l.projected):'—';
+ const diffText=diff===null?'—':(diff>0?'+':'')+fmt(diff)+' pts';
+ const paceClass=diff===null?'neutral':Math.abs(diff)>8?(diff>0?'hot':'cool'):'steady';
+ return `<article class="live-card live-card-enhanced">
+  <div class="live-head"><span class="live-match-title">${esc(g.awayName)} <i>@</i> ${esc(g.homeName)}</span><span class="live-badge">● LIVE</span></div>
+  <div class="live-scoreline">
+   <div class="live-side"><small>${esc(g.awayCode)}</small><strong>${g.awayScore}</strong></div>
+   <div class="live-center"><strong>${g.awayScore} – ${g.homeScore}</strong><span>TOTAL ACTUEL <b>${total}</b></span></div>
+   <div class="live-side right"><small>${esc(g.homeCode)}</small><strong>${g.homeScore}</strong></div>
+  </div>
+  <div class="live-context-row"><span>Q${g.period||'—'} · ${esc(g.displayClock||'—')}</span><span>PROJECTION DE RYTHME <b>${paceText}</b></span></div>
+  <div class="live-compare">
+   <div><small>LIGNE DU MARCHÉ</small><strong>${g.marketLine??'—'}</strong></div>
+   <div><small>RYTHME PROJETÉ</small><strong>${paceText}</strong></div>
+   <div class="live-delta ${paceClass}"><small>ÉCART À LA LIGNE</small><strong>${diffText}</strong></div>
+  </div>
+  <div class="pace-alert ${paceClass}">${esc(alert)}</div>
+ </article>`;
 }
 function render(){
  const live=games.filter(g=>status(g)==='live'),matched=games.filter(g=>g.marketMatched);
