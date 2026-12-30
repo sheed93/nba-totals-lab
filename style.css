@@ -756,3 +756,17 @@ body{background:linear-gradient(145deg,#dcecff 0%,#edf5ff 42%,#e7f1ff 100%);padd
 
 /* Live pace percentage against the market line */
 .live-line-readout{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0 7px;padding:11px 13px;border:1px solid #dce8ef;border-radius:12px;background:#f5f9fc}.live-line-readout small{display:block;margin-bottom:4px;font:8px var(--mono);letter-spacing:.5px;color:#72869a}.live-line-readout strong{font:800 21px var(--mono);color:#1d4058}.live-line-readout>span{font-size:10px;font-weight:700;text-align:right;color:#60758a}.live-line-readout.hot{background:#fff1f0;border-color:#f1d5d2}.live-line-readout.hot strong,.live-line-readout.hot>span{color:#c34f55}.live-line-readout.cool{background:#edf3ff;border-color:#d7e3f8}.live-line-readout.cool strong,.live-line-readout.cool>span{color:#3c69ad}.live-line-readout.steady{background:#eff8f5;border-color:#d2ebe1}.live-percent-track{height:6px;overflow:hidden;margin:0 0 12px;border-radius:8px;background:#e8eef3}.live-percent-track i{display:block;height:100%;border-radius:8px;background:#168f83}.live-percent-track i.hot{background:#d85f67}.live-percent-track i.cool{background:#477ec3}@media(max-width:640px){.live-line-readout{align-items:flex-start}.live-line-readout strong{font-size:18px}.live-line-readout>span{max-width:52%;font-size:9px}}
+
+/* Statistics Lab — performance-first dashboard */
+.stats-hero-compact{padding-bottom:22px}.stats-performance-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:18px 0 30px}
+.stats-performance-card{padding:22px;min-width:0}.stats-gauge{margin:24px 0 12px}
+.stats-gauge-track{height:15px;border-radius:20px;background:#e8edf2;overflow:hidden;box-shadow:inset 0 1px 2px #0000000d}
+.stats-gauge-track i{display:block;height:100%;width:0;border-radius:20px;background:linear-gradient(90deg,#45b89d,#75b9ee);transition:width .5s ease}
+#slMaeGauge{background:linear-gradient(90deg,#45b89d 0%,#e9b75b 58%,#d86a72 100%)}
+.stats-gauge-labels{display:flex;justify-content:space-between;margin-top:7px;color:#8794a2;font:9px var(--mono)}
+.stats-gauge-value{display:flex;align-items:baseline;gap:10px;margin-top:14px}
+.stats-gauge-value strong{font:800 34px var(--mono);color:#1d4058}
+.stats-gauge-value span{font-size:11px;color:#778899}
+.stats-gauge-note{margin:10px 0 0;font-size:11px;color:#718195}
+.stats-source-hidden{display:none}
+@media(max-width:760px){.stats-performance-grid{grid-template-columns:1fr}.stats-performance-card{padding:16px}.stats-gauge-value strong{font-size:29px}}
