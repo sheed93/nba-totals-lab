@@ -14,6 +14,7 @@ from zoneinfo import ZoneInfo
 
 import quant_pipeline as qp
 from model_factory import probabilities as mixture_probabilities
+from engine.clv_pipeline import capture_clv_observations
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data"
@@ -174,6 +175,8 @@ def build_intraday(now=None):
             "market_name": game.get("marketName"),
             "market_description": game.get("marketDescription"),
             "sports_market_type": game.get("marketSportsType"),
+            "outcomes": game.get("marketOutcomes"),
+            "outcome_prices": game.get("marketOutcomePrices"),
             "market_line": game.get("marketLine"),
             "over_price_pct": game.get("overProbability"),
             "volume_24h": game.get("volume"),
@@ -187,6 +190,9 @@ def build_intraday(now=None):
         "price_verified_fixtures": price_verified_count,
         "unmatched_or_ambiguous_fixtures": len(games) - matched_count,
     })
+
+    clv_status = capture_clv_observations(games, now, DATA)
+    source_status["clv"] = clv_status
 
     pregame_games = [game for game in games if game.get("state") == "pre" and not game.get("completed")]
     report = qp.capture_ledger(pregame_games, now)
