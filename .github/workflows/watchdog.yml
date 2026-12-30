@@ -1,0 +1,39 @@
+name: NEPTUNE — Watchdog
+on:
+  schedule:
+    - cron: "3,23,43 * * * *"
+  workflow_run:
+    workflows:
+      - "NEPTUNE — Lightweight Intraday Markets"
+      - "NEPTUNE — Frequent ESPN Settlement Monitor"
+      - "LUNA — Live context"
+      - "NBA Totals Lab NEPTUNE — Intraday Ledger & Calibration"
+    types: [completed]
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "engine/watchdog.py"
+      - ".github/workflows/watchdog.yml"
+permissions:
+  contents: read
+  actions: write
+concurrency:
+  group: neptune-watchdog
+  cancel-in-progress: false
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Decide and restart what is silent
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python engine/watchdog.py
