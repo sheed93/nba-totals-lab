@@ -7,8 +7,8 @@ const $$=s=>[...document.querySelectorAll(s)];
 function switchTab(t){
  const target=document.getElementById('tab-'+t);
  if(!target)return;
- $('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));
- $('.tab-panel').forEach(p=>p.classList.toggle('active',p===target));
+ $$('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));
+ $$('.tab-panel').forEach(p=>p.classList.toggle('active',p===target));
  window.scrollTo({top:0,behavior:'smooth'});
 }
 document.addEventListener('click',e=>{
