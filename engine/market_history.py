@@ -49,8 +49,16 @@ def fetch_price(row):
             {"market": token, "startTs": start - 86400, "endTs": start, "fidelity": 10})
         row["over_price"] = pregame_price(get_json(url).get("history") or [], start)
     except Exception as error:  # A missing price must not discard the line.
-        row["price_error"] = type(error).__name__
+        row["price_error"] = f"{type(error).__name__} {getattr(error, 'code', '')} " + (error.read()[:200].decode(errors="replace") if hasattr(error, "read") else "")
     return row
+
+
+def main_candidates(rows, per_game=6):
+    """Keep the busiest lines of each game: the pregame main line is among them."""
+    games = {}
+    for row in rows:
+        games.setdefault((row["away"], row["home"], row["date"]), []).append(row)
+    return [r for lines in games.values() for r in sorted(lines, key=lambda x: -x["volume"])[:per_game]]
 
 
 def closed_totals():
@@ -72,7 +80,9 @@ def closed_totals():
 
 
 if __name__ == "__main__":
-    markets = closed_totals()
+    markets = main_candidates(closed_totals())
+    probe = fetch_price(dict(markets[-1]))
+    print("probe:", probe["line"], probe["over_price"], probe.get("price_error"))
     with ThreadPoolExecutor(max_workers=6) as pool:
         markets = list(pool.map(fetch_price, markets))
     if not markets:
