@@ -9,6 +9,7 @@ const css = read('style.css');
 const daily = read('.github/workflows/auto_sync.yml');
 const intraday = read('.github/workflows/intraday_markets.yml');
 const settlement = read('.github/workflows/settlement_monitor.yml');
+const settlementEngine = read('engine/settlement_monitor.py');
 
 const requiredIds = [
   'tab-statistics',
@@ -46,6 +47,6 @@ assert.match(app, /addEventListener\('online',refresh\)/);
 assert.match(daily, /cron: "0 5 \* \* \*"/);
 assert.match(intraday, /cron: "0 \*\/2 \* \* \*"/);
 assert.match(settlement, /cron: "\*\/5 \* \* \* \*"/);
-assert.match(settlement, /record_observations=False/);
+assert.match(settlementEngine, /record_observations=False/);
 
 console.log('Statistics Lab UI structure, data sources, browser refresh and NEPTUNE schedules: PASS');
