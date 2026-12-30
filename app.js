@@ -94,7 +94,7 @@ function renderMatchComparisonChart(recent){
 function renderErrorChart(recent){
  const items=(recent||[]).filter(x=>x.absolute_error!=null&&Number.isFinite(Number(x.absolute_error))).slice(0,12).reverse().map(x=>({label:(x.away||'?')+' @ '+(x.home||'?'),value:Number(x.absolute_error)}));
  renderStatsBars('slErrorChart',items,'En attente des premiers matchs réglés. Les premières barres apparaîtront automatiquement après les résultats.');
- const note=document.getElementById('slErrorChartNote');if(note)note.textContent=items.length?items.length+' matchs réglés · erreur absolue en points.':'Aucun règlement prospectif disponible : aucune erreur calculée artificiellement.';
+ const note=document.getElementById('slErrorChartNote');if(note){const avg=items.length?items.reduce((s,x)=>s+x.value,0)/items.length:null;note.textContent=items.length?items.length+' matchs réglés · erreur moyenne de la sélection : '+fmt(avg)+' pts. La MAE générale est affichée dans le résumé.':'Aucun règlement prospectif disponible : aucune erreur calculée artificiellement.';}
 }
 async function loadPredictionEvents(){
  try{const r=await fetch('data/predictions_ledger.jsonl?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);const raw=await r.text();return raw.split(/\r?\n/).filter(Boolean).map(line=>{try{return JSON.parse(line)}catch{return null}}).filter(Boolean)}catch(err){console.warn('Prediction ledger chart unavailable',err);return []}
