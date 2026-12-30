@@ -3,7 +3,7 @@
 module.exports = async function handler(req, res) {
   const requestUrl = new URL(req.url || '/', 'https://neptune.local');
   const dates = String(requestUrl.searchParams.get('dates') || req.query?.dates || '');
-  if (!/^\\d{8}$/.test(dates)) {
+  if (!/^\d{8}$/.test(dates)) {
     res.status(400).json({ error: 'dates must use YYYYMMDD format' });
     return;
   }
