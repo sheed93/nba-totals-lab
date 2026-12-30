@@ -63,7 +63,17 @@ def capture_clv_observations(games,now,data_dir):
             if close:
                 rec={"record_type":"closing_record","record_id":f"closing:{gid}:{snap['market_id']}","game_id":gid,"market_id":snap["market_id"],"source":SOURCE,"closing_line":close.get("market_line"),"closing_over_odds":None,"closing_under_odds":None,"closing_captured_at":close["captured_at"],"closing_source":"neptune_last_valid_snapshot_before_tipoff","tipoff_at":tip.isoformat().replace("+00:00","Z")}
                 if append_once(lp,rec): counts["closings_appended"]+=1
-    ledger=_read(lp); entries=[x for x in ledger if x.get("record_type")=="entry_record"]
+    ledger=_read(lp)
+    # A canonical identity must resolve to exactly one provider market. Legacy
+    # snapshots created before provider IDs were included in the hash can map
+    # one canonical ID to several distinct Gamma markets; quarantine those
+    # historical rows from derived CLV metrics without rewriting the ledger.
+    providers_by_market={}
+    for row in _read(sp):
+        if row.get("market_id") and row.get("provider_market_id"):
+            providers_by_market.setdefault(row["market_id"],set()).add(str(row["provider_market_id"]))
+    valid_market_ids={mid for mid, provider_ids in providers_by_market.items() if len(provider_ids)==1}
+    entries=[x for x in ledger if x.get("record_type")=="entry_record" and x.get("market_id") in valid_market_ids]
     forecasts={(x.get("game_id"),x.get("market_id"),x.get("source"),x.get("forecast_captured_at")):x for x in ledger if x.get("record_type")=="forecast_record"}
     closes={(x.get("game_id"),x.get("market_id"),x.get("source")):x for x in ledger if x.get("record_type")=="closing_record"}
     rows=[]
