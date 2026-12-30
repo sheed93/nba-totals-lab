@@ -1,12 +1,13 @@
 # NEPTUNE automatic data and Statistics Lab refresh
 
-## Daily cycle
-- `auto_sync.yml` runs the full quantitative pipeline daily at 05:00 UTC.
+## Daily quantitative cycle
+- `auto_sync.yml` runs the full quantitative pipeline daily at 08:00 UTC.
+- This corresponds to 09:00 Europe/Zurich during winter time and 10:00 during summer time; GitHub Actions cron is UTC-based and is not DST-aware.
 - It refreshes the ESPN-derived season/team cache, market feed, ledger calibration and walk-forward artifacts.
 - On `main`, publication is recomputed from the latest fetched main and retried after a non-fast-forward rejection. Generated data is validated before commit.
 
 ## Intraday cycle
-- `intraday_markets.yml` runs every two hours.
+- `intraday_markets.yml` runs every 30 minutes.
 - It refreshes the current scoreboard window and Polymarket matching using the validated team cache.
 - The pipeline fails closed when the team cache is missing, invalid or older than 36 hours.
 - It does not rebuild season history or walk-forward results.
@@ -30,4 +31,4 @@
 - No JUPITER coefficients are modified by these workflows.
 
 ## Operational expectation
-The morning dashboard is prepared by the 05:00 UTC full cycle, with results reconciled during the night every five minutes. GitHub scheduled workflows are not a hard real-time guarantee; the visible source timestamps and failed-run status are the operational truth. If Actions is delayed or a provider is unavailable, the page must show stale/partial data rather than claim "up to date".
+The morning dashboard is prepared by the 08:00 UTC full cycle (09:00 Zurich in winter; 10:00 in summer), with results reconciled throughout the night every five minutes and intraday market snapshots refreshed every 30 minutes. GitHub scheduled workflows are best-effort, not a hard real-time guarantee; the visible source timestamps and failed-run status are the operational truth. If Actions is delayed or a provider is unavailable, the page must show stale/partial data rather than claim "up to date".
