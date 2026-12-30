@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "generated_at": "2026-12-30T17:04:44.310454+00:00",
+  "generated_at": "2026-12-30T17:22:27.963353+00:00",
   "timezone": "UTC",
   "sources": {
     "espn": {
@@ -17340,10 +17340,10 @@
       "completed": false,
       "inProgress": false,
       "marketLine": 219.5,
-      "overProbability": 48.5,
+      "overProbability": 47.5,
       "marketName": "Pelicans vs. Pistons: O/U 219.5",
       "marketUrl": "https://polymarket.com/event/nba-nop-det-2026-12-30-total-219pt5",
-      "volume": 19157.136188,
+      "volume": 20947.76476,
       "market_id": "8140462",
       "marketMatched": true,
       "model": {
@@ -17390,10 +17390,10 @@
       "completed": false,
       "inProgress": false,
       "marketLine": 220.5,
-      "overProbability": 43.5,
+      "overProbability": 45.0,
       "marketName": "Wizards vs. Raptors: O/U 220.5",
       "marketUrl": "https://polymarket.com/event/nba-was-tor-2026-12-30-total-220pt5",
-      "volume": 24752.224289,
+      "volume": 25300.20531,
       "market_id": "8130738",
       "marketMatched": true,
       "model": {
@@ -17443,7 +17443,7 @@
       "overProbability": 49.5,
       "marketName": "Celtics vs. Bulls: O/U 226.5",
       "marketUrl": "https://polymarket.com/event/nba-bos-chi-2026-12-30-total-226pt5",
-      "volume": 7689.812633,
+      "volume": 7709.420477,
       "market_id": "8132947",
       "marketMatched": true,
       "model": {
@@ -17593,7 +17593,7 @@
       "overProbability": 49.5,
       "marketName": "Rockets vs. Warriors: O/U 222.5",
       "marketUrl": "https://polymarket.com/event/nba-hou-gsw-2026-12-30-total-222pt5",
-      "volume": 22739.714862,
+      "volume": 27990.778198,
       "market_id": "8135371",
       "marketMatched": true,
       "model": {
@@ -22968,7 +22968,7 @@
     }
   },
   "backtest": {
-    "generated_at": "2026-12-30T17:04:50.327337+00:00",
+    "generated_at": "2026-12-30T17:22:35.430805+00:00",
     "status": "calibration",
     "sample_size": 13,
     "edge_thresholds": {
@@ -22977,11 +22977,11 @@
       "b": 3.64
     },
     "settled_matches": 13,
-    "prediction_count": 288,
+    "prediction_count": 294,
     "prediction_match_count": 28,
-    "snapshot_count": 12994,
+    "snapshot_count": 13000,
     "snapshot_match_count": 573,
-    "market_observation_count": 227,
+    "market_observation_count": 233,
     "model_mae": 16.448,
     "model_rmse": 18.734,
     "mean_bias": -0.298,
@@ -23261,16 +23261,16 @@
       "warning": "Segments descriptifs; petits échantillons instables et aucune causalité démontrée. Aucune correction automatique n'est appliquée."
     },
     "observatory": {
-      "prediction_events": 288,
+      "prediction_events": 294,
       "prediction_matches": 28,
       "settled_matches": 13,
-      "snapshot_events": 12994,
+      "snapshot_events": 13000,
       "snapshot_matches": 573,
-      "market_observations": 227,
+      "market_observations": 233,
       "predictions_without_market": 140,
       "predictions_without_probability": 140,
-      "last_prediction_at": "2026-12-30T17:04:37.001083+00:00",
-      "last_snapshot_at": "2026-12-30T17:04:37.001083+00:00",
+      "last_prediction_at": "2026-12-30T17:22:27.963353+00:00",
+      "last_snapshot_at": "2026-12-30T17:22:27.963353+00:00",
       "last_settlement_at": "2026-12-30T09:54:13.473466+00:00",
       "data_policy": "append_only; prediction-time values immutable; missing values remain null"
     },
