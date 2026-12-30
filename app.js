@@ -218,8 +218,8 @@ async function refreshStatistics(){
   {name:'Ledger prévisions',state:sourceState(ledgerR.ok,ledgerLatest?sourceAge(new Date(ledgerLatest).toISOString()):null,2880),detail:ledgerR.ok?ledgerR.data.length+' lignes · '+ledgerR.invalid+' invalides':ledgerR.error},
   {name:'Snapshots marché',state:sourceState(snapshotR.ok,snapshotLatest?sourceAge(new Date(snapshotLatest).toISOString()):null,180),detail:snapshotR.ok?snapshotR.data.length+' lignes · '+snapshotR.invalid+' invalides':snapshotR.error}
  ]);
- if(auditR.ok&&walkR.ok&&historyR.ok&&ledgerR.ok&&snapshotR.ok)set('statsLoadState','TOUTES LES SOURCES RÉPONDENT');
- else set('statsLoadState','CHARGEMENT PARTIEL · VOIR DIAGNOSTIC DES SOURCES');
+ const sourceLoadState=auditR.ok&&walkR.ok&&historyR.ok&&ledgerR.ok&&snapshotR.ok?'TOUTES LES SOURCES RÉPONDENT':'CHARGEMENT PARTIEL · VOIR DIAGNOSTIC DES SOURCES';
+ set('statsLoadState',sourceLoadState);set('engineStatsLoadState',sourceLoadState);
 }
 async function refresh(){
  if(refreshBusy)return;refreshBusy=true;let eOK=false,pOK=false;
