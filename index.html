@@ -23,13 +23,23 @@
 <section class="welcome">
  <div class="welcome-kicker"><span class="welcome-orbit">✦</span> NEPTUNE · NBA TOTALS LAB</div>
  <h1>Les paris à regarder<span>.</span></h1>
- <p>Tous les matchs de la journée NBA américaine, avec les projections Neptune et les marchés disponibles. Horaires affichés en heure suisse.</p><div class="daily-refresh-note">Actualisation des données 3 fois par jour · scores rafraîchis automatiquement</div>
+ <p>Tous les matchs de la journée NBA américaine, avec les projections Neptune et les marchés disponibles. Horaires affichés en heure suisse.</p><div class="daily-refresh-note">Marchés et projections actualisés toutes les 30 min · scores rafraîchis toutes les 30 s</div>
 </section>
 <nav class="nav">
  <button class="nav-btn active" data-tab="overview">Programme & marchés</button><span id="liveCount" hidden>0</span><span id="marketCount" hidden>0</span><button class="nav-btn" data-tab="portfolio">Portfolio <b id="trackCount">0</b></button><button class="nav-btn" data-tab="statistics">Statistics Lab</button><button class="nav-btn" data-tab="bridge">Live Bridge</button><button class="nav-btn" data-tab="engine">Quant engine</button>
 </nav>
 <main>
 <section id="tab-overview" class="tab-panel active">
+ <article class="panel morning-recap" aria-live="polite">
+  <div class="morning-recap-head"><div><span class="stats-index">NEPTUNE / NIGHTLY RECAP</span><h3>Bilan de la nuit</h3><p id="morningRecapStamp">En attente du dernier règlement ESPN…</p></div><span class="tag">RÉSULTATS CONFIRMÉS</span></div>
+  <div class="morning-recap-metrics">
+   <div><span>MATCHS RÉGLÉS</span><b id="morningRecapGames">—</b></div>
+   <div><span>PRONOSTICS ÉVALUÉS</span><b id="morningRecapPicks">—</b></div>
+   <div><span>JUSTES / FAUX</span><b id="morningRecapRecord">—</b></div>
+   <div><span>ERREUR MOYENNE</span><b id="morningRecapMae">—</b></div>
+  </div>
+  <p class="morning-recap-note" id="morningRecapNote">Les matchs non réglés et les lignes absentes ne sont pas comptés comme des pronostics justes ou faux.</p>
+ </article>
  <div class="section-head home-section-head"><div><div class="eyebrow">SÉLECTION DU JOUR</div><h2>À regarder maintenant</h2></div><span class="small-mono" id="todayGameCount">—</span></div>
  <div class="how-to-read"><div class="how-icon">◎</div><div><b>Comment lire les signaux ?</b><p><strong>OVER</strong> si Neptune estime un total supérieur à la ligne. <strong>UNDER</strong> s’il est inférieur. Un edge d’au moins 5 points est nécessaire pour étudier un pari ; sinon, on s’abstient.</p></div></div>
  <div class="stat-grid">
@@ -71,6 +81,11 @@
   <div class="stats-hero-top"><span class="stats-kicker"><i></i> NEPTUNE / PERFORMANCE LAB</span><span class="stats-updated" id="statsUpdated">CHARGEMENT…</span></div>
   <div class="stats-hero-copy"><div><h2>NEPTUNE, <em>est-ce que ça marche ?</em></h2><p>Suivi des prévisions réellement enregistrées avant les matchs, comparées aux résultats finaux. Aucun match à venir dans cet espace.</p></div></div>
  </div>
+ <article class="panel stats-source-panel">
+  <div class="stats-source-panel-head"><div><span class="stats-index">NEPTUNE / DATA STATUS</span><h3>Fraîcheur des données</h3><p id="sourceHealthUpdated">Vérification au chargement…</p></div><div class="stats-source-actions"><span class="stats-updated" id="statsLoadState">VÉRIFICATION DES SOURCES…</span><span class="stats-updated" id="slAutoRefreshLabel">ACTUALISATION AUTO · 30 S</span></div></div>
+  <div id="slSourceHealthRows" class="stats-source-list"><div class="source-status"><span>Sources</span><b>Contrôle en cours…</b></div></div>
+  <p class="stats-footnote">Les flux sont collectés automatiquement. Les règlements sont réconciliés périodiquement après confirmation du score final. Les données manquantes restent signalées comme telles.</p>
+ </article>
  <div class="stats-section-intro"><div><span class="stats-index">01 / PERFORMANCE RÉCENTE</span><h3>La précision des dernières prévisions</h3><p>Les indicateurs ci-dessous utilisent uniquement les matchs réglés.</p></div><span class="stats-side-note" id="slSettled">— MATCHS RÉGLÉS</span></div>
  <div class="stats-performance-grid">
   <article class="panel stats-performance-card">
@@ -99,7 +114,7 @@
   <p class="stats-footnote" id="slDataNote">Les résultats sont issus des enregistrements prospectifs append-only.</p>
  </article>
  <div class="stats-bottom-line"><span>NEPTUNE · PERFORMANCE MESURÉE</span><span>LES RÉSULTATS AVANT LES IMPRESSIONS.</span></div>
- <div class="stats-source-hidden" aria-hidden="true"><span id="slArchived"></span><span id="slPredictions"></span><span id="slSnapshots"></span><span id="slRmse"></span><span id="slBias"></span><span id="slBrier"></span><span id="slFlatRoi"></span><span id="slKellyRoi"></span><span id="slActualChart"></span><span id="slDiagRows"></span><span id="slWalkRows"></span><span id="slDiagNote"></span><span id="statsLoadState"></span><span id="sourceHealthRows"></span></div>
+ <div class="stats-source-hidden" aria-hidden="true"><span id="slArchived"></span><span id="slPredictions"></span><span id="slSnapshots"></span><span id="slRmse"></span><span id="slBias"></span><span id="slBrier"></span><span id="slFlatRoi"></span><span id="slKellyRoi"></span><span id="slActualChart"></span><span id="slDiagRows"></span><span id="slWalkRows"></span><span id="slDiagNote"></span><span id="legacyStatsLoadState"></span><span id="legacySourceHealthRows"></span></div>
 </section>
 <section id="tab-bridge" class="tab-panel">
  <div class="section-head"><div><div class="eyebrow">DUAL-AI CONTEXT CHANNEL</div><h2>Live Intel Bridge</h2></div><span class="small-mono">LOCAL · INSTANT</span></div>
@@ -133,7 +148,7 @@
   <div class="ledger-table-wrap"><table class="ledger-table"><thead><tr><th>Match</th><th>Projection</th><th>Ligne</th><th>Réel</th><th>Erreur</th><th>CLV</th><th>Résultat</th></tr></thead><tbody id="ledgerRows"><tr><td colspan="7">Aucun règlement archivé.</td></tr></tbody></table></div>
   <p class="microcopy" id="ledgerNote">Les enregistrements sont append-only et conservés dans le dépôt GitHub.</p>
  </div>
- <div class="panel"><div class="eyebrow">SOURCE STATUS</div><h3>Connectivité</h3><div id="statsLoadState" class="microcopy">Diagnostic des sources en attente…</div><div id="sourceHealthRows" class="source-health-rows"><div class="source-status"><span>Diagnostic</span><b>En attente</b></div></div><p id="sourceHealthUpdated" class="microcopy">—</p><div class="source-status"><span>ESPN Scoreboard</span><b id="espnStatus">En attente</b></div><div class="source-status"><span>Polymarket Gamma</span><b id="polyStatus">En attente</b></div><div class="source-status"><span>Daily pipeline</span><b>GitHub Actions · cadence planifiée</b></div><div class="source-status"><span>Data timestamp</span><b id="feedTimestamp">—</b></div><p class="microcopy">Les endpoints publics ne sont pas contractuels. Les rafraîchissements navigateur peuvent être suspendus par iOS en arrière-plan. Les scores ESPN sont actualisés côté navigateur. Les marchés et projections dépendent du dernier snapshot pipeline : leur fraîcheur est contrôlée séparément.</p></div>
+ <div class="panel"><div class="eyebrow">SOURCE STATUS</div><h3>Connectivité</h3><div id="engineStatsLoadState" class="microcopy">Diagnostic des sources en attente…</div><div id="sourceHealthRows" class="source-health-rows"><div class="source-status"><span>Diagnostic</span><b>En attente</b></div></div><p id="engineSourceHealthUpdated" class="microcopy">—</p><div class="source-status"><span>ESPN Scoreboard</span><b id="espnStatus">En attente</b></div><div class="source-status"><span>Polymarket Gamma</span><b id="polyStatus">En attente</b></div><div class="source-status"><span>Daily pipeline</span><b>GitHub Actions · cadence planifiée</b></div><div class="source-status"><span>Data timestamp</span><b id="feedTimestamp">—</b></div><p class="microcopy">Les endpoints publics ne sont pas contractuels. Les rafraîchissements navigateur peuvent être suspendus par iOS en arrière-plan. Les scores ESPN sont actualisés côté navigateur. Les marchés et projections dépendent du dernier snapshot pipeline : leur fraîcheur est contrôlée séparément.</p></div>
 </section>
 </main>
 <footer>NBA TOTALS LAB · NEPTUNE EDITION · EXPERIMENTAL SPORTS ANALYTICS<br>Public endpoints · No automated betting · No calibrated prediction without validated data</footer>

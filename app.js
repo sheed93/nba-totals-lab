@@ -1,5 +1,5 @@
 'use strict';
-const ESPN='https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard';
+// Live scoreboard is fetched through the same-origin Vercel API proxy.
 const TRACK_KEY='ntl_apex_positions_v1', BANK_KEY='ntl_apex_bankroll_v1', BRIDGE_KEY='ntl_neptune_live_overrides_v1';
 let feed={games:[],sources:{}},games=[],positions=loadPositions(),deferredInstall=null,refreshBusy=false;
 const $=s=>document.querySelector(s);
@@ -36,6 +36,11 @@ function liveCalc(g){
  if(elapsed<90)return {total,elapsed,projected:null,pace:null,signal:'Échantillon trop court'};
  const projected=total/elapsed*totalDuration;
  return {total,elapsed,projected,pace:total/elapsed*60,signal:overtime?'Overtime':'Rythme brut'};
+}
+function nbaEasternDateParam(now=new Date()){
+ const parts=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(now);
+ const part=type=>parts.find(x=>x.type===type)?.value||'';
+ return part('year')+part('month')+part('day');
 }
 function normalizeESPN(data){
  return (data.events||[]).map(ev=>{
@@ -123,9 +128,28 @@ async function loadJsonlResource(path){
 function sourceAge(timestamp){if(!timestamp)return null;const ms=Date.parse(timestamp);return Number.isFinite(ms)?Math.max(0,(Date.now()-ms)/60000):null}
 function sourceState(ok,age,maxAge){if(!ok)return 'INDISPONIBLE';if(age===null)return 'HORODATAGE ABSENT';return age>maxAge?'PÉRIMÉ':'À JOUR'}
 function renderSourceHealth(items){
- const root=document.getElementById('sourceHealthRows');if(!root)return;
+ const root=document.getElementById('slSourceHealthRows')||document.getElementById('sourceHealthRows');if(!root)return;
  root.innerHTML=items.map(x=>'<div class="source-status"><span>'+esc(x.name)+'</span><b>'+esc(x.state)+' · '+esc(x.detail)+'</b></div>').join('');
  const stamp=document.getElementById('sourceHealthUpdated');if(stamp)stamp.textContent='Contrôle navigateur · '+new Date().toLocaleTimeString('fr-CH',{timeZone:'Europe/Zurich'});
+}
+function renderMorningRecap(audit){
+ const set=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value};
+ const all=Array.isArray(audit?.recent_ledger)?audit.recent_ledger:[];
+ const settled=all.filter(x=>x.event_type==='settlement'&&Number.isFinite(Number(x.actual_total)));
+ const evaluated=settled.filter(x=>['WIN','LOSS'].includes(x.result));
+ const wins=evaluated.filter(x=>x.result==='WIN').length;
+ const losses=evaluated.filter(x=>x.result==='LOSS').length;
+ const errors=settled.map(x=>Number(x.absolute_error)).filter(Number.isFinite);
+ const mae=errors.length?errors.reduce((a,b)=>a+b,0)/errors.length:null;
+ const latest=settled.reduce((v,x)=>{const t=Date.parse(x.settled_at||'');return Number.isFinite(t)?Math.max(v,t):v},0);
+ set('morningRecapGames',settled.length||'—');
+ set('morningRecapPicks',evaluated.length||'—');
+ set('morningRecapRecord',evaluated.length?wins+' / '+losses:'—');
+ set('morningRecapMae',mae===null?'—':fmt(mae)+' pts');
+ set('morningRecapStamp',latest?'Dernier règlement · '+new Date(latest).toLocaleString('fr-CH',{timeZone:'Europe/Zurich'}):'Aucun règlement confirmé dans le rapport.');
+ set('morningRecapNote',evaluated.length
+  ?'Bilan calculé sur '+evaluated.length+' pronostics disposant d’une ligne de marché et d’un résultat. '+(settled.length-evaluated.length)+' match(s) réglé(s) sans pronostic évaluable sont exclus du bilan de justesse.'
+  :'Aucun pronostic évaluable pour le moment. Les résultats manquants ne sont pas estimés.');
 }
 async function refreshStatistics(){
  const set=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value};
@@ -140,6 +164,7 @@ async function refreshStatistics(){
  ]);
  const audit=auditR.ok?auditR.data:null,walk=walkR.ok?walkR.data:null,history=historyR.ok?historyR.data:null;
  if(audit){
+  renderMorningRecap(audit);
   set('slPredictions',audit.prediction_count??'—');set('slSettled',audit.settled_matches??0);set('slSnapshots',audit.snapshot_count??'—');
   set('slMae',cell(audit.model_mae));set('slRmse',cell(audit.model_rmse));set('slBias',cell(audit.mean_bias));set('slBrier',cell(audit.brier_score));
   const mae=Number(audit.model_mae),maeGauge=document.getElementById('slMaeGauge');
@@ -176,15 +201,34 @@ async function refreshStatistics(){
  const auditAge=sourceAge(audit?.generated_at),walkAge=sourceAge(walk?.generated_at);
  const ledgerLatest=ledgerR.data.reduce((v,x)=>{const t=Date.parse(x.captured_at||x.settled_at||'');return Number.isFinite(t)?Math.max(v,t):v},0);
  const snapshotLatest=snapshotR.data.reduce((v,x)=>{const t=Date.parse(x.captured_at||'');return Number.isFinite(t)?Math.max(v,t):v},0);
+ const sourceMeta=history?.sources||{};
+ const sourceAgeLabel=value=>{const age=sourceAge(value);return age===null?'âge inconnu':Math.round(age)+' min'};
+ const espnOk=historyR.ok&&sourceMeta.espn?.status==='connected';
+ const teamAge=sourceAge(sourceMeta.team_stats?.cache_generated_at);
+ const teamOk=historyR.ok&&sourceMeta.team_stats?.status==='connected';
+ const marketOk=historyR.ok&&sourceMeta.polymarket?.status==='connected';
+ // A connected provider is not necessarily a fresh provider: always apply an age gate.
  renderSourceHealth([
+  {name:'ESPN scoreboard',state:sourceState(espnOk,feedAge,180),detail:(sourceMeta.espn?.events??0)+' événements · snapshot '+(feedTime?Math.round(feedAge)+' min':'horodatage absent')+' · '+(sourceMeta.espn?.failures?.length??0)+' erreurs'},
+  {name:'Statistiques équipes',state:sourceState(teamOk,teamAge,1440),detail:(sourceMeta.team_stats?.teams??0)+' équipes · cache '+sourceAgeLabel(sourceMeta.team_stats?.cache_generated_at)},
+  {name:'Polymarket',state:sourceState(marketOk,feedAge,180),detail:(sourceMeta.polymarket?.price_verified_fixtures??0)+' prix vérifiés / '+(sourceMeta.polymarket?.markets_scanned??0)+' marchés · snapshot '+(feedTime?Math.round(feedAge)+' min':'horodatage absent')},
   {name:'Rapport calibration',state:sourceState(auditR.ok,auditAge,1440),detail:audit?.generated_at?Math.round(auditAge)+' min':'—'},
   {name:'Rapport walk-forward',state:sourceState(walkR.ok,walkAge,2880),detail:walk?.generated_at?Math.round(walkAge)+' min':'—'},
   {name:'Flux scoreboard + marchés',state:sourceState(historyR.ok,feedAge,180),detail:feedTime?Math.round(feedAge)+' min':'—'},
   {name:'Ledger prévisions',state:sourceState(ledgerR.ok,ledgerLatest?sourceAge(new Date(ledgerLatest).toISOString()):null,2880),detail:ledgerR.ok?ledgerR.data.length+' lignes · '+ledgerR.invalid+' invalides':ledgerR.error},
   {name:'Snapshots marché',state:sourceState(snapshotR.ok,snapshotLatest?sourceAge(new Date(snapshotLatest).toISOString()):null,180),detail:snapshotR.ok?snapshotR.data.length+' lignes · '+snapshotR.invalid+' invalides':snapshotR.error}
  ]);
- if(auditR.ok&&walkR.ok&&historyR.ok&&ledgerR.ok&&snapshotR.ok)set('statsLoadState','TOUTES LES SOURCES RÉPONDENT');
- else set('statsLoadState','CHARGEMENT PARTIEL · VOIR DIAGNOSTIC DES SOURCES');
+ const sourceAvailable=auditR.ok&&walkR.ok&&historyR.ok&&ledgerR.ok&&snapshotR.ok;
+ const freshnessStates=[
+  sourceState(espnOk,feedAge,180),sourceState(teamOk,teamAge,1440),
+  sourceState(marketOk,feedAge,180),sourceState(auditR.ok,auditAge,1440),
+  sourceState(walkR.ok,walkAge,2880),
+  sourceState(ledgerR.ok,ledgerLatest?sourceAge(new Date(ledgerLatest).toISOString()):null,2880),
+  sourceState(snapshotR.ok,snapshotLatest?sourceAge(new Date(snapshotLatest).toISOString()):null,180)
+ ];
+ const allFresh=freshnessStates.every(state=>state==='À JOUR');
+ const sourceLoadState=!sourceAvailable?'CHARGEMENT PARTIEL · VOIR LE DIAGNOSTIC':allFresh?'SOURCES ACCESSIBLES · DONNÉES À JOUR':'SOURCES ACCESSIBLES · FRAÎCHEUR À CONTRÔLER';
+ set('statsLoadState',sourceLoadState);set('engineStatsLoadState',sourceLoadState);
 }
 async function refresh(){
  if(refreshBusy)return;refreshBusy=true;let eOK=false,pOK=false;
@@ -199,7 +243,7 @@ async function refresh(){
  // ESPN may refresh scores/status, but the generated snapshot remains the sole
  // authority for model outputs and Polymarket matching.
  try{
-  const board=await fetchJSON(ESPN,8000);
+  const board=await fetchJSON('/api/scoreboard?dates='+nbaEasternDateParam(),8000);
   const fresh=normalizeESPN(board);
   if(fresh.length){
    const byId=new Map(games.map(g=>[String(g.id),g]));
@@ -220,7 +264,7 @@ async function refresh(){
    games=[...byId.values()].sort((a,b)=>new Date(a.date)-new Date(b.date));
    eOK=true;
   }
- }catch(err){console.warn('ESPN direct refresh failed; verified snapshot retained',err)}
+ }catch(err){console.warn('Live scoreboard refresh failed; verified snapshot retained',err)}
  await refreshAudit();
  await refreshStatistics();
  settlePositions();render();
