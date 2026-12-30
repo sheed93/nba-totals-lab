@@ -47,7 +47,7 @@ assert.ok(app.includes('function renderMorningRecap(audit)'), 'Morning recap ren
 assert.ok(app.includes('function nbaEasternDateParam(now=new Date())'), 'ESPN date must follow the US Eastern NBA calendar');
 assert.ok(app.includes("fetchJSON('/api/scoreboard?dates='+nbaEasternDateParam(),8000)"), 'ESPN must request the explicit current NBA date through the same-origin proxy');
 assert.ok(scoreboardApi.includes("searchParams.get('dates')"), 'Scoreboard proxy must parse the requested date');
-assert.match(scoreboardApi, /\\d\{8\}/, 'Scoreboard proxy must validate YYYYMMDD');
+assert.ok(scoreboardApi.includes("if (!/^\\d{8}$/.test(dates))"), 'Scoreboard proxy must validate YYYYMMDD');
 assert.match(app, /await refreshStatistics\(\)/);
 assert.match(app, /setInterval\(\(\)=>\{if\(!document\.hidden\)refresh\(\)\},30000\)/);
 assert.match(app, /visibilitychange/);
