@@ -186,6 +186,10 @@ def market_for(markets, home, away, game_date=None):
                     pass
         found.append({
             "line": line, "question": question or None,
+            "market_description": description or None,
+            "sports_market_type": market_type or None,
+            "outcomes": outcomes,
+            "outcome_prices": prices,
             "url": "https://polymarket.com/event/" + slug if slug else None,
             "over_probability": over_price, "volume": volume, "market_id": market_id,
             "market_date": expected_date,
