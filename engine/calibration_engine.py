@@ -49,9 +49,19 @@ def evaluate_model_readiness(settled):
            "positive_clv":clv is not None and clv>0,"mae_below_15":mae is not None and mae<15,
            "min_probability_observations":min_prob,"brier_below_0_25":brier is not None and brier<0.25}
     ready=all(gates.values())
+    sample_progress={
+        "forecast_matches_pct":min(100,round(forecast_count/20*100,1)),
+        "clv_observations_pct":min(100,round(len(clvs)/20*100,1)),
+        "probability_observations_pct":min(100,round(len(briers)/20*100,1)),
+    }
+    # Overall sample progress is the slowest independent evidence stream; a
+    # large forecast sample must not mask absent CLV or probability evidence.
+    overall_sample_progress_pct=min(sample_progress.values())
     return {"ready":ready,"settled_matches":n,"forecast_matches":forecast_count,"clv_observations":len(clvs),
             "probability_observations":len(briers),"required_matches":20,
             "progress_pct":min(100,round(forecast_count/20*100,1)),
+            "sample_progress":sample_progress,
+            "overall_sample_progress_pct":overall_sample_progress_pct,
             "mae":round(mae,3) if mae is not None else None,
             "mean_bias":round(bias,3) if bias is not None else None,
             "clv_mean":round(clv,3) if clv is not None else None,
