@@ -53,6 +53,7 @@ async function refreshAudit(){
  }catch(err){console.warn('Audit report unavailable',err)}
 }
 
+function recentWins(rows){const settled=rows.filter(x=>x.result==='WIN'||x.result==='LOSS');return {total:settled.length,wins:settled.filter(x=>x.result==='WIN').length};}
 let statisticsDiagnostics={};
 function renderDiagnostics(){
  const select=document.getElementById('slDiagFilter'),body=document.getElementById('slDiagRows');
@@ -126,6 +127,15 @@ async function refreshStatistics(){
  if(audit){
   set('slPredictions',audit.prediction_count??'—');set('slSettled',audit.settled_matches??0);set('slSnapshots',audit.snapshot_count??'—');
   set('slMae',cell(audit.model_mae));set('slRmse',cell(audit.model_rmse));set('slBias',cell(audit.mean_bias));set('slBrier',cell(audit.brier_score));
+  const mae=Number(audit.model_mae),maeGauge=document.getElementById('slMaeGauge');
+  if(maeGauge)maeGauge.style.width=Number.isFinite(mae)?Math.max(0,Math.min(100,mae/30*100))+'%':'0%';
+  set('slMaeNote',Number.isFinite(mae)?(mae<=15?'Sous le repère de 15 points.':'Au-dessus du repère de 15 points.')+' Basé sur '+(audit.settled_matches??0)+' matchs réglés.':'Pas assez de données réglées pour calculer la MAE.');
+  const hit=Number(audit.market_win_rate),hitGauge=document.getElementById('slHitGauge');
+  if(hitGauge)hitGauge.style.width=Number.isFinite(hit)?Math.max(0,Math.min(100,hit))+'%':'0%';
+  const wins=recentWins(audit.recent_ledger||[]);
+  set('slHitCount',wins.total?wins.wins+' gagnants / '+wins.total+' pronostics':'Aucun pronostic réglé');
+  set('slSettledSummary',(audit.settled_matches??0)+' matchs réglés');
+
   statisticsDiagnostics=audit.diagnostics||{};renderDiagnostics();
   set('slMarketHitRate',audit.market_win_rate==null?'—':fmt(audit.market_win_rate)+'%');
   set('slFlatRoi',audit.flat_roi_pct==null?'—':(audit.flat_roi_pct>0?'+':'')+fmt(audit.flat_roi_pct)+'%');
