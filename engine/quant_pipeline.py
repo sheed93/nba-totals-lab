@@ -3,7 +3,7 @@
 Only observed ESPN box-score fields are used. Missing metrics stay null.
 """
 from __future__ import annotations
-import json, re, time, math, urllib.request, concurrent.futures
+import json, re, time, math, urllib.request, urllib.parse, concurrent.futures
 from datetime import datetime, timezone, timedelta
 from zoneinfo import ZoneInfo
 from pathlib import Path
@@ -21,23 +21,40 @@ def get_json(url,timeout=18):
     req=urllib.request.Request(url,headers={"Accept":"application/json","User-Agent":"Mozilla/5.0 NBA-Totals-Lab/1.0"})
     with urllib.request.urlopen(req,timeout=timeout) as r:return json.loads(r.read().decode())
 
-def fetch_polymarket_markets(page_size=100, max_pages=10):
-    """Fetch NBA-tagged Gamma markets page by page and deduplicate provider IDs."""
+def fetch_polymarket_markets(page_size=100, max_pages=20):
+    """Fetch the tagged NBA market set using Gamma keyset cursors.
+
+    A bounded walk fails closed if the provider still advertises another page;
+    it never publishes a silently truncated market universe.
+    """
     page_size=max(1,min(int(page_size),100))
+    max_pages=max(1,int(max_pages))
+    cursor=None
     markets_by_id={}
-    for page in range(max(1,int(max_pages))):
-        url=GAMMA.replace("limit=500",f"limit={page_size}")+f"&offset={page*page_size}"
+    for page in range(max_pages):
+        params=f"tag_id=745&active=true&closed=false&limit={page_size}"
+        if cursor:
+            params += "&after_cursor=" + urllib.parse.quote(cursor, safe="")
+        url="https://gamma-api.polymarket.com/markets/keyset?" + params
         raw=get_json(url)
-        items=raw if isinstance(raw,list) else raw.get("markets",[])
-        if not isinstance(items,list):
-            raise RuntimeError("Polymarket Gamma returned an invalid market page.")
+        if not isinstance(raw,dict) or not isinstance(raw.get("markets"),list):
+            raise RuntimeError("Polymarket Gamma keyset returned an invalid page.")
+        items=raw["markets"]
         for item in items:
             market_id=str(item.get("id") or "").strip()
             if market_id:
                 markets_by_id[market_id]=item
-        if len(items)<page_size:
-            break
-    return list(markets_by_id.values())
+        next_cursor=raw.get("next_cursor")
+        if not next_cursor:
+            return list(markets_by_id.values())
+        if next_cursor == cursor:
+            raise RuntimeError("Polymarket Gamma keyset cursor did not advance.")
+        cursor=next_cursor
+    raise RuntimeError(
+        f"Polymarket Gamma scan exceeded the safe {max_pages}-page limit; "
+        "market universe is incomplete and has been withheld."
+    )
+
 def parse_array(v):
     if isinstance(v,list):return v
     try:return json.loads(v or "[]")
