@@ -36,6 +36,14 @@ class CLVPipelineTests(unittest.TestCase):
    r=capture_clv_observations([expired],tip+timedelta(minutes=3),p)
    report=json.loads((p/"clv_report.json").read_text())
    self.assertEqual(r["closings_appended"],1); self.assertEqual(report["rows"][0]["closing_line"],222.5)
+ def test_distinct_provider_markets_get_distinct_clv_identities(self):
+  with tempfile.TemporaryDirectory() as tmp:
+   now=datetime(2026,12,30,14,tzinfo=timezone.utc)
+   games=[fixture("2026-12-31T00:00:00Z"),{**fixture("2026-12-31T00:00:00Z"),"id":"espn-2","market_id":"poly-2"}]
+   capture_clv_observations(games,now,Path(tmp))
+   rows=[json.loads(x) for x in (Path(tmp)/"clv_market_snapshots.jsonl").read_text().splitlines()]
+   self.assertEqual(len({x["market_id"] for x in rows}),2)
+
  def test_unmatched_market_is_ignored(self):
   with tempfile.TemporaryDirectory() as tmp:
    g=fixture("2026-12-31T00:00:00Z"); g["marketMatched"]=False
