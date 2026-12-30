@@ -76,8 +76,7 @@ def build_intraday(now=None):
 
     markets = []
     try:
-        raw = qp.get_json(qp.GAMMA)
-        markets = raw if isinstance(raw, list) else raw.get("markets", [])
+        markets = qp.fetch_polymarket_markets()
         source_status["polymarket"] = {
             "status": "connected",
             "markets_scanned": len(markets),
