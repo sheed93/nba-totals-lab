@@ -1,0 +1,28 @@
+{
+ "games": 410,
+ "trust": 0.0,
+ "model_version": "venus-1.1-reg48",
+ "weight": -0.238,
+ "ci_low": -0.572,
+ "ci_high": 0.067,
+ "line_mae": 14.16,
+ "model_mae": 14.87,
+ "buckets": [
+  {
+   "label": "0 à 3 pts",
+   "games": 155,
+   "won": 82
+  },
+  {
+   "label": "3 à 6 pts",
+   "games": 136,
+   "won": 61
+  },
+  {
+   "label": "6 pts et plus",
+   "games": 119,
+   "won": 63
+  }
+ ],
+ "generated_at": "2026-12-30T18:32:49.896093+00:00"
+}
