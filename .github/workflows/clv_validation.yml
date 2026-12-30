@@ -13,6 +13,7 @@ on:
       - "app.js"
       - "index.html"
       - "style.css"
+      - "docs/NEPTUNE_AUTOMATION.md"
       - "sw.js"
       - "bridge_core.js"
   push:
