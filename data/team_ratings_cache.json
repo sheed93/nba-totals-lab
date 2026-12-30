@@ -1,9 +1,3213 @@
 {
-  "generated_at": "2026-12-29T17:36:52.357449+00:00",
+  "generated_at": "2026-12-30T11:49:37.817712+00:00",
   "source": "ESPN game summaries/boxscores",
   "stats_parser_version": 5,
   "season_start": "20261001",
   "teams": {
+    "LAL": {
+      "games_sampled": 10,
+      "boxscore_games_sampled": 10,
+      "sample_window": "last_10_completed",
+      "recent_games": [
+        {
+          "date": "2026-12-30T03:30Z",
+          "home": true,
+          "points": 131,
+          "opp_points": 113,
+          "possessions": 100.0,
+          "opp_possessions": 99.44,
+          "ortg": 131.0,
+          "drtg": 113.63636363636364
+        },
+        {
+          "date": "2026-12-28T02:00Z",
+          "home": true,
+          "points": 110,
+          "opp_points": 98,
+          "possessions": 93.56,
+          "opp_possessions": 95.32,
+          "ortg": 117.57161179991449,
+          "drtg": 102.8115820394461
+        },
+        {
+          "date": "2026-12-25T22:00Z",
+          "home": true,
+          "points": 104,
+          "opp_points": 126,
+          "possessions": 97.2,
+          "opp_possessions": 101.32,
+          "ortg": 106.99588477366255,
+          "drtg": 124.35846821950258
+        },
+        {
+          "date": "2026-12-24T03:00Z",
+          "home": true,
+          "points": 110,
+          "opp_points": 132,
+          "possessions": 104.44,
+          "opp_possessions": 103.92,
+          "ortg": 105.32363079279969,
+          "drtg": 127.02078521939954
+        },
+        {
+          "date": "2026-12-22T03:00Z",
+          "home": true,
+          "points": 109,
+          "opp_points": 108,
+          "possessions": 94.56,
+          "opp_possessions": 98.12,
+          "ortg": 115.27072758037224,
+          "drtg": 110.06930289441499
+        },
+        {
+          "date": "2026-12-20T02:00Z",
+          "home": false,
+          "points": 114,
+          "opp_points": 106,
+          "possessions": 100.4,
+          "opp_possessions": 98.56,
+          "ortg": 113.54581673306771,
+          "drtg": 107.54870129870129
+        },
+        {
+          "date": "2026-12-19T01:00Z",
+          "home": false,
+          "points": 131,
+          "opp_points": 116,
+          "possessions": 97.2,
+          "opp_possessions": 98.48,
+          "ortg": 134.7736625514403,
+          "drtg": 117.79041429731924
+        },
+        {
+          "date": "2026-12-17T02:47Z",
+          "home": false,
+          "points": 121,
+          "opp_points": 118,
+          "possessions": 103.44,
+          "opp_possessions": 101.92,
+          "ortg": 116.97602474864657,
+          "drtg": 115.77708006279434
+        },
+        {
+          "date": "2026-12-15T03:00Z",
+          "home": true,
+          "points": 111,
+          "opp_points": 103,
+          "possessions": 100.36,
+          "opp_possessions": 99.24,
+          "ortg": 110.60183339976086,
+          "drtg": 103.78879484079
+        },
+        {
+          "date": "2026-12-11T03:00Z",
+          "home": true,
+          "points": 119,
+          "opp_points": 120,
+          "possessions": 108.48,
+          "opp_possessions": 107.48,
+          "ortg": 109.6976401179941,
+          "drtg": 111.64867882396724
+        },
+        {
+          "date": "2026-12-07T00:00Z",
+          "home": false,
+          "points": 117,
+          "opp_points": 113,
+          "possessions": 97.68,
+          "opp_possessions": 102.92,
+          "ortg": 119.77886977886978,
+          "drtg": 109.79401476875243
+        },
+        {
+          "date": "2026-12-03T01:00Z",
+          "home": false,
+          "points": 129,
+          "opp_points": 123,
+          "possessions": 105.64,
+          "opp_possessions": 107.76,
+          "ortg": 122.11283604695191,
+          "drtg": 114.14253897550111
+        },
+        {
+          "date": "2026-12-01T00:30Z",
+          "home": false,
+          "points": 105,
+          "opp_points": 110,
+          "possessions": 96.6,
+          "opp_possessions": 92.12,
+          "ortg": 108.69565217391306,
+          "drtg": 119.40946591402518
+        },
+        {
+          "date": "2026-11-29T21:00Z",
+          "home": false,
+          "points": 103,
+          "opp_points": 95,
+          "possessions": 92.44,
+          "opp_possessions": 93.0,
+          "ortg": 111.42362613587191,
+          "drtg": 102.15053763440861
+        },
+        {
+          "date": "2026-11-28T02:30Z",
+          "home": false,
+          "points": 96,
+          "opp_points": 99,
+          "possessions": 98.16,
+          "opp_possessions": 99.04,
+          "ortg": 97.799511002445,
+          "drtg": 99.95961227786752
+        }
+      ],
+      "points_for": 116.0,
+      "points_against": 114.0,
+      "pace": 99.964,
+      "ortg": 116.17568324976585,
+      "drtg": 113.4450171332699,
+      "home": {
+        "ortg": 113.78018978064343,
+        "drtg": 113.33342509626915,
+        "pace": 99.8,
+        "games": 7,
+        "boxscore_games": 7
+      },
+      "away": {
+        "ortg": 121.76516801105153,
+        "drtg": 113.70539855293829,
+        "pace": 100.34666666666668,
+        "games": 3,
+        "boxscore_games": 3
+      },
+      "last_game_date": "2026-12-30T03:30Z",
+      "data_quality": "boxscore_derived"
+    },
+    "HOU": {
+      "games_sampled": 10,
+      "boxscore_games_sampled": 10,
+      "sample_window": "last_10_completed",
+      "recent_games": [
+        {
+          "date": "2026-12-30T03:30Z",
+          "home": false,
+          "points": 113,
+          "opp_points": 131,
+          "possessions": 99.44,
+          "opp_possessions": 100.0,
+          "ortg": 113.63636363636364,
+          "drtg": 131.0
+        },
+        {
+          "date": "2026-12-27T20:30Z",
+          "home": true,
+          "points": 102,
+          "opp_points": 119,
+          "possessions": 95.72,
+          "opp_possessions": 101.68,
+          "ortg": 106.56080234015879,
+          "drtg": 117.03383162863885
+        },
+        {
+          "date": "2026-12-24T00:30Z",
+          "home": false,
+          "points": 124,
+          "opp_points": 97,
+          "possessions": 99.64,
+          "opp_possessions": 98.24,
+          "ortg": 124.44801284624648,
+          "drtg": 98.73778501628665
+        },
+        {
+          "date": "2026-12-20T20:30Z",
+          "home": false,
+          "points": 106,
+          "opp_points": 108,
+          "possessions": 99.36,
+          "opp_possessions": 102.0,
+          "ortg": 106.682769726248,
+          "drtg": 105.88235294117648
+        },
+        {
+          "date": "2026-12-19T01:00Z",
+          "home": false,
+          "points": 131,
+          "opp_points": 104,
+          "possessions": 97.88,
+          "opp_possessions": 98.52,
+          "ortg": 133.8373518594197,
+          "drtg": 105.56232237109218
+        },
+        {
+          "date": "2026-12-17T01:30Z",
+          "home": true,
+          "points": 122,
+          "opp_points": 111,
+          "possessions": 103.08,
+          "opp_possessions": 104.88,
+          "ortg": 118.3546759798215,
+          "drtg": 105.83524027459954
+        },
+        {
+          "date": "2026-12-15T01:30Z",
+          "home": true,
+          "points": 107,
+          "opp_points": 113,
+          "possessions": 105.32,
+          "opp_possessions": 102.92,
+          "ortg": 101.59513862514243,
+          "drtg": 109.79401476875243
+        },
+        {
+          "date": "2026-12-13T23:00Z",
+          "home": false,
+          "points": 107,
+          "opp_points": 115,
+          "possessions": 99.16,
+          "opp_possessions": 98.72,
+          "ortg": 107.90641387656312,
+          "drtg": 116.49108589951378
+        },
+        {
+          "date": "2026-12-11T03:30Z",
+          "home": false,
+          "points": 127,
+          "opp_points": 113,
+          "possessions": 106.64,
+          "opp_possessions": 102.76,
+          "ortg": 119.09227306826706,
+          "drtg": 109.9649669131958
+        },
+        {
+          "date": "2026-12-06T20:30Z",
+          "home": true,
+          "points": 121,
+          "opp_points": 110,
+          "possessions": 97.88,
+          "opp_possessions": 99.56,
+          "ortg": 123.62076011442585,
+          "drtg": 110.48613901165125
+        },
+        {
+          "date": "2026-12-02T01:30Z",
+          "home": true,
+          "points": 119,
+          "opp_points": 114,
+          "possessions": 99.16,
+          "opp_possessions": 100.16,
+          "ortg": 120.0080677692618,
+          "drtg": 113.81789137380191
+        },
+        {
+          "date": "2026-12-01T00:30Z",
+          "home": true,
+          "points": 110,
+          "opp_points": 105,
+          "possessions": 92.12,
+          "opp_possessions": 96.6,
+          "ortg": 119.40946591402518,
+          "drtg": 108.69565217391306
+        },
+        {
+          "date": "2026-11-29T01:30Z",
+          "home": true,
+          "points": 131,
+          "opp_points": 93,
+          "possessions": 92.72,
+          "opp_possessions": 95.84,
+          "ortg": 141.2855910267472,
+          "drtg": 97.03672787979967
+        },
+        {
+          "date": "2026-11-26T01:30Z",
+          "home": true,
+          "points": 116,
+          "opp_points": 104,
+          "possessions": 95.2,
+          "opp_possessions": 98.32,
+          "ortg": 121.84873949579831,
+          "drtg": 105.77705451586657
+        },
+        {
+          "date": "2026-11-24T01:30Z",
+          "home": true,
+          "points": 116,
+          "opp_points": 104,
+          "possessions": 97.6,
+          "opp_possessions": 99.72,
+          "ortg": 118.85245901639345,
+          "drtg": 104.29201764941838
+        }
+      ],
+      "points_for": 116.0,
+      "points_against": 112.1,
+      "pace": 100.412,
+      "ortg": 115.57345620726565,
+      "drtg": 111.0787738824907,
+      "home": {
+        "ortg": 112.53284426488713,
+        "drtg": 110.78730642091051,
+        "pace": 100.5,
+        "games": 4,
+        "boxscore_games": 4
+      },
+      "away": {
+        "ortg": 117.600530835518,
+        "drtg": 111.27308552354414,
+        "pace": 100.35333333333334,
+        "games": 6,
+        "boxscore_games": 6
+      },
+      "last_game_date": "2026-12-30T03:30Z",
+      "data_quality": "boxscore_derived"
+    },
+    "POR": {
+      "games_sampled": 10,
+      "boxscore_games_sampled": 10,
+      "sample_window": "last_10_completed",
+      "recent_games": [
+        {
+          "date": "2026-12-30T03:00Z",
+          "home": true,
+          "points": 132,
+          "opp_points": 118,
+          "possessions": 97.8,
+          "opp_possessions": 101.24,
+          "ortg": 134.96932515337423,
+          "drtg": 116.55472145397077
+        },
+        {
+          "date": "2026-12-28T00:00Z",
+          "home": false,
+          "points": 97,
+          "opp_points": 104,
+          "possessions": 102.76,
+          "opp_possessions": 98.44,
+          "ortg": 94.39470611132737,
+          "drtg": 105.64811052417717
+        },
+        {
+          "date": "2026-12-26T18:00Z",
+          "home": false,
+          "points": 113,
+          "opp_points": 123,
+          "possessions": 111.56,
+          "opp_possessions": 106.64,
+          "ortg": 101.29078522768017,
+          "drtg": 115.34133533383346
+        },
+        {
+          "date": "2026-12-24T00:30Z",
+          "home": false,
+          "points": 104,
+          "opp_points": 107,
+          "possessions": 110.92,
+          "opp_possessions": 109.12,
+          "ortg": 93.76126938333934,
+          "drtg": 98.05718475073313
+        },
+        {
+          "date": "2026-12-22T00:30Z",
+          "home": false,
+          "points": 95,
+          "opp_points": 112,
+          "possessions": 104.0,
+          "opp_possessions": 101.08,
+          "ortg": 91.34615384615384,
+          "drtg": 110.803324099723
+        },
+        {
+          "date": "2026-12-19T23:00Z",
+          "home": false,
+          "points": 119,
+          "opp_points": 108,
+          "possessions": 100.56,
+          "opp_possessions": 103.92,
+          "ortg": 118.33731105807476,
+          "drtg": 103.92609699769054
+        },
+        {
+          "date": "2026-12-18T00:00Z",
+          "home": false,
+          "points": 108,
+          "opp_points": 100,
+          "possessions": 97.48,
+          "opp_possessions": 96.12,
+          "ortg": 110.7919573245794,
+          "drtg": 104.03662089055348
+        },
+        {
+          "date": "2026-12-16T04:00Z",
+          "home": true,
+          "points": 111,
+          "opp_points": 120,
+          "possessions": 100.96000000000001,
+          "opp_possessions": 103.48,
+          "ortg": 109.94453248811409,
+          "drtg": 115.96443757247776
+        },
+        {
+          "date": "2026-12-13T03:00Z",
+          "home": true,
+          "points": 114,
+          "opp_points": 121,
+          "possessions": 101.72,
+          "opp_possessions": 103.44,
+          "ortg": 112.07235548564687,
+          "drtg": 116.97602474864657
+        },
+        {
+          "date": "2026-12-11T01:00Z",
+          "home": false,
+          "points": 95,
+          "opp_points": 129,
+          "possessions": 109.36,
+          "opp_possessions": 102.2,
+          "ortg": 86.86905632772495,
+          "drtg": 126.22309197651663
+        },
+        {
+          "date": "2026-12-06T03:00Z",
+          "home": true,
+          "points": 88,
+          "opp_points": 102,
+          "possessions": 96.16,
+          "opp_possessions": 91.04,
+          "ortg": 91.51414309484194,
+          "drtg": 112.03866432337432
+        },
+        {
+          "date": "2026-12-04T03:00Z",
+          "home": true,
+          "points": 118,
+          "opp_points": 109,
+          "possessions": 103.0,
+          "opp_possessions": 106.28,
+          "ortg": 114.5631067961165,
+          "drtg": 102.55927738050433
+        },
+        {
+          "date": "2026-12-02T04:00Z",
+          "home": true,
+          "points": 104,
+          "opp_points": 113,
+          "possessions": 101.56,
+          "opp_possessions": 96.12,
+          "ortg": 102.40252067743205,
+          "drtg": 117.56138160632541
+        },
+        {
+          "date": "2026-11-29T23:00Z",
+          "home": true,
+          "points": 112,
+          "opp_points": 109,
+          "possessions": 105.96000000000001,
+          "opp_possessions": 106.03999999999999,
+          "ortg": 105.70026425066061,
+          "drtg": 102.79139947189742
+        },
+        {
+          "date": "2026-11-28T02:30Z",
+          "home": true,
+          "points": 116,
+          "opp_points": 94,
+          "possessions": 102.12,
+          "opp_possessions": 102.56,
+          "ortg": 113.59185272228748,
+          "drtg": 91.65366614664586
+        }
+      ],
+      "points_for": 108.8,
+      "points_against": 114.2,
+      "pace": 103.71200000000002,
+      "ortg": 105.37774524060151,
+      "drtg": 111.35309483483225,
+      "home": {
+        "ortg": 118.99540437571174,
+        "drtg": 116.49839459169836,
+        "pace": 100.16000000000001,
+        "games": 3,
+        "boxscore_games": 3
+      },
+      "away": {
+        "ortg": 99.54160561126855,
+        "drtg": 109.14796636760391,
+        "pace": 105.23428571428572,
+        "games": 7,
+        "boxscore_games": 7
+      },
+      "last_game_date": "2026-12-30T03:00Z",
+      "data_quality": "boxscore_derived"
+    },
+    "BKN": {
+      "games_sampled": 10,
+      "boxscore_games_sampled": 10,
+      "sample_window": "last_10_completed",
+      "recent_games": [
+        {
+          "date": "2026-12-30T03:00Z",
+          "home": false,
+          "points": 118,
+          "opp_points": 132,
+          "possessions": 101.24,
+          "opp_possessions": 97.8,
+          "ortg": 116.55472145397077,
+          "drtg": 134.96932515337423
+        },
+        {
+          "date": "2026-12-27T23:00Z",
+          "home": false,
+          "points": 106,
+          "opp_points": 115,
+          "possessions": 99.24,
+          "opp_possessions": 93.8,
+          "ortg": 106.8117694478033,
+          "drtg": 122.60127931769725
+        },
+        {
+          "date": "2026-12-26T23:00Z",
+          "home": true,
+          "points": 113,
+          "opp_points": 110,
+          "possessions": 94.52,
+          "opp_possessions": 96.48,
+          "ortg": 119.55141768937791,
+          "drtg": 114.01326699834162
+        },
+        {
+          "date": "2026-12-24T00:30Z",
+          "home": true,
+          "points": 90,
+          "opp_points": 94,
+          "possessions": 92.8,
+          "opp_possessions": 91.16,
+          "ortg": 96.98275862068965,
+          "drtg": 103.11540149188241
+        },
+        {
+          "date": "2026-12-22T00:30Z",
+          "home": true,
+          "points": 112,
+          "opp_points": 95,
+          "possessions": 101.08,
+          "opp_possessions": 104.0,
+          "ortg": 110.803324099723,
+          "drtg": 91.34615384615384
+        },
+        {
+          "date": "2026-12-20T20:00Z",
+          "home": true,
+          "points": 105,
+          "opp_points": 102,
+          "possessions": 98.04,
+          "opp_possessions": 100.32,
+          "ortg": 107.09914320685434,
+          "drtg": 101.67464114832536
+        },
+        {
+          "date": "2026-12-19T00:30Z",
+          "home": true,
+          "points": 97,
+          "opp_points": 101,
+          "possessions": 101.68,
+          "opp_possessions": 99.44,
+          "ortg": 95.39732494099134,
+          "drtg": 101.56878519710378
+        },
+        {
+          "date": "2026-12-17T00:30Z",
+          "home": true,
+          "points": 118,
+          "opp_points": 124,
+          "possessions": 97.92,
+          "opp_possessions": 92.48,
+          "ortg": 120.50653594771241,
+          "drtg": 134.08304498269896
+        },
+        {
+          "date": "2026-12-15T00:00Z",
+          "home": false,
+          "points": 108,
+          "opp_points": 106,
+          "possessions": 94.64,
+          "opp_possessions": 96.12,
+          "ortg": 114.11665257819104,
+          "drtg": 110.27881814398668
+        },
+        {
+          "date": "2026-12-13T20:00Z",
+          "home": true,
+          "points": 105,
+          "opp_points": 115,
+          "possessions": 97.68,
+          "opp_possessions": 99.24,
+          "ortg": 107.49385749385749,
+          "drtg": 115.8806932688432
+        },
+        {
+          "date": "2026-12-11T00:30Z",
+          "home": true,
+          "points": 121,
+          "opp_points": 116,
+          "possessions": 107.92,
+          "opp_possessions": 103.32,
+          "ortg": 112.12008895478132,
+          "drtg": 112.27255129694156
+        },
+        {
+          "date": "2026-12-08T01:00Z",
+          "home": false,
+          "points": 118,
+          "opp_points": 91,
+          "possessions": 97.0,
+          "opp_possessions": 95.28,
+          "ortg": 121.64948453608247,
+          "drtg": 95.50797649034425
+        },
+        {
+          "date": "2026-12-03T01:00Z",
+          "home": false,
+          "points": 119,
+          "opp_points": 111,
+          "possessions": 102.92,
+          "opp_possessions": 98.84,
+          "ortg": 115.62378546443838,
+          "drtg": 112.30271145285309
+        },
+        {
+          "date": "2026-12-01T00:30Z",
+          "home": true,
+          "points": 101,
+          "opp_points": 109,
+          "possessions": 93.6,
+          "opp_possessions": 89.52,
+          "ortg": 107.90598290598292,
+          "drtg": 121.76050044682754
+        },
+        {
+          "date": "2026-11-28T23:00Z",
+          "home": false,
+          "points": 118,
+          "opp_points": 116,
+          "possessions": 95.68,
+          "opp_possessions": 96.2,
+          "ortg": 123.32775919732441,
+          "drtg": 120.5821205821206
+        }
+      ],
+      "points_for": 107.2,
+      "points_against": 109.4,
+      "pace": 97.884,
+      "ortg": 109.53175054791714,
+      "drtg": 112.95314095484073,
+      "home": {
+        "ortg": 108.26205171417232,
+        "drtg": 108.81171241904988,
+        "pace": 97.67428571428572,
+        "games": 7,
+        "boxscore_games": 7
+      },
+      "away": {
+        "ortg": 112.49438115998838,
+        "drtg": 122.6164742050194,
+        "pace": 98.37333333333333,
+        "games": 3,
+        "boxscore_games": 3
+      },
+      "last_game_date": "2026-12-30T03:00Z",
+      "data_quality": "boxscore_derived"
+    },
+    "SAC": {
+      "games_sampled": 10,
+      "boxscore_games_sampled": 10,
+      "sample_window": "last_10_completed",
+      "recent_games": [
+        {
+          "date": "2026-12-30T03:00Z",
+          "home": true,
+          "points": 85,
+          "opp_points": 128,
+          "possessions": 108.92,
+          "opp_possessions": 105.32,
+          "ortg": 78.03892765332354,
+          "drtg": 121.53437143942271
+        },
+        {
+          "date": "2026-12-27T23:00Z",
+          "home": true,
+          "points": 117,
+          "opp_points": 122,
+          "possessions": 96.76,
+          "opp_possessions": 98.36,
+          "ortg": 120.91773460107483,
+          "drtg": 124.03416022773486
+        },
+        {
+          "date": "2026-12-24T03:00Z",
+          "home": true,
+          "points": 111,
+          "opp_points": 117,
+          "possessions": 100.04,
+          "opp_possessions": 98.72,
+          "ortg": 110.95561775289883,
+          "drtg": 118.51701782820096
+        },
+        {
+          "date": "2026-12-22T00:00Z",
+          "home": false,
+          "points": 103,
+          "opp_points": 136,
+          "possessions": 106.32,
+          "opp_possessions": 103.16,
+          "ortg": 96.87735139202408,
+          "drtg": 131.83404420317953
+        },
+        {
+          "date": "2026-12-20T23:00Z",
+          "home": false,
+          "points": 107,
+          "opp_points": 119,
+          "possessions": 101.6,
+          "opp_possessions": 103.28,
+          "ortg": 105.31496062992127,
+          "drtg": 115.22075910147174
+        },
+        {
+          "date": "2026-12-19T01:00Z",
+          "home": false,
+          "points": 123,
+          "opp_points": 112,
+          "possessions": 96.88,
+          "opp_possessions": 100.72,
+          "ortg": 126.96118909991742,
+          "drtg": 111.19936457505956
+        },
+        {
+          "date": "2026-12-17T01:00Z",
+          "home": false,
+          "points": 102,
+          "opp_points": 113,
+          "possessions": 102.48,
+          "opp_possessions": 102.88,
+          "ortg": 99.53161592505855,
+          "drtg": 109.83670295489891
+        },
+        {
+          "date": "2026-12-14T02:00Z",
+          "home": true,
+          "points": 110,
+          "opp_points": 122,
+          "possessions": 107.76,
+          "opp_possessions": 107.96000000000001,
+          "ortg": 102.07869339272457,
+          "drtg": 113.00481659874026
+        },
+        {
+          "date": "2026-12-11T03:00Z",
+          "home": true,
+          "points": 109,
+          "opp_points": 106,
+          "possessions": 100.88,
+          "opp_possessions": 103.52,
+          "ortg": 108.04916732751786,
+          "drtg": 102.39567233384854
+        },
+        {
+          "date": "2026-12-07T02:00Z",
+          "home": false,
+          "points": 102,
+          "opp_points": 115,
+          "possessions": 98.48,
+          "opp_possessions": 94.72,
+          "ortg": 103.57432981316003,
+          "drtg": 121.41047297297298
+        },
+        {
+          "date": "2026-12-03T02:00Z",
+          "home": false,
+          "points": 101,
+          "opp_points": 116,
+          "possessions": 98.8,
+          "opp_possessions": 101.04,
+          "ortg": 102.22672064777328,
+          "drtg": 114.80601741884402
+        },
+        {
+          "date": "2026-12-01T03:00Z",
+          "home": true,
+          "points": 105,
+          "opp_points": 113,
+          "possessions": 98.56,
+          "opp_possessions": 97.28,
+          "ortg": 106.53409090909092,
+          "drtg": 116.1595394736842
+        },
+        {
+          "date": "2026-11-30T02:00Z",
+          "home": true,
+          "points": 98,
+          "opp_points": 116,
+          "possessions": 101.76,
+          "opp_possessions": 102.24,
+          "ortg": 96.30503144654088,
+          "drtg": 113.45852895148671
+        },
+        {
+          "date": "2026-11-26T03:00Z",
+          "home": false,
+          "points": 110,
+          "opp_points": 129,
+          "possessions": 101.36,
+          "opp_possessions": 101.16,
+          "ortg": 108.5240726124704,
+          "drtg": 127.52075919335707
+        },
+        {
+          "date": "2026-11-24T03:00Z",
+          "home": true,
+          "points": 107,
+          "opp_points": 123,
+          "possessions": 96.16,
+          "opp_possessions": 96.0,
+          "ortg": 111.27287853577373,
+          "drtg": 128.125
+        }
+      ],
+      "points_for": 106.9,
+      "points_against": 119.0,
+      "pace": 102.012,
+      "ortg": 105.22995875876211,
+      "drtg": 116.89873822355301,
+      "home": {
+        "ortg": 104.00802814550794,
+        "drtg": 115.89720768558945,
+        "pace": 102.872,
+        "games": 5,
+        "boxscore_games": 5
+      },
+      "away": {
+        "ortg": 106.45188937201627,
+        "drtg": 117.90026876151656,
+        "pace": 101.152,
+        "games": 5,
+        "boxscore_games": 5
+      },
+      "last_game_date": "2026-12-30T03:00Z",
+      "data_quality": "boxscore_derived"
+    },
+    "PHI": {
+      "games_sampled": 10,
+      "boxscore_games_sampled": 10,
+      "sample_window": "last_10_completed",
+      "recent_games": [
+        {
+          "date": "2026-12-30T03:00Z",
+          "home": false,
+          "points": 128,
+          "opp_points": 85,
+          "possessions": 105.32,
+          "opp_possessions": 108.92,
+          "ortg": 121.53437143942271,
+          "drtg": 78.03892765332354
+        },
+        {
+          "date": "2026-12-28T02:00Z",
+          "home": false,
+          "points": 119,
+          "opp_points": 117,
+          "possessions": 100.6,
+          "opp_possessions": 101.56,
+          "ortg": 118.29025844930419,
+          "drtg": 115.20283576211105
+        },
+        {
+          "date": "2026-12-25T22:00Z",
+          "home": false,
+          "points": 126,
+          "opp_points": 104,
+          "possessions": 101.32,
+          "opp_possessions": 97.2,
+          "ortg": 124.35846821950258,
+          "drtg": 106.99588477366255
+        },
+        {
+          "date": "2026-12-24T00:30Z",
+          "home": true,
+          "points": 97,
+          "opp_points": 124,
+          "possessions": 98.24,
+          "opp_possessions": 99.64,
+          "ortg": 98.73778501628665,
+          "drtg": 124.44801284624648
+        },
+        {
+          "date": "2026-12-22T00:00Z",
+          "home": false,
+          "points": 96,
+          "opp_points": 107,
+          "possessions": 89.44,
+          "opp_possessions": 94.48,
+          "ortg": 107.3345259391771,
+          "drtg": 113.2514817950889
+        },
+        {
+          "date": "2026-12-18T00:00Z",
+          "home": true,
+          "points": 111,
+          "opp_points": 108,
+          "possessions": 92.12,
+          "opp_possessions": 96.16,
+          "ortg": 120.49500651324358,
+          "drtg": 112.31281198003329
+        },
+        {
+          "date": "2026-12-15T00:00Z",
+          "home": false,
+          "points": 101,
+          "opp_points": 133,
+          "possessions": 93.36,
+          "opp_possessions": 97.48,
+          "ortg": 108.1833761782348,
+          "drtg": 136.4382437423061
+        },
+        {
+          "date": "2026-12-13T00:30Z",
+          "home": true,
+          "points": 100,
+          "opp_points": 118,
+          "possessions": 96.96000000000001,
+          "opp_possessions": 99.32,
+          "ortg": 103.13531353135312,
+          "drtg": 118.80789367700363
+        },
+        {
+          "date": "2026-12-11T00:00Z",
+          "home": true,
+          "points": 93,
+          "opp_points": 110,
+          "possessions": 94.44,
+          "opp_possessions": 96.92,
+          "ortg": 98.47522236340534,
+          "drtg": 113.49566652909616
+        },
+        {
+          "date": "2026-12-05T00:00Z",
+          "home": false,
+          "points": 98,
+          "opp_points": 107,
+          "possessions": 97.0,
+          "opp_possessions": 93.36,
+          "ortg": 101.03092783505154,
+          "drtg": 114.6101113967438
+        },
+        {
+          "date": "2026-12-03T00:00Z",
+          "home": true,
+          "points": 119,
+          "opp_points": 103,
+          "possessions": 101.92,
+          "opp_possessions": 100.6,
+          "ortg": 116.75824175824177,
+          "drtg": 102.38568588469185
+        },
+        {
+          "date": "2026-12-02T00:00Z",
+          "home": true,
+          "points": 103,
+          "opp_points": 97,
+          "possessions": 95.68,
+          "opp_possessions": 97.28,
+          "ortg": 107.6505016722408,
+          "drtg": 99.71217105263158
+        },
+        {
+          "date": "2026-11-29T01:30Z",
+          "home": false,
+          "points": 93,
+          "opp_points": 131,
+          "possessions": 95.84,
+          "opp_possessions": 92.72,
+          "ortg": 97.03672787979967,
+          "drtg": 141.2855910267472
+        },
+        {
+          "date": "2026-11-28T00:30Z",
+          "home": false,
+          "points": 111,
+          "opp_points": 87,
+          "possessions": 100.48,
+          "opp_possessions": 100.08,
+          "ortg": 110.46974522292994,
+          "drtg": 86.93045563549161
+        },
+        {
+          "date": "2026-11-25T22:00Z",
+          "home": true,
+          "points": 111,
+          "opp_points": 104,
+          "possessions": 94.48,
+          "opp_possessions": 98.44,
+          "ortg": 117.48518204911092,
+          "drtg": 105.64811052417717
+        }
+      ],
+      "points_for": 106.9,
+      "points_against": 111.3,
+      "pace": 96.88,
+      "ortg": 110.15752554849817,
+      "drtg": 113.36018701556154,
+      "home": {
+        "ortg": 105.21083185607218,
+        "drtg": 117.26609625809489,
+        "pace": 95.44,
+        "games": 4,
+        "boxscore_games": 4
+      },
+      "away": {
+        "ortg": 113.45532134344882,
+        "drtg": 110.75624752053932,
+        "pace": 97.83999999999999,
+        "games": 6,
+        "boxscore_games": 6
+      },
+      "last_game_date": "2026-12-30T03:00Z",
+      "data_quality": "boxscore_derived"
+    },
+    "DAL": {
+      "games_sampled": 10,
+      "boxscore_games_sampled": 10,
+      "sample_window": "last_10_completed",
+      "recent_games": [
+        {
+          "date": "2026-12-30T01:00Z",
+          "home": true,
+          "points": 115,
+          "opp_points": 99,
+          "possessions": 95.88,
+          "opp_possessions": 94.68,
+          "ortg": 119.94159365874009,
+          "drtg": 104.56273764258555
+        },
+        {
+          "date": "2026-12-27T01:00Z",
+          "home": true,
+          "points": 117,
+          "opp_points": 109,
+          "possessions": 92.64,
+          "opp_possessions": 90.04,
+          "ortg": 126.29533678756476,
+          "drtg": 121.05730786317193
+        },
+        {
+          "date": "2026-12-24T03:00Z",
+          "home": false,
+          "points": 117,
+          "opp_points": 111,
+          "possessions": 98.72,
+          "opp_possessions": 100.04,
+          "ortg": 118.51701782820096,
+          "drtg": 110.95561775289883
+        },
+        {
+          "date": "2026-12-23T03:30Z",
+          "home": false,
+          "points": 128,
+          "opp_points": 118,
+          "possessions": 96.68,
+          "opp_possessions": 99.04,
+          "ortg": 132.3955316508068,
+          "drtg": 119.1437802907916
+        },
+        {
+          "date": "2026-12-20T01:00Z",
+          "home": true,
+          "points": 128,
+          "opp_points": 107,
+          "possessions": 102.32,
+          "opp_possessions": 97.88,
+          "ortg": 125.09773260359658,
+          "drtg": 109.31753167143441
+        },
+        {
+          "date": "2026-12-18T00:00Z",
+          "home": false,
+          "points": 108,
+          "opp_points": 111,
+          "possessions": 96.16,
+          "opp_possessions": 92.12,
+          "ortg": 112.31281198003329,
+          "drtg": 120.49500651324358
+        },
+        {
+          "date": "2026-12-17T00:30Z",
+          "home": false,
+          "points": 124,
+          "opp_points": 118,
+          "possessions": 92.48,
+          "opp_possessions": 97.92,
+          "ortg": 134.08304498269896,
+          "drtg": 120.50653594771241
+        },
+        {
+          "date": "2026-12-15T01:00Z",
+          "home": true,
+          "points": 119,
+          "opp_points": 104,
+          "possessions": 94.44,
+          "opp_possessions": 95.96,
+          "ortg": 126.005929690809,
+          "drtg": 108.37849103793249
+        },
+        {
+          "date": "2026-12-11T01:00Z",
+          "home": true,
+          "points": 129,
+          "opp_points": 95,
+          "possessions": 102.2,
+          "opp_possessions": 109.36,
+          "ortg": 126.22309197651663,
+          "drtg": 86.86905632772495
+        },
+        {
+          "date": "2026-12-05T02:30Z",
+          "home": true,
+          "points": 122,
+          "opp_points": 129,
+          "possessions": 100.68,
+          "opp_possessions": 101.2,
+          "ortg": 121.17600317838696,
+          "drtg": 127.4703557312253
+        },
+        {
+          "date": "2026-12-03T01:00Z",
+          "home": true,
+          "points": 96,
+          "opp_points": 104,
+          "possessions": 96.0,
+          "opp_possessions": 99.68,
+          "ortg": 100.0,
+          "drtg": 104.3338683788122
+        },
+        {
+          "date": "2026-12-01T01:00Z",
+          "home": true,
+          "points": 101,
+          "opp_points": 125,
+          "possessions": 100.0,
+          "opp_possessions": 101.76,
+          "ortg": 101.0,
+          "drtg": 122.83805031446539
+        },
+        {
+          "date": "2026-11-28T02:00Z",
+          "home": false,
+          "points": 113,
+          "opp_points": 109,
+          "possessions": 100.92,
+          "opp_possessions": 98.16,
+          "ortg": 111.96987713040032,
+          "drtg": 111.04319478402608
+        },
+        {
+          "date": "2026-11-25T03:00Z",
+          "home": false,
+          "points": 120,
+          "opp_points": 101,
+          "possessions": 104.8,
+          "opp_possessions": 101.56,
+          "ortg": 114.50381679389314,
+          "drtg": 99.4486018117369
+        },
+        {
+          "date": "2026-11-23T00:00Z",
+          "home": false,
+          "points": 116,
+          "opp_points": 114,
+          "possessions": 99.48,
+          "opp_possessions": 101.0,
+          "ortg": 116.60635303578609,
+          "drtg": 112.87128712871286
+        }
+      ],
+      "points_for": 120.7,
+      "points_against": 110.1,
+      "pace": 97.22,
+      "ortg": 124.2048094337354,
+      "drtg": 112.87564207787212,
+      "home": {
+        "ortg": 124.12328131593567,
+        "drtg": 109.60924671234578,
+        "pace": 98.02666666666666,
+        "games": 6,
+        "boxscore_games": 6
+      },
+      "away": {
+        "ortg": 124.327101610435,
+        "drtg": 117.7752351261616,
+        "pace": 96.01,
+        "games": 4,
+        "boxscore_games": 4
+      },
+      "last_game_date": "2026-12-30T01:00Z",
+      "data_quality": "boxscore_derived"
+    },
+    "MIA": {
+      "games_sampled": 10,
+      "boxscore_games_sampled": 10,
+      "sample_window": "last_10_completed",
+      "recent_games": [
+        {
+          "date": "2026-12-30T01:00Z",
+          "home": false,
+          "points": 99,
+          "opp_points": 115,
+          "possessions": 94.68,
+          "opp_possessions": 95.88,
+          "ortg": 104.56273764258555,
+          "drtg": 119.94159365874009
+        },
+        {
+          "date": "2026-12-27T23:00Z",
+          "home": true,
+          "points": 123,
+          "opp_points": 129,
+          "possessions": 93.2,
+          "opp_possessions": 95.08,
+          "ortg": 131.97424892703862,
+          "drtg": 135.67522086663863
+        },
+        {
+          "date": "2026-12-25T19:30Z",
+          "home": false,
+          "points": 85,
+          "opp_points": 131,
+          "possessions": 101.68,
+          "opp_possessions": 99.48,
+          "ortg": 83.59559402045633,
+          "drtg": 131.68476075593082
+        },
+        {
+          "date": "2026-12-24T00:30Z",
+          "home": true,
+          "points": 110,
+          "opp_points": 143,
+          "possessions": 104.12,
+          "opp_possessions": 104.0,
+          "ortg": 105.64733000384172,
+          "drtg": 137.5
+        },
+        {
+          "date": "2026-12-22T00:30Z",
+          "home": true,
+          "points": 128,
+          "opp_points": 122,
+          "possessions": 107.16,
+          "opp_possessions": 108.44,
+          "ortg": 119.44755505785743,
+          "drtg": 112.50461084470675
+        },
+        {
+          "date": "2026-12-20T23:00Z",
+          "home": true,
+          "points": 119,
+          "opp_points": 107,
+          "possessions": 103.28,
+          "opp_possessions": 101.6,
+          "ortg": 115.22075910147174,
+          "drtg": 105.31496062992127
+        },
+        {
+          "date": "2026-12-19T01:00Z",
+          "home": true,
+          "points": 117,
+          "opp_points": 106,
+          "possessions": 108.76,
+          "opp_possessions": 107.48,
+          "ortg": 107.5763148216256,
+          "drtg": 98.62299962783774
+        },
+        {
+          "date": "2026-12-17T01:00Z",
+          "home": false,
+          "points": 106,
+          "opp_points": 113,
+          "possessions": 102.6,
+          "opp_possessions": 104.92,
+          "ortg": 103.31384015594543,
+          "drtg": 107.70110560426991
+        },
+        {
+          "date": "2026-12-15T01:00Z",
+          "home": false,
+          "points": 125,
+          "opp_points": 120,
+          "possessions": 101.32,
+          "opp_possessions": 99.24,
+          "ortg": 123.37149624950652,
+          "drtg": 120.91898428053204
+        },
+        {
+          "date": "2026-12-13T01:30Z",
+          "home": true,
+          "points": 104,
+          "opp_points": 98,
+          "possessions": 96.88,
+          "opp_possessions": 97.92,
+          "ortg": 107.34929810074318,
+          "drtg": 100.08169934640523
+        },
+        {
+          "date": "2026-12-11T00:30Z",
+          "home": true,
+          "points": 139,
+          "opp_points": 89,
+          "possessions": 102.44,
+          "opp_possessions": 99.28,
+          "ortg": 135.68918391253416,
+          "drtg": 89.6454472199839
+        },
+        {
+          "date": "2026-12-08T00:00Z",
+          "home": false,
+          "points": 110,
+          "opp_points": 138,
+          "possessions": 99.56,
+          "opp_possessions": 99.64,
+          "ortg": 110.48613901165125,
+          "drtg": 138.49859494179043
+        },
+        {
+          "date": "2026-12-04T00:30Z",
+          "home": true,
+          "points": 125,
+          "opp_points": 121,
+          "possessions": 107.4,
+          "opp_possessions": 109.28,
+          "ortg": 116.38733705772812,
+          "drtg": 110.7247437774524
+        },
+        {
+          "date": "2026-12-02T00:30Z",
+          "home": true,
+          "points": 105,
+          "opp_points": 100,
+          "possessions": 99.76,
+          "opp_possessions": 99.8,
+          "ortg": 105.25260625501203,
+          "drtg": 100.20040080160322
+        },
+        {
+          "date": "2026-11-29T20:30Z",
+          "home": false,
+          "points": 124,
+          "opp_points": 119,
+          "possessions": 103.2,
+          "opp_possessions": 103.32,
+          "ortg": 120.15503875968992,
+          "drtg": 115.17615176151763
+        }
+      ],
+      "points_for": 111.6,
+      "points_against": 118.4,
+      "pace": 101.36800000000001,
+      "ortg": 110.20591740810721,
+      "drtg": 116.99459356149825,
+      "home": {
+        "ortg": 114.53591766876305,
+        "drtg": 114.9499152192516,
+        "pace": 102.23333333333333,
+        "games": 6,
+        "boxscore_games": 6
+      },
+      "away": {
+        "ortg": 103.71091701712345,
+        "drtg": 120.06161107486821,
+        "pace": 100.07,
+        "games": 4,
+        "boxscore_games": 4
+      },
+      "last_game_date": "2026-12-30T01:00Z",
+      "data_quality": "boxscore_derived"
+    },
+    "MEM": {
+      "games_sampled": 10,
+      "boxscore_games_sampled": 10,
+      "sample_window": "last_10_completed",
+      "recent_games": [
+        {
+          "date": "2026-12-30T01:00Z",
+          "home": true,
+          "points": 104,
+          "opp_points": 123,
+          "possessions": 92.4,
+          "opp_possessions": 96.12,
+          "ortg": 112.55411255411254,
+          "drtg": 127.96504369538077
+        },
+        {
+          "date": "2026-12-28T02:00Z",
+          "home": false,
+          "points": 98,
+          "opp_points": 110,
+          "possessions": 95.32,
+          "opp_possessions": 93.56,
+          "ortg": 102.8115820394461,
+          "drtg": 117.57161179991449
+        },
+        {
+          "date": "2026-12-27T03:30Z",
+          "home": false,
+          "points": 122,
+          "opp_points": 100,
+          "possessions": 105.76,
+          "opp_possessions": 99.03999999999999,
+          "ortg": 115.35552193645991,
+          "drtg": 100.96930533117934
+        },
+        {
+          "date": "2026-12-24T01:00Z",
+          "home": true,
+          "points": 141,
+          "opp_points": 104,
+          "possessions": 95.2,
+          "opp_possessions": 95.44,
+          "ortg": 148.10924369747897,
+          "drtg": 108.96898575020957
+        },
+        {
+          "date": "2026-12-22T01:00Z",
+          "home": false,
+          "points": 102,
+          "opp_points": 90,
+          "possessions": 102.36,
+          "opp_possessions": 105.04,
+          "ortg": 99.64830011723329,
+          "drtg": 85.68164508758568
+        },
+        {
+          "date": "2026-12-20T21:00Z",
+          "home": true,
+          "points": 96,
+          "opp_points": 105,
+          "possessions": 97.04,
+          "opp_possessions": 91.36,
+          "ortg": 98.9282769991756,
+          "drtg": 114.92994746059544
+        },
+        {
+          "date": "2026-12-19T01:00Z",
+          "home": true,
+          "points": 104,
+          "opp_points": 131,
+          "possessions": 98.52,
+          "opp_possessions": 97.88,
+          "ortg": 105.56232237109218,
+          "drtg": 133.8373518594197
+        },
+        {
+          "date": "2026-12-17T01:00Z",
+          "home": true,
+          "points": 113,
+          "opp_points": 106,
+          "possessions": 104.92,
+          "opp_possessions": 102.6,
+          "ortg": 107.70110560426991,
+          "drtg": 103.31384015594543
+        },
+        {
+          "date": "2026-12-15T01:00Z",
+          "home": true,
+          "points": 135,
+          "opp_points": 129,
+          "possessions": 99.64,
+          "opp_possessions": 98.44,
+          "ortg": 135.48775592131673,
+          "drtg": 131.04429093864283
+        },
+        {
+          "date": "2026-12-12T22:00Z",
+          "home": true,
+          "points": 136,
+          "opp_points": 103,
+          "possessions": 104.12,
+          "opp_possessions": 99.84,
+          "ortg": 130.61851709565886,
+          "drtg": 103.1650641025641
+        },
+        {
+          "date": "2026-12-09T02:30Z",
+          "home": true,
+          "points": 91,
+          "opp_points": 109,
+          "possessions": 97.48,
+          "opp_possessions": 100.08,
+          "ortg": 93.35248256052523,
+          "drtg": 108.91286970423661
+        },
+        {
+          "date": "2026-12-06T03:00Z",
+          "home": false,
+          "points": 102,
+          "opp_points": 88,
+          "possessions": 91.04,
+          "opp_possessions": 96.16,
+          "ortg": 112.03866432337432,
+          "drtg": 91.51414309484194
+        },
+        {
+          "date": "2026-12-03T00:00Z",
+          "home": false,
+          "points": 89,
+          "opp_points": 97,
+          "possessions": 95.12,
+          "opp_possessions": 95.96000000000001,
+          "ortg": 93.56602186711523,
+          "drtg": 101.08378491037932
+        },
+        {
+          "date": "2026-12-02T00:00Z",
+          "home": false,
+          "points": 97,
+          "opp_points": 103,
+          "possessions": 97.28,
+          "opp_possessions": 95.68,
+          "ortg": 99.71217105263158,
+          "drtg": 107.6505016722408
+        },
+        {
+          "date": "2026-11-29T21:00Z",
+          "home": true,
+          "points": 95,
+          "opp_points": 103,
+          "possessions": 93.0,
+          "opp_possessions": 92.44,
+          "ortg": 102.15053763440861,
+          "drtg": 111.42362613587191
+        }
+      ],
+      "points_for": 115.1,
+      "points_against": 110.1,
+      "pace": 99.52799999999999,
+      "ortg": 115.67767383362441,
+      "drtg": 112.74470861814373,
+      "home": {
+        "ortg": 119.8516191775864,
+        "drtg": 117.60350342325113,
+        "pace": 98.83428571428571,
+        "games": 7,
+        "boxscore_games": 7
+      },
+      "away": {
+        "ortg": 105.93846803104644,
+        "drtg": 101.40752073955984,
+        "pace": 101.14666666666666,
+        "games": 3,
+        "boxscore_games": 3
+      },
+      "last_game_date": "2026-12-30T01:00Z",
+      "data_quality": "boxscore_derived"
+    },
+    "SAS": {
+      "games_sampled": 10,
+      "boxscore_games_sampled": 10,
+      "sample_window": "last_10_completed",
+      "recent_games": [
+        {
+          "date": "2026-12-30T01:00Z",
+          "home": false,
+          "points": 123,
+          "opp_points": 104,
+          "possessions": 96.12,
+          "opp_possessions": 92.4,
+          "ortg": 127.96504369538077,
+          "drtg": 112.55411255411254
+        },
+        {
+          "date": "2026-12-28T00:00Z",
+          "home": true,
+          "points": 132,
+          "opp_points": 96,
+          "possessions": 98.56,
+          "opp_possessions": 96.88,
+          "ortg": 133.92857142857142,
+          "drtg": 99.09165978530142
+        },
+        {
+          "date": "2026-12-25T17:00Z",
+          "home": false,
+          "points": 93,
+          "opp_points": 91,
+          "possessions": 99.52,
+          "opp_possessions": 95.48,
+          "ortg": 93.44855305466238,
+          "drtg": 95.30791788856304
+        },
+        {
+          "date": "2026-12-24T00:30Z",
+          "home": false,
+          "points": 94,
+          "opp_points": 90,
+          "possessions": 91.16,
+          "opp_possessions": 92.8,
+          "ortg": 103.11540149188241,
+          "drtg": 96.98275862068965
+        },
+        {
+          "date": "2026-12-22T01:00Z",
+          "home": true,
+          "points": 118,
+          "opp_points": 103,
+          "possessions": 99.36,
+          "opp_possessions": 99.36,
+          "ortg": 118.76006441223832,
+          "drtg": 103.6634460547504
+        },
+        {
+          "date": "2026-12-21T00:00Z",
+          "home": false,
+          "points": 109,
+          "opp_points": 96,
+          "possessions": 99.88,
+          "opp_possessions": 99.56,
+          "ortg": 109.1309571485783,
+          "drtg": 96.42426677380473
+        },
+        {
+          "date": "2026-12-19T01:00Z",
+          "home": true,
+          "points": 107,
+          "opp_points": 111,
+          "possessions": 102.0,
+          "opp_possessions": 100.68,
+          "ortg": 104.90196078431373,
+          "drtg": 110.2502979737783
+        },
+        {
+          "date": "2026-12-17T00:30Z",
+          "home": false,
+          "points": 106,
+          "opp_points": 93,
+          "possessions": 97.6,
+          "opp_possessions": 96.76,
+          "ortg": 108.60655737704919,
+          "drtg": 96.11409673418767
+        },
+        {
+          "date": "2026-12-16T01:00Z",
+          "home": false,
+          "points": 117,
+          "opp_points": 113,
+          "possessions": 101.64,
+          "opp_possessions": 99.96000000000001,
+          "ortg": 115.11216056670601,
+          "drtg": 113.04521808723489
+        },
+        {
+          "date": "2026-12-14T00:00Z",
+          "home": true,
+          "points": 111,
+          "opp_points": 106,
+          "possessions": 107.32,
+          "opp_possessions": 106.8,
+          "ortg": 103.42899739098026,
+          "drtg": 99.25093632958801
+        },
+        {
+          "date": "2026-12-12T01:00Z",
+          "home": false,
+          "points": 84,
+          "opp_points": 94,
+          "possessions": 91.16,
+          "opp_possessions": 92.16,
+          "ortg": 92.14567792891619,
+          "drtg": 101.99652777777779
+        },
+        {
+          "date": "2026-12-09T02:30Z",
+          "home": false,
+          "points": 109,
+          "opp_points": 91,
+          "possessions": 100.08,
+          "opp_possessions": 97.48,
+          "ortg": 108.91286970423661,
+          "drtg": 93.35248256052523
+        },
+        {
+          "date": "2026-12-05T02:30Z",
+          "home": false,
+          "points": 129,
+          "opp_points": 122,
+          "possessions": 101.2,
+          "opp_possessions": 100.68,
+          "ortg": 127.4703557312253,
+          "drtg": 121.17600317838696
+        },
+        {
+          "date": "2026-12-03T01:00Z",
+          "home": true,
+          "points": 120,
+          "opp_points": 109,
+          "possessions": 98.96000000000001,
+          "opp_possessions": 100.64,
+          "ortg": 121.26111560226353,
+          "drtg": 108.30683624801271
+        },
+        {
+          "date": "2026-12-01T01:00Z",
+          "home": false,
+          "points": 125,
+          "opp_points": 132,
+          "possessions": 103.12,
+          "opp_possessions": 101.48,
+          "ortg": 121.21799844840962,
+          "drtg": 130.07489160425698
+        }
+      ],
+      "points_for": 111.0,
+      "points_against": 100.3,
+      "pace": 99.316,
+      "ortg": 111.83982673503628,
+      "drtg": 102.26847108020107,
+      "home": {
+        "ortg": 115.25489850402593,
+        "drtg": 103.06408503585453,
+        "pace": 101.81,
+        "games": 4,
+        "boxscore_games": 4
+      },
+      "away": {
+        "ortg": 109.5631122223765,
+        "drtg": 101.73806177643208,
+        "pace": 97.65333333333332,
+        "games": 6,
+        "boxscore_games": 6
+      },
+      "last_game_date": "2026-12-30T01:00Z",
+      "data_quality": "boxscore_derived"
+    },
+    "OKC": {
+      "games_sampled": 10,
+      "boxscore_games_sampled": 10,
+      "sample_window": "last_10_completed",
+      "recent_games": [
+        {
+          "date": "2026-12-30T01:00Z",
+          "home": true,
+          "points": 116,
+          "opp_points": 104,
+          "possessions": 94.68,
+          "opp_possessions": 92.36,
+          "ortg": 122.51795521757498,
+          "drtg": 112.60285838025119
+        },
+        {
+          "date": "2026-12-27T20:30Z",
+          "home": false,
+          "points": 119,
+          "opp_points": 102,
+          "possessions": 101.68,
+          "opp_possessions": 95.72,
+          "ortg": 117.03383162863885,
+          "drtg": 106.56080234015879
+        },
+        {
+          "date": "2026-12-26T01:00Z",
+          "home": false,
+          "points": 114,
+          "opp_points": 107,
+          "possessions": 100.24,
+          "opp_possessions": 99.92,
+          "ortg": 113.7270550678372,
+          "drtg": 107.08566853482786
+        },
+        {
+          "date": "2026-12-24T01:00Z",
+          "home": false,
+          "points": 108,
+          "opp_points": 98,
+          "possessions": 90.28,
+          "opp_possessions": 94.04,
+          "ortg": 119.62782454585734,
+          "drtg": 104.21097405359421
+        },
+        {
+          "date": "2026-12-23T01:00Z",
+          "home": true,
+          "points": 117,
+          "opp_points": 127,
+          "possessions": 94.24,
+          "opp_possessions": 92.04,
+          "ortg": 124.15110356536503,
+          "drtg": 137.98348544111255
+        },
+        {
+          "date": "2026-12-21T00:00Z",
+          "home": false,
+          "points": 120,
+          "opp_points": 110,
+          "possessions": 94.32,
+          "opp_possessions": 100.04,
+          "ortg": 127.2264631043257,
+          "drtg": 109.95601759296281
+        },
+        {
+          "date": "2026-12-19T00:00Z",
+          "home": false,
+          "points": 109,
+          "opp_points": 121,
+          "possessions": 91.48,
+          "opp_possessions": 89.72,
+          "ortg": 119.15172715347617,
+          "drtg": 134.86402139991083
+        },
+        {
+          "date": "2026-12-17T01:00Z",
+          "home": true,
+          "points": 113,
+          "opp_points": 102,
+          "possessions": 102.88,
+          "opp_possessions": 102.48,
+          "ortg": 109.83670295489891,
+          "drtg": 99.53161592505855
+        },
+        {
+          "date": "2026-12-13T20:30Z",
+          "home": true,
+          "points": 116,
+          "opp_points": 110,
+          "possessions": 101.16,
+          "opp_possessions": 102.64,
+          "ortg": 114.66982997232107,
+          "drtg": 107.17069368667187
+        },
+        {
+          "date": "2026-12-11T02:00Z",
+          "home": false,
+          "points": 123,
+          "opp_points": 104,
+          "possessions": 94.68,
+          "opp_possessions": 93.56,
+          "ortg": 129.91128010139417,
+          "drtg": 111.15861479264643
+        },
+        {
+          "date": "2026-12-07T00:00Z",
+          "home": true,
+          "points": 113,
+          "opp_points": 117,
+          "possessions": 102.92,
+          "opp_possessions": 97.68,
+          "ortg": 109.79401476875243,
+          "drtg": 119.77886977886978
+        },
+        {
+          "date": "2026-12-03T01:00Z",
+          "home": true,
+          "points": 111,
+          "opp_points": 119,
+          "possessions": 98.84,
+          "opp_possessions": 102.92,
+          "ortg": 112.30271145285309,
+          "drtg": 115.62378546443838
+        },
+        {
+          "date": "2026-12-01T00:30Z",
+          "home": false,
+          "points": 109,
+          "opp_points": 101,
+          "possessions": 89.52,
+          "opp_possessions": 93.6,
+          "ortg": 121.76050044682754,
+          "drtg": 107.90598290598292
+        },
+        {
+          "date": "2026-11-29T01:00Z",
+          "home": false,
+          "points": 111,
+          "opp_points": 119,
+          "possessions": 98.96,
+          "opp_possessions": 95.88,
+          "ortg": 112.16653193209379,
+          "drtg": 124.11347517730498
+        },
+        {
+          "date": "2026-11-26T00:30Z",
+          "home": true,
+          "points": 106,
+          "opp_points": 113,
+          "possessions": 100.92,
+          "opp_possessions": 99.56,
+          "ortg": 105.03369005152597,
+          "drtg": 113.49939734833265
+        }
+      ],
+      "points_for": 115.5,
+      "points_against": 108.5,
+      "pace": 96.564,
+      "ortg": 119.78537733116893,
+      "drtg": 113.11247521471951,
+      "home": {
+        "ortg": 117.79389792754,
+        "drtg": 114.32216335827354,
+        "pace": 98.24,
+        "games": 4,
+        "boxscore_games": 4
+      },
+      "away": {
+        "ortg": 121.11303026692157,
+        "drtg": 112.30601645235015,
+        "pace": 95.44666666666667,
+        "games": 6,
+        "boxscore_games": 6
+      },
+      "last_game_date": "2026-12-30T01:00Z",
+      "data_quality": "boxscore_derived"
+    },
+    "MIL": {
+      "games_sampled": 10,
+      "boxscore_games_sampled": 10,
+      "sample_window": "last_10_completed",
+      "recent_games": [
+        {
+          "date": "2026-12-30T01:00Z",
+          "home": false,
+          "points": 104,
+          "opp_points": 116,
+          "possessions": 92.36,
+          "opp_possessions": 94.68,
+          "ortg": 112.60285838025119,
+          "drtg": 122.51795521757498
+        },
+        {
+          "date": "2026-12-27T23:00Z",
+          "home": false,
+          "points": 92,
+          "opp_points": 113,
+          "possessions": 95.44,
+          "opp_possessions": 92.24,
+          "ortg": 96.39564124057,
+          "drtg": 122.50650477016481
+        },
+        {
+          "date": "2026-12-24T01:00Z",
+          "home": true,
+          "points": 96,
+          "opp_points": 104,
+          "possessions": 97.48,
+          "opp_possessions": 98.32,
+          "ortg": 98.48173984407057,
+          "drtg": 105.77705451586657
+        },
+        {
+          "date": "2026-12-22T01:00Z",
+          "home": false,
+          "points": 103,
+          "opp_points": 118,
+          "possessions": 99.36,
+          "opp_possessions": 99.36,
+          "ortg": 103.6634460547504,
+          "drtg": 118.76006441223832
+        },
+        {
+          "date": "2026-12-21T01:00Z",
+          "home": true,
+          "points": 101,
+          "opp_points": 116,
+          "possessions": 99.48,
+          "opp_possessions": 100.88,
+          "ortg": 101.52794531564133,
+          "drtg": 114.98810467882635
+        },
+        {
+          "date": "2026-12-19T01:00Z",
+          "home": true,
+          "points": 113,
+          "opp_points": 119,
+          "possessions": 104.04,
+          "opp_possessions": 103.56,
+          "ortg": 108.61207227989233,
+          "drtg": 114.90923136346079
+        },
+        {
+          "date": "2026-12-17T01:30Z",
+          "home": false,
+          "points": 111,
+          "opp_points": 122,
+          "possessions": 104.88,
+          "opp_possessions": 103.08,
+          "ortg": 105.83524027459954,
+          "drtg": 118.3546759798215
+        },
+        {
+          "date": "2026-12-15T01:00Z",
+          "home": false,
+          "points": 104,
+          "opp_points": 119,
+          "possessions": 95.96,
+          "opp_possessions": 94.44,
+          "ortg": 108.37849103793249,
+          "drtg": 126.005929690809
+        },
+        {
+          "date": "2026-12-12T22:00Z",
+          "home": false,
+          "points": 103,
+          "opp_points": 136,
+          "possessions": 99.84,
+          "opp_possessions": 104.12,
+          "ortg": 103.1650641025641,
+          "drtg": 130.61851709565886
+        },
+        {
+          "date": "2026-12-11T01:00Z",
+          "home": true,
+          "points": 119,
+          "opp_points": 130,
+          "possessions": 96.96000000000001,
+          "opp_possessions": 102.56,
+          "ortg": 122.73102310231022,
+          "drtg": 126.75507020280811
+        },
+        {
+          "date": "2026-12-06T22:00Z",
+          "home": false,
+          "points": 109,
+          "opp_points": 136,
+          "possessions": 105.56,
+          "opp_possessions": 100.64,
+          "ortg": 103.25881015536187,
+          "drtg": 135.13513513513513
+        },
+        {
+          "date": "2026-12-03T01:00Z",
+          "home": true,
+          "points": 114,
+          "opp_points": 103,
+          "possessions": 100.6,
+          "opp_possessions": 98.48,
+          "ortg": 113.32007952286283,
+          "drtg": 104.5897644191714
+        },
+        {
+          "date": "2026-12-01T01:00Z",
+          "home": true,
+          "points": 132,
+          "opp_points": 125,
+          "possessions": 101.48,
+          "opp_possessions": 103.12,
+          "ortg": 130.07489160425698,
+          "drtg": 121.21799844840962
+        },
+        {
+          "date": "2026-11-29T01:00Z",
+          "home": true,
+          "points": 119,
+          "opp_points": 111,
+          "possessions": 95.88,
+          "opp_possessions": 98.96,
+          "ortg": 124.11347517730498,
+          "drtg": 112.16653193209379
+        },
+        {
+          "date": "2026-11-28T00:30Z",
+          "home": false,
+          "points": 98,
+          "opp_points": 113,
+          "possessions": 99.72,
+          "opp_possessions": 103.0,
+          "ortg": 98.27517047733654,
+          "drtg": 109.70873786407766
+        }
+      ],
+      "points_for": 104.6,
+      "points_against": 119.3,
+      "pace": 98.58,
+      "ortg": 106.13935216325822,
+      "drtg": 120.11931079272293,
+      "home": {
+        "ortg": 107.83819513547861,
+        "drtg": 115.60736519024046,
+        "pace": 99.49000000000001,
+        "games": 4,
+        "boxscore_games": 4
+      },
+      "away": {
+        "ortg": 105.00679018177796,
+        "drtg": 123.12727452771124,
+        "pace": 97.97333333333334,
+        "games": 6,
+        "boxscore_games": 6
+      },
+      "last_game_date": "2026-12-30T01:00Z",
+      "data_quality": "boxscore_derived"
+    },
+    "ATL": {
+      "games_sampled": 10,
+      "boxscore_games_sampled": 10,
+      "sample_window": "last_10_completed",
+      "recent_games": [
+        {
+          "date": "2026-12-30T00:00Z",
+          "home": true,
+          "points": 112,
+          "opp_points": 111,
+          "possessions": 108.12,
+          "opp_possessions": 112.92,
+          "ortg": 103.58860525342213,
+          "drtg": 98.29968119022317
+        },
+        {
+          "date": "2026-12-28T00:00Z",
+          "home": false,
+          "points": 96,
+          "opp_points": 132,
+          "possessions": 96.88,
+          "opp_possessions": 98.56,
+          "ortg": 99.09165978530142,
+          "drtg": 133.92857142857142
+        },
+        {
+          "date": "2026-12-26T20:30Z",
+          "home": true,
+          "points": 107,
+          "opp_points": 111,
+          "possessions": 95.4,
+          "opp_possessions": 93.48,
+          "ortg": 112.15932914046121,
+          "drtg": 118.74197689345314
+        },
+        {
+          "date": "2026-12-24T00:00Z",
+          "home": true,
+          "points": 129,
+          "opp_points": 102,
+          "possessions": 94.96000000000001,
+          "opp_possessions": 100.24,
+          "ortg": 135.84667228306654,
+          "drtg": 101.75578611332803
+        },
+        {
+          "date": "2026-12-21T00:00Z",
+          "home": true,
+          "points": 110,
+          "opp_points": 120,
+          "possessions": 100.04,
+          "opp_possessions": 94.32,
+          "ortg": 109.95601759296281,
+          "drtg": 127.2264631043257
+        },
+        {
+          "date": "2026-12-20T00:00Z",
+          "home": true,
+          "points": 99,
+          "opp_points": 91,
+          "possessions": 94.04,
+          "opp_possessions": 90.48,
+          "ortg": 105.27435133985537,
+          "drtg": 100.57471264367817
+        },
+        {
+          "date": "2026-12-18T02:00Z",
+          "home": false,
+          "points": 122,
+          "opp_points": 115,
+          "possessions": 106.32,
+          "opp_possessions": 109.24,
+          "ortg": 114.74793077501882,
+          "drtg": 105.27279384840718
+        },
+        {
+          "date": "2026-12-15T02:00Z",
+          "home": false,
+          "points": 106,
+          "opp_points": 124,
+          "possessions": 100.8,
+          "opp_possessions": 103.12,
+          "ortg": 105.15873015873017,
+          "drtg": 120.24825446082235
+        },
+        {
+          "date": "2026-12-13T03:00Z",
+          "home": false,
+          "points": 121,
+          "opp_points": 114,
+          "possessions": 103.44,
+          "opp_possessions": 101.72,
+          "ortg": 116.97602474864657,
+          "drtg": 112.07235548564687
+        },
+        {
+          "date": "2026-12-09T00:00Z",
+          "home": true,
+          "points": 97,
+          "opp_points": 111,
+          "possessions": 100.68,
+          "opp_possessions": 98.0,
+          "ortg": 96.34485498609455,
+          "drtg": 113.26530612244898
+        },
+        {
+          "date": "2026-12-05T00:00Z",
+          "home": true,
+          "points": 107,
+          "opp_points": 98,
+          "possessions": 93.36,
+          "opp_possessions": 97.0,
+          "ortg": 114.6101113967438,
+          "drtg": 101.03092783505154
+        },
+        {
+          "date": "2026-12-03T01:00Z",
+          "home": true,
+          "points": 119,
+          "opp_points": 127,
+          "possessions": 105.56,
+          "opp_possessions": 97.88,
+          "ortg": 112.73209549071619,
+          "drtg": 129.75071516142216
+        },
+        {
+          "date": "2026-12-02T00:30Z",
+          "home": false,
+          "points": 100,
+          "opp_points": 105,
+          "possessions": 99.8,
+          "opp_possessions": 99.76,
+          "ortg": 100.20040080160322,
+          "drtg": 105.25260625501203
+        },
+        {
+          "date": "2026-11-29T23:00Z",
+          "home": false,
+          "points": 132,
+          "opp_points": 108,
+          "possessions": 99.12,
+          "opp_possessions": 102.12,
+          "ortg": 133.17191283292976,
+          "drtg": 105.75793184488835
+        },
+        {
+          "date": "2026-11-28T01:00Z",
+          "home": false,
+          "points": 87,
+          "opp_points": 86,
+          "possessions": 93.8,
+          "opp_possessions": 95.04,
+          "ortg": 92.75053304904051,
+          "drtg": 90.48821548821549
+        }
+      ],
+      "points_for": 109.9,
+      "points_against": 113.1,
+      "pace": 100.06800000000001,
+      "ortg": 109.91441760635595,
+      "drtg": 113.13859012909049,
+      "home": {
+        "ortg": 110.52830509931043,
+        "drtg": 109.97732101124286,
+        "pace": 98.87333333333333,
+        "games": 6,
+        "boxscore_games": 6
+      },
+      "away": {
+        "ortg": 108.99358636692423,
+        "drtg": 117.88049380586196,
+        "pace": 101.86,
+        "games": 4,
+        "boxscore_games": 4
+      },
+      "last_game_date": "2026-12-30T00:00Z",
+      "data_quality": "boxscore_derived"
+    },
+    "CHI": {
+      "games_sampled": 10,
+      "boxscore_games_sampled": 10,
+      "sample_window": "last_10_completed",
+      "recent_games": [
+        {
+          "date": "2026-12-30T00:00Z",
+          "home": false,
+          "points": 111,
+          "opp_points": 112,
+          "possessions": 112.92,
+          "opp_possessions": 108.12,
+          "ortg": 98.29968119022317,
+          "drtg": 103.58860525342213
+        },
+        {
+          "date": "2026-12-27T01:00Z",
+          "home": true,
+          "points": 106,
+          "opp_points": 115,
+          "possessions": 95.96000000000001,
+          "opp_possessions": 98.0,
+          "ortg": 110.46269278866194,
+          "drtg": 117.34693877551021
+        },
+        {
+          "date": "2026-12-24T00:30Z",
+          "home": false,
+          "points": 143,
+          "opp_points": 110,
+          "possessions": 104.0,
+          "opp_possessions": 104.12,
+          "ortg": 137.5,
+          "drtg": 105.64733000384172
+        },
+        {
+          "date": "2026-12-22T00:30Z",
+          "home": false,
+          "points": 122,
+          "opp_points": 128,
+          "possessions": 108.44,
+          "opp_possessions": 107.16,
+          "ortg": 112.50461084470675,
+          "drtg": 119.44755505785743
+        },
+        {
+          "date": "2026-12-20T01:00Z",
+          "home": false,
+          "points": 107,
+          "opp_points": 128,
+          "possessions": 97.88,
+          "opp_possessions": 102.32,
+          "ortg": 109.31753167143441,
+          "drtg": 125.09773260359658
+        },
+        {
+          "date": "2026-12-19T01:00Z",
+          "home": false,
+          "points": 111,
+          "opp_points": 107,
+          "possessions": 100.68,
+          "opp_possessions": 102.0,
+          "ortg": 110.2502979737783,
+          "drtg": 104.90196078431373
+        },
+        {
+          "date": "2026-12-17T01:00Z",
+          "home": true,
+          "points": 131,
+          "opp_points": 96,
+          "possessions": 104.36,
+          "opp_possessions": 107.68,
+          "ortg": 125.52702184745112,
+          "drtg": 89.15304606240713
+        },
+        {
+          "date": "2026-12-15T01:00Z",
+          "home": true,
+          "points": 120,
+          "opp_points": 125,
+          "possessions": 99.24,
+          "opp_possessions": 101.32,
+          "ortg": 120.91898428053204,
+          "drtg": 123.37149624950652
+        },
+        {
+          "date": "2026-12-13T23:00Z",
+          "home": true,
+          "points": 115,
+          "opp_points": 107,
+          "possessions": 98.72,
+          "opp_possessions": 99.16,
+          "ortg": 116.49108589951378,
+          "drtg": 107.90641387656312
+        },
+        {
+          "date": "2026-12-11T00:00Z",
+          "home": false,
+          "points": 106,
+          "opp_points": 101,
+          "possessions": 92.0,
+          "opp_possessions": 95.92,
+          "ortg": 115.21739130434783,
+          "drtg": 105.29608006672227
+        },
+        {
+          "date": "2026-12-08T01:00Z",
+          "home": true,
+          "points": 91,
+          "opp_points": 118,
+          "possessions": 95.28,
+          "opp_possessions": 97.0,
+          "ortg": 95.50797649034425,
+          "drtg": 121.64948453608247
+        },
+        {
+          "date": "2026-12-04T01:00Z",
+          "home": true,
+          "points": 104,
+          "opp_points": 116,
+          "possessions": 101.44,
+          "opp_possessions": 105.2,
+          "ortg": 102.5236593059937,
+          "drtg": 110.26615969581748
+        },
+        {
+          "date": "2026-12-02T01:00Z",
+          "home": true,
+          "points": 123,
+          "opp_points": 117,
+          "possessions": 103.12,
+          "opp_possessions": 100.96,
+          "ortg": 119.27851047323506,
+          "drtg": 115.88748019017434
+        },
+        {
+          "date": "2026-11-29T01:00Z",
+          "home": true,
+          "points": 108,
+          "opp_points": 107,
+          "possessions": 97.68,
+          "opp_possessions": 96.56,
+          "ortg": 110.56511056511056,
+          "drtg": 110.8119304059652
+        },
+        {
+          "date": "2026-11-26T00:00Z",
+          "home": false,
+          "points": 107,
+          "opp_points": 105,
+          "possessions": 88.8,
+          "opp_possessions": 91.44,
+          "ortg": 120.4954954954955,
+          "drtg": 114.82939632545933
+        }
+      ],
+      "points_for": 117.2,
+      "points_against": 112.9,
+      "pace": 101.42,
+      "ortg": 115.64892978006495,
+      "drtg": 110.17571587337409,
+      "home": {
+        "ortg": 118.34994620403972,
+        "drtg": 109.44447374099674,
+        "pace": 99.57,
+        "games": 4,
+        "boxscore_games": 4
+      },
+      "away": {
+        "ortg": 113.84825216408176,
+        "drtg": 110.6632106282923,
+        "pace": 102.65333333333332,
+        "games": 6,
+        "boxscore_games": 6
+      },
+      "last_game_date": "2026-12-30T00:00Z",
+      "data_quality": "boxscore_derived"
+    },
+    "CHA": {
+      "games_sampled": 10,
+      "boxscore_games_sampled": 10,
+      "sample_window": "last_10_completed",
+      "recent_games": [
+        {
+          "date": "2026-12-30T00:00Z",
+          "home": true,
+          "points": 102,
+          "opp_points": 79,
+          "possessions": 90.6,
+          "opp_possessions": 91.0,
+          "ortg": 112.58278145695364,
+          "drtg": 86.81318681318682
+        },
+        {
+          "date": "2026-12-27T23:00Z",
+          "home": false,
+          "points": 129,
+          "opp_points": 123,
+          "possessions": 95.08,
+          "opp_possessions": 93.2,
+          "ortg": 135.67522086663863,
+          "drtg": 131.97424892703862
+        },
+        {
+          "date": "2026-12-26T20:30Z",
+          "home": false,
+          "points": 111,
+          "opp_points": 107,
+          "possessions": 93.48,
+          "opp_possessions": 95.4,
+          "ortg": 118.74197689345314,
+          "drtg": 112.15932914046121
+        },
+        {
+          "date": "2026-12-24T00:00Z",
+          "home": false,
+          "points": 129,
+          "opp_points": 114,
+          "possessions": 92.32,
+          "opp_possessions": 94.2,
+          "ortg": 139.7313691507799,
+          "drtg": 121.01910828025477
+        },
+        {
+          "date": "2026-12-22T00:00Z",
+          "home": true,
+          "points": 107,
+          "opp_points": 96,
+          "possessions": 94.48,
+          "opp_possessions": 89.44,
+          "ortg": 113.2514817950889,
+          "drtg": 107.3345259391771
+        },
+        {
+          "date": "2026-12-19T23:00Z",
+          "home": true,
+          "points": 108,
+          "opp_points": 119,
+          "possessions": 103.92,
+          "opp_possessions": 100.56,
+          "ortg": 103.92609699769054,
+          "drtg": 118.33731105807476
+        },
+        {
+          "date": "2026-12-19T00:00Z",
+          "home": true,
+          "points": 121,
+          "opp_points": 109,
+          "possessions": 89.72,
+          "opp_possessions": 91.48,
+          "ortg": 134.86402139991083,
+          "drtg": 119.15172715347617
+        },
+        {
+          "date": "2026-12-17T00:00Z",
+          "home": true,
+          "points": 109,
+          "opp_points": 86,
+          "possessions": 92.36,
+          "opp_possessions": 95.24,
+          "ortg": 118.01645734084019,
+          "drtg": 90.29819403611928
+        },
+        {
+          "date": "2026-12-15T00:00Z",
+          "home": true,
+          "points": 110,
+          "opp_points": 99,
+          "possessions": 91.8,
+          "opp_possessions": 96.28,
+          "ortg": 119.82570806100219,
+          "drtg": 102.82509347735771
+        },
+        {
+          "date": "2026-12-13T00:00Z",
+          "home": false,
+          "points": 96,
+          "opp_points": 90,
+          "possessions": 94.04,
+          "opp_possessions": 92.04,
+          "ortg": 102.08421948107187,
+          "drtg": 97.78357235984355
+        },
+        {
+          "date": "2026-12-11T00:00Z",
+          "home": true,
+          "points": 103,
+          "opp_points": 114,
+          "possessions": 90.88,
+          "opp_possessions": 89.56,
+          "ortg": 113.3362676056338,
+          "drtg": 127.28896828941491
+        },
+        {
+          "date": "2026-12-08T00:30Z",
+          "home": false,
+          "points": 111,
+          "opp_points": 117,
+          "possessions": 97.72,
+          "opp_possessions": 100.88,
+          "ortg": 113.5898485468686,
+          "drtg": 115.97938144329898
+        },
+        {
+          "date": "2026-12-03T00:30Z",
+          "home": false,
+          "points": 99,
+          "opp_points": 105,
+          "possessions": 97.16,
+          "opp_possessions": 95.6,
+          "ortg": 101.89378344997941,
+          "drtg": 109.8326359832636
+        },
+        {
+          "date": "2026-12-01T00:00Z",
+          "home": true,
+          "points": 115,
+          "opp_points": 103,
+          "possessions": 91.56,
+          "opp_possessions": 89.68,
+          "ortg": 125.60069899519442,
+          "drtg": 114.85280999107938
+        },
+        {
+          "date": "2026-11-28T23:00Z",
+          "home": true,
+          "points": 116,
+          "opp_points": 118,
+          "possessions": 96.2,
+          "opp_possessions": 95.68,
+          "ortg": 120.5821205821206,
+          "drtg": 123.32775919732441
+        }
+      ],
+      "points_for": 112.2,
+      "points_against": 102.2,
+      "pace": 93.78,
+      "ortg": 119.86993334434298,
+      "drtg": 108.769629718499,
+      "home": {
+        "ortg": 117.07775784191438,
+        "drtg": 104.12667307956531,
+        "pace": 93.81333333333333,
+        "games": 6,
+        "boxscore_games": 6
+      },
+      "away": {
+        "ortg": 124.05819659798588,
+        "drtg": 115.73406467689954,
+        "pace": 93.73,
+        "games": 4,
+        "boxscore_games": 4
+      },
+      "last_game_date": "2026-12-30T00:00Z",
+      "data_quality": "boxscore_derived"
+    },
+    "ORL": {
+      "games_sampled": 10,
+      "boxscore_games_sampled": 10,
+      "sample_window": "last_10_completed",
+      "recent_games": [
+        {
+          "date": "2026-12-30T00:00Z",
+          "home": false,
+          "points": 79,
+          "opp_points": 102,
+          "possessions": 91.0,
+          "opp_possessions": 90.6,
+          "ortg": 86.81318681318682,
+          "drtg": 112.58278145695364
+        },
+        {
+          "date": "2026-12-27T23:00Z",
+          "home": true,
+          "points": 113,
+          "opp_points": 92,
+          "possessions": 92.24,
+          "opp_possessions": 95.44,
+          "ortg": 122.50650477016481,
+          "drtg": 96.39564124057
+        },
+        {
+          "date": "2026-12-27T00:00Z",
+          "home": true,
+          "points": 94,
+          "opp_points": 84,
+          "possessions": 100.8,
+          "opp_possessions": 99.48,
+          "ortg": 93.25396825396825,
+          "drtg": 84.4390832328106
+        },
+        {
+          "date": "2026-12-24T00:00Z",
+          "home": true,
+          "points": 114,
+          "opp_points": 129,
+          "possessions": 94.2,
+          "opp_possessions": 92.32,
+          "ortg": 121.01910828025477,
+          "drtg": 139.7313691507799
+        },
+        {
+          "date": "2026-12-22T00:00Z",
+          "home": true,
+          "points": 136,
+          "opp_points": 103,
+          "possessions": 103.16,
+          "opp_possessions": 106.32,
+          "ortg": 131.83404420317953,
+          "drtg": 96.87735139202408
+        },
+        {
+          "date": "2026-12-20T00:00Z",
+          "home": false,
+          "points": 91,
+          "opp_points": 99,
+          "possessions": 90.48,
+          "opp_possessions": 94.04,
+          "ortg": 100.57471264367817,
+          "drtg": 105.27435133985537
+        },
+        {
+          "date": "2026-12-19T00:30Z",
+          "home": false,
+          "points": 101,
+          "opp_points": 97,
+          "possessions": 99.44,
+          "opp_possessions": 101.68,
+          "ortg": 101.56878519710378,
+          "drtg": 95.39732494099134
+        },
+        {
+          "date": "2026-12-17T00:00Z",
+          "home": true,
+          "points": 112,
+          "opp_points": 130,
+          "possessions": 97.0,
+          "opp_possessions": 99.0,
+          "ortg": 115.46391752577318,
+          "drtg": 131.31313131313132
+        },
+        {
+          "date": "2026-12-15T00:00Z",
+          "home": true,
+          "points": 133,
+          "opp_points": 101,
+          "possessions": 97.48,
+          "opp_possessions": 93.36,
+          "ortg": 136.4382437423061,
+          "drtg": 108.1833761782348
+        },
+        {
+          "date": "2026-12-13T00:30Z",
+          "home": false,
+          "points": 118,
+          "opp_points": 100,
+          "possessions": 99.32,
+          "opp_possessions": 96.96000000000001,
+          "ortg": 118.80789367700363,
+          "drtg": 103.13531353135312
+        },
+        {
+          "date": "2026-12-11T00:00Z",
+          "home": true,
+          "points": 101,
+          "opp_points": 106,
+          "possessions": 95.92,
+          "opp_possessions": 92.0,
+          "ortg": 105.29608006672227,
+          "drtg": 115.21739130434783
+        },
+        {
+          "date": "2026-12-06T23:00Z",
+          "home": false,
+          "points": 118,
+          "opp_points": 105,
+          "possessions": 93.08,
+          "opp_possessions": 100.92,
+          "ortg": 126.77266867211002,
+          "drtg": 104.04280618311535
+        },
+        {
+          "date": "2026-12-03T01:00Z",
+          "home": false,
+          "points": 104,
+          "opp_points": 96,
+          "possessions": 99.68,
+          "opp_possessions": 96.0,
+          "ortg": 104.3338683788122,
+          "drtg": 100.0
+        },
+        {
+          "date": "2026-11-29T23:00Z",
+          "home": false,
+          "points": 108,
+          "opp_points": 101,
+          "possessions": 90.88,
+          "opp_possessions": 90.48,
+          "ortg": 118.8380281690141,
+          "drtg": 111.62687886825817
+        },
+        {
+          "date": "2026-11-28T22:00Z",
+          "home": false,
+          "points": 116,
+          "opp_points": 91,
+          "possessions": 92.04,
+          "opp_possessions": 92.32,
+          "ortg": 126.03215993046501,
+          "drtg": 98.57019064124785
+        }
+      ],
+      "points_for": 109.1,
+      "points_against": 103.7,
+      "pace": 96.512,
+      "ortg": 112.8280365106619,
+      "drtg": 107.33297237767042,
+      "home": {
+        "ortg": 120.08596446260778,
+        "drtg": 109.48999208459179,
+        "pace": 97.48,
+        "games": 6,
+        "boxscore_games": 6
+      },
+      "away": {
+        "ortg": 101.9411445827431,
+        "drtg": 104.09744281728837,
+        "pace": 95.06,
+        "games": 4,
+        "boxscore_games": 4
+      },
+      "last_game_date": "2026-12-30T00:00Z",
+      "data_quality": "boxscore_derived"
+    },
+    "IND": {
+      "games_sampled": 10,
+      "boxscore_games_sampled": 10,
+      "sample_window": "last_10_completed",
+      "recent_games": [
+        {
+          "date": "2026-12-30T00:00Z",
+          "home": true,
+          "points": 120,
+          "opp_points": 118,
+          "possessions": 96.8,
+          "opp_possessions": 98.68,
+          "ortg": 123.96694214876034,
+          "drtg": 119.57843534657478
+        },
+        {
+          "date": "2026-12-28T01:00Z",
+          "home": false,
+          "points": 102,
+          "opp_points": 125,
+          "possessions": 96.92,
+          "opp_possessions": 101.88,
+          "ortg": 105.24143623607098,
+          "drtg": 122.69336474283472
+        },
+        {
+          "date": "2026-12-26T22:00Z",
+          "home": false,
+          "points": 118,
+          "opp_points": 114,
+          "possessions": 100.96000000000001,
+          "opp_possessions": 101.8,
+          "ortg": 116.87797147385102,
+          "drtg": 111.98428290766209
+        },
+        {
+          "date": "2026-12-24T02:00Z",
+          "home": false,
+          "points": 111,
+          "opp_points": 82,
+          "possessions": 95.24,
+          "opp_possessions": 95.8,
+          "ortg": 116.54766904661909,
+          "drtg": 85.59498956158664
+        },
+        {
+          "date": "2026-12-22T03:00Z",
+          "home": false,
+          "points": 108,
+          "opp_points": 109,
+          "possessions": 98.12,
+          "opp_possessions": 94.56,
+          "ortg": 110.06930289441499,
+          "drtg": 115.27072758037224
+        },
+        {
+          "date": "2026-12-21T03:00Z",
+          "home": false,
+          "points": 132,
+          "opp_points": 124,
+          "possessions": 99.0,
+          "opp_possessions": 99.48,
+          "ortg": 133.33333333333331,
+          "drtg": 124.64817048652993
+        },
+        {
+          "date": "2026-12-18T00:00Z",
+          "home": true,
+          "points": 100,
+          "opp_points": 108,
+          "possessions": 96.12,
+          "opp_possessions": 97.48,
+          "ortg": 104.03662089055348,
+          "drtg": 110.7919573245794
+        },
+        {
+          "date": "2026-12-17T00:00Z",
+          "home": true,
+          "points": 129,
+          "opp_points": 106,
+          "possessions": 101.04,
+          "opp_possessions": 101.76,
+          "ortg": 127.67220902612826,
+          "drtg": 104.16666666666666
+        },
+        {
+          "date": "2026-12-13T22:00Z",
+          "home": true,
+          "points": 122,
+          "opp_points": 108,
+          "possessions": 98.56,
+          "opp_possessions": 99.4,
+          "ortg": 123.78246753246754,
+          "drtg": 108.65191146881288
+        },
+        {
+          "date": "2026-12-11T00:00Z",
+          "home": false,
+          "points": 105,
+          "opp_points": 106,
+          "possessions": 103.16,
+          "opp_possessions": 99.6,
+          "ortg": 101.78363706863125,
+          "drtg": 106.42570281124499
+        },
+        {
+          "date": "2026-12-08T00:00Z",
+          "home": true,
+          "points": 138,
+          "opp_points": 110,
+          "possessions": 99.64,
+          "opp_possessions": 99.56,
+          "ortg": 138.49859494179043,
+          "drtg": 110.48613901165125
+        },
+        {
+          "date": "2026-12-03T01:00Z",
+          "home": false,
+          "points": 127,
+          "opp_points": 119,
+          "possessions": 97.88,
+          "opp_possessions": 105.56,
+          "ortg": 129.75071516142216,
+          "drtg": 112.73209549071619
+        },
+        {
+          "date": "2026-12-02T00:00Z",
+          "home": false,
+          "points": 124,
+          "opp_points": 107,
+          "possessions": 99.68,
+          "opp_possessions": 101.36,
+          "ortg": 124.39807383627608,
+          "drtg": 105.56432517758485
+        },
+        {
+          "date": "2026-11-29T01:00Z",
+          "home": false,
+          "points": 107,
+          "opp_points": 108,
+          "possessions": 96.56,
+          "opp_possessions": 97.68,
+          "ortg": 110.8119304059652,
+          "drtg": 110.56511056511056
+        },
+        {
+          "date": "2026-11-28T00:30Z",
+          "home": true,
+          "points": 87,
+          "opp_points": 111,
+          "possessions": 100.08,
+          "opp_possessions": 100.48,
+          "ortg": 86.93045563549161,
+          "drtg": 110.46974522292994
+        }
+      ],
+      "points_for": 114.7,
+      "points_against": 110.0,
+      "pace": 98.59200000000001,
+      "ortg": 116.33115896508302,
+      "drtg": 110.98062088968643,
+      "home": {
+        "ortg": 119.8645598994774,
+        "drtg": 110.79724270165843,
+        "pace": 98.13,
+        "games": 4,
+        "boxscore_games": 4
+      },
+      "away": {
+        "ortg": 113.97555834215343,
+        "drtg": 111.10287301503843,
+        "pace": 98.89999999999999,
+        "games": 6,
+        "boxscore_games": 6
+      },
+      "last_game_date": "2026-12-30T00:00Z",
+      "data_quality": "boxscore_derived"
+    },
+    "LAC": {
+      "games_sampled": 10,
+      "boxscore_games_sampled": 10,
+      "sample_window": "last_10_completed",
+      "recent_games": [
+        {
+          "date": "2026-12-30T00:00Z",
+          "home": false,
+          "points": 118,
+          "opp_points": 120,
+          "possessions": 98.68,
+          "opp_possessions": 96.8,
+          "ortg": 119.57843534657478,
+          "drtg": 123.96694214876034
+        },
+        {
+          "date": "2026-12-28T02:00Z",
+          "home": true,
+          "points": 117,
+          "opp_points": 119,
+          "possessions": 101.56,
+          "opp_possessions": 100.6,
+          "ortg": 115.20283576211105,
+          "drtg": 118.29025844930419
+        },
+        {
+          "date": "2026-12-27T03:30Z",
+          "home": true,
+          "points": 100,
+          "opp_points": 122,
+          "possessions": 99.03999999999999,
+          "opp_possessions": 105.76,
+          "ortg": 100.96930533117934,
+          "drtg": 115.35552193645991
+        },
+        {
+          "date": "2026-12-24T03:30Z",
+          "home": true,
+          "points": 114,
+          "opp_points": 109,
+          "possessions": 99.24,
+          "opp_possessions": 101.56,
+          "ortg": 114.87303506650545,
+          "drtg": 107.32571878692399
+        },
+        {
+          "date": "2026-12-22T03:30Z",
+          "home": true,
+          "points": 88,
+          "opp_points": 126,
+          "possessions": 107.12,
+          "opp_possessions": 104.44,
+          "ortg": 82.15085884988798,
+          "drtg": 120.64343163538874
+        },
+        {
+          "date": "2026-12-21T03:00Z",
+          "home": true,
+          "points": 124,
+          "opp_points": 132,
+          "possessions": 99.48,
+          "opp_possessions": 99.0,
+          "ortg": 124.64817048652993,
+          "drtg": 133.33333333333331
+        },
+        {
+          "date": "2026-12-19T01:00Z",
+          "home": false,
+          "points": 106,
+          "opp_points": 117,
+          "possessions": 107.48,
+          "opp_possessions": 108.76,
+          "ortg": 98.62299962783774,
+          "drtg": 107.5763148216256
+        },
+        {
+          "date": "2026-12-17T00:00Z",
+          "home": false,
+          "points": 86,
+          "opp_points": 109,
+          "possessions": 95.24,
+          "opp_possessions": 92.36,
+          "ortg": 90.29819403611928,
+          "drtg": 118.01645734084019
+        },
+        {
+          "date": "2026-12-14T00:00Z",
+          "home": false,
+          "points": 106,
+          "opp_points": 111,
+          "possessions": 106.8,
+          "opp_possessions": 107.32,
+          "ortg": 99.25093632958801,
+          "drtg": 103.42899739098026
+        },
+        {
+          "date": "2026-12-11T03:30Z",
+          "home": true,
+          "points": 113,
+          "opp_points": 127,
+          "possessions": 102.76,
+          "opp_possessions": 106.64,
+          "ortg": 109.9649669131958,
+          "drtg": 119.09227306826706
+        },
+        {
+          "date": "2026-12-07T00:00Z",
+          "home": false,
+          "points": 104,
+          "opp_points": 105,
+          "possessions": 100.88,
+          "opp_possessions": 97.88,
+          "ortg": 103.09278350515466,
+          "drtg": 107.27421332243563
+        },
+        {
+          "date": "2026-12-03T03:30Z",
+          "home": true,
+          "points": 122,
+          "opp_points": 124,
+          "possessions": 103.2,
+          "opp_possessions": 103.64,
+          "ortg": 118.21705426356588,
+          "drtg": 119.64492473948283
+        },
+        {
+          "date": "2026-12-02T02:00Z",
+          "home": false,
+          "points": 104,
+          "opp_points": 94,
+          "possessions": 93.6,
+          "opp_possessions": 95.68,
+          "ortg": 111.11111111111111,
+          "drtg": 98.24414715719062
+        },
+        {
+          "date": "2026-11-30T01:30Z",
+          "home": false,
+          "points": 103,
+          "opp_points": 105,
+          "possessions": 94.52,
+          "opp_possessions": 97.4,
+          "ortg": 108.97164621244183,
+          "drtg": 107.80287474332648
+        },
+        {
+          "date": "2026-11-28T02:30Z",
+          "home": true,
+          "points": 104,
+          "opp_points": 105,
+          "possessions": 100.0,
+          "opp_possessions": 97.44,
+          "ortg": 104.0,
+          "drtg": 107.75862068965519
+        }
+      ],
+      "points_for": 107.2,
+      "points_against": 119.2,
+      "pace": 101.74,
+      "ortg": 105.55597377495295,
+      "drtg": 116.70292489118836,
+      "home": {
+        "ortg": 107.96819540156827,
+        "drtg": 119.00675620161286,
+        "pace": 101.53333333333335,
+        "games": 6,
+        "boxscore_games": 6
+      },
+      "away": {
+        "ortg": 101.93764133502995,
+        "drtg": 113.2471779255516,
+        "pace": 102.05,
+        "games": 4,
+        "boxscore_games": 4
+      },
+      "last_game_date": "2026-12-30T00:00Z",
+      "data_quality": "boxscore_derived"
+    },
     "DEN": {
       "games_sampled": 10,
       "boxscore_games_sampled": 10,
@@ -1428,896 +4632,6 @@
       "last_game_date": "2026-12-29T00:30Z",
       "data_quality": "boxscore_derived"
     },
-    "LAC": {
-      "games_sampled": 10,
-      "boxscore_games_sampled": 10,
-      "sample_window": "last_10_completed",
-      "recent_games": [
-        {
-          "date": "2026-12-28T02:00Z",
-          "home": true,
-          "points": 117,
-          "opp_points": 119,
-          "possessions": 101.56,
-          "opp_possessions": 100.6,
-          "ortg": 115.20283576211105,
-          "drtg": 118.29025844930419
-        },
-        {
-          "date": "2026-12-27T03:30Z",
-          "home": true,
-          "points": 100,
-          "opp_points": 122,
-          "possessions": 99.03999999999999,
-          "opp_possessions": 105.76,
-          "ortg": 100.96930533117934,
-          "drtg": 115.35552193645991
-        },
-        {
-          "date": "2026-12-24T03:30Z",
-          "home": true,
-          "points": 114,
-          "opp_points": 109,
-          "possessions": 99.24,
-          "opp_possessions": 101.56,
-          "ortg": 114.87303506650545,
-          "drtg": 107.32571878692399
-        },
-        {
-          "date": "2026-12-22T03:30Z",
-          "home": true,
-          "points": 88,
-          "opp_points": 126,
-          "possessions": 107.12,
-          "opp_possessions": 104.44,
-          "ortg": 82.15085884988798,
-          "drtg": 120.64343163538874
-        },
-        {
-          "date": "2026-12-21T03:00Z",
-          "home": true,
-          "points": 124,
-          "opp_points": 132,
-          "possessions": 99.48,
-          "opp_possessions": 99.0,
-          "ortg": 124.64817048652993,
-          "drtg": 133.33333333333331
-        },
-        {
-          "date": "2026-12-19T01:00Z",
-          "home": false,
-          "points": 106,
-          "opp_points": 117,
-          "possessions": 107.48,
-          "opp_possessions": 108.76,
-          "ortg": 98.62299962783774,
-          "drtg": 107.5763148216256
-        },
-        {
-          "date": "2026-12-17T00:00Z",
-          "home": false,
-          "points": 86,
-          "opp_points": 109,
-          "possessions": 95.24,
-          "opp_possessions": 92.36,
-          "ortg": 90.29819403611928,
-          "drtg": 118.01645734084019
-        },
-        {
-          "date": "2026-12-14T00:00Z",
-          "home": false,
-          "points": 106,
-          "opp_points": 111,
-          "possessions": 106.8,
-          "opp_possessions": 107.32,
-          "ortg": 99.25093632958801,
-          "drtg": 103.42899739098026
-        },
-        {
-          "date": "2026-12-11T03:30Z",
-          "home": true,
-          "points": 113,
-          "opp_points": 127,
-          "possessions": 102.76,
-          "opp_possessions": 106.64,
-          "ortg": 109.9649669131958,
-          "drtg": 119.09227306826706
-        },
-        {
-          "date": "2026-12-07T00:00Z",
-          "home": false,
-          "points": 104,
-          "opp_points": 105,
-          "possessions": 100.88,
-          "opp_possessions": 97.88,
-          "ortg": 103.09278350515466,
-          "drtg": 107.27421332243563
-        },
-        {
-          "date": "2026-12-03T03:30Z",
-          "home": true,
-          "points": 122,
-          "opp_points": 124,
-          "possessions": 103.2,
-          "opp_possessions": 103.64,
-          "ortg": 118.21705426356588,
-          "drtg": 119.64492473948283
-        },
-        {
-          "date": "2026-12-02T02:00Z",
-          "home": false,
-          "points": 104,
-          "opp_points": 94,
-          "possessions": 93.6,
-          "opp_possessions": 95.68,
-          "ortg": 111.11111111111111,
-          "drtg": 98.24414715719062
-        },
-        {
-          "date": "2026-11-30T01:30Z",
-          "home": false,
-          "points": 103,
-          "opp_points": 105,
-          "possessions": 94.52,
-          "opp_possessions": 97.4,
-          "ortg": 108.97164621244183,
-          "drtg": 107.80287474332648
-        },
-        {
-          "date": "2026-11-28T02:30Z",
-          "home": true,
-          "points": 104,
-          "opp_points": 105,
-          "possessions": 100.0,
-          "opp_possessions": 97.44,
-          "ortg": 104.0,
-          "drtg": 107.75862068965519
-        },
-        {
-          "date": "2026-11-26T01:00Z",
-          "home": false,
-          "points": 97,
-          "opp_points": 115,
-          "possessions": 96.32,
-          "opp_possessions": 98.16,
-          "ortg": 100.70598006644519,
-          "drtg": 117.15566422167889
-        }
-      ],
-      "points_for": 105.8,
-      "points_against": 117.7,
-      "pace": 101.96000000000001,
-      "ortg": 103.90740859081093,
-      "drtg": 115.03365200855589,
-      "home": {
-        "ortg": 107.96819540156827,
-        "drtg": 119.00675620161286,
-        "pace": 101.53333333333335,
-        "games": 6,
-        "boxscore_games": 6
-      },
-      "away": {
-        "ortg": 97.81622837467492,
-        "drtg": 109.07399571897042,
-        "pace": 102.6,
-        "games": 4,
-        "boxscore_games": 4
-      },
-      "last_game_date": "2026-12-28T02:00Z",
-      "data_quality": "boxscore_derived"
-    },
-    "PHI": {
-      "games_sampled": 10,
-      "boxscore_games_sampled": 10,
-      "sample_window": "last_10_completed",
-      "recent_games": [
-        {
-          "date": "2026-12-28T02:00Z",
-          "home": false,
-          "points": 119,
-          "opp_points": 117,
-          "possessions": 100.6,
-          "opp_possessions": 101.56,
-          "ortg": 118.29025844930419,
-          "drtg": 115.20283576211105
-        },
-        {
-          "date": "2026-12-25T22:00Z",
-          "home": false,
-          "points": 126,
-          "opp_points": 104,
-          "possessions": 101.32,
-          "opp_possessions": 97.2,
-          "ortg": 124.35846821950258,
-          "drtg": 106.99588477366255
-        },
-        {
-          "date": "2026-12-24T00:30Z",
-          "home": true,
-          "points": 97,
-          "opp_points": 124,
-          "possessions": 98.24,
-          "opp_possessions": 99.64,
-          "ortg": 98.73778501628665,
-          "drtg": 124.44801284624648
-        },
-        {
-          "date": "2026-12-22T00:00Z",
-          "home": false,
-          "points": 96,
-          "opp_points": 107,
-          "possessions": 89.44,
-          "opp_possessions": 94.48,
-          "ortg": 107.3345259391771,
-          "drtg": 113.2514817950889
-        },
-        {
-          "date": "2026-12-18T00:00Z",
-          "home": true,
-          "points": 111,
-          "opp_points": 108,
-          "possessions": 92.12,
-          "opp_possessions": 96.16,
-          "ortg": 120.49500651324358,
-          "drtg": 112.31281198003329
-        },
-        {
-          "date": "2026-12-15T00:00Z",
-          "home": false,
-          "points": 101,
-          "opp_points": 133,
-          "possessions": 93.36,
-          "opp_possessions": 97.48,
-          "ortg": 108.1833761782348,
-          "drtg": 136.4382437423061
-        },
-        {
-          "date": "2026-12-13T00:30Z",
-          "home": true,
-          "points": 100,
-          "opp_points": 118,
-          "possessions": 96.96000000000001,
-          "opp_possessions": 99.32,
-          "ortg": 103.13531353135312,
-          "drtg": 118.80789367700363
-        },
-        {
-          "date": "2026-12-11T00:00Z",
-          "home": true,
-          "points": 93,
-          "opp_points": 110,
-          "possessions": 94.44,
-          "opp_possessions": 96.92,
-          "ortg": 98.47522236340534,
-          "drtg": 113.49566652909616
-        },
-        {
-          "date": "2026-12-05T00:00Z",
-          "home": false,
-          "points": 98,
-          "opp_points": 107,
-          "possessions": 97.0,
-          "opp_possessions": 93.36,
-          "ortg": 101.03092783505154,
-          "drtg": 114.6101113967438
-        },
-        {
-          "date": "2026-12-03T00:00Z",
-          "home": true,
-          "points": 119,
-          "opp_points": 103,
-          "possessions": 101.92,
-          "opp_possessions": 100.6,
-          "ortg": 116.75824175824177,
-          "drtg": 102.38568588469185
-        },
-        {
-          "date": "2026-12-02T00:00Z",
-          "home": true,
-          "points": 103,
-          "opp_points": 97,
-          "possessions": 95.68,
-          "opp_possessions": 97.28,
-          "ortg": 107.6505016722408,
-          "drtg": 99.71217105263158
-        },
-        {
-          "date": "2026-11-29T01:30Z",
-          "home": false,
-          "points": 93,
-          "opp_points": 131,
-          "possessions": 95.84,
-          "opp_possessions": 92.72,
-          "ortg": 97.03672787979967,
-          "drtg": 141.2855910267472
-        },
-        {
-          "date": "2026-11-28T00:30Z",
-          "home": false,
-          "points": 111,
-          "opp_points": 87,
-          "possessions": 100.48,
-          "opp_possessions": 100.08,
-          "ortg": 110.46974522292994,
-          "drtg": 86.93045563549161
-        },
-        {
-          "date": "2026-11-25T22:00Z",
-          "home": true,
-          "points": 111,
-          "opp_points": 104,
-          "possessions": 94.48,
-          "opp_possessions": 98.44,
-          "ortg": 117.48518204911092,
-          "drtg": 105.64811052417717
-        },
-        {
-          "date": "2026-11-24T00:00Z",
-          "home": true,
-          "points": 111,
-          "opp_points": 128,
-          "possessions": 97.56,
-          "opp_possessions": 98.44,
-          "ortg": 113.77613776137761,
-          "drtg": 130.02844372206422
-        }
-      ],
-      "points_for": 106.0,
-      "points_against": 113.1,
-      "pace": 96.53999999999999,
-      "ortg": 109.67991258038008,
-      "drtg": 115.79486283869838,
-      "home": {
-        "ortg": 107.5203138365061,
-        "drtg": 114.29001418341429,
-        "pace": 96.736,
-        "games": 5,
-        "boxscore_games": 5
-      },
-      "away": {
-        "ortg": 111.83951132425405,
-        "drtg": 117.29971149398247,
-        "pace": 96.344,
-        "games": 5,
-        "boxscore_games": 5
-      },
-      "last_game_date": "2026-12-28T02:00Z",
-      "data_quality": "boxscore_derived"
-    },
-    "LAL": {
-      "games_sampled": 10,
-      "boxscore_games_sampled": 10,
-      "sample_window": "last_10_completed",
-      "recent_games": [
-        {
-          "date": "2026-12-28T02:00Z",
-          "home": true,
-          "points": 110,
-          "opp_points": 98,
-          "possessions": 93.56,
-          "opp_possessions": 95.32,
-          "ortg": 117.57161179991449,
-          "drtg": 102.8115820394461
-        },
-        {
-          "date": "2026-12-25T22:00Z",
-          "home": true,
-          "points": 104,
-          "opp_points": 126,
-          "possessions": 97.2,
-          "opp_possessions": 101.32,
-          "ortg": 106.99588477366255,
-          "drtg": 124.35846821950258
-        },
-        {
-          "date": "2026-12-24T03:00Z",
-          "home": true,
-          "points": 110,
-          "opp_points": 132,
-          "possessions": 104.44,
-          "opp_possessions": 103.92,
-          "ortg": 105.32363079279969,
-          "drtg": 127.02078521939954
-        },
-        {
-          "date": "2026-12-22T03:00Z",
-          "home": true,
-          "points": 109,
-          "opp_points": 108,
-          "possessions": 94.56,
-          "opp_possessions": 98.12,
-          "ortg": 115.27072758037224,
-          "drtg": 110.06930289441499
-        },
-        {
-          "date": "2026-12-20T02:00Z",
-          "home": false,
-          "points": 114,
-          "opp_points": 106,
-          "possessions": 100.4,
-          "opp_possessions": 98.56,
-          "ortg": 113.54581673306771,
-          "drtg": 107.54870129870129
-        },
-        {
-          "date": "2026-12-19T01:00Z",
-          "home": false,
-          "points": 131,
-          "opp_points": 116,
-          "possessions": 97.2,
-          "opp_possessions": 98.48,
-          "ortg": 134.7736625514403,
-          "drtg": 117.79041429731924
-        },
-        {
-          "date": "2026-12-17T02:47Z",
-          "home": false,
-          "points": 121,
-          "opp_points": 118,
-          "possessions": 103.44,
-          "opp_possessions": 101.92,
-          "ortg": 116.97602474864657,
-          "drtg": 115.77708006279434
-        },
-        {
-          "date": "2026-12-15T03:00Z",
-          "home": true,
-          "points": 111,
-          "opp_points": 103,
-          "possessions": 100.36,
-          "opp_possessions": 99.24,
-          "ortg": 110.60183339976086,
-          "drtg": 103.78879484079
-        },
-        {
-          "date": "2026-12-11T03:00Z",
-          "home": true,
-          "points": 119,
-          "opp_points": 120,
-          "possessions": 108.48,
-          "opp_possessions": 107.48,
-          "ortg": 109.6976401179941,
-          "drtg": 111.64867882396724
-        },
-        {
-          "date": "2026-12-07T00:00Z",
-          "home": false,
-          "points": 117,
-          "opp_points": 113,
-          "possessions": 97.68,
-          "opp_possessions": 102.92,
-          "ortg": 119.77886977886978,
-          "drtg": 109.79401476875243
-        },
-        {
-          "date": "2026-12-03T01:00Z",
-          "home": false,
-          "points": 129,
-          "opp_points": 123,
-          "possessions": 105.64,
-          "opp_possessions": 107.76,
-          "ortg": 122.11283604695191,
-          "drtg": 114.14253897550111
-        },
-        {
-          "date": "2026-12-01T00:30Z",
-          "home": false,
-          "points": 105,
-          "opp_points": 110,
-          "possessions": 96.6,
-          "opp_possessions": 92.12,
-          "ortg": 108.69565217391306,
-          "drtg": 119.40946591402518
-        },
-        {
-          "date": "2026-11-29T21:00Z",
-          "home": false,
-          "points": 103,
-          "opp_points": 95,
-          "possessions": 92.44,
-          "opp_possessions": 93.0,
-          "ortg": 111.42362613587191,
-          "drtg": 102.15053763440861
-        },
-        {
-          "date": "2026-11-28T02:30Z",
-          "home": false,
-          "points": 96,
-          "opp_points": 99,
-          "possessions": 98.16,
-          "opp_possessions": 99.04,
-          "ortg": 97.799511002445,
-          "drtg": 99.95961227786752
-        },
-        {
-          "date": "2026-11-24T03:00Z",
-          "home": true,
-          "points": 109,
-          "opp_points": 94,
-          "possessions": 94.4,
-          "opp_possessions": 98.24,
-          "ortg": 115.46610169491525,
-          "drtg": 95.6840390879479
-        }
-      ],
-      "points_for": 114.6,
-      "points_against": 114.0,
-      "pace": 99.732,
-      "ortg": 115.05357022765284,
-      "drtg": 113.06078224650878,
-      "home": {
-        "ortg": 110.91022141075065,
-        "drtg": 113.28293533958674,
-        "pace": 99.76666666666667,
-        "games": 6,
-        "boxscore_games": 6
-      },
-      "away": {
-        "ortg": 121.26859345300609,
-        "drtg": 112.72755260689183,
-        "pace": 99.68,
-        "games": 4,
-        "boxscore_games": 4
-      },
-      "last_game_date": "2026-12-28T02:00Z",
-      "data_quality": "boxscore_derived"
-    },
-    "MEM": {
-      "games_sampled": 10,
-      "boxscore_games_sampled": 10,
-      "sample_window": "last_10_completed",
-      "recent_games": [
-        {
-          "date": "2026-12-28T02:00Z",
-          "home": false,
-          "points": 98,
-          "opp_points": 110,
-          "possessions": 95.32,
-          "opp_possessions": 93.56,
-          "ortg": 102.8115820394461,
-          "drtg": 117.57161179991449
-        },
-        {
-          "date": "2026-12-27T03:30Z",
-          "home": false,
-          "points": 122,
-          "opp_points": 100,
-          "possessions": 105.76,
-          "opp_possessions": 99.03999999999999,
-          "ortg": 115.35552193645991,
-          "drtg": 100.96930533117934
-        },
-        {
-          "date": "2026-12-24T01:00Z",
-          "home": true,
-          "points": 141,
-          "opp_points": 104,
-          "possessions": 95.2,
-          "opp_possessions": 95.44,
-          "ortg": 148.10924369747897,
-          "drtg": 108.96898575020957
-        },
-        {
-          "date": "2026-12-22T01:00Z",
-          "home": false,
-          "points": 102,
-          "opp_points": 90,
-          "possessions": 102.36,
-          "opp_possessions": 105.04,
-          "ortg": 99.64830011723329,
-          "drtg": 85.68164508758568
-        },
-        {
-          "date": "2026-12-20T21:00Z",
-          "home": true,
-          "points": 96,
-          "opp_points": 105,
-          "possessions": 97.04,
-          "opp_possessions": 91.36,
-          "ortg": 98.9282769991756,
-          "drtg": 114.92994746059544
-        },
-        {
-          "date": "2026-12-19T01:00Z",
-          "home": true,
-          "points": 104,
-          "opp_points": 131,
-          "possessions": 98.52,
-          "opp_possessions": 97.88,
-          "ortg": 105.56232237109218,
-          "drtg": 133.8373518594197
-        },
-        {
-          "date": "2026-12-17T01:00Z",
-          "home": true,
-          "points": 113,
-          "opp_points": 106,
-          "possessions": 104.92,
-          "opp_possessions": 102.6,
-          "ortg": 107.70110560426991,
-          "drtg": 103.31384015594543
-        },
-        {
-          "date": "2026-12-15T01:00Z",
-          "home": true,
-          "points": 135,
-          "opp_points": 129,
-          "possessions": 99.64,
-          "opp_possessions": 98.44,
-          "ortg": 135.48775592131673,
-          "drtg": 131.04429093864283
-        },
-        {
-          "date": "2026-12-12T22:00Z",
-          "home": true,
-          "points": 136,
-          "opp_points": 103,
-          "possessions": 104.12,
-          "opp_possessions": 99.84,
-          "ortg": 130.61851709565886,
-          "drtg": 103.1650641025641
-        },
-        {
-          "date": "2026-12-09T02:30Z",
-          "home": true,
-          "points": 91,
-          "opp_points": 109,
-          "possessions": 97.48,
-          "opp_possessions": 100.08,
-          "ortg": 93.35248256052523,
-          "drtg": 108.91286970423661
-        },
-        {
-          "date": "2026-12-06T03:00Z",
-          "home": false,
-          "points": 102,
-          "opp_points": 88,
-          "possessions": 91.04,
-          "opp_possessions": 96.16,
-          "ortg": 112.03866432337432,
-          "drtg": 91.51414309484194
-        },
-        {
-          "date": "2026-12-03T00:00Z",
-          "home": false,
-          "points": 89,
-          "opp_points": 97,
-          "possessions": 95.12,
-          "opp_possessions": 95.96000000000001,
-          "ortg": 93.56602186711523,
-          "drtg": 101.08378491037932
-        },
-        {
-          "date": "2026-12-02T00:00Z",
-          "home": false,
-          "points": 97,
-          "opp_points": 103,
-          "possessions": 97.28,
-          "opp_possessions": 95.68,
-          "ortg": 99.71217105263158,
-          "drtg": 107.6505016722408
-        },
-        {
-          "date": "2026-11-29T21:00Z",
-          "home": true,
-          "points": 95,
-          "opp_points": 103,
-          "possessions": 93.0,
-          "opp_possessions": 92.44,
-          "ortg": 102.15053763440861,
-          "drtg": 111.42362613587191
-        },
-        {
-          "date": "2026-11-28T01:30Z",
-          "home": false,
-          "points": 114,
-          "opp_points": 109,
-          "possessions": 99.48,
-          "opp_possessions": 95.12,
-          "ortg": 114.59589867310012,
-          "drtg": 114.59209419680403
-        }
-      ],
-      "points_for": 113.8,
-      "points_against": 108.7,
-      "pace": 100.036,
-      "ortg": 113.75751083426567,
-      "drtg": 110.83949121902931,
-      "home": {
-        "ortg": 117.1085291785025,
-        "drtg": 114.8817642816591,
-        "pace": 99.56000000000002,
-        "games": 7,
-        "boxscore_games": 7
-      },
-      "away": {
-        "ortg": 105.93846803104644,
-        "drtg": 101.40752073955984,
-        "pace": 101.14666666666666,
-        "games": 3,
-        "boxscore_games": 3
-      },
-      "last_game_date": "2026-12-28T02:00Z",
-      "data_quality": "boxscore_derived"
-    },
-    "IND": {
-      "games_sampled": 10,
-      "boxscore_games_sampled": 10,
-      "sample_window": "last_10_completed",
-      "recent_games": [
-        {
-          "date": "2026-12-28T01:00Z",
-          "home": false,
-          "points": 102,
-          "opp_points": 125,
-          "possessions": 96.92,
-          "opp_possessions": 101.88,
-          "ortg": 105.24143623607098,
-          "drtg": 122.69336474283472
-        },
-        {
-          "date": "2026-12-26T22:00Z",
-          "home": false,
-          "points": 118,
-          "opp_points": 114,
-          "possessions": 100.96000000000001,
-          "opp_possessions": 101.8,
-          "ortg": 116.87797147385102,
-          "drtg": 111.98428290766209
-        },
-        {
-          "date": "2026-12-24T02:00Z",
-          "home": false,
-          "points": 111,
-          "opp_points": 82,
-          "possessions": 95.24,
-          "opp_possessions": 95.8,
-          "ortg": 116.54766904661909,
-          "drtg": 85.59498956158664
-        },
-        {
-          "date": "2026-12-22T03:00Z",
-          "home": false,
-          "points": 108,
-          "opp_points": 109,
-          "possessions": 98.12,
-          "opp_possessions": 94.56,
-          "ortg": 110.06930289441499,
-          "drtg": 115.27072758037224
-        },
-        {
-          "date": "2026-12-21T03:00Z",
-          "home": false,
-          "points": 132,
-          "opp_points": 124,
-          "possessions": 99.0,
-          "opp_possessions": 99.48,
-          "ortg": 133.33333333333331,
-          "drtg": 124.64817048652993
-        },
-        {
-          "date": "2026-12-18T00:00Z",
-          "home": true,
-          "points": 100,
-          "opp_points": 108,
-          "possessions": 96.12,
-          "opp_possessions": 97.48,
-          "ortg": 104.03662089055348,
-          "drtg": 110.7919573245794
-        },
-        {
-          "date": "2026-12-17T00:00Z",
-          "home": true,
-          "points": 129,
-          "opp_points": 106,
-          "possessions": 101.04,
-          "opp_possessions": 101.76,
-          "ortg": 127.67220902612826,
-          "drtg": 104.16666666666666
-        },
-        {
-          "date": "2026-12-13T22:00Z",
-          "home": true,
-          "points": 122,
-          "opp_points": 108,
-          "possessions": 98.56,
-          "opp_possessions": 99.4,
-          "ortg": 123.78246753246754,
-          "drtg": 108.65191146881288
-        },
-        {
-          "date": "2026-12-11T00:00Z",
-          "home": false,
-          "points": 105,
-          "opp_points": 106,
-          "possessions": 103.16,
-          "opp_possessions": 99.6,
-          "ortg": 101.78363706863125,
-          "drtg": 106.42570281124499
-        },
-        {
-          "date": "2026-12-08T00:00Z",
-          "home": true,
-          "points": 138,
-          "opp_points": 110,
-          "possessions": 99.64,
-          "opp_possessions": 99.56,
-          "ortg": 138.49859494179043,
-          "drtg": 110.48613901165125
-        },
-        {
-          "date": "2026-12-03T01:00Z",
-          "home": false,
-          "points": 127,
-          "opp_points": 119,
-          "possessions": 97.88,
-          "opp_possessions": 105.56,
-          "ortg": 129.75071516142216,
-          "drtg": 112.73209549071619
-        },
-        {
-          "date": "2026-12-02T00:00Z",
-          "home": false,
-          "points": 124,
-          "opp_points": 107,
-          "possessions": 99.68,
-          "opp_possessions": 101.36,
-          "ortg": 124.39807383627608,
-          "drtg": 105.56432517758485
-        },
-        {
-          "date": "2026-11-29T01:00Z",
-          "home": false,
-          "points": 107,
-          "opp_points": 108,
-          "possessions": 96.56,
-          "opp_possessions": 97.68,
-          "ortg": 110.8119304059652,
-          "drtg": 110.56511056511056
-        },
-        {
-          "date": "2026-11-28T00:30Z",
-          "home": true,
-          "points": 87,
-          "opp_points": 111,
-          "possessions": 100.08,
-          "opp_possessions": 100.48,
-          "ortg": 86.93045563549161,
-          "drtg": 110.46974522292994
-        },
-        {
-          "date": "2026-11-24T00:30Z",
-          "home": true,
-          "points": 125,
-          "opp_points": 120,
-          "possessions": 102.6,
-          "opp_possessions": 99.24,
-          "ortg": 121.83235867446393,
-          "drtg": 120.91898428053204
-        }
-      ],
-      "points_for": 116.5,
-      "points_against": 109.2,
-      "pace": 98.876,
-      "ortg": 117.78432424438604,
-      "drtg": 110.07139125619408,
-      "home": {
-        "ortg": 123.49747309773493,
-        "drtg": 108.52416861792754,
-        "pace": 98.84,
-        "games": 4,
-        "boxscore_games": 4
-      },
-      "away": {
-        "ortg": 113.97555834215343,
-        "drtg": 111.10287301503843,
-        "pace": 98.89999999999999,
-        "games": 6,
-        "boxscore_games": 6
-      },
-      "last_game_date": "2026-12-28T01:00Z",
-      "data_quality": "boxscore_derived"
-    },
     "DET": {
       "games_sampled": 10,
       "boxscore_games_sampled": 10,
@@ -2496,540 +4810,6 @@
       "last_game_date": "2026-12-28T00:00Z",
       "data_quality": "boxscore_derived"
     },
-    "POR": {
-      "games_sampled": 10,
-      "boxscore_games_sampled": 10,
-      "sample_window": "last_10_completed",
-      "recent_games": [
-        {
-          "date": "2026-12-28T00:00Z",
-          "home": false,
-          "points": 97,
-          "opp_points": 104,
-          "possessions": 102.76,
-          "opp_possessions": 98.44,
-          "ortg": 94.39470611132737,
-          "drtg": 105.64811052417717
-        },
-        {
-          "date": "2026-12-26T18:00Z",
-          "home": false,
-          "points": 113,
-          "opp_points": 123,
-          "possessions": 111.56,
-          "opp_possessions": 106.64,
-          "ortg": 101.29078522768017,
-          "drtg": 115.34133533383346
-        },
-        {
-          "date": "2026-12-24T00:30Z",
-          "home": false,
-          "points": 104,
-          "opp_points": 107,
-          "possessions": 110.92,
-          "opp_possessions": 109.12,
-          "ortg": 93.76126938333934,
-          "drtg": 98.05718475073313
-        },
-        {
-          "date": "2026-12-22T00:30Z",
-          "home": false,
-          "points": 95,
-          "opp_points": 112,
-          "possessions": 104.0,
-          "opp_possessions": 101.08,
-          "ortg": 91.34615384615384,
-          "drtg": 110.803324099723
-        },
-        {
-          "date": "2026-12-19T23:00Z",
-          "home": false,
-          "points": 119,
-          "opp_points": 108,
-          "possessions": 100.56,
-          "opp_possessions": 103.92,
-          "ortg": 118.33731105807476,
-          "drtg": 103.92609699769054
-        },
-        {
-          "date": "2026-12-18T00:00Z",
-          "home": false,
-          "points": 108,
-          "opp_points": 100,
-          "possessions": 97.48,
-          "opp_possessions": 96.12,
-          "ortg": 110.7919573245794,
-          "drtg": 104.03662089055348
-        },
-        {
-          "date": "2026-12-16T04:00Z",
-          "home": true,
-          "points": 111,
-          "opp_points": 120,
-          "possessions": 100.96000000000001,
-          "opp_possessions": 103.48,
-          "ortg": 109.94453248811409,
-          "drtg": 115.96443757247776
-        },
-        {
-          "date": "2026-12-13T03:00Z",
-          "home": true,
-          "points": 114,
-          "opp_points": 121,
-          "possessions": 101.72,
-          "opp_possessions": 103.44,
-          "ortg": 112.07235548564687,
-          "drtg": 116.97602474864657
-        },
-        {
-          "date": "2026-12-11T01:00Z",
-          "home": false,
-          "points": 95,
-          "opp_points": 129,
-          "possessions": 109.36,
-          "opp_possessions": 102.2,
-          "ortg": 86.86905632772495,
-          "drtg": 126.22309197651663
-        },
-        {
-          "date": "2026-12-06T03:00Z",
-          "home": true,
-          "points": 88,
-          "opp_points": 102,
-          "possessions": 96.16,
-          "opp_possessions": 91.04,
-          "ortg": 91.51414309484194,
-          "drtg": 112.03866432337432
-        },
-        {
-          "date": "2026-12-04T03:00Z",
-          "home": true,
-          "points": 118,
-          "opp_points": 109,
-          "possessions": 103.0,
-          "opp_possessions": 106.28,
-          "ortg": 114.5631067961165,
-          "drtg": 102.55927738050433
-        },
-        {
-          "date": "2026-12-02T04:00Z",
-          "home": true,
-          "points": 104,
-          "opp_points": 113,
-          "possessions": 101.56,
-          "opp_possessions": 96.12,
-          "ortg": 102.40252067743205,
-          "drtg": 117.56138160632541
-        },
-        {
-          "date": "2026-11-29T23:00Z",
-          "home": true,
-          "points": 112,
-          "opp_points": 109,
-          "possessions": 105.96000000000001,
-          "opp_possessions": 106.03999999999999,
-          "ortg": 105.70026425066061,
-          "drtg": 102.79139947189742
-        },
-        {
-          "date": "2026-11-28T02:30Z",
-          "home": true,
-          "points": 116,
-          "opp_points": 94,
-          "possessions": 102.12,
-          "opp_possessions": 102.56,
-          "ortg": 113.59185272228748,
-          "drtg": 91.65366614664586
-        },
-        {
-          "date": "2026-11-26T03:00Z",
-          "home": true,
-          "points": 116,
-          "opp_points": 111,
-          "possessions": 101.64,
-          "opp_possessions": 100.76,
-          "ortg": 114.12829594647775,
-          "drtg": 110.16276300119094
-        }
-      ],
-      "points_for": 104.4,
-      "points_against": 112.6,
-      "pace": 103.548,
-      "ortg": 101.03222703474827,
-      "drtg": 110.9014891217726,
-      "home": {
-        "ortg": 104.5103436895343,
-        "drtg": 114.99304221483288,
-        "pace": 99.61333333333334,
-        "games": 3,
-        "boxscore_games": 3
-      },
-      "away": {
-        "ortg": 99.54160561126855,
-        "drtg": 109.14796636760391,
-        "pace": 105.23428571428572,
-        "games": 7,
-        "boxscore_games": 7
-      },
-      "last_game_date": "2026-12-28T00:00Z",
-      "data_quality": "boxscore_derived"
-    },
-    "SAS": {
-      "games_sampled": 10,
-      "boxscore_games_sampled": 10,
-      "sample_window": "last_10_completed",
-      "recent_games": [
-        {
-          "date": "2026-12-28T00:00Z",
-          "home": true,
-          "points": 132,
-          "opp_points": 96,
-          "possessions": 98.56,
-          "opp_possessions": 96.88,
-          "ortg": 133.92857142857142,
-          "drtg": 99.09165978530142
-        },
-        {
-          "date": "2026-12-25T17:00Z",
-          "home": false,
-          "points": 93,
-          "opp_points": 91,
-          "possessions": 99.52,
-          "opp_possessions": 95.48,
-          "ortg": 93.44855305466238,
-          "drtg": 95.30791788856304
-        },
-        {
-          "date": "2026-12-24T00:30Z",
-          "home": false,
-          "points": 94,
-          "opp_points": 90,
-          "possessions": 91.16,
-          "opp_possessions": 92.8,
-          "ortg": 103.11540149188241,
-          "drtg": 96.98275862068965
-        },
-        {
-          "date": "2026-12-22T01:00Z",
-          "home": true,
-          "points": 118,
-          "opp_points": 103,
-          "possessions": 99.36,
-          "opp_possessions": 99.36,
-          "ortg": 118.76006441223832,
-          "drtg": 103.6634460547504
-        },
-        {
-          "date": "2026-12-21T00:00Z",
-          "home": false,
-          "points": 109,
-          "opp_points": 96,
-          "possessions": 99.88,
-          "opp_possessions": 99.56,
-          "ortg": 109.1309571485783,
-          "drtg": 96.42426677380473
-        },
-        {
-          "date": "2026-12-19T01:00Z",
-          "home": true,
-          "points": 107,
-          "opp_points": 111,
-          "possessions": 102.0,
-          "opp_possessions": 100.68,
-          "ortg": 104.90196078431373,
-          "drtg": 110.2502979737783
-        },
-        {
-          "date": "2026-12-17T00:30Z",
-          "home": false,
-          "points": 106,
-          "opp_points": 93,
-          "possessions": 97.6,
-          "opp_possessions": 96.76,
-          "ortg": 108.60655737704919,
-          "drtg": 96.11409673418767
-        },
-        {
-          "date": "2026-12-16T01:00Z",
-          "home": false,
-          "points": 117,
-          "opp_points": 113,
-          "possessions": 101.64,
-          "opp_possessions": 99.96000000000001,
-          "ortg": 115.11216056670601,
-          "drtg": 113.04521808723489
-        },
-        {
-          "date": "2026-12-14T00:00Z",
-          "home": true,
-          "points": 111,
-          "opp_points": 106,
-          "possessions": 107.32,
-          "opp_possessions": 106.8,
-          "ortg": 103.42899739098026,
-          "drtg": 99.25093632958801
-        },
-        {
-          "date": "2026-12-12T01:00Z",
-          "home": false,
-          "points": 84,
-          "opp_points": 94,
-          "possessions": 91.16,
-          "opp_possessions": 92.16,
-          "ortg": 92.14567792891619,
-          "drtg": 101.99652777777779
-        },
-        {
-          "date": "2026-12-09T02:30Z",
-          "home": false,
-          "points": 109,
-          "opp_points": 91,
-          "possessions": 100.08,
-          "opp_possessions": 97.48,
-          "ortg": 108.91286970423661,
-          "drtg": 93.35248256052523
-        },
-        {
-          "date": "2026-12-05T02:30Z",
-          "home": false,
-          "points": 129,
-          "opp_points": 122,
-          "possessions": 101.2,
-          "opp_possessions": 100.68,
-          "ortg": 127.4703557312253,
-          "drtg": 121.17600317838696
-        },
-        {
-          "date": "2026-12-03T01:00Z",
-          "home": true,
-          "points": 120,
-          "opp_points": 109,
-          "possessions": 98.96000000000001,
-          "opp_possessions": 100.64,
-          "ortg": 121.26111560226353,
-          "drtg": 108.30683624801271
-        },
-        {
-          "date": "2026-12-01T01:00Z",
-          "home": false,
-          "points": 125,
-          "opp_points": 132,
-          "possessions": 103.12,
-          "opp_possessions": 101.48,
-          "ortg": 121.21799844840962,
-          "drtg": 130.07489160425698
-        },
-        {
-          "date": "2026-11-29T21:00Z",
-          "home": true,
-          "points": 126,
-          "opp_points": 105,
-          "possessions": 99.56,
-          "opp_possessions": 104.72,
-          "ortg": 126.55685014061872,
-          "drtg": 100.26737967914438
-        }
-      ],
-      "points_for": 107.1,
-      "points_against": 99.3,
-      "pace": 98.82,
-      "ortg": 108.25789015838981,
-      "drtg": 101.21271260256759,
-      "home": {
-        "ortg": 115.25489850402593,
-        "drtg": 103.06408503585453,
-        "pace": 101.81,
-        "games": 4,
-        "boxscore_games": 4
-      },
-      "away": {
-        "ortg": 103.59321792796574,
-        "drtg": 99.97846431370964,
-        "pace": 96.82666666666667,
-        "games": 6,
-        "boxscore_games": 6
-      },
-      "last_game_date": "2026-12-28T00:00Z",
-      "data_quality": "boxscore_derived"
-    },
-    "ATL": {
-      "games_sampled": 10,
-      "boxscore_games_sampled": 10,
-      "sample_window": "last_10_completed",
-      "recent_games": [
-        {
-          "date": "2026-12-28T00:00Z",
-          "home": false,
-          "points": 96,
-          "opp_points": 132,
-          "possessions": 96.88,
-          "opp_possessions": 98.56,
-          "ortg": 99.09165978530142,
-          "drtg": 133.92857142857142
-        },
-        {
-          "date": "2026-12-26T20:30Z",
-          "home": true,
-          "points": 107,
-          "opp_points": 111,
-          "possessions": 95.4,
-          "opp_possessions": 93.48,
-          "ortg": 112.15932914046121,
-          "drtg": 118.74197689345314
-        },
-        {
-          "date": "2026-12-24T00:00Z",
-          "home": true,
-          "points": 129,
-          "opp_points": 102,
-          "possessions": 94.96000000000001,
-          "opp_possessions": 100.24,
-          "ortg": 135.84667228306654,
-          "drtg": 101.75578611332803
-        },
-        {
-          "date": "2026-12-21T00:00Z",
-          "home": true,
-          "points": 110,
-          "opp_points": 120,
-          "possessions": 100.04,
-          "opp_possessions": 94.32,
-          "ortg": 109.95601759296281,
-          "drtg": 127.2264631043257
-        },
-        {
-          "date": "2026-12-20T00:00Z",
-          "home": true,
-          "points": 99,
-          "opp_points": 91,
-          "possessions": 94.04,
-          "opp_possessions": 90.48,
-          "ortg": 105.27435133985537,
-          "drtg": 100.57471264367817
-        },
-        {
-          "date": "2026-12-18T02:00Z",
-          "home": false,
-          "points": 122,
-          "opp_points": 115,
-          "possessions": 106.32,
-          "opp_possessions": 109.24,
-          "ortg": 114.74793077501882,
-          "drtg": 105.27279384840718
-        },
-        {
-          "date": "2026-12-15T02:00Z",
-          "home": false,
-          "points": 106,
-          "opp_points": 124,
-          "possessions": 100.8,
-          "opp_possessions": 103.12,
-          "ortg": 105.15873015873017,
-          "drtg": 120.24825446082235
-        },
-        {
-          "date": "2026-12-13T03:00Z",
-          "home": false,
-          "points": 121,
-          "opp_points": 114,
-          "possessions": 103.44,
-          "opp_possessions": 101.72,
-          "ortg": 116.97602474864657,
-          "drtg": 112.07235548564687
-        },
-        {
-          "date": "2026-12-09T00:00Z",
-          "home": true,
-          "points": 97,
-          "opp_points": 111,
-          "possessions": 100.68,
-          "opp_possessions": 98.0,
-          "ortg": 96.34485498609455,
-          "drtg": 113.26530612244898
-        },
-        {
-          "date": "2026-12-05T00:00Z",
-          "home": true,
-          "points": 107,
-          "opp_points": 98,
-          "possessions": 93.36,
-          "opp_possessions": 97.0,
-          "ortg": 114.6101113967438,
-          "drtg": 101.03092783505154
-        },
-        {
-          "date": "2026-12-03T01:00Z",
-          "home": true,
-          "points": 119,
-          "opp_points": 127,
-          "possessions": 105.56,
-          "opp_possessions": 97.88,
-          "ortg": 112.73209549071619,
-          "drtg": 129.75071516142216
-        },
-        {
-          "date": "2026-12-02T00:30Z",
-          "home": false,
-          "points": 100,
-          "opp_points": 105,
-          "possessions": 99.8,
-          "opp_possessions": 99.76,
-          "ortg": 100.20040080160322,
-          "drtg": 105.25260625501203
-        },
-        {
-          "date": "2026-11-29T23:00Z",
-          "home": false,
-          "points": 132,
-          "opp_points": 108,
-          "possessions": 99.12,
-          "opp_possessions": 102.12,
-          "ortg": 133.17191283292976,
-          "drtg": 105.75793184488835
-        },
-        {
-          "date": "2026-11-28T01:00Z",
-          "home": false,
-          "points": 87,
-          "opp_points": 86,
-          "possessions": 93.8,
-          "opp_possessions": 95.04,
-          "ortg": 92.75053304904051,
-          "drtg": 90.48821548821549
-        },
-        {
-          "date": "2026-11-22T20:30Z",
-          "home": true,
-          "points": 107,
-          "opp_points": 97,
-          "possessions": 100.12,
-          "opp_possessions": 99.16,
-          "ortg": 106.8717538953256,
-          "drtg": 97.82170229931424
-        }
-      ],
-      "points_for": 109.4,
-      "points_against": 111.8,
-      "pace": 98.59200000000001,
-      "ortg": 111.01656822068813,
-      "drtg": 113.41171479357334,
-      "home": {
-        "ortg": 112.36522278986405,
-        "drtg": 110.43252878538094,
-        "pace": 96.41333333333334,
-        "games": 6,
-        "boxscore_games": 6
-      },
-      "away": {
-        "ortg": 108.99358636692423,
-        "drtg": 117.88049380586196,
-        "pace": 101.86,
-        "games": 4,
-        "boxscore_games": 4
-      },
-      "last_game_date": "2026-12-28T00:00Z",
-      "data_quality": "boxscore_derived"
-    },
     "WAS": {
       "games_sampled": 10,
       "boxscore_games_sampled": 10,
@@ -3202,362 +4982,6 @@
         "ortg": 104.0779460439062,
         "drtg": 120.4984003494554,
         "pace": 101.71,
-        "games": 4,
-        "boxscore_games": 4
-      },
-      "last_game_date": "2026-12-27T23:00Z",
-      "data_quality": "boxscore_derived"
-    },
-    "MIA": {
-      "games_sampled": 10,
-      "boxscore_games_sampled": 10,
-      "sample_window": "last_10_completed",
-      "recent_games": [
-        {
-          "date": "2026-12-27T23:00Z",
-          "home": true,
-          "points": 123,
-          "opp_points": 129,
-          "possessions": 93.2,
-          "opp_possessions": 95.08,
-          "ortg": 131.97424892703862,
-          "drtg": 135.67522086663863
-        },
-        {
-          "date": "2026-12-25T19:30Z",
-          "home": false,
-          "points": 85,
-          "opp_points": 131,
-          "possessions": 101.68,
-          "opp_possessions": 99.48,
-          "ortg": 83.59559402045633,
-          "drtg": 131.68476075593082
-        },
-        {
-          "date": "2026-12-24T00:30Z",
-          "home": true,
-          "points": 110,
-          "opp_points": 143,
-          "possessions": 104.12,
-          "opp_possessions": 104.0,
-          "ortg": 105.64733000384172,
-          "drtg": 137.5
-        },
-        {
-          "date": "2026-12-22T00:30Z",
-          "home": true,
-          "points": 128,
-          "opp_points": 122,
-          "possessions": 107.16,
-          "opp_possessions": 108.44,
-          "ortg": 119.44755505785743,
-          "drtg": 112.50461084470675
-        },
-        {
-          "date": "2026-12-20T23:00Z",
-          "home": true,
-          "points": 119,
-          "opp_points": 107,
-          "possessions": 103.28,
-          "opp_possessions": 101.6,
-          "ortg": 115.22075910147174,
-          "drtg": 105.31496062992127
-        },
-        {
-          "date": "2026-12-19T01:00Z",
-          "home": true,
-          "points": 117,
-          "opp_points": 106,
-          "possessions": 108.76,
-          "opp_possessions": 107.48,
-          "ortg": 107.5763148216256,
-          "drtg": 98.62299962783774
-        },
-        {
-          "date": "2026-12-17T01:00Z",
-          "home": false,
-          "points": 106,
-          "opp_points": 113,
-          "possessions": 102.6,
-          "opp_possessions": 104.92,
-          "ortg": 103.31384015594543,
-          "drtg": 107.70110560426991
-        },
-        {
-          "date": "2026-12-15T01:00Z",
-          "home": false,
-          "points": 125,
-          "opp_points": 120,
-          "possessions": 101.32,
-          "opp_possessions": 99.24,
-          "ortg": 123.37149624950652,
-          "drtg": 120.91898428053204
-        },
-        {
-          "date": "2026-12-13T01:30Z",
-          "home": true,
-          "points": 104,
-          "opp_points": 98,
-          "possessions": 96.88,
-          "opp_possessions": 97.92,
-          "ortg": 107.34929810074318,
-          "drtg": 100.08169934640523
-        },
-        {
-          "date": "2026-12-11T00:30Z",
-          "home": true,
-          "points": 139,
-          "opp_points": 89,
-          "possessions": 102.44,
-          "opp_possessions": 99.28,
-          "ortg": 135.68918391253416,
-          "drtg": 89.6454472199839
-        },
-        {
-          "date": "2026-12-08T00:00Z",
-          "home": false,
-          "points": 110,
-          "opp_points": 138,
-          "possessions": 99.56,
-          "opp_possessions": 99.64,
-          "ortg": 110.48613901165125,
-          "drtg": 138.49859494179043
-        },
-        {
-          "date": "2026-12-04T00:30Z",
-          "home": true,
-          "points": 125,
-          "opp_points": 121,
-          "possessions": 107.4,
-          "opp_possessions": 109.28,
-          "ortg": 116.38733705772812,
-          "drtg": 110.7247437774524
-        },
-        {
-          "date": "2026-12-02T00:30Z",
-          "home": true,
-          "points": 105,
-          "opp_points": 100,
-          "possessions": 99.76,
-          "opp_possessions": 99.8,
-          "ortg": 105.25260625501203,
-          "drtg": 100.20040080160322
-        },
-        {
-          "date": "2026-11-29T20:30Z",
-          "home": false,
-          "points": 124,
-          "opp_points": 119,
-          "possessions": 103.2,
-          "opp_possessions": 103.32,
-          "ortg": 120.15503875968992,
-          "drtg": 115.17615176151763
-        },
-        {
-          "date": "2026-11-28T00:00Z",
-          "home": false,
-          "points": 108,
-          "opp_points": 105,
-          "possessions": 100.88,
-          "opp_possessions": 101.2,
-          "ortg": 107.0578905630452,
-          "drtg": 103.75494071146245
-        }
-      ],
-      "points_for": 115.6,
-      "points_against": 115.8,
-      "pace": 102.144,
-      "ortg": 113.31856203510208,
-      "drtg": 113.96497891762263,
-      "home": {
-        "ortg": 117.55781284644465,
-        "drtg": 111.33499121935621,
-        "pace": 102.26285714285714,
-        "games": 7,
-        "boxscore_games": 7
-      },
-      "away": {
-        "ortg": 103.4269768086361,
-        "drtg": 120.10161688024425,
-        "pace": 101.86666666666667,
-        "games": 3,
-        "boxscore_games": 3
-      },
-      "last_game_date": "2026-12-27T23:00Z",
-      "data_quality": "boxscore_derived"
-    },
-    "CHA": {
-      "games_sampled": 10,
-      "boxscore_games_sampled": 10,
-      "sample_window": "last_10_completed",
-      "recent_games": [
-        {
-          "date": "2026-12-27T23:00Z",
-          "home": false,
-          "points": 129,
-          "opp_points": 123,
-          "possessions": 95.08,
-          "opp_possessions": 93.2,
-          "ortg": 135.67522086663863,
-          "drtg": 131.97424892703862
-        },
-        {
-          "date": "2026-12-26T20:30Z",
-          "home": false,
-          "points": 111,
-          "opp_points": 107,
-          "possessions": 93.48,
-          "opp_possessions": 95.4,
-          "ortg": 118.74197689345314,
-          "drtg": 112.15932914046121
-        },
-        {
-          "date": "2026-12-24T00:00Z",
-          "home": false,
-          "points": 129,
-          "opp_points": 114,
-          "possessions": 92.32,
-          "opp_possessions": 94.2,
-          "ortg": 139.7313691507799,
-          "drtg": 121.01910828025477
-        },
-        {
-          "date": "2026-12-22T00:00Z",
-          "home": true,
-          "points": 107,
-          "opp_points": 96,
-          "possessions": 94.48,
-          "opp_possessions": 89.44,
-          "ortg": 113.2514817950889,
-          "drtg": 107.3345259391771
-        },
-        {
-          "date": "2026-12-19T23:00Z",
-          "home": true,
-          "points": 108,
-          "opp_points": 119,
-          "possessions": 103.92,
-          "opp_possessions": 100.56,
-          "ortg": 103.92609699769054,
-          "drtg": 118.33731105807476
-        },
-        {
-          "date": "2026-12-19T00:00Z",
-          "home": true,
-          "points": 121,
-          "opp_points": 109,
-          "possessions": 89.72,
-          "opp_possessions": 91.48,
-          "ortg": 134.86402139991083,
-          "drtg": 119.15172715347617
-        },
-        {
-          "date": "2026-12-17T00:00Z",
-          "home": true,
-          "points": 109,
-          "opp_points": 86,
-          "possessions": 92.36,
-          "opp_possessions": 95.24,
-          "ortg": 118.01645734084019,
-          "drtg": 90.29819403611928
-        },
-        {
-          "date": "2026-12-15T00:00Z",
-          "home": true,
-          "points": 110,
-          "opp_points": 99,
-          "possessions": 91.8,
-          "opp_possessions": 96.28,
-          "ortg": 119.82570806100219,
-          "drtg": 102.82509347735771
-        },
-        {
-          "date": "2026-12-13T00:00Z",
-          "home": false,
-          "points": 96,
-          "opp_points": 90,
-          "possessions": 94.04,
-          "opp_possessions": 92.04,
-          "ortg": 102.08421948107187,
-          "drtg": 97.78357235984355
-        },
-        {
-          "date": "2026-12-11T00:00Z",
-          "home": true,
-          "points": 103,
-          "opp_points": 114,
-          "possessions": 90.88,
-          "opp_possessions": 89.56,
-          "ortg": 113.3362676056338,
-          "drtg": 127.28896828941491
-        },
-        {
-          "date": "2026-12-08T00:30Z",
-          "home": false,
-          "points": 111,
-          "opp_points": 117,
-          "possessions": 97.72,
-          "opp_possessions": 100.88,
-          "ortg": 113.5898485468686,
-          "drtg": 115.97938144329898
-        },
-        {
-          "date": "2026-12-03T00:30Z",
-          "home": false,
-          "points": 99,
-          "opp_points": 105,
-          "possessions": 97.16,
-          "opp_possessions": 95.6,
-          "ortg": 101.89378344997941,
-          "drtg": 109.8326359832636
-        },
-        {
-          "date": "2026-12-01T00:00Z",
-          "home": true,
-          "points": 115,
-          "opp_points": 103,
-          "possessions": 91.56,
-          "opp_possessions": 89.68,
-          "ortg": 125.60069899519442,
-          "drtg": 114.85280999107938
-        },
-        {
-          "date": "2026-11-28T23:00Z",
-          "home": true,
-          "points": 116,
-          "opp_points": 118,
-          "possessions": 96.2,
-          "opp_possessions": 95.68,
-          "ortg": 120.5821205821206,
-          "drtg": 123.32775919732441
-        },
-        {
-          "date": "2026-11-26T00:00Z",
-          "home": true,
-          "points": 105,
-          "opp_points": 107,
-          "possessions": 91.44,
-          "opp_possessions": 88.8,
-          "ortg": 114.82939632545933,
-          "drtg": 120.4954954954955
-        }
-      ],
-      "points_for": 112.3,
-      "points_against": 105.7,
-      "pace": 93.808,
-      "ortg": 119.945281959211,
-      "drtg": 112.81720786612182,
-      "home": {
-        "ortg": 117.20333886669441,
-        "drtg": 110.87263665893666,
-        "pace": 93.86,
-        "games": 6,
-        "boxscore_games": 6
-      },
-      "away": {
-        "ortg": 124.05819659798588,
-        "drtg": 115.73406467689954,
-        "pace": 93.73,
         "games": 4,
         "boxscore_games": 4
       },
@@ -3742,718 +5166,6 @@
       "last_game_date": "2026-12-27T23:00Z",
       "data_quality": "boxscore_derived"
     },
-    "BKN": {
-      "games_sampled": 10,
-      "boxscore_games_sampled": 10,
-      "sample_window": "last_10_completed",
-      "recent_games": [
-        {
-          "date": "2026-12-27T23:00Z",
-          "home": false,
-          "points": 106,
-          "opp_points": 115,
-          "possessions": 99.24,
-          "opp_possessions": 93.8,
-          "ortg": 106.8117694478033,
-          "drtg": 122.60127931769725
-        },
-        {
-          "date": "2026-12-26T23:00Z",
-          "home": true,
-          "points": 113,
-          "opp_points": 110,
-          "possessions": 94.52,
-          "opp_possessions": 96.48,
-          "ortg": 119.55141768937791,
-          "drtg": 114.01326699834162
-        },
-        {
-          "date": "2026-12-24T00:30Z",
-          "home": true,
-          "points": 90,
-          "opp_points": 94,
-          "possessions": 92.8,
-          "opp_possessions": 91.16,
-          "ortg": 96.98275862068965,
-          "drtg": 103.11540149188241
-        },
-        {
-          "date": "2026-12-22T00:30Z",
-          "home": true,
-          "points": 112,
-          "opp_points": 95,
-          "possessions": 101.08,
-          "opp_possessions": 104.0,
-          "ortg": 110.803324099723,
-          "drtg": 91.34615384615384
-        },
-        {
-          "date": "2026-12-20T20:00Z",
-          "home": true,
-          "points": 105,
-          "opp_points": 102,
-          "possessions": 98.04,
-          "opp_possessions": 100.32,
-          "ortg": 107.09914320685434,
-          "drtg": 101.67464114832536
-        },
-        {
-          "date": "2026-12-19T00:30Z",
-          "home": true,
-          "points": 97,
-          "opp_points": 101,
-          "possessions": 101.68,
-          "opp_possessions": 99.44,
-          "ortg": 95.39732494099134,
-          "drtg": 101.56878519710378
-        },
-        {
-          "date": "2026-12-17T00:30Z",
-          "home": true,
-          "points": 118,
-          "opp_points": 124,
-          "possessions": 97.92,
-          "opp_possessions": 92.48,
-          "ortg": 120.50653594771241,
-          "drtg": 134.08304498269896
-        },
-        {
-          "date": "2026-12-15T00:00Z",
-          "home": false,
-          "points": 108,
-          "opp_points": 106,
-          "possessions": 94.64,
-          "opp_possessions": 96.12,
-          "ortg": 114.11665257819104,
-          "drtg": 110.27881814398668
-        },
-        {
-          "date": "2026-12-13T20:00Z",
-          "home": true,
-          "points": 105,
-          "opp_points": 115,
-          "possessions": 97.68,
-          "opp_possessions": 99.24,
-          "ortg": 107.49385749385749,
-          "drtg": 115.8806932688432
-        },
-        {
-          "date": "2026-12-11T00:30Z",
-          "home": true,
-          "points": 121,
-          "opp_points": 116,
-          "possessions": 107.92,
-          "opp_possessions": 103.32,
-          "ortg": 112.12008895478132,
-          "drtg": 112.27255129694156
-        },
-        {
-          "date": "2026-12-08T01:00Z",
-          "home": false,
-          "points": 118,
-          "opp_points": 91,
-          "possessions": 97.0,
-          "opp_possessions": 95.28,
-          "ortg": 121.64948453608247,
-          "drtg": 95.50797649034425
-        },
-        {
-          "date": "2026-12-03T01:00Z",
-          "home": false,
-          "points": 119,
-          "opp_points": 111,
-          "possessions": 102.92,
-          "opp_possessions": 98.84,
-          "ortg": 115.62378546443838,
-          "drtg": 112.30271145285309
-        },
-        {
-          "date": "2026-12-01T00:30Z",
-          "home": true,
-          "points": 101,
-          "opp_points": 109,
-          "possessions": 93.6,
-          "opp_possessions": 89.52,
-          "ortg": 107.90598290598292,
-          "drtg": 121.76050044682754
-        },
-        {
-          "date": "2026-11-28T23:00Z",
-          "home": false,
-          "points": 118,
-          "opp_points": 116,
-          "possessions": 95.68,
-          "opp_possessions": 96.2,
-          "ortg": 123.32775919732441,
-          "drtg": 120.5821205821206
-        },
-        {
-          "date": "2026-11-28T00:30Z",
-          "home": false,
-          "points": 100,
-          "opp_points": 124,
-          "possessions": 93.56,
-          "opp_possessions": 93.52,
-          "ortg": 106.88328345446772,
-          "drtg": 132.59195893926434
-        }
-      ],
-      "points_for": 107.5,
-      "points_against": 107.8,
-      "pace": 98.55199999999999,
-      "ortg": 109.08828729799818,
-      "drtg": 110.68346356919747,
-      "home": {
-        "ortg": 108.74430636924843,
-        "drtg": 109.24431727878634,
-        "pace": 98.955,
-        "games": 8,
-        "boxscore_games": 8
-      },
-      "away": {
-        "ortg": 110.46421101299717,
-        "drtg": 116.44004873084197,
-        "pace": 96.94,
-        "games": 2,
-        "boxscore_games": 2
-      },
-      "last_game_date": "2026-12-27T23:00Z",
-      "data_quality": "boxscore_derived"
-    },
-    "ORL": {
-      "games_sampled": 10,
-      "boxscore_games_sampled": 10,
-      "sample_window": "last_10_completed",
-      "recent_games": [
-        {
-          "date": "2026-12-27T23:00Z",
-          "home": true,
-          "points": 113,
-          "opp_points": 92,
-          "possessions": 92.24,
-          "opp_possessions": 95.44,
-          "ortg": 122.50650477016481,
-          "drtg": 96.39564124057
-        },
-        {
-          "date": "2026-12-27T00:00Z",
-          "home": true,
-          "points": 94,
-          "opp_points": 84,
-          "possessions": 100.8,
-          "opp_possessions": 99.48,
-          "ortg": 93.25396825396825,
-          "drtg": 84.4390832328106
-        },
-        {
-          "date": "2026-12-24T00:00Z",
-          "home": true,
-          "points": 114,
-          "opp_points": 129,
-          "possessions": 94.2,
-          "opp_possessions": 92.32,
-          "ortg": 121.01910828025477,
-          "drtg": 139.7313691507799
-        },
-        {
-          "date": "2026-12-22T00:00Z",
-          "home": true,
-          "points": 136,
-          "opp_points": 103,
-          "possessions": 103.16,
-          "opp_possessions": 106.32,
-          "ortg": 131.83404420317953,
-          "drtg": 96.87735139202408
-        },
-        {
-          "date": "2026-12-20T00:00Z",
-          "home": false,
-          "points": 91,
-          "opp_points": 99,
-          "possessions": 90.48,
-          "opp_possessions": 94.04,
-          "ortg": 100.57471264367817,
-          "drtg": 105.27435133985537
-        },
-        {
-          "date": "2026-12-19T00:30Z",
-          "home": false,
-          "points": 101,
-          "opp_points": 97,
-          "possessions": 99.44,
-          "opp_possessions": 101.68,
-          "ortg": 101.56878519710378,
-          "drtg": 95.39732494099134
-        },
-        {
-          "date": "2026-12-17T00:00Z",
-          "home": true,
-          "points": 112,
-          "opp_points": 130,
-          "possessions": 97.0,
-          "opp_possessions": 99.0,
-          "ortg": 115.46391752577318,
-          "drtg": 131.31313131313132
-        },
-        {
-          "date": "2026-12-15T00:00Z",
-          "home": true,
-          "points": 133,
-          "opp_points": 101,
-          "possessions": 97.48,
-          "opp_possessions": 93.36,
-          "ortg": 136.4382437423061,
-          "drtg": 108.1833761782348
-        },
-        {
-          "date": "2026-12-13T00:30Z",
-          "home": false,
-          "points": 118,
-          "opp_points": 100,
-          "possessions": 99.32,
-          "opp_possessions": 96.96000000000001,
-          "ortg": 118.80789367700363,
-          "drtg": 103.13531353135312
-        },
-        {
-          "date": "2026-12-11T00:00Z",
-          "home": true,
-          "points": 101,
-          "opp_points": 106,
-          "possessions": 95.92,
-          "opp_possessions": 92.0,
-          "ortg": 105.29608006672227,
-          "drtg": 115.21739130434783
-        },
-        {
-          "date": "2026-12-06T23:00Z",
-          "home": false,
-          "points": 118,
-          "opp_points": 105,
-          "possessions": 93.08,
-          "opp_possessions": 100.92,
-          "ortg": 126.77266867211002,
-          "drtg": 104.04280618311535
-        },
-        {
-          "date": "2026-12-03T01:00Z",
-          "home": false,
-          "points": 104,
-          "opp_points": 96,
-          "possessions": 99.68,
-          "opp_possessions": 96.0,
-          "ortg": 104.3338683788122,
-          "drtg": 100.0
-        },
-        {
-          "date": "2026-11-29T23:00Z",
-          "home": false,
-          "points": 108,
-          "opp_points": 101,
-          "possessions": 90.88,
-          "opp_possessions": 90.48,
-          "ortg": 118.8380281690141,
-          "drtg": 111.62687886825817
-        },
-        {
-          "date": "2026-11-28T22:00Z",
-          "home": false,
-          "points": 116,
-          "opp_points": 91,
-          "possessions": 92.04,
-          "opp_possessions": 92.32,
-          "ortg": 126.03215993046501,
-          "drtg": 98.57019064124785
-        },
-        {
-          "date": "2026-11-25T00:00Z",
-          "home": true,
-          "points": 86,
-          "opp_points": 104,
-          "possessions": 96.52,
-          "opp_possessions": 93.6,
-          "ortg": 89.10070451719851,
-          "drtg": 111.11111111111111
-        }
-      ],
-      "points_for": 111.3,
-      "points_against": 104.1,
-      "pace": 97.00399999999999,
-      "ortg": 114.67632583601544,
-      "drtg": 107.59643336240984,
-      "home": {
-        "ortg": 117.97312383462413,
-        "drtg": 110.30819197312836,
-        "pace": 97.25714285714285,
-        "games": 7,
-        "boxscore_games": 7
-      },
-      "away": {
-        "ortg": 106.98379717259519,
-        "drtg": 101.26899660406661,
-        "pace": 96.41333333333334,
-        "games": 3,
-        "boxscore_games": 3
-      },
-      "last_game_date": "2026-12-27T23:00Z",
-      "data_quality": "boxscore_derived"
-    },
-    "MIL": {
-      "games_sampled": 10,
-      "boxscore_games_sampled": 10,
-      "sample_window": "last_10_completed",
-      "recent_games": [
-        {
-          "date": "2026-12-27T23:00Z",
-          "home": false,
-          "points": 92,
-          "opp_points": 113,
-          "possessions": 95.44,
-          "opp_possessions": 92.24,
-          "ortg": 96.39564124057,
-          "drtg": 122.50650477016481
-        },
-        {
-          "date": "2026-12-24T01:00Z",
-          "home": true,
-          "points": 96,
-          "opp_points": 104,
-          "possessions": 97.48,
-          "opp_possessions": 98.32,
-          "ortg": 98.48173984407057,
-          "drtg": 105.77705451586657
-        },
-        {
-          "date": "2026-12-22T01:00Z",
-          "home": false,
-          "points": 103,
-          "opp_points": 118,
-          "possessions": 99.36,
-          "opp_possessions": 99.36,
-          "ortg": 103.6634460547504,
-          "drtg": 118.76006441223832
-        },
-        {
-          "date": "2026-12-21T01:00Z",
-          "home": true,
-          "points": 101,
-          "opp_points": 116,
-          "possessions": 99.48,
-          "opp_possessions": 100.88,
-          "ortg": 101.52794531564133,
-          "drtg": 114.98810467882635
-        },
-        {
-          "date": "2026-12-19T01:00Z",
-          "home": true,
-          "points": 113,
-          "opp_points": 119,
-          "possessions": 104.04,
-          "opp_possessions": 103.56,
-          "ortg": 108.61207227989233,
-          "drtg": 114.90923136346079
-        },
-        {
-          "date": "2026-12-17T01:30Z",
-          "home": false,
-          "points": 111,
-          "opp_points": 122,
-          "possessions": 104.88,
-          "opp_possessions": 103.08,
-          "ortg": 105.83524027459954,
-          "drtg": 118.3546759798215
-        },
-        {
-          "date": "2026-12-15T01:00Z",
-          "home": false,
-          "points": 104,
-          "opp_points": 119,
-          "possessions": 95.96,
-          "opp_possessions": 94.44,
-          "ortg": 108.37849103793249,
-          "drtg": 126.005929690809
-        },
-        {
-          "date": "2026-12-12T22:00Z",
-          "home": false,
-          "points": 103,
-          "opp_points": 136,
-          "possessions": 99.84,
-          "opp_possessions": 104.12,
-          "ortg": 103.1650641025641,
-          "drtg": 130.61851709565886
-        },
-        {
-          "date": "2026-12-11T01:00Z",
-          "home": true,
-          "points": 119,
-          "opp_points": 130,
-          "possessions": 96.96000000000001,
-          "opp_possessions": 102.56,
-          "ortg": 122.73102310231022,
-          "drtg": 126.75507020280811
-        },
-        {
-          "date": "2026-12-06T22:00Z",
-          "home": false,
-          "points": 109,
-          "opp_points": 136,
-          "possessions": 105.56,
-          "opp_possessions": 100.64,
-          "ortg": 103.25881015536187,
-          "drtg": 135.13513513513513
-        },
-        {
-          "date": "2026-12-03T01:00Z",
-          "home": true,
-          "points": 114,
-          "opp_points": 103,
-          "possessions": 100.6,
-          "opp_possessions": 98.48,
-          "ortg": 113.32007952286283,
-          "drtg": 104.5897644191714
-        },
-        {
-          "date": "2026-12-01T01:00Z",
-          "home": true,
-          "points": 132,
-          "opp_points": 125,
-          "possessions": 101.48,
-          "opp_possessions": 103.12,
-          "ortg": 130.07489160425698,
-          "drtg": 121.21799844840962
-        },
-        {
-          "date": "2026-11-29T01:00Z",
-          "home": true,
-          "points": 119,
-          "opp_points": 111,
-          "possessions": 95.88,
-          "opp_possessions": 98.96,
-          "ortg": 124.11347517730498,
-          "drtg": 112.16653193209379
-        },
-        {
-          "date": "2026-11-28T00:30Z",
-          "home": false,
-          "points": 98,
-          "opp_points": 113,
-          "possessions": 99.72,
-          "opp_possessions": 103.0,
-          "ortg": 98.27517047733654,
-          "drtg": 109.70873786407766
-        },
-        {
-          "date": "2026-11-26T01:00Z",
-          "home": true,
-          "points": 97,
-          "opp_points": 104,
-          "possessions": 97.04,
-          "opp_possessions": 98.44,
-          "ortg": 99.95877988458368,
-          "drtg": 105.64811052417717
-        }
-      ],
-      "points_for": 105.1,
-      "points_against": 121.3,
-      "pace": 99.9,
-      "ortg": 105.20494734076928,
-      "drtg": 121.38102878447894,
-      "home": {
-        "ortg": 107.83819513547861,
-        "drtg": 115.60736519024046,
-        "pace": 99.49000000000001,
-        "games": 4,
-        "boxscore_games": 4
-      },
-      "away": {
-        "ortg": 103.44944881096308,
-        "drtg": 125.2301378473046,
-        "pace": 100.17333333333333,
-        "games": 6,
-        "boxscore_games": 6
-      },
-      "last_game_date": "2026-12-27T23:00Z",
-      "data_quality": "boxscore_derived"
-    },
-    "SAC": {
-      "games_sampled": 10,
-      "boxscore_games_sampled": 10,
-      "sample_window": "last_10_completed",
-      "recent_games": [
-        {
-          "date": "2026-12-27T23:00Z",
-          "home": true,
-          "points": 117,
-          "opp_points": 122,
-          "possessions": 96.76,
-          "opp_possessions": 98.36,
-          "ortg": 120.91773460107483,
-          "drtg": 124.03416022773486
-        },
-        {
-          "date": "2026-12-24T03:00Z",
-          "home": true,
-          "points": 111,
-          "opp_points": 117,
-          "possessions": 100.04,
-          "opp_possessions": 98.72,
-          "ortg": 110.95561775289883,
-          "drtg": 118.51701782820096
-        },
-        {
-          "date": "2026-12-22T00:00Z",
-          "home": false,
-          "points": 103,
-          "opp_points": 136,
-          "possessions": 106.32,
-          "opp_possessions": 103.16,
-          "ortg": 96.87735139202408,
-          "drtg": 131.83404420317953
-        },
-        {
-          "date": "2026-12-20T23:00Z",
-          "home": false,
-          "points": 107,
-          "opp_points": 119,
-          "possessions": 101.6,
-          "opp_possessions": 103.28,
-          "ortg": 105.31496062992127,
-          "drtg": 115.22075910147174
-        },
-        {
-          "date": "2026-12-19T01:00Z",
-          "home": false,
-          "points": 123,
-          "opp_points": 112,
-          "possessions": 96.88,
-          "opp_possessions": 100.72,
-          "ortg": 126.96118909991742,
-          "drtg": 111.19936457505956
-        },
-        {
-          "date": "2026-12-17T01:00Z",
-          "home": false,
-          "points": 102,
-          "opp_points": 113,
-          "possessions": 102.48,
-          "opp_possessions": 102.88,
-          "ortg": 99.53161592505855,
-          "drtg": 109.83670295489891
-        },
-        {
-          "date": "2026-12-14T02:00Z",
-          "home": true,
-          "points": 110,
-          "opp_points": 122,
-          "possessions": 107.76,
-          "opp_possessions": 107.96000000000001,
-          "ortg": 102.07869339272457,
-          "drtg": 113.00481659874026
-        },
-        {
-          "date": "2026-12-11T03:00Z",
-          "home": true,
-          "points": 109,
-          "opp_points": 106,
-          "possessions": 100.88,
-          "opp_possessions": 103.52,
-          "ortg": 108.04916732751786,
-          "drtg": 102.39567233384854
-        },
-        {
-          "date": "2026-12-07T02:00Z",
-          "home": false,
-          "points": 102,
-          "opp_points": 115,
-          "possessions": 98.48,
-          "opp_possessions": 94.72,
-          "ortg": 103.57432981316003,
-          "drtg": 121.41047297297298
-        },
-        {
-          "date": "2026-12-03T02:00Z",
-          "home": false,
-          "points": 101,
-          "opp_points": 116,
-          "possessions": 98.8,
-          "opp_possessions": 101.04,
-          "ortg": 102.22672064777328,
-          "drtg": 114.80601741884402
-        },
-        {
-          "date": "2026-12-01T03:00Z",
-          "home": true,
-          "points": 105,
-          "opp_points": 113,
-          "possessions": 98.56,
-          "opp_possessions": 97.28,
-          "ortg": 106.53409090909092,
-          "drtg": 116.1595394736842
-        },
-        {
-          "date": "2026-11-30T02:00Z",
-          "home": true,
-          "points": 98,
-          "opp_points": 116,
-          "possessions": 101.76,
-          "opp_possessions": 102.24,
-          "ortg": 96.30503144654088,
-          "drtg": 113.45852895148671
-        },
-        {
-          "date": "2026-11-26T03:00Z",
-          "home": false,
-          "points": 110,
-          "opp_points": 129,
-          "possessions": 101.36,
-          "opp_possessions": 101.16,
-          "ortg": 108.5240726124704,
-          "drtg": 127.52075919335707
-        },
-        {
-          "date": "2026-11-24T03:00Z",
-          "home": true,
-          "points": 107,
-          "opp_points": 123,
-          "possessions": 96.16,
-          "opp_possessions": 96.0,
-          "ortg": 111.27287853577373,
-          "drtg": 128.125
-        },
-        {
-          "date": "2026-11-22T03:00Z",
-          "home": true,
-          "points": 97,
-          "opp_points": 96,
-          "possessions": 98.08,
-          "opp_possessions": 103.0,
-          "ortg": 98.89885807504079,
-          "drtg": 93.20388349514563
-        }
-      ],
-      "points_for": 108.5,
-      "points_against": 117.8,
-      "pace": 101.0,
-      "ortg": 107.64873805820707,
-      "drtg": 116.22590282149513,
-      "home": {
-        "ortg": 110.50030326855402,
-        "drtg": 114.48791674713115,
-        "pace": 101.36,
-        "games": 4,
-        "boxscore_games": 4
-      },
-      "away": {
-        "ortg": 105.74769458464243,
-        "drtg": 117.38456020440447,
-        "pace": 100.75999999999999,
-        "games": 6,
-        "boxscore_games": 6
-      },
-      "last_game_date": "2026-12-27T23:00Z",
-      "data_quality": "boxscore_derived"
-    },
     "UTA": {
       "games_sampled": 10,
       "boxscore_games_sampled": 10,
@@ -4630,718 +5342,6 @@
         "boxscore_games": 6
       },
       "last_game_date": "2026-12-27T23:00Z",
-      "data_quality": "boxscore_derived"
-    },
-    "HOU": {
-      "games_sampled": 10,
-      "boxscore_games_sampled": 10,
-      "sample_window": "last_10_completed",
-      "recent_games": [
-        {
-          "date": "2026-12-27T20:30Z",
-          "home": true,
-          "points": 102,
-          "opp_points": 119,
-          "possessions": 95.72,
-          "opp_possessions": 101.68,
-          "ortg": 106.56080234015879,
-          "drtg": 117.03383162863885
-        },
-        {
-          "date": "2026-12-24T00:30Z",
-          "home": false,
-          "points": 124,
-          "opp_points": 97,
-          "possessions": 99.64,
-          "opp_possessions": 98.24,
-          "ortg": 124.44801284624648,
-          "drtg": 98.73778501628665
-        },
-        {
-          "date": "2026-12-20T20:30Z",
-          "home": false,
-          "points": 106,
-          "opp_points": 108,
-          "possessions": 99.36,
-          "opp_possessions": 102.0,
-          "ortg": 106.682769726248,
-          "drtg": 105.88235294117648
-        },
-        {
-          "date": "2026-12-19T01:00Z",
-          "home": false,
-          "points": 131,
-          "opp_points": 104,
-          "possessions": 97.88,
-          "opp_possessions": 98.52,
-          "ortg": 133.8373518594197,
-          "drtg": 105.56232237109218
-        },
-        {
-          "date": "2026-12-17T01:30Z",
-          "home": true,
-          "points": 122,
-          "opp_points": 111,
-          "possessions": 103.08,
-          "opp_possessions": 104.88,
-          "ortg": 118.3546759798215,
-          "drtg": 105.83524027459954
-        },
-        {
-          "date": "2026-12-15T01:30Z",
-          "home": true,
-          "points": 107,
-          "opp_points": 113,
-          "possessions": 105.32,
-          "opp_possessions": 102.92,
-          "ortg": 101.59513862514243,
-          "drtg": 109.79401476875243
-        },
-        {
-          "date": "2026-12-13T23:00Z",
-          "home": false,
-          "points": 107,
-          "opp_points": 115,
-          "possessions": 99.16,
-          "opp_possessions": 98.72,
-          "ortg": 107.90641387656312,
-          "drtg": 116.49108589951378
-        },
-        {
-          "date": "2026-12-11T03:30Z",
-          "home": false,
-          "points": 127,
-          "opp_points": 113,
-          "possessions": 106.64,
-          "opp_possessions": 102.76,
-          "ortg": 119.09227306826706,
-          "drtg": 109.9649669131958
-        },
-        {
-          "date": "2026-12-06T20:30Z",
-          "home": true,
-          "points": 121,
-          "opp_points": 110,
-          "possessions": 97.88,
-          "opp_possessions": 99.56,
-          "ortg": 123.62076011442585,
-          "drtg": 110.48613901165125
-        },
-        {
-          "date": "2026-12-02T01:30Z",
-          "home": true,
-          "points": 119,
-          "opp_points": 114,
-          "possessions": 99.16,
-          "opp_possessions": 100.16,
-          "ortg": 120.0080677692618,
-          "drtg": 113.81789137380191
-        },
-        {
-          "date": "2026-12-01T00:30Z",
-          "home": true,
-          "points": 110,
-          "opp_points": 105,
-          "possessions": 92.12,
-          "opp_possessions": 96.6,
-          "ortg": 119.40946591402518,
-          "drtg": 108.69565217391306
-        },
-        {
-          "date": "2026-11-29T01:30Z",
-          "home": true,
-          "points": 131,
-          "opp_points": 93,
-          "possessions": 92.72,
-          "opp_possessions": 95.84,
-          "ortg": 141.2855910267472,
-          "drtg": 97.03672787979967
-        },
-        {
-          "date": "2026-11-26T01:30Z",
-          "home": true,
-          "points": 116,
-          "opp_points": 104,
-          "possessions": 95.2,
-          "opp_possessions": 98.32,
-          "ortg": 121.84873949579831,
-          "drtg": 105.77705451586657
-        },
-        {
-          "date": "2026-11-24T01:30Z",
-          "home": true,
-          "points": 116,
-          "opp_points": 104,
-          "possessions": 97.6,
-          "opp_possessions": 99.72,
-          "ortg": 118.85245901639345,
-          "drtg": 104.29201764941838
-        },
-        {
-          "date": "2026-11-21T03:00Z",
-          "home": false,
-          "points": 124,
-          "opp_points": 133,
-          "possessions": 103.4,
-          "opp_possessions": 101.32,
-          "ortg": 119.92263056092843,
-          "drtg": 131.26727200947494
-        }
-      ],
-      "points_for": 116.6,
-      "points_against": 110.4,
-      "pace": 100.38399999999999,
-      "ortg": 116.21062662055547,
-      "drtg": 109.3605630198709,
-      "home": {
-        "ortg": 114.02788896576207,
-        "drtg": 111.39342341148878,
-        "pace": 100.232,
-        "games": 5,
-        "boxscore_games": 5
-      },
-      "away": {
-        "ortg": 118.39336427534889,
-        "drtg": 107.32770262825298,
-        "pace": 100.536,
-        "games": 5,
-        "boxscore_games": 5
-      },
-      "last_game_date": "2026-12-27T20:30Z",
-      "data_quality": "boxscore_derived"
-    },
-    "OKC": {
-      "games_sampled": 10,
-      "boxscore_games_sampled": 10,
-      "sample_window": "last_10_completed",
-      "recent_games": [
-        {
-          "date": "2026-12-27T20:30Z",
-          "home": false,
-          "points": 119,
-          "opp_points": 102,
-          "possessions": 101.68,
-          "opp_possessions": 95.72,
-          "ortg": 117.03383162863885,
-          "drtg": 106.56080234015879
-        },
-        {
-          "date": "2026-12-26T01:00Z",
-          "home": false,
-          "points": 114,
-          "opp_points": 107,
-          "possessions": 100.24,
-          "opp_possessions": 99.92,
-          "ortg": 113.7270550678372,
-          "drtg": 107.08566853482786
-        },
-        {
-          "date": "2026-12-24T01:00Z",
-          "home": false,
-          "points": 108,
-          "opp_points": 98,
-          "possessions": 90.28,
-          "opp_possessions": 94.04,
-          "ortg": 119.62782454585734,
-          "drtg": 104.21097405359421
-        },
-        {
-          "date": "2026-12-23T01:00Z",
-          "home": true,
-          "points": 117,
-          "opp_points": 127,
-          "possessions": 94.24,
-          "opp_possessions": 92.04,
-          "ortg": 124.15110356536503,
-          "drtg": 137.98348544111255
-        },
-        {
-          "date": "2026-12-21T00:00Z",
-          "home": false,
-          "points": 120,
-          "opp_points": 110,
-          "possessions": 94.32,
-          "opp_possessions": 100.04,
-          "ortg": 127.2264631043257,
-          "drtg": 109.95601759296281
-        },
-        {
-          "date": "2026-12-19T00:00Z",
-          "home": false,
-          "points": 109,
-          "opp_points": 121,
-          "possessions": 91.48,
-          "opp_possessions": 89.72,
-          "ortg": 119.15172715347617,
-          "drtg": 134.86402139991083
-        },
-        {
-          "date": "2026-12-17T01:00Z",
-          "home": true,
-          "points": 113,
-          "opp_points": 102,
-          "possessions": 102.88,
-          "opp_possessions": 102.48,
-          "ortg": 109.83670295489891,
-          "drtg": 99.53161592505855
-        },
-        {
-          "date": "2026-12-13T20:30Z",
-          "home": true,
-          "points": 116,
-          "opp_points": 110,
-          "possessions": 101.16,
-          "opp_possessions": 102.64,
-          "ortg": 114.66982997232107,
-          "drtg": 107.17069368667187
-        },
-        {
-          "date": "2026-12-11T02:00Z",
-          "home": false,
-          "points": 123,
-          "opp_points": 104,
-          "possessions": 94.68,
-          "opp_possessions": 93.56,
-          "ortg": 129.91128010139417,
-          "drtg": 111.15861479264643
-        },
-        {
-          "date": "2026-12-07T00:00Z",
-          "home": true,
-          "points": 113,
-          "opp_points": 117,
-          "possessions": 102.92,
-          "opp_possessions": 97.68,
-          "ortg": 109.79401476875243,
-          "drtg": 119.77886977886978
-        },
-        {
-          "date": "2026-12-03T01:00Z",
-          "home": true,
-          "points": 111,
-          "opp_points": 119,
-          "possessions": 98.84,
-          "opp_possessions": 102.92,
-          "ortg": 112.30271145285309,
-          "drtg": 115.62378546443838
-        },
-        {
-          "date": "2026-12-01T00:30Z",
-          "home": false,
-          "points": 109,
-          "opp_points": 101,
-          "possessions": 89.52,
-          "opp_possessions": 93.6,
-          "ortg": 121.76050044682754,
-          "drtg": 107.90598290598292
-        },
-        {
-          "date": "2026-11-29T01:00Z",
-          "home": false,
-          "points": 111,
-          "opp_points": 119,
-          "possessions": 98.96,
-          "opp_possessions": 95.88,
-          "ortg": 112.16653193209379,
-          "drtg": 124.11347517730498
-        },
-        {
-          "date": "2026-11-26T00:30Z",
-          "home": true,
-          "points": 106,
-          "opp_points": 113,
-          "possessions": 100.92,
-          "opp_possessions": 99.56,
-          "ortg": 105.03369005152597,
-          "drtg": 113.49939734833265
-        },
-        {
-          "date": "2026-11-24T00:30Z",
-          "home": false,
-          "points": 120,
-          "opp_points": 125,
-          "possessions": 99.24,
-          "opp_possessions": 102.6,
-          "ortg": 120.91898428053204,
-          "drtg": 121.83235867446393
-        }
-      ],
-      "points_for": 115.2,
-      "points_against": 109.8,
-      "pace": 97.388,
-      "ortg": 118.51298328628668,
-      "drtg": 113.83007635458137,
-      "home": {
-        "ortg": 114.61291281533437,
-        "drtg": 116.11616620792819,
-        "pace": 100.3,
-        "games": 4,
-        "boxscore_games": 4
-      },
-      "away": {
-        "ortg": 121.11303026692157,
-        "drtg": 112.30601645235015,
-        "pace": 95.44666666666667,
-        "games": 6,
-        "boxscore_games": 6
-      },
-      "last_game_date": "2026-12-27T20:30Z",
-      "data_quality": "boxscore_derived"
-    },
-    "CHI": {
-      "games_sampled": 10,
-      "boxscore_games_sampled": 10,
-      "sample_window": "last_10_completed",
-      "recent_games": [
-        {
-          "date": "2026-12-27T01:00Z",
-          "home": true,
-          "points": 106,
-          "opp_points": 115,
-          "possessions": 95.96000000000001,
-          "opp_possessions": 98.0,
-          "ortg": 110.46269278866194,
-          "drtg": 117.34693877551021
-        },
-        {
-          "date": "2026-12-24T00:30Z",
-          "home": false,
-          "points": 143,
-          "opp_points": 110,
-          "possessions": 104.0,
-          "opp_possessions": 104.12,
-          "ortg": 137.5,
-          "drtg": 105.64733000384172
-        },
-        {
-          "date": "2026-12-22T00:30Z",
-          "home": false,
-          "points": 122,
-          "opp_points": 128,
-          "possessions": 108.44,
-          "opp_possessions": 107.16,
-          "ortg": 112.50461084470675,
-          "drtg": 119.44755505785743
-        },
-        {
-          "date": "2026-12-20T01:00Z",
-          "home": false,
-          "points": 107,
-          "opp_points": 128,
-          "possessions": 97.88,
-          "opp_possessions": 102.32,
-          "ortg": 109.31753167143441,
-          "drtg": 125.09773260359658
-        },
-        {
-          "date": "2026-12-19T01:00Z",
-          "home": false,
-          "points": 111,
-          "opp_points": 107,
-          "possessions": 100.68,
-          "opp_possessions": 102.0,
-          "ortg": 110.2502979737783,
-          "drtg": 104.90196078431373
-        },
-        {
-          "date": "2026-12-17T01:00Z",
-          "home": true,
-          "points": 131,
-          "opp_points": 96,
-          "possessions": 104.36,
-          "opp_possessions": 107.68,
-          "ortg": 125.52702184745112,
-          "drtg": 89.15304606240713
-        },
-        {
-          "date": "2026-12-15T01:00Z",
-          "home": true,
-          "points": 120,
-          "opp_points": 125,
-          "possessions": 99.24,
-          "opp_possessions": 101.32,
-          "ortg": 120.91898428053204,
-          "drtg": 123.37149624950652
-        },
-        {
-          "date": "2026-12-13T23:00Z",
-          "home": true,
-          "points": 115,
-          "opp_points": 107,
-          "possessions": 98.72,
-          "opp_possessions": 99.16,
-          "ortg": 116.49108589951378,
-          "drtg": 107.90641387656312
-        },
-        {
-          "date": "2026-12-11T00:00Z",
-          "home": false,
-          "points": 106,
-          "opp_points": 101,
-          "possessions": 92.0,
-          "opp_possessions": 95.92,
-          "ortg": 115.21739130434783,
-          "drtg": 105.29608006672227
-        },
-        {
-          "date": "2026-12-08T01:00Z",
-          "home": true,
-          "points": 91,
-          "opp_points": 118,
-          "possessions": 95.28,
-          "opp_possessions": 97.0,
-          "ortg": 95.50797649034425,
-          "drtg": 121.64948453608247
-        },
-        {
-          "date": "2026-12-04T01:00Z",
-          "home": true,
-          "points": 104,
-          "opp_points": 116,
-          "possessions": 101.44,
-          "opp_possessions": 105.2,
-          "ortg": 102.5236593059937,
-          "drtg": 110.26615969581748
-        },
-        {
-          "date": "2026-12-02T01:00Z",
-          "home": true,
-          "points": 123,
-          "opp_points": 117,
-          "possessions": 103.12,
-          "opp_possessions": 100.96,
-          "ortg": 119.27851047323506,
-          "drtg": 115.88748019017434
-        },
-        {
-          "date": "2026-11-29T01:00Z",
-          "home": true,
-          "points": 108,
-          "opp_points": 107,
-          "possessions": 97.68,
-          "opp_possessions": 96.56,
-          "ortg": 110.56511056511056,
-          "drtg": 110.8119304059652
-        },
-        {
-          "date": "2026-11-26T00:00Z",
-          "home": false,
-          "points": 107,
-          "opp_points": 105,
-          "possessions": 88.8,
-          "opp_possessions": 91.44,
-          "ortg": 120.4954954954955,
-          "drtg": 114.82939632545933
-        },
-        {
-          "date": "2026-11-24T01:00Z",
-          "home": true,
-          "points": 122,
-          "opp_points": 108,
-          "possessions": 100.48,
-          "opp_possessions": 97.08,
-          "ortg": 121.4171974522293,
-          "drtg": 111.24845488257107
-        }
-      ],
-      "points_for": 115.2,
-      "points_against": 113.5,
-      "pace": 99.65599999999999,
-      "ortg": 115.36975931007706,
-      "drtg": 111.98180380164013,
-      "home": {
-        "ortg": 113.78155226130063,
-        "drtg": 111.8854759000139,
-        "pace": 98.712,
-        "games": 5,
-        "boxscore_games": 5
-      },
-      "away": {
-        "ortg": 116.95796635885344,
-        "drtg": 112.07813170326635,
-        "pace": 100.6,
-        "games": 5,
-        "boxscore_games": 5
-      },
-      "last_game_date": "2026-12-27T01:00Z",
-      "data_quality": "boxscore_derived"
-    },
-    "DAL": {
-      "games_sampled": 10,
-      "boxscore_games_sampled": 10,
-      "sample_window": "last_10_completed",
-      "recent_games": [
-        {
-          "date": "2026-12-27T01:00Z",
-          "home": true,
-          "points": 117,
-          "opp_points": 109,
-          "possessions": 92.64,
-          "opp_possessions": 90.04,
-          "ortg": 126.29533678756476,
-          "drtg": 121.05730786317193
-        },
-        {
-          "date": "2026-12-24T03:00Z",
-          "home": false,
-          "points": 117,
-          "opp_points": 111,
-          "possessions": 98.72,
-          "opp_possessions": 100.04,
-          "ortg": 118.51701782820096,
-          "drtg": 110.95561775289883
-        },
-        {
-          "date": "2026-12-23T03:30Z",
-          "home": false,
-          "points": 128,
-          "opp_points": 118,
-          "possessions": 96.68,
-          "opp_possessions": 99.04,
-          "ortg": 132.3955316508068,
-          "drtg": 119.1437802907916
-        },
-        {
-          "date": "2026-12-20T01:00Z",
-          "home": true,
-          "points": 128,
-          "opp_points": 107,
-          "possessions": 102.32,
-          "opp_possessions": 97.88,
-          "ortg": 125.09773260359658,
-          "drtg": 109.31753167143441
-        },
-        {
-          "date": "2026-12-18T00:00Z",
-          "home": false,
-          "points": 108,
-          "opp_points": 111,
-          "possessions": 96.16,
-          "opp_possessions": 92.12,
-          "ortg": 112.31281198003329,
-          "drtg": 120.49500651324358
-        },
-        {
-          "date": "2026-12-17T00:30Z",
-          "home": false,
-          "points": 124,
-          "opp_points": 118,
-          "possessions": 92.48,
-          "opp_possessions": 97.92,
-          "ortg": 134.08304498269896,
-          "drtg": 120.50653594771241
-        },
-        {
-          "date": "2026-12-15T01:00Z",
-          "home": true,
-          "points": 119,
-          "opp_points": 104,
-          "possessions": 94.44,
-          "opp_possessions": 95.96,
-          "ortg": 126.005929690809,
-          "drtg": 108.37849103793249
-        },
-        {
-          "date": "2026-12-11T01:00Z",
-          "home": true,
-          "points": 129,
-          "opp_points": 95,
-          "possessions": 102.2,
-          "opp_possessions": 109.36,
-          "ortg": 126.22309197651663,
-          "drtg": 86.86905632772495
-        },
-        {
-          "date": "2026-12-05T02:30Z",
-          "home": true,
-          "points": 122,
-          "opp_points": 129,
-          "possessions": 100.68,
-          "opp_possessions": 101.2,
-          "ortg": 121.17600317838696,
-          "drtg": 127.4703557312253
-        },
-        {
-          "date": "2026-12-03T01:00Z",
-          "home": true,
-          "points": 96,
-          "opp_points": 104,
-          "possessions": 96.0,
-          "opp_possessions": 99.68,
-          "ortg": 100.0,
-          "drtg": 104.3338683788122
-        },
-        {
-          "date": "2026-12-01T01:00Z",
-          "home": true,
-          "points": 101,
-          "opp_points": 125,
-          "possessions": 100.0,
-          "opp_possessions": 101.76,
-          "ortg": 101.0,
-          "drtg": 122.83805031446539
-        },
-        {
-          "date": "2026-11-28T02:00Z",
-          "home": false,
-          "points": 113,
-          "opp_points": 109,
-          "possessions": 100.92,
-          "opp_possessions": 98.16,
-          "ortg": 111.96987713040032,
-          "drtg": 111.04319478402608
-        },
-        {
-          "date": "2026-11-25T03:00Z",
-          "home": false,
-          "points": 120,
-          "opp_points": 101,
-          "possessions": 104.8,
-          "opp_possessions": 101.56,
-          "ortg": 114.50381679389314,
-          "drtg": 99.4486018117369
-        },
-        {
-          "date": "2026-11-23T00:00Z",
-          "home": false,
-          "points": 116,
-          "opp_points": 114,
-          "possessions": 99.48,
-          "opp_possessions": 101.0,
-          "ortg": 116.60635303578609,
-          "drtg": 112.87128712871286
-        },
-        {
-          "date": "2026-11-22T01:00Z",
-          "home": true,
-          "points": 110,
-          "opp_points": 100,
-          "possessions": 95.96000000000001,
-          "opp_possessions": 93.56,
-          "ortg": 114.63109629012087,
-          "drtg": 106.88328345446772
-        }
-      ],
-      "points_for": 118.8,
-      "points_against": 110.6,
-      "pace": 97.232,
-      "ortg": 122.2106500678614,
-      "drtg": 112.85275515149476,
-      "home": {
-        "ortg": 120.79968237281231,
-        "drtg": 109.57110183505021,
-        "pace": 98.04666666666667,
-        "games": 6,
-        "boxscore_games": 6
-      },
-      "away": {
-        "ortg": 124.327101610435,
-        "drtg": 117.7752351261616,
-        "pace": 96.01,
-        "games": 4,
-        "boxscore_games": 4
-      },
-      "last_game_date": "2026-12-27T01:00Z",
       "data_quality": "boxscore_derived"
     }
   }
