@@ -1,0 +1,29 @@
+name: NEPTUNE — Player minutes (research)
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "engine/player_minutes.py"
+      - ".github/workflows/player_minutes.yml"
+permissions:
+  contents: write
+concurrency:
+  group: neptune-player-minutes
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run tests
+        run: python -m unittest discover -s tests
+      - name: Collect and publish to the data branch
+        run: |
+          bash scripts/publish_data.sh "chore: collect player minutes" engine/player_minutes.py
