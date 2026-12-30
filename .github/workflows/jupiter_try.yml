@@ -1,0 +1,31 @@
+name: JUPITER — Essai temporaire
+on:
+  push:
+    branches: ["jupiter/site"]
+permissions:
+  contents: read
+jobs:
+  essai:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: |
+          set -o pipefail
+          git fetch --depth 1 origin data && git archive FETCH_HEAD data | tar x
+          python -m pip install -q -r JUPITER/requirements.txt
+          python -m unittest discover -s JUPITER/tests 2>&1 | tail -3 | tee out.txt
+          rm -f data/jupiter/quality.json
+          python -u JUPITER/run.py 2>&1 | tee -a out.txt
+          python scripts/validate_data.py 2>&1 | tail -5 | tee -a out.txt
+          ls -l data/jupiter/site | tee -a out.txt
+          python -c "import json;i=json.load(open('data/jupiter/site/index.json'));print([(g['away']+'@'+g['home'],g['status'],g['points'],g['players'],g['quotes'],bool(g['neptune']),bool(g['luna'])) for d in i['days'] for g in d['games'] if g['points']]);e=json.load(open('data/jupiter/evaluation.json'));print(str(e['confidence'])[:700])" | tee -a out.txt
+          python -B engine/daily_email.py data mail.html | tee -a out.txt
+          grep -c "Ouvrir le site Jupiter" mail.html | tee -a out.txt
+      - if: always()
+        run: python -c "s=open('out.txt').read();e=lambda s:s.replace('%','%25').replace('\n','%0A');[print('::notice title=out%d::'%i+e(s[i*3800:(i+1)*3800])) for i in range(3) if s[i*3800:]]"
