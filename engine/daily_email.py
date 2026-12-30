@@ -53,8 +53,8 @@ def cell(content, style="", extra=""):
     return f'<td {extra} style="padding:9px 6px;border-bottom:1px solid {LINE};{style}">{content}</td>'
 
 
-def table(rows, extra=""):
-    return f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" {extra} style="border-collapse:collapse">{rows}</table>'
+def table(rows, style=""):
+    return f'<table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;{style}">{rows}</table>'
 
 
 def tiles(items):
@@ -73,7 +73,7 @@ def gap_bar(gap, scale):
     """Two half-width cells around zero: red to the left, blue to the right."""
     width = 0 if gap is None else round(min(1, abs(gap) / scale) * 100)
     def half(active, color, align):
-        bar = (f'<table role="presentation" align="{align}" width="{max(width, 3)}%" cellpadding="0" cellspacing="0">'
+        bar = (f'<table align="{align}" width="{max(width, 3)}%" cellpadding="0" cellspacing="0">'
                f'<tr><td height="8" bgcolor="{color}" style="font-size:0;line-height:0">&nbsp;</td></tr></table>') if active else "&nbsp;"
         return f'<td width="50%" style="padding:0;font-size:0">{bar}</td>'
     left, right = half(gap is not None and gap < 0, RED, "right"), half(gap is not None and gap >= 0, BLUE, "left")
@@ -96,7 +96,7 @@ def night_section(rows):
                  + cell(f'<b style="color:{color}">{mark}</b>', extra='align="right"') + "</tr>")
     return (heading("La nuit dernière", "Total réel des points, comparé au pronostic.")
             + tiles([(f"{wins} / {len(decided)}", "pronostics gagnés", INK), (num(sum(errors) / len(errors)), "points d’erreur moyenne", INK)])
-            + table(body, 'style="font-size:13px"'))
+            + table(body, "font-size:13px"))
 
 
 def tonight_section(games):
@@ -111,7 +111,7 @@ def tonight_section(games):
                  + cell(f'<div style="text-align:center;font-size:12px"><b style="color:{color}">{num(g["gap"], sign=True)} pts</b></div>{gap_bar(g["gap"], scale)}', "width:36%")
                  + cell(f'<b>{over}</b><br><span style="font-size:11px;color:{MUTED}">prob. corrigée</span>', extra='align="right"') + "</tr>")
     return (heading("Ce soir", "Barre : projection Neptune moins ligne du marché. Bleu au-dessus, rouge en dessous. Heure suisse.")
-            + table(body, 'style="font-size:13px"'))
+            + table(body, "font-size:13px"))
 
 
 def trust_section(trust):
@@ -125,32 +125,34 @@ def trust_section(trust):
         bar = table(f'<tr><td width="{share}%" height="10" bgcolor="{BLUE}" style="font-size:0">&nbsp;</td><td bgcolor="{SOFT}" style="font-size:0">&nbsp;</td></tr>')
         body += "<tr>" + cell(f'Écart {bucket["label"]}', "width:36%") + cell(bar, "width:46%") + cell(f"<b>{share} %</b>", extra='align="right"') + "</tr>"
     return (heading("Que vaut un écart ?", f'Fois où Neptune a eu raison contre la ligne, sur {trust["games"]} matchs. 50 % = le hasard.')
-            + table(body, 'style="font-size:13px"')
+            + table(body, "font-size:13px")
             + f'<div style="font-size:12px;color:{MUTED};padding-top:8px">Erreur moyenne : marché {num(trust["line_mae"])} pts, Neptune {num(trust["model_mae"])} pts.</div>')
 
 
 def build(feed, report, trust, now):
     today = now.astimezone(NY).date()
+    stale = (now - stamp(feed["generated_at"])).total_seconds() > 6 * 3600
     night, games = night_results(report, today), tonight_games(feed, trust, today)
     justified = [g for g in games if (g["edge"] or 0) >= 5]
     local = now.astimezone(CH)
     verdict = (f'{len(justified)} pari(s) à étudier' if justified else "Aucun pari justifié ce soir")
     reason = ("Avantage vérifié d’au moins 5 points de probabilité." if justified
-              else "Les écarts de Neptune n’ont pas fait mieux que le marché jusqu’ici.")
+              else "Les écarts de Neptune n’ont pas encore prouvé qu’ils battent le marché.")
     validation = (report.get("readiness") or {}).get("forecast_matches", 0)
     subject = f'NEPTUNE {local:%d.%m} · {len(games)} match(s) ce soir · {verdict.lower()}'
     page = f'''<div style="margin:0;padding:0;background:#ffffff">
-<table role="presentation" align="center" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;margin:auto;font-family:Arial,Helvetica,sans-serif;color:{INK};line-height:1.4">
+<table align="center" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;margin:auto;font-family:Arial,Helvetica,sans-serif;color:{INK};line-height:1.4">
 <tr><td bgcolor="#123450" style="padding:20px 18px;border-radius:14px">
 <div style="font-size:11px;letter-spacing:1.5px;color:#9fe3cf">NEPTUNE · {DAYS[local.weekday()].upper()} {local:%d.%m.%Y}</div>
 <div style="font-size:23px;font-weight:bold;color:#ffffff;padding:6px 0 4px">{verdict}</div>
 <div style="font-size:13px;color:#cfe0ec">{reason}</div></td></tr>
 <tr><td style="padding:0 4px">
+{f'<div style="padding-top:12px;font-size:13px;color:{RED}"><b>Attention : données anciennes, les matchs et les lignes ont pu changer.</b></div>' if stale else ""}
 {tonight_section(games)}
 {night_section(night)}
 {trust_section(trust)}
-<div style="font-size:12px;color:{MUTED};padding:18px 0 4px">Modèle en validation : {validation} résultats sur 20.</div>
-<div style="padding:8px 0 20px"><a href="https://nba-totals-lab-preview.vercel.app" style="display:inline-block;background:{INK};color:#ffffff;text-decoration:none;font-size:14px;font-weight:bold;padding:12px 18px;border-radius:10px">Ouvrir le tableau de bord</a></div>
+<div style="font-size:12px;color:{MUTED};padding:18px 0 4px">Modèle en validation : {validation} résultat(s) sur 20.</div>
+<table cellpadding="0" cellspacing="0" style="margin:8px 0 20px"><tr><td bgcolor="{INK}" style="padding:12px 18px;border-radius:10px"><a href="https://nba-totals-lab-preview.vercel.app" style="color:#ffffff;text-decoration:none;font-size:14px;font-weight:bold">Ouvrir le tableau de bord</a></td></tr></table>
 <div style="font-size:11px;color:{MUTED};padding-bottom:20px">Données calculées le {stamp(feed["generated_at"]).astimezone(CH):%d.%m à %H:%M}. Information, pas un conseil de pari.</div>
 </td></tr></table></div>'''
     return subject, page
@@ -160,7 +162,7 @@ def main(data_dir, output):
     def load(name):
         return json.loads((Path(data_dir) / name).read_text())
     subject, page = build(load("market_feed.json"), load("backtest_report.json"), load("model_trust.json"), datetime.now(timezone.utc))
-    Path(output).write_text(page)
+    Path(output).write_text("".join(line.strip() + ("\n" if line.strip().endswith(">") else " ") for line in page.splitlines()))
     print(subject)
 
 
