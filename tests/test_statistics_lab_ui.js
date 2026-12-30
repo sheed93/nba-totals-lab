@@ -19,7 +19,11 @@ const requiredIds = [
   'slMae',
   'slMarketHitRate',
   'slWalkChart',
-  'slRecentRows'
+  'slRecentRows',
+  'morningRecapGames',
+  'morningRecapPicks',
+  'morningRecapRecord',
+  'morningRecapMae'
 ];
 for (const id of requiredIds) {
   assert.match(html, new RegExp('id="' + id + '"'), 'Statistics Lab missing #' + id);
