@@ -30,6 +30,17 @@ class ObservatoryGovernanceTests(unittest.TestCase):
         self.assertFalse(result["gating"]["min_clv_observations"])
         self.assertFalse(result["gating"]["min_probability_observations"])
 
+    def test_readiness_forecast_gate_counts_only_evaluable_projections(self):
+        settled = [
+            {"actual_total": 220, "projected_total": None},
+            {"actual_total": 220, "projected_total": 219},
+        ] + [{"actual_total": 220, "projected_total": None} for _ in range(20)]
+        result = calibration.evaluate_model_readiness(settled)
+        self.assertEqual(result["settled_matches"], 22)
+        self.assertEqual(result["forecast_matches"], 1)
+        self.assertFalse(result["gating"]["min_forecast_matches"])
+        self.assertEqual(result["progress_pct"], 5.0)
+
     def test_monitor_settles_only_existing_pregame_forecast_and_is_idempotent(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
