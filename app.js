@@ -151,6 +151,15 @@ async function refreshStatistics(){
   set('slWinRate',rate==null?'—':rate.toFixed(1).replace('.',',')+'%');
   set('slWinRateSample',graded?wins+' gagnés / '+graded+' décisions':'Aucun pronostic réglé');
   set('slWins',wins);set('slLosses',losses);set('slPushes',pushes);
+  set('slAverageMae',cell(audit.model_mae));set('slAverageRmse',cell(audit.model_rmse));set('slAverageBias',cell(audit.mean_bias));set('slAverageBrier',cell(audit.brier_score));
+  const chronological=settledEvents.slice().sort((a,b)=>String(a.game_date||a.settled_at||'').localeCompare(String(b.game_date||b.settled_at||'')));
+  let cumulativeWins=0;const trendValues=chronological.filter(x=>['WIN','LOSS'].includes(String(x.result||'').toUpperCase())).map((x,i)=>{if(String(x.result).toUpperCase()==='WIN')cumulativeWins++;return {label:(x.away||'?')+' @ '+(x.home||'?'),rate:cumulativeWins/(i+1)*100};});
+  const trendTarget=document.getElementById('slWinTrend');
+  if(trendTarget&&trendValues.length){const W=520,H=116,pad=12,lo=0,hi=100,pts=trendValues.map((x,i)=>({x:pad+(trendValues.length===1?(W-2*pad)/2:i*(W-2*pad)/(trendValues.length-1)),y:H-pad-(x.rate-lo)/(hi-lo)*(H-2*pad)}));const path=pts.map((p,i)=>(i?'L':'M')+p.x.toFixed(1)+' '+p.y.toFixed(1)).join(' ');trendTarget.innerHTML='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Évolution cumulée du taux de réussite : '+trendValues.map(x=>Math.round(x.rate)+' pour cent').join(', ')+'"><line x1="'+pad+'" y1="'+(H-pad)+'" x2="'+(W-pad)+'" y2="'+(H-pad)+'" stroke="currentColor" opacity=".16"/><line x1="'+pad+'" y1="'+(H/2)+'" x2="'+(W-pad)+'" y2="'+(H/2)+'" stroke="currentColor" opacity=".10" stroke-dasharray="4 5"/><path d="'+path+'" fill="none" stroke="#188c7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>'+pts.map((p,i)=>'<circle cx="'+p.x+'" cy="'+p.y+'" r="4" fill="#188c7d"><title>'+esc(trendValues[i].label)+' : '+fmt(trendValues[i].rate)+'%</title></circle>').join('')+'</svg>';}
+  else if(trendTarget)trendTarget.innerHTML='<div class="stats-chart-empty">Pas assez de règlements avec issue WIN / LOSS pour tracer une tendance.</div>';
+  set('slWinTrendLatest',rate==null?'—':rate.toFixed(1).replace('.',',')+'%');
+  set('slWinTrendNote',trendValues.length?trendValues.length+' matchs · taux cumulé après chaque règlement, sans projection de tendance future.':'Aucune série chronologique exploitable.');
+
   const winSeg=document.getElementById('slWinSegment'),lossSeg=document.getElementById('slLossSegment'),pushSeg=document.getElementById('slPushSegment');
   if(total){if(winSeg)winSeg.style.width=(wins/total*100)+'%';if(lossSeg)lossSeg.style.width=(losses/total*100)+'%';if(pushSeg)pushSeg.style.width=(pushes/total*100)+'%';}
   set('slWinRateNote',graded<20?'Lecture provisoire : '+graded+' décisions évaluées seulement. Le taux décrit le passé observé, mais ne valide pas NEPTUNE. Les push sont exclus du dénominateur.':'Taux calculé sur '+graded+' décisions réglées. Les push sont exclus du dénominateur.');
