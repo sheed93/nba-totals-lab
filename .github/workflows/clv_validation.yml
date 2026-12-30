@@ -11,6 +11,8 @@ on:
       - "tests/test_polymarket_clv_adapter.py"
       - ".github/workflows/**"
       - "app.js"
+      - "api/scoreboard.js"
+      - "tests/test_statistics_lab_ui.js"
       - "index.html"
       - "style.css"
       - "docs/NEPTUNE_AUTOMATION.md"
