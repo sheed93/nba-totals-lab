@@ -1,0 +1,31 @@
+name: NEPTUNE — Market history (research)
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, claude/calibration]
+    paths:
+      - "engine/market_history.py"
+      - ".github/workflows/market_history.yml"
+permissions:
+  contents: write
+concurrency:
+  group: neptune-market-history
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Collect and publish to the data branch
+        run: |
+          cp engine/market_history.py "$RUNNER_TEMP/market_history.py"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          PYTHONPATH=engine python engine/market_history.py
+          cp data/market_history.json "$RUNNER_TEMP/market_history.json"
+          git fetch origin data && git checkout -f FETCH_HEAD
+          mkdir -p data && cp "$RUNNER_TEMP/market_history.json" data/
+          git add -f data/market_history.json
+          git commit -m "research: collect resolved market lines"
+          git push origin HEAD:data
