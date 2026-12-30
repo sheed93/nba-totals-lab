@@ -677,3 +677,16 @@ body{
 #tab-statistics .stats-chart-card .stats-index{margin-bottom:5px}
 #tab-statistics .stats-chart-card .stats-panel-head p{font-size:11px;line-height:1.55}
 #tab-statistics .stats-chart-card .stats-footnote{font-size:10px;line-height:1.5}
+
+
+/* NEPTUNE — tactile depth layer */
+:root{--pointer-x:50vw;--pointer-y:30vh;--tilt-x:0deg;--tilt-y:0deg}
+body::before{content:"";position:fixed;inset:0;z-index:8;pointer-events:none;background:radial-gradient(440px circle at var(--pointer-x) var(--pointer-y),rgba(65,190,180,.075),transparent 68%);opacity:.9;transition:opacity .25s ease}
+.market-card,.live-card,.stats-performance,.stats-chart-card,.stats-verdict,.bankroll,.engine-grid .panel{position:relative;transform:perspective(900px) rotateX(var(--tilt-x,0deg)) rotateY(var(--tilt-y,0deg));transform-style:preserve-3d;transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease;will-change:transform}
+.market-card::after,.live-card::after,.stats-performance::after,.stats-chart-card::after,.stats-verdict::after,.bankroll::after,.engine-grid .panel::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;background:radial-gradient(320px circle at var(--shine-x,50%) var(--shine-y,50%),rgba(255,255,255,.7),transparent 68%);transition:opacity .2s ease}
+.depth-active{z-index:2;border-color:rgba(65,165,170,.34)!important;box-shadow:0 18px 42px rgba(30,65,80,.13),0 3px 10px rgba(30,65,80,.06)!important}
+.depth-active::after{opacity:.55}
+.nav-btn,.primary-btn,.secondary-btn,.install,.track-btn{transition:transform .16s ease,box-shadow .16s ease,background .16s ease}
+.press-depth{transform:translateY(2px) scale(.985)!important;box-shadow:0 2px 7px rgba(20,50,65,.12)!important}
+@media(hover:none),(pointer:coarse){body::before{display:none}.market-card,.live-card,.stats-performance,.stats-chart-card,.stats-verdict,.bankroll,.engine-grid .panel{transform:none!important;transition:box-shadow .2s ease}}
+@media(prefers-reduced-motion:reduce){body::before{display:none}.market-card,.live-card,.stats-performance,.stats-chart-card,.stats-verdict,.bankroll,.engine-grid .panel,.nav-btn,.primary-btn,.secondary-btn,.install,.track-btn{transition:none!important;transform:none!important}}
