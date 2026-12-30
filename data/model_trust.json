@@ -1,28 +1,28 @@
 {
- "games": 410,
+ "games": 401,
  "trust": 0.0,
- "model_version": "venus-1.1-reg48",
- "weight": -0.238,
- "ci_low": -0.572,
- "ci_high": 0.067,
+ "model_version": "venus-1.2-form5",
+ "weight": 0.05,
+ "ci_low": -0.283,
+ "ci_high": 0.374,
  "line_mae": 14.16,
- "model_mae": 14.87,
+ "model_mae": 14.43,
  "buckets": [
   {
    "label": "0 à 3 pts",
-   "games": 155,
-   "won": 82
+   "games": 153,
+   "won": 89
   },
   {
    "label": "3 à 6 pts",
-   "games": 136,
-   "won": 61
+   "games": 130,
+   "won": 74
   },
   {
    "label": "6 pts et plus",
-   "games": 119,
-   "won": 63
+   "games": 118,
+   "won": 61
   }
  ],
- "generated_at": "2026-12-30T18:46:45.101137+00:00"
+ "generated_at": "2026-12-30T18:50:52.599066+00:00"
 }
