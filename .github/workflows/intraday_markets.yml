@@ -17,7 +17,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: neptune-quant-ledger
+  group: neptune-intraday-refresh
   cancel-in-progress: false
 
 jobs:
@@ -56,6 +56,11 @@ jobs:
             python engine/intraday_pipeline.py
             python -m json.tool data/market_feed.json > /dev/null
             python -c "import json; [json.loads(x) for x in open('data/predictions_ledger.jsonl') if x.strip()]"
+            python -m json.tool data/backtest_report.json > /dev/null
+            python -c "import json; [json.loads(x) for x in open('data/market_snapshots.jsonl') if x.strip()]"
+            python -c "import json; [json.loads(x) for x in open('data/clv_market_snapshots.jsonl') if x.strip()]"
+            python -c "import json; [json.loads(x) for x in open('data/clv_ledger.jsonl') if x.strip()]"
+            python -m json.tool data/clv_report.json > /dev/null
             python -c "import json; [json.loads(x) for x in open('data/market_snapshots.jsonl') if x.strip()]"
 
             git add data/market_feed.json data/backtest_report.json data/predictions_ledger.jsonl data/market_snapshots.jsonl data/clv_market_snapshots.jsonl data/clv_ledger.jsonl data/clv_report.json
