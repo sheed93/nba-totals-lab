@@ -10,6 +10,7 @@ const daily = read('.github/workflows/auto_sync.yml');
 const intraday = read('.github/workflows/intraday_markets.yml');
 const settlement = read('.github/workflows/settlement_monitor.yml');
 const settlementEngine = read('engine/settlement_monitor.py');
+const quantPipeline = read('engine/quant_pipeline.py');
 const scoreboardApi = read('api/scoreboard.js');
 
 const requiredIds = [
@@ -33,6 +34,7 @@ assert.match(html, /NEPTUNE \/ DATA STATUS/);
 assert.match(html, /Fraîcheur des données/);
 assert.match(css, /\.stats-source-panel/);
 assert.match(css, /\.stats-source-list/);
+assert.ok(quantPipeline.includes('"cache_generated_at":cache.get("generated_at")'), 'Full refresh must publish team-cache freshness metadata');
 
 for (const path of [
   'data/backtest_report.json',
