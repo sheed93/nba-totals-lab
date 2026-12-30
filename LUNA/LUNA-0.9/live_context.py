@@ -17,6 +17,7 @@ sys.path[:0] = [str(ROOT / "engine"), str(ROOT / "LUNA" / "LUNA-0.8")]
 
 import build_shadow_handoff as adapter  # noqa: E402
 import injury_reports  # noqa: E402
+import luna_index  # noqa: E402
 from calibration_engine import read_jsonl  # noqa: E402
 from quant_pipeline import canonical_code  # noqa: E402
 
@@ -127,6 +128,28 @@ def absences(package):
     return {team: sorted(players) for team, players in teams.items()}
 
 
+def team_history(team, before, archive, minutes):
+    """A team's player lines from games that started before the cutoff, oldest first."""
+    games = sorted((when, key) for key, game in archive.items()
+                   if (when := parse_time(game["event"]["date"])) and when < before and key in minutes)
+    return [minutes[key][team] for _, key in games if team in minutes[key]]
+
+
+def index_document(feed, packages, archive, minutes, study, now):
+    feed_games = {str(game["id"]): game for game in feed.get("games") or []}
+    entries = {}
+    for package in packages:
+        game_id = package["game"]["game_id"]
+        listed, game = absences(package), feed_games[game_id]
+        teams = []
+        for side in ("away", "home"):
+            team = package["game"][f"{side}_team_id"]
+            view = luna_index.team_view(game[f"{side}Code"], listed[team], team_history(team, now, archive, minutes))
+            teams.append(view)
+        entries[game_id] = dict(luna_index.game_index(teams, study), revision=package["package_revision"])
+    return {"version": "0.9.1", "model_connected": False, "study": study, "games": entries}
+
+
 def build(feed, report_rows, previous, now):
     """Return (context document, new snapshot rows). Every package must pass 0.7 and 0.8."""
     reports = known_reports(report_rows, now)
@@ -156,6 +179,12 @@ def build(feed, report_rows, previous, now):
     return {"version": "0.9.0", "generated_at": stamp(now), "model_connected": False, "games": games}, changed
 
 
+def load_history(folder):
+    archive = json.loads((folder / "game_history.json").read_text(encoding="utf-8"))["games"]
+    minutes = json.loads((folder / "player_minutes.json").read_text(encoding="utf-8"))
+    return archive, {key: {canonical_code(t): p for t, p in value.items()} for key, value in minutes.items()}
+
+
 def main():
     now = datetime.now(timezone.utc)
     injury_reports.record_reports(now)  # Fresh check; a failure stops the run without publishing.
@@ -167,6 +196,13 @@ def main():
     with snapshots.open("a", encoding="utf-8") as handle:
         for row in changed:
             handle.write(json.dumps(row, ensure_ascii=False, separators=(",", ":")) + "\n")
+    archive, minutes = load_history(DATA)
+    effect = DATA / "luna_effect.json"
+    study = json.loads(effect.read_text(encoding="utf-8")) if effect.exists() else luna_index.effect_study({"games": archive}, minutes)
+    if not effect.exists():
+        effect.write_text(json.dumps(study) + "\n", encoding="utf-8")
+    index = index_document(feed, document["games"], archive, minutes, study, now)
+    (DATA / "luna_index.json").write_text(json.dumps(index, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
     print(f"LUNA context: {len(document['games'])} games, {len(changed)} changed.")
 
 
