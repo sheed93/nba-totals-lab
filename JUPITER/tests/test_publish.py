@@ -99,8 +99,8 @@ class SiteFiles(unittest.TestCase):
         self.assertEqual([p["last"][-1][0] for p in game["players"]].count("2026-11-06"), 0)  # the game itself is not "recent form"
 
         subject, text = mail.build(self.folder, parse_time("2026-11-07T14:00:00Z"))
-        self.assertEqual(subject, "JUPITER 07.11 : pas de résultat de Coach cette nuit, total 0 sur 0")
-        for expected in ("vainqueurs trouvés", "Balles perdues", "Peut-on s'y fier ?", "Aucun match programmé"):
+        self.assertEqual(subject, "JUPITER 07.11 : pas de résultat de Coach cette nuit")
+        for expected in ("vainqueurs trouvés", "Peut-on s'y fier ?", "Aucun match."):
             self.assertIn(expected, text)
 
     def test_recomputed_games_stay_apart(self):
@@ -125,7 +125,7 @@ class SiteFiles(unittest.TestCase):
         self.assertEqual(line["neptune"], {"total": 210.4, "line": 208.5, "over": 61.0, "result": "LOSS"})
         self.assertEqual(ledger.load(self.folder), before)
         self.assertEqual({f.name: f.read_bytes() for f in self.data.iterdir() if f.is_file()}, theirs)  # NEPTUNE's and LUNA's files are only read
-        self.assertIn("Aucune prévision jugée cette nuit", mail.build(self.folder, last + timedelta(hours=14))[1])
+        self.assertIn("Aucun résultat cette nuit", mail.build(self.folder, last + timedelta(hours=14))[1])
 
         lab = json.loads((self.folder / "site/lab.json").read_text())
         self.assertEqual({lab["games"][row[0]][0] for row in lab["players"]}, games)
@@ -146,7 +146,7 @@ class SiteFiles(unittest.TestCase):
     def test_mail(self):
         self.build(NOW)
         text = mail.build(self.folder, NOW)[1]
-        for expected in ("NYK @ BOS", "100–100", "Aucun avantage", mail.SITE):
+        for expected in ("<b>1 match</b>", "Celtics", "Les paris de Coach arrivent", "pas un conseil de pari", mail.SITE):
             self.assertIn(expected, text)
         self.assertNotIn("données anciennes", text)
         self.assertIn("données anciennes", mail.build(self.folder, NOW + timedelta(hours=7))[1])
@@ -159,8 +159,8 @@ class SiteFiles(unittest.TestCase):
         self.assertEqual([(p["name"], p["won"], round(p["chance"], 2), p["night"]) for p in found], [("P1", True, 0.6, "2026-11-05"), ("P2", False, 0.6, "2026-11-05")])
         told = mail.sums(found)
         self.assertEqual((told["count"], told["won"], round(told["told"], 2), round(told["gain"], 6)), (2, 1, 1.2, 0.0))
-        text = mail.coach_section(found, told)
-        for expected in ("1&nbsp;sur&nbsp;2", "50 %", "✓&nbsp;Réussi", "✗&nbsp;Faux", "moins de 9,5 points"):
+        text = mail.last_night(found, mail.added([]), {"nights": []}, "2026-11-05") + mail.trust(found, {})
+        for expected in ("1/2", "✓</b> P1 (12&nbsp;points)", "✗</b> P2 (12&nbsp;points)", "50 % de réussite", "Il en annonçait 60 % : comme prévu", "Encore 298 choix"):
             self.assertIn(expected, text)
         self.assertNotRegex(text, "P3|P4")
         self.assertEqual(mail.what(line("BOS", "under", True, group="winner")[0]), ("<b>NYK</b>", "gagne le match"))

@@ -1,4 +1,4 @@
-"""JUPITER's morning e-mail: was COACH right last night, how did JUPITER do, how the project evolves, then tonight.
+"""JUPITER's morning e-mail, short on purpose: last night, can we trust it, tonight. The detail is on the site.
 
 Every figure comes from forecasts and choices recorded before the games, and from the settled
 box scores. E-mail clients drop flexbox and SVG: tables, bgcolor and short inline styles only.
@@ -22,7 +22,7 @@ MONTHS = ("janvier", "février", "mars", "avril", "mai", "juin", "juillet", "ao�
 STATS = {"points": "points", "rebounds": "rebonds", "assists": "passes", "three_pointers_made": "tirs à 3 points", "steals": "interceptions", "blocks": "contres",
          "turnovers": "balles perdues", "total": "points au total"}
 MOODS = {"calm": "La tranquille", "steady": "La régulière", "balanced": "L'équilibrée", "attack": "L'offensive", "bold": "L'audacieuse"}
-NIGHTS = 14                 # nights shown one by one in the evolution
+TEAMS = coach.NICKNAMES
 STALE = timedelta(hours=6)
 
 
@@ -40,43 +40,8 @@ def many(count, one, plural=None):
     return f"{count} {one if count < 2 else plural or one + 's'}"
 
 
-def row(cells, tag="td"):
-    first, *others = cells
-    return f'<tr align="right" style="border-bottom:1px solid #e4e9f1"><{tag} align="left">{first}</{tag}>' + "".join(f"<{tag}>{c}</{tag}>" for c in others) + "</tr>"
-
-
-def table(rows):
-    return f'<table width="100%" cellpadding="6" style="border-collapse:collapse;font-size:13px">{"".join(rows)}</table>'
-
-
-def small(text):
-    return f'<span style="font-size:11px;color:{SOFT}">{text}</span>'
-
-
-def title(text, note=""):
-    return f'<h2 style="font-size:18px;margin:28px 0 4px">{text}</h2>' + (f'<p style="font-size:12px;color:{SOFT};margin:0 0 8px">{note}</p>' if note else "")
-
-
-def said(text):
-    return f'<p style="font-size:13px">{text}</p>'
-
-
-def tiles(items):
-    cells = "".join(f'<td width="{100 // len(items)}%" align="center" bgcolor="#f3f6fb" style="padding:12px 2px;border:2px solid #fff"><b style="font-size:20px;color:{color}">{value}</b><br>{small(label)}</td>'
-                    for value, label, color in items)
-    return f'<table width="100%" cellpadding="0" cellspacing="0" style="margin:8px 0"><tr>{cells}</tr></table>'
-
-
 def tint(value):
     return GREEN if value >= 0 else RED
-
-
-def colored(value, digits=0, unit=" %"):
-    if value is None:
-        return "–"
-    if abs(value) < 0.5 / 10 ** digits:
-        return "égal" if unit == " %" else "0"
-    return f'<b style="color:{tint(value)}">{num(value, digits, True)}{unit.replace(" ", "&nbsp;")}</b>'
 
 
 def what(pick):
@@ -164,130 +129,111 @@ def gain_on_average(night, stat="points"):
     return 100 * (1 - own / usual) if usual else None
 
 
-# ---------- sections ----------
+# ---------- page ----------
 
-def coach_section(tonight, whole):
-    if not tonight:
-        return title("Coach a-t-il eu raison ?") + said("Aucun choix de Coach jugé cette nuit.")
-    r = sums(tonight)
-    lines = [row(["Choix", "Réel", "Chance annoncée", "Résultat"], "th")]
-    for pick in tonight:
-        name, text = what(pick)
-        real = num(pick["real"], 0, pick["group"] in ("winner", "spread"))
-        lines.append(row([f"{name}<br>{small(text)}", f"<b>{real}</b>", f'{100 * pick["chance"]:.0f} %', f'<b style="color:{GREEN}">✓&nbsp;Réussi</b>' if pick["won"] else f'<b style="color:{RED}">✗&nbsp;Faux</b>']))
-    gap = r["won"] - r["told"]
-    words = "comme prévu" if abs(gap) < 1 else "mieux que prévu" if gap > 0 else "moins bien que prévu"
-    return (title("Coach a-t-il eu raison ?", "Ses choix enregistrés avant les matchs, face au résultat. Le gain est fictif : la même mise sur chaque choix, frais compris.")
-            + tiles([(f'{r["won"]}&nbsp;sur&nbsp;{r["count"]}', "réussis", GREEN), (share(r["won"], r["count"]), "de réussite", INK), (num(r["told"]), "réussites attendues", INK), (f'{num(r["gain"], 0, True)} %', "gain par mise égale", tint(r["gain"]))])
-            + said(f'Avec ses propres chances, Coach attendait {num(r["told"])} réussites sur {r["count"]} : c\'est <b>{words}</b>.') + table(lines))
+def block(name, text):
+    return f'<h2 style="font-size:17px;margin:26px 0 6px">{name}</h2>{text}'
 
 
-def mood_section(told, night):
-    today, rows = next((n for n in told["nights"] if n["day"] == night), None), []
-    for mood, name in MOODS.items():
-        score, last = told["score"].get(mood), (today or {"moods": {}})["moods"].get(mood)
-        if not score and not last:
-            continue
-        done = last and last["gain"] is not None
-        rows.append(row([name, f'{last["won"]}&nbsp;sur&nbsp;{last["bets"]}' if done else "–", colored(last["gain"]) if done else small("en attente" if last else "–"),
-                         f'{score["ahead"]}&nbsp;sur&nbsp;{score["nights"]}' if score else "–", colored(score["total"]) if score else "–"]))
-    if not rows:
-        return title("Les cinq intuitions") + said("Pas encore de soirée jugée : elles sont enregistrées depuis le 31 décembre.")
-    return title("Les cinq intuitions", "En pourcentage de la somme, fictive, jouée chaque soir. Total : tous les soirs additionnés.") + table([row(["", "Paris réussis", "Cette nuit", "Soirs gagnants", "Total"], "th")] + rows)
+def line(text):
+    return f'<p style="font-size:15px;margin:6px 0">{text}</p>'
 
 
-def jupiter_section(night, whole):
-    if not night["winners"][1] and not night["players"]:
-        return title("Les prévisions de Jupiter") + said("Aucune prévision jugée cette nuit.")
-    rows = [row(["Joueurs", "Erreur Jupiter", "Moyenne de saison", "Jupiter fait", "Depuis le début"], "th")]
-    for stat, name in STATS.items():
-        if stat not in night["players"]:
-            continue
-        own, usual, count, _ = night["players"][stat]
-        better, ever = gain_on_average(night, stat), gain_on_average(whole, stat)
-        rows.append(row([name.capitalize(), num(own / count, 2), num(usual / count, 2), colored(better), colored(ever)]))
-    right, games = night["winners"]
-    own, usual, count, closer = night["players"]["points"] if "points" in night["players"] else (0, 0, 0, 0)
-    return (title("Les prévisions de Jupiter", "Toutes les statistiques des joueurs, face à une méthode simple : prendre leur moyenne de saison. En vert, Jupiter se trompe moins.")
-            + tiles([(f"{right} sur {games}", "vainqueurs trouvés", GREEN if right * 2 >= games else RED), (num(own / count if count else None), "points d'erreur par joueur", INK),
-                     (share(closer, count), "joueurs mieux vus que leur moyenne", INK), (num(night["totals"][0] / night["totals"][1] if night["totals"][1] else None), "points d'erreur sur le total", INK)])
-            + table(rows))
+def big(items):
+    cells = "".join(f'<td align="center" width="{100 // len(items)}%" bgcolor="#f3f6fb" style="padding:12px 2px;border:2px solid #fff"><b style="font-size:24px;color:{color}">{value}</b><br><span style="font-size:12px;color:{SOFT}">{label}</span></td>' for value, label, color in items)
+    return f'<table width="100%" cellpadding="0" cellspacing="0"><tr>{cells}</tr></table>'
 
 
-def evolution_section(picks, nights, told, evaluation, now):
-    whole = sums(picks)
-    out = title("L'évolution du projet", "Depuis la première prévision enregistrée. Le total cumulé dit si Jupiter devient fiable.")
-    r = added(nights.values())
-    out += tiles([(f'{whole["won"]}&nbsp;sur&nbsp;{whole["count"]}', "choix de Coach réussis", INK), (f'{num(whole["gain"], 0, True)} %' if whole["count"] else "–", "gain par mise égale", tint(whole["gain"] or 0)),
-                  (f'{r["winners"][0]}&nbsp;sur&nbsp;{r["winners"][1]}', "vainqueurs trouvés", INK), (f'{num(gain_on_average(r), 1, True)} %' if gain_on_average(r) is not None else "–", "sur les points, face à la moyenne", tint(gain_on_average(r) or 0))])
-    days, done, rows = sorted({p["night"] for p in picks} | set(nights)), [], []
-    for day in days:
-        own = [p for p in picks if p["night"] == day]
-        done += own
-        so_far, night = sums(done), nights.get(day)
-        better = gain_on_average(night) if night else None
-        rows.append(row([f"{day[8:]}.{day[5:7]}", f'{sum(p["won"] for p in own)}&nbsp;sur&nbsp;{len(own)}' if own else "–", f'<b>{share(so_far["won"], so_far["count"])}</b>',
-                         f'{night["winners"][0]}&nbsp;sur&nbsp;{night["winners"][1]}' if night and night["winners"][1] else "–", colored(better) if better is not None else "–"]))
-    out += table([row(["Nuit", "Coach", "Coach, cumul", "Vainqueurs", "Points, face à la moyenne"], "th")] + rows[-NIGHTS:])
-    judged = max([0] + [s["nights"] for s in told["score"].values() if s])
-    goals = [("Choix de Coach", whole["count"], coach.CHECKPOINTS), ("Matchs, Jupiter avec LUNA", (evaluation.get("comparison") or {}).get("games", 0), (400, 700)), ("Soirées d'intuitions", judged, intuition.CHECKPOINTS)]
-    bars = []
-    for name, count, (first, second) in goals:
-        goal = first if count < first else second
-        full = min(100, round(100 * count / goal))
-        bar = f'<table width="100%" cellpadding="0" cellspacing="0"><tr>' + (f'<td width="{max(1, full)}%" bgcolor="#d9a14a" height="8" style="font-size:0">&nbsp;</td>' if count else "") + (f'<td bgcolor="#e4e9f1" height="8" style="font-size:0">&nbsp;</td>' if full < 100 else "") + "</tr></table>"
-        bars.append(f'<tr><td width="45%">{name}</td><td>{bar}</td><td align="right" width="80"><b>{count}</b> / {goal}</td></tr>')
-    said_ = ""
+def named(picks):
+    """"Trae Young (9 passes)": who, and what really happened."""
+    out = []
+    for pick in picks:
+        name = what(pick)[0].replace("<b>", "").replace("</b>", "")
+        out.append(name if pick["group"] in ("winner", "spread") else f'{name} ({num(pick["real"], 0)}&nbsp;{STATS.get(pick["stat"], "")})')
+    return ", ".join(out)
+
+
+def last_night(picks, night, told, day):
+    if not picks and not night["winners"][1]:
+        return block("Hier soir", line("Aucun résultat cette nuit."))
+    r, tiles = sums(picks), []
+    if picks:
+        tiles.append((f'{r["won"]}/{r["count"]}', "choix de Coach", tint(r["won"] - r["told"] + 0.5)))
+    if night["winners"][1]:
+        tiles.append((f'{night["winners"][0]}/{night["winners"][1]}', "vainqueurs trouvés", tint(2 * night["winners"][0] - night["winners"][1])))
+    moods = next((n["moods"] for n in told["nights"] if n["day"] == day), {})
+    plan = moods.get("balanced")
+    if plan and plan["gain"] is not None:
+        tiles.append((f'{num(plan["gain"], 0, True)}&nbsp;%', "intuition équilibrée", tint(plan["gain"])))
+    text = big(tiles)
+    for good, sign, color in ((True, "✓", GREEN), (False, "✗", RED)):
+        some = [p for p in picks if p["won"] == good]
+        if some:
+            text += line(f'<b style="color:{color}">{sign}</b> {named(some)}')
+    judged = {k: m["gain"] for k, m in moods.items() if m["gain"] is not None}
+    if len(judged) > 1:
+        first, final = max(judged, key=judged.get), min(judged, key=judged.get)
+        text += line(f"Intuitions : la meilleure est <b>{MOODS[first]}</b> ({num(judged[first], 0, True)}&nbsp;%), la pire <b>{MOODS[final]}</b> ({num(judged[final], 0, True)}&nbsp;%).")
+    return block("Hier soir", text)
+
+
+def trust(picks, nights):
+    whole, r, text = sums(picks), added(nights.values()), ""
     if whole["count"]:
-        said_ = f'Coach a réussi {whole["won"]} choix, il en attendait {num(whole["told"])}. '
-    said_ += "Trop tôt pour conclure : on ne juge qu'aux paliers ci-dessus, fixés à l'avance." if whole["count"] < coach.CHECKPOINTS[0] else "Le premier palier est passé : le verdict est sur la page Coach."
-    return out + '<h3 style="font-size:15px;margin:20px 0 4px">Peut-on s\'y fier ?</h3>' + f'<table width="100%" cellpadding="6" style="font-size:13px">{"".join(bars)}</table>' + said(said_)
+        gap = whole["won"] - whole["told"]
+        margin = 2 * sum(p["chance"] * (1 - p["chance"]) for p in picks) ** 0.5  # what luck alone can explain
+        words = "comme prévu" if abs(gap) <= margin else "mieux que prévu" if gap > 0 else "moins bien que prévu"
+        text += line(f'<b>Coach : {share(whole["won"], whole["count"])} de réussite</b> ({whole["won"]} sur {whole["count"]}). Il en annonçait {share(whole["told"], whole["count"])} : {words}.')
+    better = gain_on_average(r)
+    if better is not None:
+        text += line(f'<b>Jupiter : {num(abs(better), 0)}&nbsp;% d\'erreur en {"moins" if better >= 0 else "plus"}</b> que la moyenne de saison, sur les points des joueurs.')
+    days = sorted({p["night"] for p in picks})[-7:]
+    if len(days) > 1:
+        text += line("Coach, nuit par nuit : " + " &nbsp; ".join(f'{d[8:]}.{d[5:7]}&nbsp;<b>{sum(p["won"] for p in picks if p["night"] == d)}/{sum(p["night"] == d for p in picks)}</b>' for d in days))
+    goal = next((c for c in coach.CHECKPOINTS if whole["count"] < c), None)
+    if goal:
+        text += line(f'<span style="color:{SOFT}">Encore {goal - whole["count"]} choix avant un vrai verdict.</span>')
+    return block("Peut-on s'y fier ?", text)
 
 
-def tonight_section(index, spoken, today, now):
+def tonight(index, spoken, today, now):
     day = next((d for d in index["days"] if d["day"] == today), None)
     games = [g for g in (day or {}).get("games", []) if g["status"] != "FINAL" and g.get("game") and parse_time(g["tipoff"]) > now]
     if not games:
-        return title("Ce soir") + said("Aucun match programmé.")
-    rows = [row(["Match", "Score prévu", "Favori"], "th")]
-    for g in games:
-        h = g["game"]["home_wins"]
-        rows.append(row([f'<b>{g["away"]} @ {g["home"]}</b> {small(format(parse_time(g["tipoff"]).astimezone(SWISS), "%H:%M"))}', f'{g["points"][1]:.0f}–{g["points"][0]:.0f}',
-                         f'<b>{g["home"] if h >= 0.5 else g["away"]}</b> {100 * max(h, 1 - h):.0f} %']))
+        return block("Ce soir", line("Aucun match."))
+    sure = max(games, key=lambda g: abs(g["game"]["home_wins"] - 0.5))
+    h = sure["game"]["home_wins"]
+    text = line(f'<b>{many(len(games), "match", "matchs")}</b> à partir de {parse_time(min(g["tipoff"] for g in games)).astimezone(SWISS):%H:%M}. Plus gros favori : <b>{TEAMS[sure["home"] if h >= 0.5 else sure["away"]]}</b>, {100 * max(h, 1 - h):.0f}&nbsp;% contre {TEAMS[sure["away"] if h >= 0.5 else sure["home"]]}.')
     live = next((n for n in (spoken.get("intuitions") or {}).get("live", []) if n["day"] == today), None)
     plan = next((m for m in live["moods"] if m["mood"] == "balanced"), None) if live else None
-    out = title("Ce soir") + table(rows)
     if plan and all(parse_time(p["tipoff"]) > now for p in plan["picks"]):
-        lines = [row([" ".join((what(p)[0], small(what(p)[1]))), f'{100 * p["chance"]:.0f} %', f'<b>{p["share"]} %</b>']) for p in plan["picks"]]
-        out += '<h3 style="font-size:15px;margin:20px 0 0">L\'intuition équilibrée du moment</h3>' + table([row(["Pari", "Chance", "Part de la somme"], "th")] + lines)
-    return out + said("Les prix ouvrent pendant la journée : la page Coach évolue jusqu'au premier match.")
+        text += line("L'intuition équilibrée de Coach, et la part à mettre sur chaque pari :") + "".join(line(f'<b>{p["share"]}&nbsp;%</b> {what(p)[0]}, {what(p)[1]}') for p in plan["picks"])
+    else:
+        text += line("Les paris de Coach arrivent dans la journée, dès que les prix ouvrent.")
+    return block("Ce soir", text)
 
 
 def build(folder, now):
     """(subject, page) for the night that ended this morning."""
     index = json.loads((folder / "site" / "index.json").read_text(encoding="utf-8"))
-    spoken, lab, evaluation = (json.loads(file.read_text(encoding="utf-8")) if file.exists() else {}
-                               for file in (folder / "site" / "coach.json", folder / "site" / "lab.json", folder / "evaluation.json"))
+    spoken, lab = (json.loads(file.read_text(encoding="utf-8")) if file.exists() else {} for file in (folder / "site" / "coach.json", folder / "site" / "lab.json"))
     season = season_of(now)
     players, team_rows = store.load(folder, "players", season), store.load(folder, "teams", season)
     today = coach._day(now.isoformat())
     night = (parse_time(today + "T12:00:00Z") - timedelta(days=1)).date().isoformat()
     picks, nights = choices(coach.settle(coach.load(folder), players, team_rows)), forecasts(lab, team_rows)
     told = intuition.report(folder, players, team_rows, now)
-    last, own, whole, local = [p for p in picks if p["night"] == night], nights.get(night) or added([]), sums(picks), now.astimezone(SWISS)
+    last, own, local = [p for p in picks if p["night"] == night], nights.get(night) or added([]), now.astimezone(SWISS)
     waiting = [f'{g["away"]} @ {g["home"]}' for d in index["days"] if d["day"] == night for g in d["games"] if g["status"] != "FINAL"]
     r = sums(last)
-    headline = f'Coach : {many(r["won"], "réussi")} sur {r["count"]} cette nuit' if last else "Aucun choix de Coach jugé cette nuit"
-    subject = f'JUPITER {local:%d.%m} : Coach {r["won"]} sur {r["count"]}, vainqueurs {own["winners"][0]} sur {own["winners"][1]}, total Coach {share(whole["won"], whole["count"])}' if last \
-        else f'JUPITER {local:%d.%m} : pas de résultat de Coach cette nuit, total {whole["won"]} sur {whole["count"]}'
+    headline = f'Coach : {r["won"]} sur {r["count"]}' if last else "Pas de résultat cette nuit"
+    subject = f'JUPITER {local:%d.%m} : Coach {r["won"]} sur {r["count"]}, vainqueurs {own["winners"][0]} sur {own["winners"][1]}' if last else f"JUPITER {local:%d.%m} : pas de résultat de Coach cette nuit"
     old = now - parse_time(index["generated_at"]) > STALE
-    page = (f'<table align="center" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;margin:auto;font-family:Arial,sans-serif;color:{INK};line-height:1.4">'
-            f'<tr><td bgcolor="{INK}" style="padding:18px;color:#fff"><span style="font-size:12px;color:#e8c07a">JUPITER, {local.day} {MONTHS[local.month - 1]} {local.year}</span><br><b style="font-size:23px">{headline}</b><br>'
-            f'<span style="font-size:14px;color:#cfd6e6">{"Jupiter a trouvé " + many(own["winners"][0], "vainqueur") + " sur " + str(own["winners"][1]) + ". " if own["winners"][1] else ""}Coach depuis le début : {whole["won"]} sur {whole["count"]}, soit {share(whole["won"], whole["count"])}.</span></td></tr><tr><td style="padding:0 4px">'
-            + (f'<p style="color:{RED}"><b>Attention : données anciennes, des résultats peuvent manquer.</b></p>' if old else "")
-            + (said(f'<b>Score pas encore reçu :</b> {", ".join(waiting)}. Compté dans le prochain mail.') if waiting else "")
-            + coach_section(last, whole) + mood_section(told, night) + jupiter_section(own, added(nights.values())) + evolution_section(picks, nights, told, evaluation, now)
-            + tonight_section(index, spoken, today, now)
-            + f'<p style="font-size:13px;margin:24px 0 6px"><a href="{SITE}">Ouvrir Jupiter</a> &nbsp; <a href="{SITE}#/direct">Le direct</a> &nbsp; <a href="{SITE}#/coach">Coach</a></p>'
-            f'<p style="font-size:11px;color:{SOFT}">Données du {parse_time(index["generated_at"]).astimezone(SWISS):%d.%m à %H:%M}. Aucun avantage sur le marché n\'est démontré : information, pas un conseil de pari.</p></td></tr></table>')
+    page = (f'<div style="max-width:520px;margin:auto;font-family:Arial,sans-serif;color:{INK};line-height:1.45"><div style="background:{INK};color:#fff;padding:16px 18px"><span style="font-size:13px;color:#e8c07a">JUPITER, {local.day} {MONTHS[local.month - 1]}</span><br>'
+            f'<b style="font-size:26px">{headline}</b></div><div style="padding:0 6px">'
+            + (line(f'<b style="color:{RED}">Attention : données anciennes, des résultats peuvent manquer.</b>') if old else "")
+            + (line(f'<b>Score pas encore reçu :</b> {", ".join(waiting)}.') if waiting else "")
+            + last_night(last, own, told, night) + trust(picks, nights) + tonight(index, spoken, today, now)
+            + f'<p style="margin:24px 0 8px"><a href="{SITE}" style="background:{INK};color:#fff;padding:12px 20px;text-decoration:none;font-weight:bold;font-size:15px">Ouvrir Jupiter</a></p>'
+            f'<p style="font-size:12px;color:{SOFT};margin-top:20px">Exemple fictif, pas un conseil de pari.</p></div></div>')
     return subject, page
