@@ -676,7 +676,7 @@ function duelSeason(s, d) {
   const v = d.verdict, left = 200 - v.games, range = r => `${signed(r[0], 2)} (${signed(r[1], 2)} à ${signed(r[2], 2)})`;
   return `<section class="panel" style="margin-top:var(--gap)"><h2>Sur la saison, qui est bon à quoi</h2><p class="small soft">${s.games} matchs rejoués avec les seules données connues avant chacun, jusqu'au ${zurich(s.to + 'T12:00:00Z', {day: 'numeric', month: 'long'})}. Les absences y sont celles qui ont vraiment eu lieu, ce qui avantage un peu Jupiter.</p>
     <div class="two" style="margin-top:12px"><div>${duelTable(s, s.games)}</div><div class="roles">
-      <p><b>Neptune, le total.</b> Il voit mieux le rythme : ${num(s.pace.neptune[0])} possessions d'erreur contre ${num(s.pace.jupiter[0])}. Jupiter croit les matchs trop rapides et prévoit ${num(s.bias.jupiter)} point de trop.</p>
+      <p><b>Neptune, le total.</b> Il voit mieux le rythme : ${num(s.pace.neptune[0])} possessions d'erreur contre ${num(s.pace.jupiter[0])}. Jupiter croit les matchs trop rapides et prévoit ${num(s.bias.jupiter)} point de trop. Correction testée sur trois saisons : elle ne gagne presque rien, donc rien n'est changé.</p>
       <p><b>Jupiter, le vainqueur et l'écart.</b> Il tient compte des adversaires déjà joués, du terrain et des absences. En moyenne, Neptune ne donne aucun avantage à l'équipe qui reçoit, alors qu'elle en a un.</p>
       <p><b>LUNA, les absences.</b> Elle retire ${num(Math.abs(s.luna.total[0]))} point d'erreur au total de Jupiter. Petit gain, pas encore prouvé.</p>
       <p><b>Duo, un peu des deux.</b> Moitié-moitié pour le total, un tiers Neptune et deux tiers Jupiter pour l'écart.</p></div></div>

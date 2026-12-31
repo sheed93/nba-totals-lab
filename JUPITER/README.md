@@ -183,3 +183,12 @@ Historique : SportsDataverse (sportsdataverse.org), CC BY 4.0. Les droits d'ESPN
 - Gains nets (intervalle à 95 %) : DUO contre NEPTUNE sur l'écart, −0,56 [−0,96 ; −0,15] ; DUO contre JUPITER sur le total, −0,34 [−0,66 ; −0,03]. Les autres écarts ne sont pas prouvés, et DUO ne bat pas le marché.
 - Limites : le dosage a été choisi sur ces mêmes matchs (appris sur la première moitié : 0,54 et 0,37, ce qui tient sur la seconde), et les absences du rejeu sont les vraies, connues après coup.
 - Verdict en direct à 200 puis 400 matchs enregistrés : DUO est déclaré meilleur sur le total ou sur l'écart seulement s'il bat les deux moteurs, intervalle entier sous zéro. Il n'alimente ni NEPTUNE, ni VENUS, ni COACH.
+
+### Corrections testées et non retenues (31.12.2026)
+Erreur de JUPITER 4.0 sur le total, 1 076 matchs par saison passée et 335 en 2026-27. Actuel : 14,57 / 15,17 / 14,53.
+
+- **Rythme trop élevé** : +0,3, +0,6 puis +1,4 possession selon la saison, surtout en début de saison (décembre 2026 : +0,8). Retirer exactement le biais de la saison, ce qui n'est possible qu'après coup, donnerait 14,52 / 15,09 / 14,51. Demi-vie plus courte ou retrait de l'erreur des derniers matchs : intervalle à 95 % toujours autour de zéro en 2026-27.
+- **Forme récente** (3 à 20 derniers matchs) : au mieux −0,07 en 2026-27, et une perte de 0,07 à 0,11 quand le réglage appris sur une saison passée est jugé sur l'autre.
+- **Prudence** (total rapproché de la moyenne de la ligue) : −0,09 à −0,20 en 2026-27, mais une perte sur les deux saisons passées.
+
+Aucun nouveau modèle n'est ajouté : aucun gain ne tient sur les trois saisons.
