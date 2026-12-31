@@ -1,5 +1,5 @@
 'use strict';
-const CACHE='ntl-neptune-v10';
+const CACHE='ntl-neptune-v11';
 const SHELL=['./','./index.html','./style.css','./app.js','./bridge_core.js','./manifest.json','./assets/icon.svg'];
 const DATA_RE=/\/data\/.*\.jsonl?(?:\?.*)?$/i;
 const STATIC_RE=/\/(?:index\.html|app\.js|bridge_core\.js|style\.css)(?:\?.*)?$/i;
