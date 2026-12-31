@@ -345,3 +345,10 @@ details p{margin-top:8px}
   .switch{width:100%}.switch button{flex:1}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+.faceoff td:first-child{text-align:left;font-weight:600;white-space:nowrap}.faceoff i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px}.faceoff .best{font-weight:760}
+.duelrow{display:grid;grid-template-columns:minmax(150px,1fr) minmax(0,2.4fr) 130px;gap:6px 22px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}
+.duelrow span{display:block}.duelrow p{margin:2px 0 0}
+.roles p{margin:0 0 12px}
+@media(max-width:760px){.duelrow{grid-template-columns:minmax(0,1fr)}.duelrow>div:last-child{display:flex;gap:18px}}
+.duelrow .near i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}

@@ -1,7 +1,7 @@
 'use strict';
 /* Network first, last copy kept for reading offline. */
-const CACHE = 'jupiter-v8';
-const SHELL = ['./', 'index.html', 'style.css', 'odds.js', 'app.js', 'replay.json', 'icon.svg', 'manifest.json'];
+const CACHE = 'jupiter-v9';
+const SHELL = ['./', 'index.html', 'style.css', 'odds.js', 'app.js', 'replay.json', 'duel_season.json', 'icon.svg', 'manifest.json'];
 self.addEventListener('install', event => event.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL.map(file => new Request(file, {cache: 'no-cache'})))).then(() => self.skipWaiting())));
 self.addEventListener('activate', event => event.waitUntil(caches.keys()
   .then(keys => Promise.all(keys.filter(k => k.startsWith('jupiter-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));

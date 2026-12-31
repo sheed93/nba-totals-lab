@@ -16,7 +16,7 @@ from collections import defaultdict
 from datetime import timedelta
 from statistics import NormalDist
 
-from . import absences, coach, ledger, odds, projection, replay, teams as team_engine
+from . import absences, coach, duel, ledger, odds, projection, replay, teams as team_engine
 from .facts import parse_time, team_code
 from .markets import EASTERN
 from .stats import possessions
@@ -26,7 +26,6 @@ CAUSES = ("pace", "volume", "threes", "twos", "free_throws", "overtime", "engine
 MIN_GAMES = 10                  # games of each team before an autopsy
 DAYS_SHOWN = 6
 FACTORS = ("pace", "shots", "three_share", "three_accuracy", "two_accuracy", "free_throw_points")
-MARKET_DEVIATION = 18.6         # used only to turn a price into an expected total
 
 
 def _lines(file):
@@ -172,7 +171,7 @@ def market_totals(data):
             continue
         if key not in best or abs(price - 0.5) < abs(best[key][1] - 0.5):
             best[key] = float(market["line"]), price
-    return {key: line + MARKET_DEVIATION * NormalDist().inv_cdf(price) for key, (line, price) in best.items()}
+    return {key: line + duel.MARKET_DEVIATION * NormalDist().inv_cdf(price) for key, (line, price) in best.items()}
 
 
 def _voices(data, folder, season, team_rows):
@@ -252,6 +251,7 @@ def build(folder, data, players, team_rows, season, now):
     starts, said, again, neptune = _voices(data, folder, season, seen)
     base, candidate, better = said[projection.MODEL_VERSION], said[absences.MODEL_VERSION], said[team_engine.MODEL_VERSION]
     study, prices = autopsies(facts, seen), market_totals(data)
+    before = duel.neptune_voices(data, lambda game, announced: parse_time(starts.get(game, announced)))
     history, by_game = defaultdict(list), defaultdict(list)
     for fact in sorted(facts.values(), key=lambda f: f["tipoff"]):
         by_game[fact["game_id"]].append(fact)
@@ -272,7 +272,10 @@ def build(folder, data, players, team_rows, season, now):
         live = (game, "team", home) in base
         chosen = {team: (better if live and (game, "team", team) in better else base if live else again).get((game, "team", team)) for team in (home, away)}
         total = sum(real.values())
-        voices = {"market": prices.get((away, home, _day(starts[game]).isoformat())),
+        line = prices.get((away, home, _day(starts[game]).isoformat()))
+        if line is None and game in before:  # The archive comes later: meanwhile, the line NEPTUNE read before the game.
+            line = duel.market_line(before[game])
+        voices = {"market": line,
                   "neptune": float(neptune[game]["projected_total"]) if game in neptune else None,
                   "jupiter": sum(float(r["points"]) for r in chosen.values()) if all(chosen.values()) else None}
         for name, value in voices.items():
