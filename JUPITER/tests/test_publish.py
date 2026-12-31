@@ -161,9 +161,12 @@ class SiteFiles(unittest.TestCase):
 class Site(unittest.TestCase):
     def test_every_file_the_page_needs_exists(self):
         page, worker = (SITE / "index.html").read_text(), (SITE / "sw.js").read_text()
-        wanted = set(re.findall(r'(?:src|href)="([\w./-]+\.(?:js|css|svg|json))"', page)) | set(re.findall(r"'([\w-]+\.\w+)'", worker))
+        wanted = set(re.findall(r'(?:src|href)="([\w./-]+\.(?:js|css|svg|json))(?:\?v=\d+)?"', page)) | set(re.findall(r"'([\w-]+\.\w+)'", worker))
         self.assertTrue(wanted >= {"app.js", "odds.js", "style.css"})
         self.assertEqual([name for name in wanted if not (SITE / name).exists()], [])
+        # One number for the page, its files and its cache: a visitor never mixes two versions.
+        self.assertEqual(set(re.findall(r"\?v=(\d+)", page)), set(re.findall(r"jupiter-v(\d+)", worker)))
+        self.assertEqual(page.count("?v="), 3)
         json.loads((SITE / "manifest.json").read_text())
         self.assertEqual(json.loads((SITE / "replay.json").read_text())["games"], 347)
 
