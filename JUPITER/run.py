@@ -78,7 +78,7 @@ def main(folder=collect.OUT, data=collect.DATA, clock=lambda: datetime.now(timez
     print(f"Forecasts: {len(rows)} for {len({r['game_id'] for r in rows})} games, {written} new or moved.")
     quotes = quote(folder, rows, clock())
     players, teams, paused = store.load(folder, "players", season), store.load(folder, "teams", season), None
-    board, moods, last = None, {}, None
+    board, moods = None, {}
     try:
         spoken = coach.speak(folder, data, rows, quotes, collect.download, players, teams, clock())
         paused, board = spoken.get("paused"), spoken.pop("board", None)
@@ -90,8 +90,9 @@ def main(folder=collect.OUT, data=collect.DATA, clock=lambda: datetime.now(timez
         except (OSError, KeyError, TypeError, ValueError, ZeroDivisionError) as error:  # COACH goes on without them.
             print("Intuitions skipped:", type(error).__name__, error)
         try:
-            last, fresh = ultimate.speak(folder, judged, coach.load(folder), clock())
-            print("Ultimate:", [(night["day"], night["slots"], len(night["picks"])) for night in last], fresh, "lines written.")
+            now = clock()  # watch.py passes far more often: this is the safety net.
+            pools, lines = ultimate.look(judged, ultimate.calendar(ledger.load(folder)), now)
+            print("Ultimate:", list(pools), ultimate.save(folder, pools, lines, now), "lines written.")
         except (OSError, KeyError, TypeError, ValueError, ZeroDivisionError) as error:  # On trial: it never stops the others.
             print("Ultimate skipped:", type(error).__name__, error)
     except (OSError, KeyError, TypeError, ValueError) as error:  # COACH never blocks the forecasts.
@@ -113,7 +114,7 @@ def main(folder=collect.OUT, data=collect.DATA, clock=lambda: datetime.now(timez
         print("Site:", publish.build(folder, data, reports, clock()))
         moods = dict(moods, **intuition.report(folder, players, teams, clock()))
         try:
-            moods["ultimate"] = dict(ultimate.report(folder, players, teams, clock()), live=last or [])
+            ultimate.publish(folder, ultimate.calendar(ledger.load(folder)), players, teams, clock())
         except (OSError, KeyError, TypeError, ValueError, ZeroDivisionError) as error:
             print("Ultimate not judged:", type(error).__name__, error)
         (folder / "site" / "coach.json").write_text(json.dumps(dict(coach.report(folder, players, teams, clock(), paused), board=board, intuitions=moods), ensure_ascii=False,

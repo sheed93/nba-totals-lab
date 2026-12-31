@@ -111,12 +111,15 @@
 - Limite : les paris sont supposés indépendants. Ceux d'un même match ne le sont pas tout à fait.
 - Verdict à 50 puis 100 soirées jugées : l'intervalle du gain moyen doit être entièrement positif. Règle fixée le 31.12.2026, avant la première soirée.
 
-### L'ultime, à l'essai (31.12.2026)
-- `jupiter/ultimate.py`, demandé par Kilian. Chaque passage est noté dans `passes_AAAA-MM-JJ.csv` (choix possibles de COACH, et matchs qui ont des prix). Une demi-heure compte une fois : son dernier passage parle.
-- Un pari est retenu s'il était là dans au moins la moitié des demi-heures où son match avait des prix, sur 4 demi-heures au moins, et s'il garde une marge positive au dernier prix. 5 paris au plus. Part = Kelly × présence ; chance et prix sont les derniers connus, jamais une moyenne de la journée.
-- Écrite dans `ultimate_AAAA-MM.csv`, en ajout seul, jusqu'au premier match qui a un prix ; ensuite elle ne bouge plus. Si plus rien ne convient, une ligne vide (part 0) annule la version précédente. Elle ne modifie pas les cinq autres.
-- Limite : cent passages ne sont pas cent avis, c'est le même modèle sur presque les mêmes données.
-- Jugée comme les cinq autres, à 50 puis 100 soirées, et comparée à elles sur les mêmes soirées (Statistic Lab). Règle fixée le 31.12.2026, avant la première soirée. Absente des mails pendant l'essai.
+### L'ultime, à l'essai (1.1, 31.12.2026)
+- Demandée par Kilian. `watch.py` (workflow `jupiter_ultimate.yml`) refait les pronostics de COACH sur les joueurs toutes les 5 minutes, de la fin d'une soirée (dernier match + 3 h) jusqu'à une heure avant le premier match de la suivante. Option `early` : commencer pendant les matchs, utilisée le 31.12.2026 pour le 1er janvier.
+- Prix lus jusqu'à 36 h avant un match, pour l'ultime seulement : COACH, ses choix et les cinq intuitions gardent leurs 12 h.
+- Chaque passage est noté dans `passes_AAAA-MM-JJ.csv` (choix possibles, et matchs qui ont des prix), publié toutes les 30 minutes et après le dernier passage. `run.py` note aussi les siens, en secours.
+- Un pari est retenu s'il était là dans au moins la moitié des passages où son match avait des prix, sur 2 heures au moins, et s'il garde une marge positive au dernier prix. 5 paris au plus. Part = Kelly × présence ; chance et prix sont les derniers connus, jamais une moyenne de la journée.
+- Écrite dans `ultimate_AAAA-MM.csv`, en ajout seul, puis **bloquée une heure avant le premier match**. Si plus rien ne convient, une ligne vide (part 0) annule la version précédente. Elle ne modifie pas les cinq autres.
+- `site/ultimate.json` : état en cours et bilan. Mail 45 minutes avant le premier match : `morning_mail.py DATA SORTIE ultimate` ; `when` donne l'heure d'envoi.
+- Limites : cent passages ne sont pas cent avis, c'est le même modèle sur presque les mêmes données. Bloquée une heure plus tôt que les cinq autres, elle ignore les absences de dernière minute.
+- Jugée comme les cinq autres, à 50 puis 100 soirées, et comparée à elles sur les mêmes soirées (Statistic Lab). Règle fixée le 31.12.2026, avant la première soirée.
 
 ## Jupiter, tout compris (31.12.2026)
 - `jupiter/daily.py` écrit `site/daily.json` : pour chaque soirée et pour toutes, tout ce que Jupiter a annoncé avant les matchs, pas seulement les choix de COACH. Affiché en haut du Statistic Lab.

@@ -389,6 +389,48 @@ def evening(folder, now):
     return f'JUPITER SOIR {local:%d.%m} : {many(len(games), "match", "matchs")}, {many(len(moods), "intuition")} du Coach', page, words
 
 
+def next_ultimate(folder, now):
+    """The night whose ultimate intuition is due: the first one with no game started yet."""
+    file = folder / "site" / "ultimate.json"
+    told = json.loads(file.read_text(encoding="utf-8")) if file.exists() else {"live": []}
+    return next((n for n in told["live"] if parse_time(n["first"]) > now), None)
+
+
+def ultimate_time(folder, now):
+    """When its e-mail leaves: 45 minutes before the first game."""
+    night = next_ultimate(folder, now)
+    return parse_time(night["first"]) - timedelta(minutes=45) if night else None
+
+
+def ultimate(folder, now):
+    """(subject, page to draw, news in words): the ultimate intuition, once it is locked."""
+    subject, local, night = "JUPITER - L'ultime", now.astimezone(SWISS), next_ultimate(folder, now)
+    if not night:
+        return subject, frame(local, card("L'ultime", "Aucun match à venir.", True)), "Aucun match à venir."
+    first, shut = parse_time(night["first"]).astimezone(SWISS), parse_time(night["lock"]).astimezone(SWISS)
+    locked, picks, passes = now >= shut, night["picks"], night["slots"]
+    late = locked and passes and parse_time(night["last_pass"]) < shut - timedelta(minutes=20)
+    cells = [(f"{first:%H:%M}", "premier match"), (passes, "calcul" if passes < 2 else "calculs"), (len(picks), "pari" if len(picks) < 2 else "paris")]
+    top = '<table width="100%" cellpadding="0" cellspacing="6"><tr>' + "".join(
+        f'<td width="33%" style="background:{NIGHT};border-radius:10px;padding:12px"><b style="font-size:26px;color:#fff">{value}</b><br>{small(label, "#c6cee0")}</td>' for value, label in cells) + "</tr></table>"
+    body = "" if locked else WARN.format(f"<b>Pas encore bloquée</b> : elle peut changer jusqu'à {shut:%H:%M}.")
+    if late:
+        body += WARN.format(f'<b>Derniers calculs à {parse_time(night["last_pass"]).astimezone(SWISS):%H:%M}</b> : les prix ont pu bouger depuis.')
+    body += card("L'ultime", top, True)
+    if picks:
+        rows = "".join(f'<tr><td style="padding:10px 0;border-top:1px solid {LINE}">{what(p)[0]}<br>{small(f"{what(p)[1]}<br>{100 * p['chance']:.0f}&nbsp;% de chance, vu dans {100 * p['seen'] / p['slots']:.0f}&nbsp;% des calculs<br>match à {parse_time(p['tipoff']).astimezone(SWISS):%H:%M}")}</td>'
+                       f'<td width="120" align="right" style="border-top:1px solid {LINE}"><b style="font-size:22px">{p["share"]}&nbsp;%</b>{bar(p["share"] / max(q["share"] for q in picks), OCHRE)}</td></tr>' for p in picks)
+        body += card("Les meilleurs des meilleurs", f"{T}{rows}</table>")
+        body += card("Ce que ça peut donner", T + "".join(f'<tr><td height="28">{name}</td><td align="right"><b>{text}</b></td></tr>' for name, text in (
+            ("Gain moyen annoncé", f'{num(night["mean"], 0, True)}&nbsp;%'), ("Finit gagnante", f'{100 * night["ahead"]:.0f}&nbsp;%'), ("Bon soir", f'{num(night["good"], 0, True)}&nbsp;%'), ("Mauvais soir", f'{num(night["bad"], 0, True)}&nbsp;%'))) + "</table>" + small("À l'essai : rien ne prouve encore qu'elle fait mieux que les cinq autres."))
+        words = "L'ultime " + ("est bloquée" if locked else "n'est pas encore bloquée") + f' : {many(len(picks), "pari")}, choisis sur {many(passes, "calcul")}. Premier match à {first:%H:%M}.'
+    else:
+        text = f"Aucun pronostic n'est revenu assez souvent sur {many(passes, 'calcul')}." if passes else "Aucun calcul n'a pu être fait pour cette soirée."
+        body += card("Pas d'ultime ce soir" if locked else "Rien d'assez régulier pour l'instant", text + " Mieux vaut rien qu'un mauvais choix.")
+        words = ("Pas d'ultime ce soir. " if locked else "L'ultime n'est pas encore bloquée. ") + text
+    return subject, frame(local, body), words + (" Attention, les derniers calculs datent un peu." if late else "")
+
+
 def build(folder, now):
     """(subject, page to draw, news in words) for the night that ended this morning."""
     index = json.loads((folder / "site" / "index.json").read_text(encoding="utf-8"))

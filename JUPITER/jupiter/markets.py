@@ -68,13 +68,13 @@ def _number(value):
         return None
 
 
-def read(kind, markets, forecasts, now):
+def read(kind, markets, forecasts, now, horizon=HORIZON):
     """(quotes, summary) for the coming games. `forecasts`: ledger rows just computed."""
     group, stat = KINDS[kind]
     games, people, chances, listed = {}, defaultdict(dict), {}, {}
     for row in forecasts:
         tipoff = parse_time(row["tipoff"])
-        if now < tipoff <= now + HORIZON:
+        if now < tipoff <= now + horizon:
             home, away = (row["team"], row["opponent"]) if row["is_home"] else (row["opponent"], row["team"])
             games[away, home, tipoff.astimezone(EASTERN).date().isoformat()] = row["game_id"], row["tipoff"]
         if row["kind"] == group:

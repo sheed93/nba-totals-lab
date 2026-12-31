@@ -20,7 +20,7 @@ const STAT = {
   [SUM]: ['Pts + reb + passes', 'points, rebonds et passes']};
 const state = {index: null, days: {}, replay: null, live: {}, error: null, day: null, luna: true, tab: 'summary', team: '', priced: false, touched: false,
   sort: 'mean', search: '', stat: 'points', lines: {}, open: new Set(), market: 'all', lead: 'points',
-  view: 'match', game: '', club: '', all: false, lunaStat: 'minutes', placeStat: 'points', lab: null, daily: null, night: 'all', labKind: 'player', labStat: 'points', labTeam: '', labWho: '', labSpan: '0', labSide: 'under', coach: null, coachList: 'CHOICE', coachStat: 'all', sims: {}, replayed: 0,
+  view: 'match', game: '', club: '', all: false, lunaStat: 'minutes', placeStat: 'points', lab: null, daily: null, night: 'all', labKind: 'player', labStat: 'points', labTeam: '', labWho: '', labSpan: '0', labSide: 'under', coach: null, ultimate: null, coachList: 'CHOICE', coachStat: 'all', sims: {}, replayed: 0,
   liveGame: '', boxes: {}, liveAt: 0, liveLost: false, home: '', homeOrder: '', homeTeam: 'winner', rubric: 'top', mood: 'balanced', coachGame: '', journal: null, duel: null, duelNight: '', journalTab: 'why', journalDay: '', journalGame: '', journalTeam: '', planet: 'results'};
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
@@ -57,7 +57,7 @@ async function loadIndex() {
     if (before !== state.index.generated_at) state.journal = state.duel = null;
     state.error = null;
   } catch (error) { state.error = error; }
-  state.coach = await getJSON(DATA + 'coach.json?t=' + Date.now()).catch(() => state.coach);
+  [state.coach, state.ultimate] = await Promise.all(['coach', 'ultimate'].map(name => getJSON(DATA + name + '.json?t=' + Date.now()).catch(() => state[name])));
   if (!state.replay) state.replay = await getJSON('replay.json').catch(() => null);
 }
 async function loadDay(day) {
@@ -715,22 +715,23 @@ function coachMoods(told) {
 }
 /* The ultimate intuition, on trial: jupiter/ultimate.py keeps the picks that came back all day. */
 function coachUltimate(told) {
-  const night = told?.live?.find(n => n.picks.some(p => Date.parse(p.tipoff) > Date.now())) || told?.live?.[0];
   if (!told) return '';
-  const head = '<h2>L\'ultime <span class="tag light">À l\'essai</span></h2><p class="soft">Les pronostics qui reviennent le plus souvent dans la journée et qui restent bons au dernier prix.</p>';
-  const empty = text => `<section class="panel" style="margin-top:var(--gap)">${head}<p class="small soft" style="margin-top:8px">${text}</p></section>`;
-  if (!night) return empty('Elle se prépare dès que les prix de la prochaine soirée ouvrent.');
-  const shut = !night.open || Date.parse(night.first) <= Date.now(), seen = plural(night.slots, 'demi-heure observée', 'demi-heures observées');
-  if (!night.picks.length) return empty(shut ? `Pas d'ultime pour la soirée du ${nightName(night.day)} : aucun pronostic n'est revenu assez souvent avant le premier match.` : `Rien d'assez régulier pour l'instant (${seen}). Il en faut au moins 4.`);
-  const most = Math.max(...night.picks.map(p => p.share));
-  return `<section class="panel" style="margin-top:var(--gap)">${head}<p class="small soft" style="margin-top:8px"><b>${shut ? 'Bloquée' : 'Provisoire'}</b>, soirée du ${nightName(night.day)}. ${shut ? 'Elle ne bouge plus et sera jugée telle quelle.' : `Elle se bloque au premier match, à ${hour(night.first)}.`} ${seen}.</p>
-    <div class="gains">${night.picks.map(p => moodRow(p, most, Date.parse(p.tipoff) <= Date.now())).join('')}</div>
-    <p class="small soft" style="margin-top:12px">Vu dans la journée : ${night.picks.map(p => `${esc(coachName(p))} ${Math.round(p.seen / p.slots * 100)} %`).join(', ')}. Revenir souvent écarte les coups de hasard, mais ne prouve pas que le pronostic est bon : c'est toujours le même calcul. Exemple fictif, pas un conseil de pari.</p></section>`;
+  const nights = told.live || [], shut = n => Date.parse(n.lock) <= Date.now(), when = t => zurich(t, {weekday: 'long', hour: '2-digit', minute: '2-digit'});
+  const head = '<h2>L\'ultime <span class="tag light">À l\'essai</span></h2><p class="soft">Coach refait ses pronostics toutes les 5 minutes, puis garde ceux qui reviennent le plus souvent et restent bons au dernier prix.</p>';
+  const block = night => {
+    const closed = shut(night), seen = `${plural(night.slots, 'calcul')}${night.last_pass ? `, dernier à ${hour(night.last_pass)}` : ''}`, title = `<h3 style="margin-top:16px">Soirée du ${nightName(night.day)}</h3>`;
+    if (!night.picks.length) return `${title}<p class="small soft">${closed ? (night.slots ? `Pas d'ultime : aucun pronostic n'est revenu assez souvent (${seen}).` : 'Pas d\'ultime : cette soirée n\'a pas été observée.') : night.slots ? `Rien d'assez régulier pour l'instant (${seen}). Il faut au moins 2 heures d'observation. Blocage ${when(night.lock)}.` : `L'observation commence dès que les prix ouvrent. Blocage ${when(night.lock)}.`}</p>`;
+    const most = Math.max(...night.picks.map(p => p.share));
+    return `${title}<p class="small soft"><b>${closed ? 'Bloquée' : 'Provisoire'}</b>, ${seen}. ${closed ? 'Elle ne bouge plus et sera jugée telle quelle.' : `Elle se bloque ${when(night.lock)}, une heure avant le premier match.`}</p>
+      <div class="gains">${night.picks.map(p => moodRow(p, most, Date.parse(p.tipoff) <= Date.now())).join('')}</div>
+      <p class="small soft" style="margin-top:12px">Présence dans les calculs : ${night.picks.map(p => `${esc(coachName(p))} ${Math.round(p.seen / p.slots * 100)} %`).join(', ')}.</p>`;
+  };
+  return `<section class="panel" style="margin-top:var(--gap)">${head}${nights.length ? nights.map(block).join('') : '<p class="small soft" style="margin-top:8px">Elle se prépare dès que la prochaine soirée est connue.</p>'}
+    <p class="small soft" style="margin-top:12px">Revenir souvent écarte les coups de hasard, mais ne prouve pas que le pronostic est bon : c'est toujours le même calcul. Exemple fictif, pas un conseil de pari.</p></section>`;
 }
 /* The ultimate against the five others, on the nights they were all judged. */
-function ultimateLab(told) {
-  const mine = told?.ultimate;
-  if (!mine) return '';
+function ultimateLab(told, mine) {
+  if (!mine || !told?.nights) return '';
   const gain = new Map(mine.nights.map(n => [n.day, n.moods.ultimate?.gain]).filter(([, g]) => g !== null && g !== undefined));
   const nights = told.nights.filter(n => gain.has(n.day) && Object.keys(MOODS).every(k => typeof n.moods[k]?.gain === 'number')), size = nights.length;
   const line = (name, tint, gains) => ({name, tint, total: gains.reduce((a, b) => a + b, 0), won: gains.filter(g => g > 0).length});
@@ -767,7 +768,7 @@ async function pageCoach() {
   return `<h1>Coach</h1><p class="lead">Ses cinq intuitions du moment, puis tous les pronostics à venir.</p>
     ${c.paused ? `<p class="warn" style="margin-top:18px"><b>Coach fait une pause</b> : ${esc(c.paused)}. Il reprend dès qu'elles sont à jour.</p>` : ''}
     ${priceAge(c.board.generated_at)}
-    ${c.paused ? '' : coachMoods(c.intuitions) + coachUltimate(c.intuitions?.ultimate)}
+    ${c.paused ? '' : coachMoods(c.intuitions) + coachUltimate(state.ultimate)}
     <section class="panel brief" style="margin-top:20px" aria-label="En bref"><h2>En bref</h2><div class="says four">
       <div class="say"><span>Pronostics proposés</span><b class="num">${top.length}</b><small>sur ${plural(priced.size, 'match')}</small></div>
       <div class="say"><span>Soutenus par l'expérience</span><b class="num">${top.filter(l => l.backed).length}</b><small>les autres sont à confirmer</small></div>
@@ -1195,7 +1196,7 @@ async function pageLab() {
     ${state.labWho ? '' : `<section class="panel" style="margin-top:var(--gap)"><h2>Qui surprend Jupiter</h2>${pick('labSide', [['under', 'Font mieux que prévu'], ['over', 'Font moins bien']], 'Sens')}${labRanking(rows, lab)}</section>`}
     <p class="small soft" style="margin:12px 2px">${live ? `${live} pronostics enregistrés avant le match, ${rows.length - live} recalculés.` : 'Pronostics recalculés avec les seules données connues avant chaque match. Les premiers enregistrés en direct arrivent après les matchs de cette nuit.'}</p>` : `<p class="empty">${lab ? 'Aucun pronostic avec ces filtres.' : 'Le laboratoire se remplit à la prochaine mise à jour des données.'}</p>`}
     ${moodLab(state.coach?.intuitions)}
-    ${ultimateLab(state.coach?.intuitions)}
+    ${ultimateLab(state.coach?.intuitions, state.ultimate)}
     <h2 style="margin:30px 2px 12px">Les preuves officielles</h2>
     <div class="two"><section class="panel"><h2>En direct, depuis le 30 décembre</h2><p class="small soft">Seules ces mesures comptent pour les verdicts. Les seuils ont été fixés avant.</p>${proof()}</section>
     <section class="panel"><h2>D'où viennent les données</h2><div class="flows">${(state.index.sources || []).map(([name, at]) => `<div><span>${esc(name)}</span><b>${at ? age(at) : '–'}</b></div>`).join('')}<div><span>Matchs de la saison</span><b>${d.games_complete} / ${d.games_expected}</b></div><div><span>Lignes de joueurs</span><b>${Number(d.played_rows || 0).toLocaleString('fr-CH')}</b></div><div><span>Écarts avec les totaux officiels</span><b>${d.differences} sur ${Number(d.comparisons || 0).toLocaleString('fr-CH')}</b></div></div></section></div>
