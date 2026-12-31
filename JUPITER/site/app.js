@@ -328,7 +328,7 @@ async function pageLuna() {
     ${placeSection(game)}
     <div class="two" style="margin-top:var(--gap)"><section class="panel"><h2>Qui déplace le total</h2><p class="small soft">Effet de chacun sur les points du match, dans le calcul de Neptune.</p>${lunaMoves(game)}<p class="small soft" style="margin-top:10px">Un marqueur absent fait baisser le total. Un joueur qui protège le cercle le fait monter quand il manque. Un retour compte dans l'autre sens.</p></section>
     <section class="panel"><h2>Qui manque</h2>${lunaAbsences(game)}<p class="small" style="margin-top:16px"><a href="#/match/${esc(state.game)}">Ouvrir le match</a></p></section></div>
-    <section class="panel" style="margin-top:var(--gap)"><h2>Quels joueurs en profitent</h2>${pick('lunaStat', LUNA_STATS, 'Statistique')}${lunaBars(game, state.lunaStat, 10)}<p class="small soft" style="margin-top:10px">À droite : prévision de Jupiter en hausse grâce aux absences. À gauche : en baisse.</p></section>` : '<p class="empty">Aucun match à venir. Les absences arrivent avec les prochaines prévisions.</p>'}
+    <section class="panel" style="margin-top:var(--gap)"><h2>Ce qui change depuis leurs derniers matchs</h2><p class="small soft">Plus haut, on compare à toute la saison. Ici, aux derniers matchs : un joueur peut jouer plus que d'habitude, mais moins que la semaine dernière si un titulaire revient.</p>${pick('lunaStat', LUNA_STATS, 'Statistique')}${lunaBars(game, state.lunaStat, 10)}<p class="small soft" style="margin-top:10px">À droite : LUNA prévoit plus que ces derniers matchs. À gauche : moins.</p></section>` : '<p class="empty">Aucun match à venir. Les absences arrivent avec les prochaines prévisions.</p>'}
     ${r ? `<details class="panel"><summary>Est-ce que LUNA aide vraiment ?</summary><p class="small soft">Part d'erreur en moins grâce à LUNA, recalcul sur ${r.games} matchs. En direct : ${state.index.results.comparison?.games || 0} matchs jugés sur 400.</p>
       <div class="gains">${keys.map(k => { const v = r.comparison[k], sure = v.difference_95[1] < 0, name = k === 'minutes' ? 'Minutes' : STAT[k][0]; return `<div class="gain"${tip(name, [['Erreur sans LUNA', num(v.base_mae, 2)], ['Erreur avec LUNA', num(v.candidate_mae, 2)], ['Lignes de joueurs', v.rows]], sure ? 'Gain net dans le recalcul' : 'Différence trop petite pour être sûre')}><span>${name}</span><div class="track"><i style="width:${Math.max(1, gain(k) / best * 100).toFixed(1)}%;background:var(--${sure ? 'ochre' : 'faint'})"></i></div><b class="num">${signed(-gain(k))} %</b></div>`; }).join('')}</div>
       <p class="small soft" style="margin-top:12px">En gris : non démontré. Depuis la version 2.3, les absences corrigent aussi les équipes. Chez Neptune, LUNA retire en moyenne 0,11 point d'erreur sur le total, mesuré sur 2 493 matchs rejoués.</p></details>` : ''}`;
@@ -592,7 +592,7 @@ function placeSection(game) {
 function lunaPanel(game) {
   if (game.recomputed) return '';
   return `<section class="panel"><h2>Ce que voit LUNA</h2>${game.luna ? `<p class="small soft">Indice d'absence du match : ${esc(game.luna.level.toLowerCase())}.</p>` : ''}${lunaAbsences(game)}
-    <h3 style="margin-top:18px">Qui monte, qui descend</h3>${pick('lunaStat', LUNA_STATS, 'Statistique')}${lunaBars(game, state.lunaStat, 8)}</section>`;
+    <h3 style="margin-top:18px">Ce qui change depuis leurs derniers matchs</h3>${pick('lunaStat', LUNA_STATS, 'Statistique')}${lunaBars(game, state.lunaStat, 8)}</section>`;
 }
 
 async function upcoming() {
