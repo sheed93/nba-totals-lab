@@ -12,7 +12,7 @@ from collections import defaultdict
 from datetime import timedelta
 from zoneinfo import ZoneInfo
 
-from . import coach, intuition, odds, store
+from . import coach, daily, intuition, odds, store
 from . import teams as team_engine
 from . import projection
 from .facts import parse_time, season_of
@@ -228,6 +228,43 @@ def mood_card(moods):
     return card("Les cinq intuitions", T + "".join(rows) + "</table>")
 
 
+BETS = {"props": "Joueurs", "defense": "Interceptions, contres", "team": "Points d'équipe", "total": "Total du match", "winner": "Vainqueur", "spread": "Écart"}
+
+
+def figures(night):
+    """(forecast figures checked, closer than the season average) for players and teams together."""
+    kinds = night["forecasts"].values()
+    return sum(k["figures"] for k in kinds), sum(k["closer"] for k in kinds)
+
+
+def whole_card(night, title, detail=True):
+    """Everything JUPITER said (jupiter/daily.py), not only what COACH picked."""
+    if not night or not figures(night)[0]:
+        return ""
+    count, closer = figures(night)
+    bets = night["market"]["all"]
+
+    def rows(lines):
+        return T + "".join(f'<tr><td width="150" height="26">{name}</td><td>{bar(good / total, OCHRE)}</td><td width="78" align="right"><b>{good}</b> / {total}</td></tr>' for name, good, total in lines) + "</table>"
+    body = f'<b style="font-size:20px">{count} chiffres prévus</b><br>{closer} plus justes que la moyenne ({share(closer, count).replace(" ", "&nbsp;")})'
+    if detail:
+        body += rows([(STATS[k].capitalize(), s["closer"], s["figures"]) for k, s in night["forecasts"]["player"]["stats"].items()] + [("Équipes, tout", night["forecasts"]["team"]["closer"], night["forecasts"]["team"]["figures"])])
+    if bets:
+        body += (f'<div style="margin-top:14px"><b style="font-size:20px">{many(bets["lines"], "pari possible", "paris possibles")}</b><br>{many(bets["won"], "gagné")} ({share(bets["won"], bets["lines"])}). '
+                 f'Il en fallait {100 * bets["price"]:.0f} % pour ne rien perdre.</div>')
+        if detail:
+            body += rows([(BETS[k], b["won"], b["lines"]) for k, b in night["market"]["groups"].items()])
+    return card(title, body)
+
+
+def whole_words(night):
+    if not night or not figures(night)[0]:
+        return ""
+    count, closer = figures(night)
+    bets = night["market"]["all"]
+    return f"Tout Jupiter : {closer} chiffres sur {count} plus justes que la moyenne" + (f', {bets["won"]} paris gagnés sur {bets["lines"]}.' if bets else ".")
+
+
 def trust(picks, nights):
     whole, r, body = sums(picks), added(nights.values()), ""
 
@@ -339,12 +376,15 @@ def evening(folder, now):
     cells = [(len(games), "match" if len(games) == 1 else "matchs"), (f"{first:%H:%M}", "premier match"), (len(moods), "intuition" if len(moods) < 2 else "intuitions")]
     top = '<table width="100%" cellpadding="0" cellspacing="6"><tr>' + "".join(
         f'<td width="33%" style="background:{NIGHT};border-radius:10px;padding:12px"><b style="font-size:26px;color:#fff">{value}</b><br>{small(label, "#c6cee0")}</td>' for value, label in cells) + "</tr></table>"
+    file = folder / "site" / "daily.json"
+    full = json.loads(file.read_text(encoding="utf-8")) if file.exists() else {"nights": [], "all": None}
     absent = [(g, g["luna"]["out"]) for g in games if (g.get("luna") or {}).get("out")]
     rows = "".join(f'<tr><td height="32" width="104" valign="top" style="padding-top:7px">{tile(g["away"])} {tile(g["home"])}</td><td style="padding-top:7px">{html.escape(", ".join(out))}</td></tr>' for g, out in absent)
     page = frame(local, (WARN.format("<b>Attention, données anciennes</b> : les prix ont pu bouger.") if old else "") + card("Ce soir", top, True)
                  + (compare(moods) + "".join(plan_card(m) for m in moods) if moods else card("Les intuitions du Coach", "Pas encore de pari soutenu par l'expérience : les prix de ce soir ne sont pas tous ouverts. La page Coach se met à jour jusqu'aux matchs."))
                  + card("Qui devrait gagner ?", T.replace("font-size:14px", "font-size:14px;color:#fff") + "".join(favourites(sorted(games, key=lambda g: g["tipoff"]))) + "</table>", True)
-                 + (card("Absents qui comptent", f"{T}{rows}</table>") if rows else ""))
+                 + (card("Absents qui comptent", f"{T}{rows}</table>") if rows else "")
+                 + whole_card(full["all"], f'Tout Jupiter jusqu\'ici, {many(len(full["nights"]), "soirée")}', False))
     words = f'{many(len(games), "match", "matchs")} ce soir, dès {first:%H:%M}. ' + (f'{many(len(moods), "intuition")} du Coach.' if moods else "Les intuitions du Coach ne sont pas encore prêtes.") + (" Attention, données anciennes." if old else "")
     return f'JUPITER SOIR {local:%d.%m} : {many(len(games), "match", "matchs")}, {many(len(moods), "intuition")} du Coach', page, words
 
@@ -358,7 +398,8 @@ def build(folder, now):
     today = coach._day(now.isoformat())
     night = (parse_time(today + "T12:00:00Z") - timedelta(days=1)).date().isoformat()
     picks, nights = choices(coach.settle(coach.load(folder), players, team_rows)), forecasts(lab, team_rows)
-    told = intuition.report(folder, players, team_rows, now)
+    told, full = intuition.report(folder, players, team_rows, now), daily.report(folder, players, team_rows, now)
+    whole = next((n for n in full["nights"] if n["day"] == night), None)
     last, own, local = [p for p in picks if p["night"] == night], nights.get(night) or added([]), now.astimezone(SWISS)
     waiting = [f'{g["away"]} @ {g["home"]}' for d in index["days"] if d["day"] == night for g in d["games"] if g["status"] != "FINAL"]
     r, moods = sums(last), next((n["moods"] for n in told["nights"] if n["day"] == night), {})
@@ -369,8 +410,8 @@ def build(folder, now):
         subject += f', vainqueurs {sum(w["found"] for w in winners)} sur {len(winners)}'
     old = now - parse_time(index["generated_at"]) > STALE
     page = frame(local, (WARN.format("<b>Attention, données anciennes</b> : des résultats peuvent manquer.") if old else "") + (WARN.format(f'<b>Score pas encore reçu</b> : {", ".join(waiting)}.') if waiting else "")
-                 + summary(last, winners, moods.get("balanced")) + coach_card(last) + winners_card(winners) + mood_card(moods) + trust(picks, nights) + tonight(index, spoken, today, now))
-    words = [headline_of(last, winners)]
+                 + summary(last, winners, moods.get("balanced")) + coach_card(last) + winners_card(winners) + whole_card(whole, "Tout Jupiter, hier soir") + (whole_card(full["all"], f'Tout Jupiter, {len(full["nights"])} soirées', False) if len(full["nights"]) > 1 else "") + mood_card(moods) + trust(picks, nights) + tonight(index, spoken, today, now))
+    words = [headline_of(last, winners)] + ([whole_words(whole)] if whole_words(whole) else [])
     if old:
         words.append("Attention, données anciennes : des résultats peuvent manquer.")
     if waiting:

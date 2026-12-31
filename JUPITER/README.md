@@ -118,6 +118,13 @@
 - Limite : cent passages ne sont pas cent avis, c'est le même modèle sur presque les mêmes données.
 - Jugée comme les cinq autres, à 50 puis 100 soirées, et comparée à elles sur les mêmes soirées (Statistic Lab). Règle fixée le 31.12.2026, avant la première soirée. Absente des mails pendant l'essai.
 
+## Jupiter, tout compris (31.12.2026)
+- `jupiter/daily.py` écrit `site/daily.json` : pour chaque soirée et pour toutes, tout ce que Jupiter a annoncé avant les matchs, pas seulement les choix de COACH. Affiché en haut du Statistic Lab.
+- Prévisions : dernière version avant le match (4.0 équipes, 3.0 joueurs, sinon 2.0), tous les joueurs qui ont joué, y compris sous 20 minutes de moyenne, face à la moyenne de saison.
+- Paris : une ligne par sujet et statistique (`SEEN`), du côté préféré par JUPITER, au premier prix enregistré, frais compris. Les choix de COACH et le reste sont comptés à part, pour voir s'il trie bien.
+- Les totaux sont aussi dans les mails : ceux de la veille le matin, ceux de toutes les soirées le soir.
+- C'est une vue : rien n'est modifié et rien n'entre dans un calcul. Les verdicts officiels gardent leurs règles.
+
 ## En direct (31.12.2026)
 - Page `#/direct` : toutes les 5 secondes tant qu'elle est ouverte, le navigateur lit par le relais Vercel `api/live.js` (ESPN en direct en secours) les scores, la feuille du match affiché et celle d'un autre match à tour de rôle. Rien n'est enregistré, rien n'entre dans les verdicts.
 - « Attendu à ce moment » = prévision × part du match jouée. « Fin estimée » = réel + prévision × part restante. La chance d'un pari en cours applique `odds.js` à ce qui reste. Limite : ni le temps de jeu réel, ni les fautes, ni l'écart au score ne sont pris en compte.

@@ -20,7 +20,7 @@ const STAT = {
   [SUM]: ['Pts + reb + passes', 'points, rebonds et passes']};
 const state = {index: null, days: {}, replay: null, live: {}, error: null, day: null, luna: true, tab: 'summary', team: '', priced: false, touched: false,
   sort: 'mean', search: '', stat: 'points', lines: {}, open: new Set(), market: 'all', lead: 'points',
-  view: 'match', game: '', club: '', all: false, lunaStat: 'minutes', placeStat: 'points', lab: null, labKind: 'player', labStat: 'points', labTeam: '', labWho: '', labSpan: '0', labSide: 'under', coach: null, coachList: 'CHOICE', coachStat: 'all', sims: {}, replayed: 0,
+  view: 'match', game: '', club: '', all: false, lunaStat: 'minutes', placeStat: 'points', lab: null, daily: null, night: 'all', labKind: 'player', labStat: 'points', labTeam: '', labWho: '', labSpan: '0', labSide: 'under', coach: null, coachList: 'CHOICE', coachStat: 'all', sims: {}, replayed: 0,
   liveGame: '', boxes: {}, liveAt: 0, liveLost: false, home: '', homeOrder: '', homeTeam: 'winner', rubric: 'top', mood: 'balanced', coachGame: '', journal: null, duel: null, duelNight: '', journalTab: 'why', journalDay: '', journalGame: '', journalTeam: '', planet: 'results'};
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
@@ -78,6 +78,13 @@ async function loadLab() {
     if (data) state.lab = {stamp: state.index.generated_at, data};
   }
   return state.lab?.data || null;
+}
+async function loadDaily() {
+  if (state.daily?.stamp !== state.index.generated_at) {
+    const data = await getJSON(DATA + 'daily.json?t=' + Date.now(), 15000).catch(() => null);
+    if (data) state.daily = {stamp: state.index.generated_at, data};
+  }
+  return state.daily?.data || null;
 }
 async function loadScores() {
   const wants = (state.index?.days || []).filter(d => d.games.some(g => g.status !== 'FINAL' && Date.parse(g.tipoff) < Date.now() + 6e5 && Date.parse(g.tipoff) > Date.now() - 864e5)).map(d => d.day);
@@ -1146,8 +1153,28 @@ function cloudAt(canvas, event) {
   const r = best.r, name = state.labKind === 'team' ? team(r[2]) : state.lab.data.names[r[1]];
   return [`${name} contre ${team(r[3])}`, [['Prévu', num(best.mean)], ['Réel', best.real], ['Moyenne de saison', num(best.usual)], ...(r.length > 8 ? [['Minutes', `${r[10]} (prévu ${num(r[8], 0)})`]] : []), ['Date', zurich(best.day + 'T12:00:00Z', {day: 'numeric', month: 'long'})]], r[4] ? 'Prévision enregistrée avant le match' : 'Prévision recalculée'];
 }
+/* Everything Jupiter said, night after night (jupiter/daily.py), not only what Coach picked. */
+const BETS = {props: 'Joueurs', defense: 'Interceptions, contres', team: 'Points d\'équipe', total: 'Total du match', winner: 'Vainqueur', spread: 'Écart'};
+function dailyLab(told) {
+  if (!told?.all) return '';
+  const nights = [...told.nights].reverse(), now = nights.find(n => n.day === state.night) || told.all, m = now.market, p = now.forecasts.player, t = now.forecasts.team;
+  const figures = p.figures + t.figures, closer = p.closer + t.closer, farther = p.farther + t.farther, big = v => v.toLocaleString('fr-CH'), gain = v => `${signed(v * 100)}\u00a0c`;
+  const days = nights.slice(0, 7).map(n => [n.day, zurich(n.day + 'T12:00:00Z', {day: 'numeric', month: 'short'})]);
+  const table = (heads, rows) => `<div class="scroll" style="margin-top:8px"><table class="faceoff ways moodtable four"><thead><tr><th></th>${heads.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
+  const errors = f => table(['Erreur Jupiter', 'Erreur moyenne de saison', 'Jupiter plus proche'], Object.entries(f.stats).map(([k, s]) => `<tr><td>${STAT[k][0]}</td><td class="${s.own < s.usual ? 'winner' : ''}">${num(s.own, 2)}</td><td>${num(s.usual, 2)}</td><td>${s.closer} / ${s.figures}</td></tr>`));
+  const bet = (name, b, strong) => b ? `<tr class="${strong ? 'mine' : ''}"><td>${name}</td><td>${b.won} / ${b.lines}</td><td>${pct(b.price)}</td><td class="${b.gain > 0 ? 'winner' : ''}">${gain(b.gain)}</td></tr>` : '';
+  const heads = ['Gagnés', 'À gagner pour être à l\'équilibre', 'Gain par part d\'un dollar'], sure = m.all && m.all.games > 1 ? (m.all.gain_95[0] > 0 ? 'Gain net à 95 %.' : m.all.gain_95[1] < 0 ? 'Perte nette à 95 %.' : 'Le hasard peut encore tout expliquer.') : '';
+  return `<section class="panel" style="margin-bottom:var(--gap)"><h2>Jupiter, tout compris</h2><p class="small soft">Tout ce que Jupiter a annoncé avant les matchs, pas seulement les choix de Coach. Mis à jour quand les matchs sont finis.</p>
+    <div style="margin-top:12px">${pick('night', [['all', 'Tous les soirs'], ...days], 'Soirée')}</div>
+    <div class="verdict"><div><b class="num">${now.winners} / ${now.games}</b>vainqueurs trouvés</div><div><b class="num">${big(figures)}</b>chiffres prévus et vérifiés</div><div><b class="num">${closer} contre ${farther}</b>fois plus proche, ou plus loin, que la moyenne de saison</div><div><b class="num">${m.all ? `${m.all.won} / ${m.all.lines}` : '–'}</b>${m.all ? `paris gagnés en suivant tout Jupiter, ${gain(m.all.gain)} par part` : 'aucun prix enregistré ce soir-là'}</div></div>
+    ${m.all ? `<h3 style="margin-top:22px">Coach trie-t-il bien ?</h3><p class="small soft">Un pari par joueur ou équipe et par statistique, du côté préféré par Jupiter, au premier prix enregistré, frais compris. ${sure}</p>${table(heads, [bet('Tout Jupiter', m.all, true), bet('Choix de Coach', m.coach), bet('Laissés par Coach', m.left)])}
+    <h3 style="margin-top:22px">Tout Jupiter, par type de pari</h3>${table(heads, Object.keys(BETS).map(k => bet(BETS[k], m.groups[k])))}` : ''}
+    <details style="margin-top:18px"><summary>Joueurs : toutes les statistiques</summary>${errors(p)}<p class="small soft">${now.absent ? `${plural(now.absent, 'joueur prévu n\'a pas joué', 'joueurs prévus n\'ont pas joué')} : ils ne comptent pas.` : ''}</p></details>
+    <details style="margin-top:10px"><summary>Équipes : toutes les statistiques</summary>${errors(t)}<p class="small soft">${now.games ? `Erreur moyenne sur le total d'un match : ${num(now.total_error)} points. Sur l'écart : ${num(now.margin_error)}.` : ''}</p></details>
+    <p class="small soft" style="margin-top:14px">Paris fictifs. Une seule soirée ne prouve rien.</p></section>`;
+}
 async function pageLab() {
-  const lab = await loadLab(), r = state.index.results, d = state.index.data, trust = r.confidence || {}, status = r.announced_status || {}, word = {COLLECTING: 'En collecte', NOT_PROVEN: 'Non prouvé', PROVEN: 'Prouvé'};
+  const lab = await loadLab(), daily = await loadDaily(), r = state.index.results, d = state.index.data, trust = r.confidence || {}, status = r.announced_status || {}, word = {COLLECTING: 'En collecte', NOT_PROVEN: 'Non prouvé', PROVEN: 'Prouvé'};
   if (state.labKind === 'team') { state.labWho = ''; if (state.labStat === SUM) state.labStat = 'points'; }
   const rows = lab ? labRows(lab) : [], s = rows.length ? labScore(rows) : null, live = rows.filter(x => x.r[4]).length, codes = Object.keys(TEAMS).sort((a, b) => team(a).localeCompare(team(b)));
   cloud = {rows, at: []};
@@ -1155,6 +1182,7 @@ async function pageLab() {
   const verdict = s && (s.high < 0 ? ['Mieux que la moyenne', 'yes'] : s.low > 0 ? ['Moins bien que la moyenne', 'no'] : ['Pas de différence nette', '']);
   const age = t => { const m = Math.round((Date.now() - Date.parse(t)) / 6e4); return m < 60 ? `il y a ${Math.max(0, m)} min` : m < 2880 ? `il y a ${Math.round(m / 60)} h` : `il y a ${Math.round(m / 1440)} jours`; };
   return `<h1>Statistic Lab</h1><p class="lead">Tous les pronostics de la saison face à la réalité. Choisis ce que tu veux regarder, puis pointe les graphiques.</p>
+    ${dailyLab(daily)}
     <section class="panel controls">${pick('labKind', [['player', 'Joueurs'], ['team', 'Équipes']], 'Joueurs ou équipes')}${pick('labStat', stats, 'Statistique')}
       <div class="tools">${pick('labSpan', [['0', 'Saison'], ['30', '30 jours'], ['7', '7 jours']], 'Période')}<select data-set="labTeam" aria-label="Équipe"><option value="">Toutes les équipes</option>${codes.map(c => `<option value="${c}" ${state.labTeam === c ? 'selected' : ''}>${esc(team(c))}</option>`).join('')}</select>
       ${state.labKind === 'player' && lab ? `<input id="labFind" list="labNames" type="search" placeholder="Chercher un joueur" value="${esc(lab.names[state.labWho] || '')}" aria-label="Chercher un joueur"><datalist id="labNames">${Object.values(lab.names).sort().map(n => `<option value="${esc(n)}">`).join('')}</datalist>` : ''}

@@ -14,7 +14,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import collect  # noqa: E402
-from jupiter import coach, confidence, duel, intuition, journal, ledger, markets, publish, replay, store, ultimate  # noqa: E402
+from jupiter import coach, confidence, daily, duel, intuition, journal, ledger, markets, publish, replay, store, ultimate  # noqa: E402
 from jupiter.espn import read_injuries, upcoming_games  # noqa: E402
 from jupiter.facts import parse_time, season_of  # noqa: E402
 
@@ -126,6 +126,12 @@ def main(folder=collect.OUT, data=collect.DATA, clock=lambda: datetime.now(timez
         print(f"Journal: {len(told['games'])} games.")
     except (OSError, KeyError, TypeError, ValueError) as error:
         print("Journal not refreshed:", type(error).__name__, error)
+    try:
+        full = daily.report(folder, players, teams, clock())
+        (folder / "site" / "daily.json").write_text(json.dumps(full, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+        print(f"Daily record: {len(full['nights'])} nights.")
+    except (OSError, KeyError, TypeError, ValueError) as error:
+        print("Daily record not refreshed:", type(error).__name__, error)
     try:
         faced = duel.build(folder, data, players, teams, clock())
         (folder / "site" / "duel.json").write_text(json.dumps(faced, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
