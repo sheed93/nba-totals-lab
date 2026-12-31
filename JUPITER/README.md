@@ -54,6 +54,20 @@
 
 - Verdict de 3.0 contre 2.0 lu à 400 puis 700 matchs communs, sur les minutes et les points. Règle fixée avant sa première prévision réelle.
 
+## Remplaçants (moteur 5.0, à côté du 3.0 depuis le 31.12.2026)
+- `jupiter-5.0-replacements` cherche **qui prend la place** des absents. Trois informations s'ajoutent au 3.0 : les minutes libérées par ceux qui jouent comme lui (rebonds, passes, tirs à 3 points, contres par minute), les minutes qu'il a vraiment gagnées cette saison sans ces absents, et sa part de matchs comme titulaire. Les points par minute suivent la règle du 3.0.
+- Enregistré avant chaque match, jamais affiché ni comparé aux prix du marché.
+- Réglé sur 2024-25 et 2025-26, rejoué avec ce code sur trois saisons. Écart 5.0 − 3.0 :
+
+| Joueurs | 3.0 | 5.0 | Écart à 95 % | 2026-27 seule |
+| --- | --- | --- | --- | --- |
+| Minutes, 20 minutes et plus | 4,26 | 4,22 | -0,050 à -0,032 | -0,063 à -0,023 |
+| Points, 20 minutes et plus | 5,15 | 5,15 | -0,010 à -0,002 | -0,016 à +0,001 |
+| Minutes, remplaçants et grosse absence | 5,77 | 5,65 | -0,174 à -0,083 | -0,174 à +0,010 |
+| Points, remplaçants et grosse absence | 4,38 | 4,34 | -0,059 à -0,024 | -0,083 à -0,004 |
+
+- Verdict (`next_comparison` dans `evaluation.json`) à 400 puis 700 matchs communs, sur les minutes et les points des joueurs à 10 minutes de moyenne ou plus. Les remplaçants comptent donc : le gain vient surtout d'eux. Règle fixée avant sa première prévision réelle.
+
 ## Équipes (moteur 4.0)
 - Chaque équipe reçoit une note d'attaque et de défense, calculée sur tous les matchs de la saison : adversaires vraiment affrontés, domicile, matchs récents plus lourds (demi-vie 60 jours pour les points, 80 pour le reste), saison précédente comme point de départ. Points = rythme × efficacité.
 - S'ajoutent les matchs joués la veille et les absences annoncées des deux côtés.

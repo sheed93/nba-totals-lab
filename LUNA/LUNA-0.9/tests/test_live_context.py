@@ -64,6 +64,16 @@ class EvaluationTests(unittest.TestCase):
         index = luna_index.game_index([view, view], study)
         self.assertEqual((index["level"], index["effect"], index["margin"], index["proven"]), ("Modérée", -0.4, 0.6, False))
 
+    def test_the_next_luna_is_judged_on_the_first_games_required(self):
+        def row(i, total, beside):
+            return {"event_type": "settlement", "match_id": i, "actual_total": 220, "projected_total": total, "luna_1_1_total": beside}
+        better = [row(i, 230 + i % 3, 225) for i in range(evaluate.REQUIRED)]
+        self.assertEqual(evaluate.next_gain(better[:50])["status"], "waiting")
+        self.assertEqual(evaluate.next_gain(better)["status"], "helps")
+        late = [row(1000 + i, 225, 260) for i in range(400)]  # what comes later does not change the verdict
+        self.assertEqual(evaluate.next_gain(better + late)["status"], "helps")
+        self.assertEqual(evaluate.next_gain([row(1, 230, None)])["games"], 0)
+
     def test_gate_stays_closed_without_enough_games(self):
         games = [(str(i).zfill(4), i % 5 * 10.0, -(i % 5) * 3.0) for i in range(150)]
         report = evaluate.evaluate(games)

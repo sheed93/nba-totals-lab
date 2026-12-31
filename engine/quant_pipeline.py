@@ -448,7 +448,8 @@ def with_memory(model,found):
     luna=found["luna"]; home_eff,away_eff=found["efficiency"]
     teams={code:{**view,"people":[{**p,"effect":round(share*p["effect"],1)} for p in view["people"]]} for code,view in luna["teams"].items()}
     scaled={k:round(share*luna[k],2) for k in ("effect","margin","attack","protection")}
-    return {**model,"challenger_total":form,"projected_total":round(total,2),"predictive_mean":round(total-found["overtime"]*venus.OT_POINTS,2),
+    beside={"luna_1_1_total":round(total+share*(found["luna_1_1"]-luna["effect"]),2)} if found.get("luna_1_1") is not None else {}
+    return {**model,**beside,"challenger_total":form,"projected_total":round(total,2),"predictive_mean":round(total-found["overtime"]*venus.OT_POINTS,2),
             "model_version":MODEL_VERSION,"expected_pace":round(found["pace"],2),"home_adjusted_ortg":round(home_eff,2),"away_adjusted_ortg":round(away_eff,2),
             "expected_margin":round(found["margin"],2),"p_ot":round(found["overtime"],6),"ot_points_mean":venus.OT_POINTS,
             "memory_total":round(found["memory_total"],2),"form_total":form,"league_level":round(found["level"],2),
@@ -567,7 +568,7 @@ def capture_ledger(games, now, record_observations=True):
                      "entry_price_over":(g.get("overProbability")/100 if g.get("overProbability") is not None else None),
                      "market_id":g.get("market_id"),"market_volume":g.get("volume"),
                      "model_version":model.get("model_version") or "venus-baseline",
-                     "challenger_total":model.get("challenger_total"),"luna_effect":model.get("luna_effect"),"memory_total":model.get("memory_total"),
+                     "challenger_total":model.get("challenger_total"),"luna_effect":model.get("luna_effect"),"luna_1_1_total":model.get("luna_1_1_total"),"memory_total":model.get("memory_total"),
                      "expected_pace":model.get("expected_pace"),"expected_margin":model.get("expected_margin"),
                      "home_adjusted_ortg":model.get("home_adjusted_ortg"),"away_adjusted_ortg":model.get("away_adjusted_ortg"),
                      "home_rest_days":model.get("home_rest_days"),"away_rest_days":model.get("away_rest_days"),
@@ -618,7 +619,7 @@ def capture_ledger(games, now, record_observations=True):
              "actual_total":actual,"absolute_error":abs(actual-projected),"signed_error":actual-projected,
              "result":result,"probability_over":pred.get("probability_over"),"outcome_over":outcome,
              "entry_price_over":pred.get("entry_price_over"),
-             "model_version":pred.get("model_version"),"challenger_total":pred.get("challenger_total"),"luna_effect":pred.get("luna_effect"),"predictive_std":pred.get("predictive_std"),
+             "model_version":pred.get("model_version"),"challenger_total":pred.get("challenger_total"),"luna_effect":pred.get("luna_effect"),"luna_1_1_total":pred.get("luna_1_1_total"),"predictive_std":pred.get("predictive_std"),
              "expected_pace":pred.get("expected_pace"),"expected_margin":pred.get("expected_margin"),
              "home_rest_days":pred.get("home_rest_days"),"away_rest_days":pred.get("away_rest_days"),
              "home_back_to_back":pred.get("home_back_to_back"),"away_back_to_back":pred.get("away_back_to_back")}

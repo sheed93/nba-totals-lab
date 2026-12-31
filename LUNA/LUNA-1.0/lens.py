@@ -25,19 +25,23 @@ class Lens:
     def __init__(self, rotation):
         self.rotation = rotation
 
-    def team(self, team, chances):
-        """`chances`: {player_id: chance to play} for the announced players only."""
+    def gaps(self, team, chances):
+        """[(player, gap, usual minutes, usual statistics)]: gap = share of the season's games played - chance to play tonight."""
         rotation, games = self.rotation, self.rotation.team_games[team]
-        view = {"points": 0.0, "blocks": 0.0, "minutes": 0.0, "people": []}
-        if not games:
-            return view
         recent = rotation.teammates(team)
         people = {p for game in games for p in rotation.present[game, team] if rotation.history[p][-1]["team"] == team}
+        out = []
         for player in sorted(people):
             share = sum(player in rotation.present[game, team] for game in games) / len(games)
             chance = chances[player] if chances.get(player) is not None else rotation.expected(player, team, chances) if player in recent else 0.0
-            minutes, usual = rotation.usual(player)
-            gap = share - chance
+            out.append((player, share - chance, *rotation.usual(player)))
+        return out
+
+    def team(self, team, chances):
+        """`chances`: {player_id: chance to play} for the announced players only."""
+        rotation = self.rotation
+        view = {"points": 0.0, "blocks": 0.0, "minutes": 0.0, "people": []}
+        for player, gap, minutes, usual in self.gaps(team, chances):
             points, blocks = usual["points"] * gap, usual["blocks"] * gap
             view["points"] += points
             view["blocks"] += blocks

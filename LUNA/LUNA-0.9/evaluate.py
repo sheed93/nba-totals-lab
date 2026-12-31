@@ -12,6 +12,7 @@ from __future__ import annotations
 import json
 import math
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -81,21 +82,48 @@ def evaluate(games):
     return report
 
 
-def included_gain(ledger):
-    """LUNA 1.0 is part of the projection since VENUS 2.0: error with and without it, on settled games."""
-    rows = {}
-    for row in ledger:
-        if row.get("event_type") == "settlement" and row.get("luna_effect") is not None and row.get("actual_total") is not None:
-            rows[str(row["match_id"])] = row
-    gains = [abs(r["actual_total"] - r["projected_total"] + r["luna_effect"]) - abs(r["actual_total"] - r["projected_total"]) for r in rows.values()]
+def _settled(ledger, field):
+    """Last settlement of each game that recorded `field` before tip-off."""
+    return list({str(r["match_id"]): r for r in ledger if r.get("event_type") == "settlement"
+                 and r.get(field) is not None and r.get("actual_total") is not None}.values())
+
+
+def _verdict(gains):
+    """The verdict is read on the first REQUIRED games only."""
+    def interval(values):
+        mean = sum(values) / len(values)
+        half = 1.96 * math.sqrt(sum((g - mean) ** 2 for g in values) / (len(values) - 1) / len(values))
+        return mean, mean - half, mean + half
+
     report = {"games": len(gains), "games_required": REQUIRED, "status": "waiting"}
     if len(gains) > 1:
-        mean = sum(gains) / len(gains)
-        half = 1.96 * math.sqrt(sum((g - mean) ** 2 for g in gains) / (len(gains) - 1) / len(gains))
-        report.update(gain=round(mean, 3), ci_low=round(mean - half, 3), ci_high=round(mean + half, 3))
+        report.update({k: round(v, 3) for k, v in zip(("gain", "ci_low", "ci_high"), interval(gains))})
         if len(gains) >= REQUIRED:
-            report["status"] = "helps" if mean - half > 0 else "hurts" if mean + half < 0 else "not proven"
+            _, low, high = interval(gains[:REQUIRED])
+            report["status"] = "helps" if low > 0 else "hurts" if high < 0 else "not proven"
     return report
+
+
+def included_gain(ledger):
+    """LUNA 1.0 is part of the projection since VENUS 2.0: error with and without it, on settled games."""
+    return _verdict([abs(r["actual_total"] - r["projected_total"] + r["luna_effect"]) - abs(r["actual_total"] - r["projected_total"])
+                     for r in _settled(ledger, "luna_effect")])
+
+
+def next_gain(ledger):
+    """LUNA 1.1 against 1.0: error of NEPTUNE's total minus error of the same total with 1.1. Rule fixed on 31.12.2026."""
+    return _verdict([abs(r["actual_total"] - r["projected_total"]) - abs(r["actual_total"] - r["luna_1_1_total"])
+                     for r in _settled(ledger, "luna_1_1_total")])
+
+
+def learn_influence():
+    """Extend the memory of LUNA 1.1. A failure here never blocks the evaluation."""
+    try:
+        import influence
+        import venus
+        print("LUNA 1.1 learned from", influence.update(DATA, venus.season_of(datetime.now(timezone.utc))), "games")
+    except (OSError, KeyError, TypeError, ValueError, ZeroDivisionError) as error:
+        print("LUNA 1.1 not updated:", type(error).__name__, str(error)[:200])
 
 
 def main():
@@ -103,8 +131,10 @@ def main():
     archive, minutes = load_history(DATA)
     effect = luna_index.effect_study({"games": archive}, minutes)
     (DATA / "luna_effect.json").write_text(json.dumps(effect) + "\n", encoding="utf-8")
-    games = scored_games(read_jsonl(DATA / "luna_snapshots.jsonl"), read_jsonl(DATA / "predictions_ledger.jsonl"), archive, minutes)
-    report = dict(evaluate(games), luna_1_0=included_gain(read_jsonl(DATA / "predictions_ledger.jsonl")))
+    learn_influence()
+    ledger = read_jsonl(DATA / "predictions_ledger.jsonl")
+    games = scored_games(read_jsonl(DATA / "luna_snapshots.jsonl"), ledger, archive, minutes)
+    report = dict(evaluate(games), luna_1_0=included_gain(ledger), luna_1_1=next_gain(ledger))
     (DATA / "luna_evaluation.json").write_text(json.dumps(report) + "\n", encoding="utf-8")
     print("LUNA evaluation:", report)
 

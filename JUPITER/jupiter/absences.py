@@ -7,6 +7,7 @@ months gives none: the player's recent games already reflect it.
 """
 from __future__ import annotations
 
+import math
 from collections import defaultdict
 
 from .facts import played
@@ -15,6 +16,9 @@ HALF_LIFE, MEMORY = 4, 15       # in the player's own games
 ROTATION_GAMES = 10             # a teammate was seen in the team's last games
 REGULAR_MINUTES = 15            # a healthy regular plays; a healthy substitute plays as often as lately
 DOUBTFUL = 0.5                  # Assumption, not measured yet: ESPN reports are archived since 30.12.2026.
+
+ROLE = {"rebounds": 0.09, "assists": 0.06, "three_pointers_made": 0.035, "blocks": 0.022}  # per minute
+SMALL_CHANGE, CALM_GAMES = 2, 6  # minutes; games of doubt on a personal history
 
 
 def chance_to_play(report, game_day):
@@ -97,6 +101,41 @@ class Rotation:
                 stats[name] += value * change
         return minutes, stats
 
+    def details(self, player, team, announced):
+        """What engine 5.0 adds: (same_role, personal, started).
+
+        same_role: minutes left free by the teammates who play like him; an inside player's
+        absence helps the inside players first. personal: minutes he really gained or lost in
+        this season's games without them, pulled towards zero while there are few.
+        started: share of his last five games as a starter.
+        """
+        games = self.history[player]
+        recent = games[-5:]
+        started = sum(bool(g.get("started")) for g in recent) / len(recent)
+        pairs = [(w, r["game_id"]) for w, r in zip(self._weights(len(games[-MEMORY:])), games[-MEMORY:][::-1]) if r["team"] == team]
+        weight, role, same_role, personal = sum(w for w, _ in pairs), self.role(player), 0.0, 0.0
+        if not weight:
+            return 0.0, 0.0, started
+        own = [(g["game_id"], g["seconds"] / 60) for g in games if g["team"] == team]
+        for mate in sorted(self.teammates(team) - {player}):
+            change = sum(w for w, game in pairs if mate in self.present[game, team]) / weight - self.expected(mate, team, announced)
+            usual = self.usual(mate)[0]
+            if abs(change) * usual < SMALL_CHANGE:
+                continue
+            distance = sum((a - b) ** 2 for a, b in zip(role, self.role(mate)))
+            same_role += change * usual * math.exp(-distance / 2)
+            beside = [m for game, m in own if mate in self.present[game, team]]
+            alone = [m for game, m in own if mate not in self.present[game, team]]
+            if len(beside) >= 3 and alone:
+                seen = len(beside) * len(alone) / len(own)
+                personal += change * seen / (seen + CALM_GAMES) * (sum(alone) / len(alone) - sum(beside) / len(beside))
+        return same_role, personal, started
+
+    def role(self, player):
+        """How he plays: rebounds, assists, threes and blocks per minute, on comparable scales."""
+        minutes, stats = self.usual(player)
+        return [stats[name] / max(minutes, 1) / scale for name, scale in ROLE.items()]
+
 
 MODEL_VERSION = "jupiter-3.0-absences"
 # Fitted on 2024-25 and 2025-26, checked on 2026-27 (see README). Minutes are in
@@ -121,3 +160,27 @@ def adjust(base, average, shift, freed, missed):
     means = {name: value / base["minutes"] * minutes * min(1.4, max(0.7, 1 + RATE.get(name, 0) * freed[name]))
              for name, value in base["means"].items()}
     return dict(base, model_version=MODEL_VERSION, minutes=minutes, means=means)
+
+
+# 5.0, beside 3.0 since 31.12.2026: who takes the place. Fitted on 2024-25 and 2025-26 (see README).
+NEXT_VERSION = "jupiter-5.0-replacements"
+NEXT_MINUTES = {"constant": 1.5332, "forecast": 0.9637, "average": -0.0337,
+                "shift": 0.0913, "shift_x": -0.0124, "shift_x2": -0.0370,
+                "back": -1.4740, "long_back": 2.5595, "back_x": 0.6149, "long_back_x": -5.9637,
+                "same_role": 0.1110, "same_role_x": -0.0768, "personal": 0.3318,
+                "started": 1.9462, "started_x": -1.3847, "started_shift": -0.0294}
+
+
+def replace(base, average, shift, freed, missed, details):
+    """Turn a 2.0 player forecast into a 5.0 one. `details`: Rotation.details. Points per minute follow the 3.0 rule."""
+    x, back, long_back, c = base["minutes"] / 30, missed >= 1, missed >= LONG_ABSENCE, NEXT_MINUTES
+    same_role, personal, started = details
+    minutes = (c["constant"] + c["forecast"] * base["minutes"] + c["average"] * average
+               + shift * (c["shift"] + c["shift_x"] * x + c["shift_x2"] * x * x)
+               + back * (c["back"] + c["back_x"] * x) + long_back * (c["long_back"] + c["long_back_x"] * x)
+               + same_role * (c["same_role"] + c["same_role_x"] * x) + c["personal"] * personal
+               + started * (c["started"] + c["started_x"] * x + c["started_shift"] * shift))
+    minutes = min(MAX_MINUTES, max(0.0, minutes))
+    means = {name: value / base["minutes"] * minutes * min(1.4, max(0.7, 1 + RATE.get(name, 0) * freed[name]))
+             for name, value in base["means"].items()}
+    return dict(base, model_version=NEXT_VERSION, minutes=minutes, means=means)
