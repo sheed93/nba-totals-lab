@@ -149,7 +149,7 @@ class SiteFiles(unittest.TestCase):
     def test_mail(self):
         self.build(NOW)
         text = mail.build(self.folder, NOW)[1]
-        for expected in ("1 match, dès 04:00", ">BOS</span>", "Les paris de Coach arrivent", "pas un conseil de pari"):
+        for expected in ("1 match, dès 04:00", ">BOS</span>", "les intuitions arrivent dans le mail de 19h", "pas un conseil de pari"):
             self.assertIn(expected, text)
         self.assertNotIn("données anciennes", text)
         self.assertIn("données anciennes", mail.build(self.folder, NOW + timedelta(hours=7))[1])
@@ -165,6 +165,7 @@ class SiteFiles(unittest.TestCase):
         self.assertRegex(subject, r"^JUPITER SOIR \d\d\.\d\d : 1 match, 1 intuition du Coach$")
         for expected in ("L'équilibrée", "100&nbsp;%</b> <b>P1</b>", "plus de 9,5 points<br>55&nbsp;% de chance", "Qui devrait gagner"):
             self.assertIn(expected, page)
+        self.assertIn("100&nbsp;%</b> <b>P1</b>", mail.build(self.folder, NOW)[1])  # the morning e-mail ends with them too
         file.write_text("{}")
         self.assertIn("pas encore prêtes", mail.evening(self.folder, NOW)[2])
         self.assertIn("aucun match", mail.evening(self.folder, TIPOFF + timedelta(minutes=1))[0])  # nothing is proposed once a game has started

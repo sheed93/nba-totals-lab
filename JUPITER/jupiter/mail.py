@@ -271,6 +271,12 @@ def coming(index, today, now):
     return [g for g in (day or {}).get("games", []) if g["status"] != "FINAL" and g.get("game") and parse_time(g["tipoff"]) > now]
 
 
+def open_moods(spoken, today, now):
+    """The intuitions of tonight whose games have not started."""
+    live = next((n for n in (spoken.get("intuitions") or {}).get("live", []) if n["day"] == today), None)
+    return [m for m in (live or {"moods": []})["moods"] if all(parse_time(p["tipoff"]) > now for p in m["picks"])]
+
+
 def tonight(index, spoken, today, now):
     games = coming(index, today, now)
     if not games:
@@ -278,15 +284,8 @@ def tonight(index, spoken, today, now):
     rows = favourites(sorted(games, key=lambda g: -abs(g["game"]["home_wins"] - 0.5))[:4])
     first = min(parse_time(g["tipoff"]) for g in games).astimezone(SWISS)
     body = small(f'{many(len(games), "match", "matchs")}, dès {first:%H:%M}. {"Les plus gros favoris :" if len(games) > 4 else "Chances de gagner :"}', "#c6cee0") + T.replace("font-size:14px", "font-size:14px;color:#fff;margin-top:6px") + "".join(rows) + "</table>"
-    live = next((n for n in (spoken.get("intuitions") or {}).get("live", []) if n["day"] == today), None)
-    plan = next((m for m in live["moods"] if m["mood"] == "balanced"), None) if live else None
-    if plan and all(parse_time(p["tipoff"]) > now for p in plan["picks"]):
-        most = max(p["share"] for p in plan["picks"])
-        body += '<div style="margin-top:14px"><b>L\'intuition équilibrée</b></div>' + T.replace("font-size:14px", "font-size:14px;color:#fff") + "".join(
-            f'<tr><td style="padding-top:8px">{what(p)[0]} {small(what(p)[1], "#c6cee0")}{bar(p["share"] / most, "#3fae7d", "#4a5270")}</td><td width="52" align="right"><b style="font-size:17px">{p["share"]}&nbsp;%</b></td></tr>' for p in plan["picks"]) + "</table>"
-    else:
-        body += f'<div style="margin-top:12px">{small("Les paris de Coach arrivent dans la journée, dès que les prix ouvrent.", "#c6cee0")}</div>'
-    return card("Ce soir", body, True)
+    moods = open_moods(spoken, today, now)
+    return card("Ce soir", body, True) + (compare(moods) + "".join(plan_card(m) for m in moods) if moods else card("Les intuitions du Coach", "Les prix de ce soir ne sont pas encore ouverts : les intuitions arrivent dans le mail de 19h."))
 
 
 WARN = '<div style="background:#f6e7c8;border-left:4px solid #d9a14a;padding:10px 14px;margin-top:12px;font-size:14px">{}</div>'
@@ -335,8 +334,7 @@ def evening(folder, now):
     if not games:
         return f"JUPITER SOIR {local:%d.%m} : aucun match", frame(local, card("Ce soir", "Aucun match à venir.", True)), "Aucun match à venir ce soir."
     first = min(parse_time(g["tipoff"]) for g in games).astimezone(SWISS)
-    live = next((n for n in (spoken.get("intuitions") or {}).get("live", []) if n["day"] == today), None)
-    moods = [m for m in (live or {"moods": []})["moods"] if all(parse_time(p["tipoff"]) > now for p in m["picks"])]
+    moods = open_moods(spoken, today, now)
     old = now - parse_time(index["generated_at"]) > timedelta(hours=2)
     cells = [(len(games), "match" if len(games) == 1 else "matchs"), (f"{first:%H:%M}", "premier match"), (len(moods), "intuition" if len(moods) < 2 else "intuitions")]
     top = '<table width="100%" cellpadding="0" cellspacing="6"><tr>' + "".join(
