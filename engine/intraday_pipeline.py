@@ -203,6 +203,7 @@ def build_intraday(now=None):
         "completed_fixtures_excluded": completed_excluded_count,
         "coverage_total_fixtures": len(games),
     })
+    qp.flag_unmatched(source_status["polymarket"], markets, games)
 
     pregame_games = [game for game in games if game.get("state") == "pre" and not game.get("completed")]
     report = qp.capture_ledger(pregame_games, now)

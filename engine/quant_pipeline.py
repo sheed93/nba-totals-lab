@@ -129,6 +129,21 @@ def _expected_market_date(game_date):
         return None
 
 
+NOT_FULL_GAME = re.compile(r"\b(1st|2nd|3rd|4th|first|second|third|fourth|[12]h|[1-4]q|q[1-4]|quarter|half|player|points by|team[ -]total)\b")
+PERIOD_ONLY = re.compile(r"\b(1st|2nd|3rd|4th|first|second|third|fourth)[ -](quarter|half)\b|\bteam total\b")
+
+
+def flag_unmatched(status, markets, games):
+    """Never lose every line silently: say so when listed fixtures all fail to match."""
+    slugs = [str(market.get("slug") or "") for market in markets]
+    listed = [game for game in games if game.get("state") == "pre" and any(
+        (_expected_market_date(game.get("date")) or "no date") in slug and _market_team_match("", game["homeCode"], slug)
+        and _market_team_match("", game["awayCode"], slug) for slug in slugs)]
+    if listed and not any(game.get("marketMatched") for game in listed):
+        status["status"] = "unmatched"
+        print(f"::warning title=Lignes du marché::{len(listed)} matchs cotés sur Polymarket, aucun reconnu")
+
+
 def market_for(markets, home, away, game_date=None):
     """Return only a uniquely identified full-game total for the exact NBA fixture/date.
 
@@ -153,7 +168,9 @@ def market_for(markets, home, away, game_date=None):
                           or market.get("sportsMarketType") or "").lower()
         is_total = any(term in market_type for term in ("total", "over_under", "over-under"))
         is_total = is_total or bool(re.search(r"\b(total|over|under|points|o/u)\b", text))
-        if not is_total or re.search(r"\b(1st|2nd|3rd|4th|quarter|half|player|points by|team total)\b", text):
+        # Every description ends with legal boilerplate ("a team's or player's name"), so only
+        # the title and slug say which market this is; period words still count anywhere.
+        if not is_total or NOT_FULL_GAME.search(f"{question} {slug}".lower()) or PERIOD_ONLY.search(description.lower()):
             continue
         if expected_date:
             slug_date = re.search(r"(20\d{2}-\d{2}-\d{2})", slug)
