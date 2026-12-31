@@ -458,7 +458,7 @@ function coachWhy(l) {
 function coachLine(l, rank) {
   const key = 'coach|' + [l.list, l.game_id, l.subject_id, l.stat].join('|'), open = state.open.has(key), g = allGames().find(x => x.id === l.game_id), [word, kind] = strength(l);
   const result = {WON: mark(true, 'Gagné'), LOST: mark(false, 'Perdu'), VOID: '<span class="tag light">Annulé, n\'a pas joué</span>'}[l.result];
-  return `<article class="cast"><button type="button" class="pickline" data-open="${esc(key)}" aria-expanded="${open}"><span class="rank num">${rank}</span><span><b>${esc(coachName(l))}</b>${esc(coachWhat(l))}<br><span class="small soft">${esc(l.team)}–${esc(l.opponent)}${g ? ', ' + hour(g.tipoff) : ''} </span> ${result || `<span class="tag ${kind}">${word}</span>`}${l.result && l.actual !== null && l.stat !== 'winner' ? ` <span class="small soft">réel ${l.actual}</span>` : ''}</span>
+  return `<article class="cast"><button type="button" class="pickline" data-open="${esc(key)}" aria-expanded="${open}"><span class="rank num">${rank}</span><span><b>${esc(coachName(l))}</b>${esc(coachWhat(l))}<br><span class="small soft">${fixture(l, g)}${g ? ', ' + hour(g.tipoff) : ''} </span> ${result || `<span class="tag ${kind}">${word}</span>`}${l.result && l.actual !== null && l.stat !== 'winner' ? ` <span class="small soft">réel ${l.actual}</span>` : ''}</span>
     ${coachBar(l)}<span class="edge num ${l.list === 'CHOICE' ? '' : 'flat'}"><b>${signed((l.list === 'CHOICE' ? l.edge : own(l, l.jupiter) - l.cost) * 100)} c</b><span class="small soft">${l.list === 'CHOICE' ? 'marge' : 'écart brut'}</span></span><span class="go" aria-hidden="true">›</span></button>${open ? coachWhy(l) : ''}</article>`;
 }
 const comingLines = list => (state.coach?.lines || []).filter(l => l.list === list && !l.result && Date.parse(l.tipoff) > Date.now()).sort((a, b) => list === 'CHOICE' ? b.edge - a.edge : own(b, b.jupiter) - b.cost - own(a, a.jupiter) + a.cost);
@@ -469,12 +469,19 @@ function coachPanel(day) {
 }
 const RUBRICS = {total: ['Total du match', g => g === 'total'], team: ['Stats d\'équipe', g => g === 'team'], props: ['Stats des joueurs', g => g === 'props' || g === 'defense'], winner: ['Vainqueur', g => g === 'winner'], spread: ['Écart', g => g === 'spread']};
 const rubricOf = l => Object.keys(RUBRICS).find(k => RUBRICS[k][1](l.group));
+/* Prices move: say how old they are, and warn past one hour. */
+function priceAge(at) {
+  const minutes = Math.max(0, Math.round((Date.now() - Date.parse(at)) / 6e4)), said = minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)} h ${String(minutes % 60).padStart(2, '0')}`;
+  return minutes > 60 ? `<p class="warn" style="margin-top:18px"><b>Prix relevés il y a ${said}</b> : ils ont pu bouger. Vérifie le prix réel avant de te fier à une marge.</p>` : `<p class="small soft" style="margin:12px 2px 0">Prix relevés il y a ${said}.</p>`;
+}
+/* Always away – home, like everywhere else on the site. */
+const fixture = (l, g) => g ? `${esc(g.away)} – ${esc(g.home)}` : `${esc(l.team)} – ${esc(l.opponent)}`;
 const count0 = lines => lines.filter(l => rubricOf(l) === 'team').length;
 const leadOf = l => l.lead === 'neptune' ? ['Neptune', l.neptune] : ['Jupiter', l.jupiter];
 function boardLine(l, rank) {
   const key = 'board|' + [l.game_id, l.subject_id, l.stat].join('|'), open = state.open.has(key), g = allGames().find(x => x.id === l.game_id), [who, chance] = leadOf(l);
   const marks = [[own(l, l.market), 'var(--ink)'], [own(l, chance), who === 'Neptune' ? 'var(--over)' : 'var(--ochre)']], at = v => (v * 100).toFixed(1), ends = marks.map(m => Number(at(m[0])));
-  return `<article class="cast"><button type="button" class="pickline" data-open="${esc(key)}" aria-expanded="${open}"><span class="rank num">${rank}</span><span><b>${esc(coachName(l))}</b>${esc(coachWhat(l))}<br><span class="small soft">${RUBRICS[rubricOf(l)][0]}, ${l.group === 'total' ? '' : `${esc(l.team)}–${esc(l.opponent)}, `}${g ? hour(g.tipoff) : ''}</span></span>
+  return `<article class="cast"><button type="button" class="pickline" data-open="${esc(key)}" aria-expanded="${open}"><span class="rank num">${rank}</span><span><b>${esc(coachName(l))}</b>${esc(coachWhat(l))}<br><span class="small soft">${RUBRICS[rubricOf(l)][0]}, ${l.group === 'total' ? '' : `${fixture(l, g)}, `}${g ? hour(g.tipoff) : ''}</span></span>
     <span class="two-say"><span class="versusbar"><s style="left:${Math.min(...ends)}%;width:${Math.abs(ends[0] - ends[1]).toFixed(1)}%"></s>${marks.map(m => `<i style="left:${at(m[0])}%;background:${m[1]}"></i>`).join('')}</span><small><span>Marché <b>${pct(marks[0][0])}</b></span><span>${who} <b>${pct(marks[1][0])}</b></span></small></span>
     <span class="edge num ${l.backed ? '' : 'flat'}"><b>${signed(l.margin * 100)} c</b><span class="small soft">${l.backed ? 'marge' : 'à confirmer'}</span></span><span class="go" aria-hidden="true">›</span></button>${open ? boardWhy(l) : ''}</article>`;
 }
@@ -493,8 +500,7 @@ function teamPreview(games) {
 }
 async function pageCoach() {
   const c = state.coach;
-  if (!c) return '<h1>Coach</h1><p class="lead">Coach donne ses premiers choix à la prochaine mise à jour des données.</p>';
-  if (!c.board) return pageCoachOld();
+  if (!c?.board) return '<h1>Coach</h1><p class="lead">Coach donne ses premiers choix à la prochaine mise à jour des données.</p>';
   const soon = l => Date.parse(l.tipoff) > Date.now(), all = c.board.lines.filter(soon), top = c.board.top.map(i => c.board.lines[i]).filter(l => l && soon(l));
   const nights = state.index.days.filter(d => d.day >= state.index.today).flatMap(d => d.games).filter(g => g.status !== 'FINAL' && soon(g)), priced = new Set(all.map(l => l.game_id)), waiting = nights.filter(g => !priced.has(g.id));
   if (state.rubric !== 'top' && !RUBRICS[state.rubric]) state.rubric = 'top';
@@ -502,14 +508,15 @@ async function pageCoach() {
   const preview = state.rubric === 'team' && !count0(all) ? (await upcoming()).filter(([id, g]) => soon(g) && (!state.coachGame || id === state.coachGame)) : [], count = k => all.filter(l => rubricOf(l) === k).length, pool = state.rubric === 'top' && !state.coachGame ? top : all.filter(l => (state.rubric === 'top' || rubricOf(l) === state.rubric) && (!state.coachGame || l.game_id === state.coachGame)).slice(0, 15);
   const good = pool.filter(l => l.backed), rest = pool.filter(l => !l.backed && l.likely), long = pool.filter(l => !l.backed && !l.likely), first = top[0], s = c.score.choices, past = c.lines.filter(l => l.list === 'CHOICE' && l.result).sort((a, b) => a.tipoff < b.tipoff ? 1 : -1);
   const block = (title, note, list, from) => list.length ? `<div class="dayhead"><h2>${title}</h2><span class="small soft">${note}</span></div><section class="panel list">${list.map((l, i) => boardLine(l, from + i + 1)).join('')}</section>` : '';
-  return `<h1>Coach</h1><p class="lead">Les meilleurs pronostics à venir, toutes rubriques, classés par marge.</p>
+  return `<h1>Coach</h1><p class="lead">Les meilleurs pronostics à venir : les plus probables d'abord, puis par marge.</p>
     ${c.paused ? `<p class="warn" style="margin-top:18px"><b>Coach fait une pause</b> : ${esc(c.paused)}. Il reprend dès qu'elles sont à jour.</p>` : ''}
     <section class="panel brief" style="margin-top:20px" aria-label="En bref"><h2>En bref</h2><div class="says four">
       <div class="say"><span>Pronostics proposés</span><b class="num">${top.length}</b><small>sur ${plural(priced.size, 'match')}</small></div>
       <div class="say"><span>Soutenus par l'expérience</span><b class="num">${top.filter(l => l.backed).length}</b><small>les autres sont à confirmer</small></div>
-      <div class="say"><span>Matchs sans prix</span><b class="num">${waiting.length}</b><small>${waiting.length ? 'ils ouvrent dans la journée' : 'tous les prix sont là'}</small></div>
+      <div class="say"><span>Matchs sans prix</span><b class="num">${waiting.length}</b><small>${waiting.length ? 'ils ouvrent avant chaque match' : 'tous les prix sont là'}</small></div>
       <div class="say"><span>Son bilan</span><b class="num">${s ? `${s.won} / ${s.settled}` : '–'}</b><small>${s ? 'choix gagnés, trop peu pour juger' : 'aucun choix jugé'}</small></div></div>
       <p>${first ? `En tête : <b>${esc(coachName(first))}</b>, ${esc(coachWhat(first))}. ${first.backed ? `Marge de ${num(first.margin * 100)} centimes par part, frais compris.` : 'Marge à confirmer.'}` : 'Aucun écart intéressant pour l\'instant. Les prix se resserrent dans les heures avant les matchs.'}</p></section>
+    ${priceAge(c.board.generated_at)}
     <div style="margin:20px 0 10px">${pick('rubric', [['top', 'Top 15', top.length], ...Object.entries(RUBRICS).map(([k, v]) => [k, v[0], String(count(k))])], 'Rubrique')}</div>
     ${pick('coachGame', [['', 'Tous les matchs'], ...nights.filter(g => priced.has(g.id)).map(g => [g.id, `${g.away} – ${g.home}`, hour(g.tipoff)])], 'Match')}
     ${block('Soutenus par l\'expérience', 'Ce type d\'écart s\'est déjà confirmé', good, 0)}${block('À confirmer', 'Le moteur voit un écart, l\'expérience ne le prouve pas encore', rest, good.length)}${block('Peu probables, mais bien payés', 'Ils perdent plus souvent qu\'ils ne gagnent', long, good.length + rest.length)}
@@ -521,26 +528,6 @@ async function pageCoach() {
 function coachLearned(c) {
   const kinds = {'props.over': 'Joueurs, plus de', 'props.under': 'Joueurs, moins de', 'defense.over': 'Interceptions et contres, plus de', 'defense.under': 'Interceptions et contres, moins de', 'team.over': 'Stats d\'équipe', 'total.over': 'Total du match', 'winner.over': 'Vainqueur', 'spread.over': 'Écart'};
   return `<details class="panel"><summary>Ce que l'expérience lui a appris</summary><p class="small soft">Sur un écart entre le moteur et le marché, la part qui s'est confirmée.</p><div class="gains">${c.experience.filter(e => kinds[e.group + '.' + e.side]).map(e => `<div class="gain" style="grid-template-columns:minmax(0,1.3fr) 1fr 48px"><span>${kinds[e.group + '.' + e.side]}</span><div class="track"><i style="width:${Math.max(1, e.weight * 100).toFixed(0)}%;background:var(--${e.weight > .1 ? 'good' : 'faint'})"></i></div><b class="num">${pct(e.weight)}</b></div>`).join('')}</div><p class="small soft" style="margin-top:10px">Départ : 85 812 prix de la saison. Chaque match jugé corrige ces parts, et une rubrique passe dans « soutenus » quand elle le mérite.</p></details>`;
-}
-function pageCoachOld() {
-  const c = state.coach;
-  if (!c) return '<h1>Coach</h1><p class="lead">Coach donne ses premiers choix à la prochaine mise à jour des données.</p>';
-  const coming = comingLines(state.coachList), stats = [...new Set(coming.map(l => l.stat))];
-  if (!stats.includes(state.coachStat)) state.coachStat = 'all';
-  const shown = coming.filter(l => state.coachStat === 'all' || l.stat === state.coachStat), past = c.lines.filter(l => l.list === 'CHOICE' && l.result).sort((a, b) => a.tipoff < b.tipoff ? 1 : -1), s = c.score.choices, playing = c.lines.filter(l => l.list === 'CHOICE' && !l.result && Date.parse(l.tipoff) <= Date.now()).length;
-  const kinds = {'props.over': 'Joueurs, plus de', 'props.under': 'Joueurs, moins de', 'defense.over': 'Interceptions et contres, plus de', 'defense.under': 'Interceptions et contres, moins de', 'team.over': 'Points d\'équipe', 'total.over': 'Total du match', 'winner.over': 'Vainqueur', 'spread.over': 'Écart'};
-  return `<h1>Coach</h1><p class="lead">Il écoute le marché, Neptune, Jupiter et LUNA, puis garde les écarts qui valent le coup d'œil, frais compris.</p>
-    ${c.paused ? `<p class="warn" style="margin-top:18px"><b>Coach fait une pause</b> : ${esc(c.paused)}. Il reprend dès qu'elles sont à jour.</p>` : ''}
-    <div class="tools" style="margin:20px 0 10px">${pick('coachList', [['CHOICE', 'Ses choix', comingLines('CHOICE').length], ['WATCH', 'À surveiller', comingLines('WATCH').length]], 'Liste')}</div>
-    ${stats.length > 1 ? pick('coachStat', [['all', 'Tout'], ...stats.map(k => [k, COACH_STAT[k][0]])], 'Statistique') : ''}
-    <p class="legend small" style="margin-top:14px"><span><i style="background:var(--ink)"></i>Marché</span><span><i style="background:var(--ochre)"></i>Jupiter</span><span><i style="background:var(--paper);box-shadow:inset 0 0 0 3px var(--good)"></i>Coach</span></p>
-    <section class="panel list">${shown.map((l, i) => coachLine(l, i + 1)).join('') || `<p class="empty">${state.coachList === 'CHOICE' ? 'Aucun écart ne passe les règles de Coach pour l\'instant. Les prix se resserrent dans les heures avant les matchs.' : 'Rien à surveiller pour l\'instant.'}</p>`}</section>
-    <p class="small soft" style="margin:10px 2px 0">${state.coachList === 'CHOICE' ? 'Marge : ce que Coach espère par part de 1 dollar, au prix relevé. Clique sur une ligne pour voir ses raisons.' : 'Équipes, totaux, écarts et vainqueurs : Jupiter y voit un écart, mais l\'expérience ne le confirme pas encore.'}</p>
-    <div class="two" style="margin-top:28px"><section class="panel"><h2>Son bilan</h2>${s ? `<div class="tally"><div><b class="num">${s.won} / ${s.settled}</b>choix gagnés</div><div><b class="num side-${s.mean_gain >= 0 ? 'good' : 'under'}">${signed(s.mean_gain * 100)} c</b>par part, frais compris</div></div><div class="run">${past.slice(0, 60).reverse().filter(l => l.result !== 'VOID').map(l => `<i class="${l.result === 'WON' ? 'yes' : 'no'}"${tip(`${coachName(l)}, ${coachWhat(l)}`, [['Réel', l.actual], ['Prix payé', num(l.cost * 100) + ' c']])}></i>`).join('')}</div><p class="small soft" style="margin-top:12px">Vrai gain probable, à 95 % : ${signed(s.gain_95[0] * 100)} à ${signed(s.gain_95[1] * 100)} c.</p>` : `<p style="margin-top:10px">Aucun choix jugé pour l'instant${playing ? `, ${plural(playing, 'match')} en cours` : ''}. Les premiers résultats arrivent après les matchs de cette nuit.</p>`}
-      <div class="meter"><div><span>Verdict à 300 choix jugés</span><b class="num">${s?.settled || 0} / 300</b></div><progress value="${s?.settled || 0}" max="300" aria-label="Choix jugés"></progress></div><p class="small soft" style="margin-top:12px">Suivi sur le papier : aucun pari n'est passé, aucune mise n'est conseillée.</p></section>
-    <section class="panel"><h2>Ce que l'expérience lui a appris</h2><p class="small soft">Sur un écart entre Jupiter et le marché, la part qui s'est confirmée.</p><div class="gains">${c.experience.filter(e => kinds[e.group + '.' + e.side]).map(e => `<div class="gain" style="grid-template-columns:minmax(0,1.3fr) 1fr 48px"${tip(kinds[e.group + '.' + e.side], [['Archive de la saison', pct(e.prior)], ['Lignes jugées en direct', e.lines], ...(ok(e.live) ? [['En direct seulement', pct(e.live)]] : [])], ['winner', 'spread'].includes(e.group) ? 'Pas encore mesuré' : '')}><span>${kinds[e.group + '.' + e.side]}</span><div class="track"><i style="width:${Math.max(1, e.weight * 100).toFixed(0)}%;background:var(--${e.weight > .1 ? 'good' : 'faint'})"></i></div><b class="num">${pct(e.weight)}</b></div>`).join('')}</div>
-      <p class="small soft" style="margin-top:10px">Départ : 85 812 prix de la saison, souvent trop larges pour acheter vraiment. Chaque match jugé corrige ces parts.</p></section></div>
-    ${past.length ? `<h2 style="margin:30px 2px 12px">Ses derniers choix</h2><section class="panel list">${past.slice(0, 40).map((l, i) => coachLine(l, i + 1)).join('')}</section>` : ''}`;
 }
 /* The same summary on every page about one game: Neptune, what LUNA adds, Jupiter, the market. */
 function recap(game, id, final = null, now = null) {
@@ -711,7 +698,7 @@ const PLANETS = {
 const LINKS = [['results', 'neptune', 1, 'les scores, pour noter ses totaux'], ['results', 'venus', 1, 'les matchs passés, pour ses calculs'], ['results', 'luna', 1, 'qui a vraiment joué'],
   ['results', 'jupiter', 1, 'les statistiques de chaque joueur'], ['results', 'coach', 1, 'le résultat de chaque choix'], ['venus', 'neptune', 1, 'le total prévu'],
   ['luna', 'jupiter', 1, 'les absences, qui déplacent minutes et points'], ['neptune', 'coach', 1, 'son avis sur les totaux'], ['jupiter', 'coach', 1, 'une chance pour chaque ligne'],
-  ['luna', 'venus', 0, 'l\'effet des absences sur le total, fermé jusqu\'à 200 matchs jugés'], ['orbit', 'neptune', 1, 'ses contrôles'], ['orbit', 'jupiter', 1, 'ses contrôles'], ['orbit', 'coach', 1, 'ses contrôles']];
+  ['luna', 'venus', 1, 'l\'effet des absences sur le total'], ['orbit', 'neptune', 1, 'ses contrôles'], ['orbit', 'jupiter', 1, 'ses contrôles'], ['orbit', 'coach', 1, 'ses contrôles']];
 const sumCauses = (g, side) => Object.fromEntries(Object.keys(CAUSE).map(k => [k, (side ? [side] : [g.away, g.home]).reduce((a, t) => a + (g.causes[t]?.[k] || 0), 0)]));
 function journalGame(g) {
   const names = `${team(g.away)} – ${team(g.home)}`, total = g.score[0] + g.score[1], whole = g.causes[g.home] && g.causes[g.away];
@@ -750,7 +737,7 @@ function journalNetwork(j) {
   const flow = (title, list, at) => list.length ? `<h3 class="gapless">${title}</h3>${list.map(l => `<p class="small">${l[2] ? '' : '<span class="tag light">Fermé</span> '}<b>${PLANETS[l[at]][0]}</b> : ${l[3]}</p>`).join('')}` : '';
   const last = p[5] && Object.entries(j.intake[p[5]] || {}).pop();
   return `<div class="cols"><section class="panel"><div class="system"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><ellipse cx="50" cy="50" rx="25" ry="25"/><ellipse cx="50" cy="50" rx="42" ry="40"/>${LINKS.map(l => { const a = PLANETS[l[0]], b = PLANETS[l[1]], on = l[0] === now || l[1] === now; return `<line x1="${a[1]}" y1="${a[2]}" x2="${b[1]}" y2="${b[2]}" class="${on ? 'on' : ''} ${l[2] ? '' : 'shut'}"/>`; }).join('')}</svg>
-      ${Object.entries(PLANETS).map(([k, q]) => `<button type="button" class="planet ${k === 'results' ? 'sun' : ''} ${near.has(k) ? '' : 'far'}" data-pick="planet:${k}" aria-pressed="${k === now}" style="left:${q[1]}%;top:${q[2]}%;--tint:${q[3]}"><i></i><span>${q[0]}</span></button>`).join('')}</div><p class="small soft">Trait plein : les données circulent. Pointillé : lien fermé tant qu'il n'est pas prouvé.</p></section>
+      ${Object.entries(PLANETS).map(([k, q]) => `<button type="button" class="planet ${k === 'results' ? 'sun' : ''} ${near.has(k) ? '' : 'far'}" data-pick="planet:${k}" aria-pressed="${k === now}" style="left:${q[1]}%;top:${q[2]}%;--tint:${q[3]}"><i></i><span>${q[0]}</span></button>`).join('')}</div><p class="small soft">Chaque trait montre une donnée qui circule.</p></section>
     <aside><section class="panel"><h2>${p[0]}</h2><p style="margin-top:8px">${p[4]}</p>${last ? `<p class="small soft">${last[1].toLocaleString('fr-CH')} données reçues le ${zurich(last[0] + 'T12:00:00Z', {day: 'numeric', month: 'long'})}.</p>` : ''}${flow('Reçoit de', linked.filter(l => l[1] === now), 0)}${flow('Donne à', linked.filter(l => l[0] === now), 1)}</section></aside></div>
     <div class="two" style="margin-top:var(--gap)"><section class="panel"><h2>Ce qui entre chaque jour</h2><div class="scroll" style="margin-top:10px"><table><thead><tr><th>Source</th>${days.map(x => `<th>${zurich(x + 'T12:00:00Z', {day: 'numeric', month: 'numeric'})}</th>`).join('')}</tr></thead><tbody>${kinds.map(([k, name]) => `<tr><td>${name}</td>${days.map(x => `<td>${(j.intake[k]?.[x] || 0).toLocaleString('fr-CH')}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="small soft" style="margin-top:10px">Nombre de lignes enregistrées, jamais modifiées ensuite. L'historique des statistiques est entré d'un coup le 30 décembre.</p></section>
     <section class="panel"><h2>État du système</h2><div class="flows">${checks.map(([n, good, t]) => `<div><span>${esc(n)}</span><b class="side-${good ? 'good' : 'under'}">${esc(t)}</b></div>`).join('')}</div><p class="small soft" style="margin-top:10px">ORBIT refait ses propres contrôles toutes les 2 heures et t'écrit en cas de problème.</p></section></div>`;

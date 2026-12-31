@@ -1,6 +1,13 @@
 # JUPITER : statistiques joueurs et équipes NBA
 
-**État : Jupiter 2.3.** Jupiter collecte les statistiques, enregistre ses prévisions et ses probabilités avant chaque match, relève les vrais prix du marché, compare le tout aux résultats et publie son propre site (`JUPITER/site`). **Aucun avantage sur le marché n'est démontré : ne pas miser sur ses sorties.**
+**État : Jupiter 2.4 (31.12.2026).** Jupiter collecte les statistiques, enregistre ses prévisions et ses probabilités avant chaque match, relève les vrais prix du marché, compare le tout aux résultats et publie son propre site (`JUPITER/site`). **Aucun avantage sur le marché n'est démontré : ne pas miser sur ses sorties.**
+
+## Version 2.4 (31.12.2026)
+- « Qui manque ? Qui prend la place ? » sur chaque match, avec des comptes qui s'additionnent.
+- Moteur joueurs 5.0 et LUNA 1.1 enregistrés à côté des moteurs actuels ; avancement dans « Formules à l'essai ».
+- Comptage des joueurs incertains ; « neutre » sous un demi-point d'écart.
+- Coach : âge des prix affiché, avertissement au-delà d'une heure, équipes toujours dans l'ordre visiteur – domicile.
+- Contrôle : 21 résultats de Coach rejugés depuis les feuilles de match, 0 écart ; 616 vues du site sans erreur ni débordement.
 
 ## Contenu
 - `run.py` : passage complet : collecte et règlement (toutes les 3 h), prévisions, prix du marché. Écrit dans la branche `data`, dossier `data/jupiter`.
