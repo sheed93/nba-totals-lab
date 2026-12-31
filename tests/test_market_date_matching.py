@@ -5,7 +5,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "engine"))
-from quant_pipeline import market_for  # noqa: E402
+from quant_pipeline import flag_unmatched, market_for  # noqa: E402
 
 class MarketDateMatchingTests(unittest.TestCase):
     def setUp(self):
@@ -22,6 +22,28 @@ class MarketDateMatchingTests(unittest.TestCase):
             "outcomes": '["Over","Under"]',
             "outcomePrices": '["0.53","0.47"]',
         }
+
+    def test_legal_boilerplate_does_not_hide_a_full_game_total(self):
+        # Wording and slug as published by Polymarket on 2026-12-31.
+        real = dict(self.market, question="Spurs vs. Hornets: O/U 209.5", sportsMarketType="totals", sports={},
+                    slug="nba-sas-cha-2026-12-31-total-209pt5",
+                    description="differences in a team's or player's name will not affect resolution")
+        day = "2026-12-31T18:00Z"
+        self.assertEqual(market_for([real], "CHA", "SAS", day)["line"], 209.5)
+        for change in ({"question": "Spurs vs. Hornets: 1H O/U 109.5"}, {"question": "Spurs player points O/U 109.5"},
+                       {"slug": "nba-sas-cha-2026-12-31-first-half-total-109pt5"},
+                       {"description": "Total points scored in the first half"}):
+            self.assertIsNone(market_for([dict(real, **change)], "CHA", "SAS", day), change)
+
+    def test_losing_every_listed_line_is_reported(self):
+        game = {"state": "pre", "date": self.game_date, "homeCode": "CHI", "awayCode": "ATL"}
+        for matched, expected in ((False, "unmatched"), (True, "connected")):
+            status = {"status": "connected"}
+            flag_unmatched(status, [self.market], [dict(game, marketMatched=matched)])
+            self.assertEqual(status["status"], expected)
+        status = {"status": "connected"}
+        flag_unmatched(status, [], [dict(game, marketMatched=False)])
+        self.assertEqual(status["status"], "connected")
 
     def test_exact_eastern_calendar_date_is_accepted(self):
         result = market_for([self.market], "CHI", "ATL", self.game_date)
