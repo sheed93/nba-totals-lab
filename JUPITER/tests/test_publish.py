@@ -98,8 +98,10 @@ class SiteFiles(unittest.TestCase):
         self.assertEqual((actual["1"][:2], actual["2"]), ([48, 26.0], "DID_NOT_PLAY"))
         self.assertEqual([p["last"][-1][0] for p in game["players"]].count("2026-11-06"), 0)  # the game itself is not "recent form"
 
-        subject, text = mail.build(self.folder, parse_time("2026-11-07T14:00:00Z"))
+        subject, text, words = mail.build(self.folder, parse_time("2026-11-07T14:00:00Z"))
         self.assertEqual(subject, "JUPITER 07.11 : pas de résultat de Coach cette nuit")
+        self.assertRegex(words, r"^Jupiter : [01] vainqueurs trouvés sur 1")
+        self.assertIn('src="cid:att0"', mail.body(words))
         for expected in ("Les vainqueurs", "Peut-on s'y fier ?", "Aucun match."):
             self.assertIn(expected, text)
 

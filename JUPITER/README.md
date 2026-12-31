@@ -21,7 +21,7 @@
 - `jupiter/ledger.py` : registre des prévisions et bilan ; `jupiter/scoring.py` : erreurs et intervalles.
 - `jupiter/odds.py` : probabilités ; `jupiter/markets.py` : prix Polymarket et suivi sur le papier.
 - `jupiter/teams.py` : moteur `jupiter-4.0-teams`, équipes ; `jupiter/coach.py` : COACH.
-- `jupiter/confidence.py` : note de confiance ; `jupiter/publish.py` : fichiers du site ; `jupiter/mail.py` et `morning_mail.py` : le mail du matin, au même style que le site (hier soir, choix, vainqueurs, intuitions, fiabilité, ce soir). Il remplace celui de NEPTUNE (`engine/daily_email.py`, conservé mais plus envoyé) depuis le 1.1.2027.
+- `jupiter/confidence.py` : note de confiance ; `jupiter/publish.py` : fichiers du site ; `jupiter/mail.py` et `morning_mail.py` : le mail du matin, au même style que le site (hier soir, choix, vainqueurs, intuitions, fiabilité, ce soir), envoyé comme image car Gmail retire les couleurs de fond. Il remplace celui de NEPTUNE (`engine/daily_email.py`, conservé mais plus envoyé) depuis le 1.1.2027.
 - `site/` : le site, sans dépendance ni compilation.
 - `jupiter/projection.py` : moteur `jupiter-2.0-baseline`, joueurs et équipes. Figé pendant son évaluation.
 - `jupiter/absences.py` : moteur `jupiter-3.0-absences`, joueurs seulement, à côté du premier.

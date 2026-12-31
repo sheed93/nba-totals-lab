@@ -1,7 +1,7 @@
 """JUPITER's morning e-mail, short on purpose: last night, can we trust it, tonight. The detail is on the site.
 
 Every figure comes from forecasts and choices recorded before the games, and from the settled
-box scores. E-mail clients drop flexbox and SVG: tables, bgcolor and short inline styles only.
+box scores. Gmail removes background colours: morning_mail.py draws the page and sends the picture.
 """
 from __future__ import annotations
 
@@ -280,7 +280,7 @@ def tonight(index, spoken, today, now):
 
 
 def build(folder, now):
-    """(subject, page) for the night that ended this morning."""
+    """(subject, page to draw, news in words) for the night that ended this morning."""
     index = json.loads((folder / "site" / "index.json").read_text(encoding="utf-8"))
     spoken, lab = (json.loads(file.read_text(encoding="utf-8")) if file.exists() else {} for file in (folder / "site" / "coach.json", folder / "site" / "lab.json"))
     season = season_of(now)
@@ -298,13 +298,31 @@ def build(folder, now):
     if last and winners:
         subject += f', vainqueurs {sum(w["found"] for w in winners)} sur {len(winners)}'
     old = now - parse_time(index["generated_at"]) > STALE
-    logo = "".join(f'<div style="background:{color};height:{height}px"></div>' for color, height in (("#3b5fa0", 5), ("#ead9b5", 6), ("#d9a14a", 7), ("#f3e9d2", 4), ("#a8512f", 7), ("#3b5fa0", 5)))
+    logo = "".join(f'<div style="background:{color};height:{height}px"></div>' for color, height in (("#2c5aa0", 5), ("#ecd9b4", 5), ("#d9a14a", 6), ("#f6ecd6", 4), ("#a8512f", 5), ("#ecd9b4", 4), ("#2c5aa0", 5)))
     warn = '<div style="background:#f6e7c8;border-left:4px solid #d9a14a;padding:10px 14px;margin-top:12px;font-size:14px">{}</div>'
-    page = (f'<div style="background:{PAGE};padding:14px 10px;font-family:Arial,sans-serif;color:{INK};line-height:1.4"><div style="max-width:520px;margin:auto">'
+    page = (f'<div style="background:{PAGE};padding:14px 10px;font-family:Archivo,Inter,system-ui,sans-serif;color:{INK};line-height:1.4"><div style="max-width:520px;margin:auto">'
             f'<table width="100%" cellpadding="0" cellspacing="0"><tr><td width="44"><div style="width:34px;height:34px;border-radius:17px;overflow:hidden">{logo}</div></td><td><b style="font-size:22px">Jupiter</b></td>'
             f'<td align="right">{small(f"{local.day} {MONTHS[local.month - 1]}")}</td></tr></table>'
             + (warn.format("<b>Attention, données anciennes</b> : des résultats peuvent manquer.") if old else "") + (warn.format(f'<b>Score pas encore reçu</b> : {", ".join(waiting)}.') if waiting else "")
             + summary(last, winners, moods.get("balanced")) + coach_card(last) + winners_card(winners) + mood_card(moods) + trust(picks, nights) + tonight(index, spoken, today, now)
             + f'<div style="text-align:center;margin:18px 0 10px"><a href="{SITE}" style="background:{INK};color:#fff;border-radius:10px;padding:13px 26px;text-decoration:none;font-weight:bold;font-size:15px;display:inline-block">Ouvrir Jupiter</a></div>'
             f'<div style="text-align:center">{small("Exemple fictif, pas un conseil de pari.")}</div></div></div>')
-    return subject, page
+    words = [headline_of(last, winners)]
+    if old:
+        words.append("Attention, données anciennes : des résultats peuvent manquer.")
+    if waiting:
+        words.append(f'Score pas encore reçu : {", ".join(waiting)}.')
+    return subject, page, " ".join(words)
+
+
+def headline_of(picks, winners):
+    if not picks and not winners:
+        return "Aucun résultat cette nuit."
+    said = [f'Coach : {sum(p["won"] for p in picks)} choix réussis sur {len(picks)}.'] if picks else []
+    return " ".join(said + ([f'Jupiter : {sum(w["found"] for w in winners)} vainqueurs trouvés sur {len(winners)}.'] if winners else []))
+
+
+def body(words):
+    """The picture (first inline attachment) links to the site; the words stay readable without it."""
+    return (f'<a href="{SITE}"><img src="cid:att0" alt="{html.escape(words)}" width="100%" style="display:block;max-width:560px;margin:auto"></a>'
+            f'<p style="text-align:center;font-family:Arial,sans-serif;font-size:15px"><a href="{SITE}">Ouvrir Jupiter</a></p>')
