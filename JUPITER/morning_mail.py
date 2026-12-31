@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Write JUPITER's morning e-mail. Usage: morning_mail.py DATA_DIR OUTPUT_FOLDER (prints the subject).
+"""Write JUPITER's e-mails. Usage: morning_mail.py DATA_DIR OUTPUT_FOLDER [evening] (prints the subject).
+
+Morning: last night judged. With "evening": the five intuitions before tonight's games.
 
 Gmail removes background colours, so the page is sent as one picture:
   mail.png   the picture, to attach inline
@@ -28,7 +30,7 @@ def picture(page, output):
 
 
 if __name__ == "__main__":
-    subject, page, words = mail.build(Path(sys.argv[1]) / "jupiter", datetime.now(timezone.utc))
+    subject, page, words = (mail.evening if sys.argv[3:] == ["evening"] else mail.build)(Path(sys.argv[1]) / "jupiter", datetime.now(timezone.utc))
     folder = Path(sys.argv[2])
     folder.mkdir(parents=True, exist_ok=True)
     picture(page, folder / "mail.png")

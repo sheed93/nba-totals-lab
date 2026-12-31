@@ -102,6 +102,7 @@ class SiteFiles(unittest.TestCase):
         self.assertEqual(subject, "JUPITER 07.11 : pas de résultat de Coach cette nuit")
         self.assertRegex(words, r"^Jupiter : [01] vainqueurs trouvés sur 1")
         self.assertIn('src="cid:att0"', mail.body(words))
+        self.assertIn(mail.SITE, mail.body(words))
         for expected in ("Les vainqueurs", "Peut-on s'y fier ?", "Aucun match."):
             self.assertIn(expected, text)
 
@@ -148,10 +149,25 @@ class SiteFiles(unittest.TestCase):
     def test_mail(self):
         self.build(NOW)
         text = mail.build(self.folder, NOW)[1]
-        for expected in ("1 match, dès 04:00", ">BOS</span>", "Les paris de Coach arrivent", "pas un conseil de pari", mail.SITE):
+        for expected in ("1 match, dès 04:00", ">BOS</span>", "Les paris de Coach arrivent", "pas un conseil de pari"):
             self.assertIn(expected, text)
         self.assertNotIn("données anciennes", text)
         self.assertIn("données anciennes", mail.build(self.folder, NOW + timedelta(hours=7))[1])
+
+    def test_evening_mail(self):
+        self.build(NOW)
+        pick = {"group": "props", "stat": "points", "name": "P1", "opponent": "NYK", "tipoff": TIPOFF.isoformat(), "line": 9.5, "side": "over", "chance": 0.55, "share": 100}
+        mood = {"mood": "balanced", "mean": 8.0, "ahead": 0.55, "good": 80.0, "bad": -100.0, "picks": [pick]}
+        day = json.loads((self.folder / "site/index.json").read_text())["today"]
+        file = self.folder / "site/coach.json"
+        file.write_text(json.dumps({"intuitions": {"live": [{"day": day, "moods": [mood]}]}}))
+        subject, page, words = mail.evening(self.folder, NOW)
+        self.assertRegex(subject, r"^JUPITER SOIR \d\d\.\d\d : 1 match, 1 intuition du Coach$")
+        for expected in ("L'équilibrée", "100&nbsp;%</b> <b>P1</b>", "plus de 9,5 points<br>55&nbsp;% de chance", "Qui devrait gagner"):
+            self.assertIn(expected, page)
+        file.write_text("{}")
+        self.assertIn("pas encore prêtes", mail.evening(self.folder, NOW)[2])
+        self.assertIn("aucun match", mail.evening(self.folder, TIPOFF + timedelta(minutes=1))[0])  # nothing is proposed once a game has started
 
     def test_mail_judges_the_choices_of_coach(self):
         def line(name, side, won, night="2026-11-05", kind="CHOICE", chance=0.6, **more):

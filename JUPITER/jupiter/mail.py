@@ -256,16 +256,26 @@ def trust(picks, nights):
     return card("Peut-on s'y fier ?", body) if body else ""
 
 
-def tonight(index, spoken, today, now):
-    day = next((d for d in index["days"] if d["day"] == today), None)
-    games = [g for g in (day or {}).get("games", []) if g["status"] != "FINAL" and g.get("game") and parse_time(g["tipoff"]) > now]
-    if not games:
-        return card("Ce soir", "Aucun match.", True)
+def favourites(games):
+    """One row per game: the bar shows who should win."""
     rows = []
-    for g in sorted(games, key=lambda g: -abs(g["game"]["home_wins"] - 0.5))[:4]:
+    for g in games:
         h = round(100 * g["game"]["home_wins"])
         rows.append(f'<tr><td width="92" height="30">{tile(g["away"], True)} {100 - h}&nbsp;%</td><td><table width="100%" cellpadding="0" cellspacing="0"><tr><td width="{100 - h}%" height="8" style="background:{OCHRE if h < 50 else "#4a5270"};border-radius:5px 0 0 5px;font-size:0"></td>'
                     f'<td style="background:{OCHRE if h >= 50 else "#4a5270"};border-radius:0 5px 5px 0;font-size:0"></td></tr></table></td><td width="92" align="right">{h}&nbsp;% {tile(g["home"], True)}</td></tr>')
+    return rows
+
+
+def coming(index, today, now):
+    day = next((d for d in index["days"] if d["day"] == today), None)
+    return [g for g in (day or {}).get("games", []) if g["status"] != "FINAL" and g.get("game") and parse_time(g["tipoff"]) > now]
+
+
+def tonight(index, spoken, today, now):
+    games = coming(index, today, now)
+    if not games:
+        return card("Ce soir", "Aucun match.", True)
+    rows = favourites(sorted(games, key=lambda g: -abs(g["game"]["home_wins"] - 0.5))[:4])
     first = min(parse_time(g["tipoff"]) for g in games).astimezone(SWISS)
     body = small(f'{many(len(games), "match", "matchs")}, dès {first:%H:%M}. {"Les plus gros favoris :" if len(games) > 4 else "Chances de gagner :"}', "#c6cee0") + T.replace("font-size:14px", "font-size:14px;color:#fff;margin-top:6px") + "".join(rows) + "</table>"
     live = next((n for n in (spoken.get("intuitions") or {}).get("live", []) if n["day"] == today), None)
@@ -277,6 +287,68 @@ def tonight(index, spoken, today, now):
     else:
         body += f'<div style="margin-top:12px">{small("Les paris de Coach arrivent dans la journée, dès que les prix ouvrent.", "#c6cee0")}</div>'
     return card("Ce soir", body, True)
+
+
+WARN = '<div style="background:#f6e7c8;border-left:4px solid #d9a14a;padding:10px 14px;margin-top:12px;font-size:14px">{}</div>'
+
+
+def frame(local, cards):
+    """The header of the site, the cards, the button."""
+    logo = "".join(f'<div style="background:{color};height:{height}px"></div>' for color, height in (("#2c5aa0", 5), ("#ecd9b4", 5), ("#d9a14a", 6), ("#f6ecd6", 4), ("#a8512f", 5), ("#ecd9b4", 4), ("#2c5aa0", 5)))
+    return (f'<div style="background:{PAGE};padding:14px 10px;font-family:Archivo,Inter,system-ui,sans-serif;color:{INK};line-height:1.4"><div style="max-width:520px;margin:auto">'
+            f'<table width="100%" cellpadding="0" cellspacing="0"><tr><td width="44"><div style="width:34px;height:34px;border-radius:17px;overflow:hidden">{logo}</div></td><td><b style="font-size:22px">Jupiter</b></td>'
+            f'<td align="right">{small(f"{local.day} {MONTHS[local.month - 1]}")}</td></tr></table>{cards}'
+            f'<div style="text-align:center;margin:18px 0 10px"><a style="background:{INK};color:#fff;border-radius:10px;padding:13px 26px;font-weight:bold;font-size:15px;display:inline-block">Ouvrir Jupiter</a></div>'
+            f'<div style="text-align:center">{small("Exemple fictif, pas un conseil de pari.")}</div></div></div>')
+
+
+# ---------- the evening: the five intuitions before the games ----------
+
+TINTS = {"calm": "#2c5aa0", "steady": "#1f7a55", "balanced": "#d9a14a", "attack": "#a8512f", "bold": "#7a4a9c"}
+GOALS = {"calm": "Perd le moins un mauvais soir", "steady": "Finit gagnante le plus souvent", "balanced": "Le meilleur compromis gain et risque", "attack": "Vise un gros gain moyen", "bold": "Gros gain possible, peut tout perdre"}
+
+
+def compare(moods):
+    """The five side by side, the best of each column in green."""
+    best = {key: max(m[key] for m in moods) for key in ("mean", "ahead", "good", "bad")}
+    head = "".join(f'<td align="right" valign="bottom" width="17%" style="line-height:1.2;padding-bottom:4px">{small(name)}</td>' for name in ("Gain moyen", "Chance de gagner", "Bon soir", "Mauvais soir"))
+    rows = []
+    for m in moods:
+        cells = "".join(f'<td align="right"><b style="color:{GREEN if m[key] == best[key] else INK}">{text}</b></td>' for key, text in (
+            ("mean", f'{num(m["mean"], 0, True)}&nbsp;%'), ("ahead", f'{100 * m["ahead"]:.0f}&nbsp;%'), ("good", f'{num(m["good"], 0, True)}&nbsp;%'), ("bad", f'{num(m["bad"], 0, True)}&nbsp;%')))
+        rows.append(f'<tr><td height="30" style="border-top:1px solid {LINE}"><span style="display:inline-block;width:10px;height:10px;border-radius:5px;background:{TINTS[m["mood"]]};margin-right:7px"></span>{MOODS[m["mood"]]}</td>{cells.replace("<td ", f"<td style={chr(34)}border-top:1px solid {LINE}{chr(34)} ")}</tr>')
+    return card("Laquelle choisir ?", f'{T}<tr><td></td>{head}</tr>{"".join(rows)}</table>')
+
+
+def plan_card(mood):
+    most = max(p["share"] for p in mood["picks"])
+    cells = [f'<b style="font-size:17px">{p["share"]}&nbsp;%</b> {what(p)[0]}<br>{small(f"{what(p)[1]}<br>{100 * p["chance"]:.0f}&nbsp;% de chance")}{bar(p["share"] / most, TINTS[mood["mood"]])}' for p in mood["picks"]]
+    return (f'<div style="background:#fff;border-radius:14px;border-top:5px solid {TINTS[mood["mood"]]};padding:13px 16px;margin-top:12px"><b style="font-size:18px">{MOODS[mood["mood"]]}</b> {small(many(len(cells), "pari"))}'
+            f'<br>{small(GOALS[mood["mood"]])}<div style="margin-top:6px">{pairs(cells)}</div></div>')
+
+
+def evening(folder, now):
+    """(subject, page to draw, news in words) before tonight's games."""
+    index, spoken = (json.loads((folder / "site" / name).read_text(encoding="utf-8")) for name in ("index.json", "coach.json"))
+    local, today = now.astimezone(SWISS), coach._day(now.isoformat())
+    games = coming(index, today, now)
+    if not games:
+        return f"JUPITER SOIR {local:%d.%m} : aucun match", frame(local, card("Ce soir", "Aucun match à venir.", True)), "Aucun match à venir ce soir."
+    first = min(parse_time(g["tipoff"]) for g in games).astimezone(SWISS)
+    live = next((n for n in (spoken.get("intuitions") or {}).get("live", []) if n["day"] == today), None)
+    moods = [m for m in (live or {"moods": []})["moods"] if all(parse_time(p["tipoff"]) > now for p in m["picks"])]
+    old = now - parse_time(index["generated_at"]) > timedelta(hours=2)
+    cells = [(len(games), "match" if len(games) == 1 else "matchs"), (f"{first:%H:%M}", "premier match"), (len(moods), "intuition" if len(moods) < 2 else "intuitions")]
+    top = '<table width="100%" cellpadding="0" cellspacing="6"><tr>' + "".join(
+        f'<td width="33%" style="background:{NIGHT};border-radius:10px;padding:12px"><b style="font-size:26px;color:#fff">{value}</b><br>{small(label, "#c6cee0")}</td>' for value, label in cells) + "</tr></table>"
+    absent = [(g, g["luna"]["out"]) for g in games if (g.get("luna") or {}).get("out")]
+    rows = "".join(f'<tr><td height="32" width="104" valign="top" style="padding-top:7px">{tile(g["away"])} {tile(g["home"])}</td><td style="padding-top:7px">{html.escape(", ".join(out))}</td></tr>' for g, out in absent)
+    page = frame(local, (WARN.format("<b>Attention, données anciennes</b> : les prix ont pu bouger.") if old else "") + card("Ce soir", top, True)
+                 + (compare(moods) + "".join(plan_card(m) for m in moods) if moods else card("Les intuitions du Coach", "Pas encore de pari soutenu par l'expérience : les prix de ce soir ne sont pas tous ouverts. La page Coach se met à jour jusqu'aux matchs."))
+                 + card("Qui devrait gagner ?", T.replace("font-size:14px", "font-size:14px;color:#fff") + "".join(favourites(sorted(games, key=lambda g: g["tipoff"]))) + "</table>", True)
+                 + (card("Absents qui comptent", f"{T}{rows}</table>") if rows else ""))
+    words = f'{many(len(games), "match", "matchs")} ce soir, dès {first:%H:%M}. ' + (f'{many(len(moods), "intuition")} du Coach.' if moods else "Les intuitions du Coach ne sont pas encore prêtes.") + (" Attention, données anciennes." if old else "")
+    return f'JUPITER SOIR {local:%d.%m} : {many(len(games), "match", "matchs")}, {many(len(moods), "intuition")} du Coach', page, words
 
 
 def build(folder, now):
@@ -298,15 +370,8 @@ def build(folder, now):
     if last and winners:
         subject += f', vainqueurs {sum(w["found"] for w in winners)} sur {len(winners)}'
     old = now - parse_time(index["generated_at"]) > STALE
-    logo = "".join(f'<div style="background:{color};height:{height}px"></div>' for color, height in (("#2c5aa0", 5), ("#ecd9b4", 5), ("#d9a14a", 6), ("#f6ecd6", 4), ("#a8512f", 5), ("#ecd9b4", 4), ("#2c5aa0", 5)))
-    warn = '<div style="background:#f6e7c8;border-left:4px solid #d9a14a;padding:10px 14px;margin-top:12px;font-size:14px">{}</div>'
-    page = (f'<div style="background:{PAGE};padding:14px 10px;font-family:Archivo,Inter,system-ui,sans-serif;color:{INK};line-height:1.4"><div style="max-width:520px;margin:auto">'
-            f'<table width="100%" cellpadding="0" cellspacing="0"><tr><td width="44"><div style="width:34px;height:34px;border-radius:17px;overflow:hidden">{logo}</div></td><td><b style="font-size:22px">Jupiter</b></td>'
-            f'<td align="right">{small(f"{local.day} {MONTHS[local.month - 1]}")}</td></tr></table>'
-            + (warn.format("<b>Attention, données anciennes</b> : des résultats peuvent manquer.") if old else "") + (warn.format(f'<b>Score pas encore reçu</b> : {", ".join(waiting)}.') if waiting else "")
-            + summary(last, winners, moods.get("balanced")) + coach_card(last) + winners_card(winners) + mood_card(moods) + trust(picks, nights) + tonight(index, spoken, today, now)
-            + f'<div style="text-align:center;margin:18px 0 10px"><a href="{SITE}" style="background:{INK};color:#fff;border-radius:10px;padding:13px 26px;text-decoration:none;font-weight:bold;font-size:15px;display:inline-block">Ouvrir Jupiter</a></div>'
-            f'<div style="text-align:center">{small("Exemple fictif, pas un conseil de pari.")}</div></div></div>')
+    page = frame(local, (WARN.format("<b>Attention, données anciennes</b> : des résultats peuvent manquer.") if old else "") + (WARN.format(f'<b>Score pas encore reçu</b> : {", ".join(waiting)}.') if waiting else "")
+                 + summary(last, winners, moods.get("balanced")) + coach_card(last) + winners_card(winners) + mood_card(moods) + trust(picks, nights) + tonight(index, spoken, today, now))
     words = [headline_of(last, winners)]
     if old:
         words.append("Attention, données anciennes : des résultats peuvent manquer.")
