@@ -2,8 +2,9 @@
 /* Jupiter site: reads the files written by jupiter/publish.py on the data branch. No figure is invented here. */
 const LOCAL = ['localhost', '127.0.0.1'].includes(location.hostname);
 const DATA = LOCAL ? 'data/' : 'https://raw.githubusercontent.com/sheed93/nba-totals-lab/data/data/jupiter/site/';
-const SCORES = 'https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=';
-const SUMMARY = 'https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=';
+/* Live data: our own relay first (api/live.js), ESPN itself as a fallback. */
+const RELAY = 'https://nba-totals-lab-preview.vercel.app/api/live?', ESPN = 'https://site.api.espn.com/apis/site/v2/sports/basketball/nba/';
+const liveJSON = (short, full) => getJSON(RELAY + short, 7000).catch(() => getJSON(ESPN + full, 7000));
 const O = window.JupiterOdds, L = window.JupiterLive;
 const TEAMS = {
   ATL: ['Hawks', '#c8102e'], BOS: ['Celtics', '#007a33'], BKN: ['Nets', '#2b2b2b'], CHA: ['Hornets', '#1d1160'], CHI: ['Bulls', '#b3112e'],
@@ -83,7 +84,7 @@ async function loadScores() {
   let good = true;
   for (const wanted of wants) {
     try {
-      const board = await getJSON(SCORES + wanted.replaceAll('-', ''), 8000);
+      const board = await liveJSON('date=' + wanted.replaceAll('-', ''), 'scoreboard?dates=' + wanted.replaceAll('-', ''));
       for (const event of board.events || []) {
         const type = event.status?.type || {}, sides = event.competitions?.[0]?.competitors || [];
         if (type.state === 'pre') { delete state.live[event.id]; continue; }
@@ -438,7 +439,7 @@ async function pageLive() {
   const bets = (state.coach?.lines || []).filter(l => l.list === 'CHOICE' && l.day === night.day), states = bets.map(l => betNow(l, night, full)), plan = state.coach?.intuitions?.nights?.find(n => n.day === night.day);
   const cell = (title, value, note) => `<div class="say"><span>${title}</span><b class="num">${value}</b><small>${note}</small></div>`, wait = next ? Math.max(0, Math.round((Date.parse(next.tipoff) - Date.now()) / 6e4)) : 0;
   const moods = plan ? Object.entries(plan.moods).filter(([, m]) => m.picks).map(([k, m]) => { const now = m.picks.map(p => betNow(p, night, full)), known = now.every(b => b.chance !== null || b.state === 'wait'); return {k, n: m.picks.length, won: now.filter(b => b.state === 'won').length, lost: now.filter(b => b.state === 'lost').length, hope: known ? m.picks.reduce((a, p, i) => a + p.share * (now[i].word === 'Annulé' ? 0 : (now[i].chance ?? p.chance) / p.cost - 1), 0) : null, sure: m.picks.reduce((a, p, i) => a + (now[i].state === 'won' ? p.share / p.cost : 0), 0)}; }) : [];
-  return `<h1 class="livehead">En direct</h1><p class="lead">Ce que Jupiter avait prévu, face à ce qui se passe. <span class="pulse ${state.liveLost ? 'off' : ''}"><i></i><span id="liveAge">${state.liveAt ? 'à jour' : 'connexion…'}</span></span></p>
+  return `<h1 class="livehead">En direct</h1><p class="lead">Ce que Jupiter avait prévu, face à ce qui se passe. <span class="pulse ${state.liveLost ? 'off' : ''}"><i></i><span id="liveAge">${state.liveAt ? 'à jour' : state.liveLost ? 'scores injoignables, nouvel essai dans 5 s' : 'connexion…'}</span></span></p>
     <section class="panel brief" style="margin-top:20px" aria-label="En ce moment"><h2>En ce moment</h2><div class="says four">
       ${cell('Matchs en cours', going.length, `${plural(over.length, 'fini')}${next ? `, prochain ${wait ? `dans ${wait >= 60 ? `${Math.floor(wait / 60)} h ${String(wait % 60).padStart(2, '0')}` : wait + ' min'}` : 'maintenant'}` : ''}`)}
       ${cell('Favoris devant', led.length ? `${right.length} / ${led.length}` : '–', 'équipes que Jupiter voyait gagner')}
@@ -454,7 +455,7 @@ async function pageLive() {
 let liveBusy = false, liveTurn = 0;
 const onLive = () => location.hash.startsWith('#/direct');
 async function readBox(g) {
-  const data = L.box(await getJSON(SUMMARY + g.id, 8000));
+  const data = L.box(await liveJSON('game=' + g.id, 'summary?event=' + g.id));
   if (Object.keys(data.players).length || !state.boxes[g.id]) state.boxes[g.id] = {over: ended(g), data};
 }
 async function liveTick() {

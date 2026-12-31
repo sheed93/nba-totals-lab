@@ -112,7 +112,7 @@
 - Verdict à 50 puis 100 soirées jugées : l'intervalle du gain moyen doit être entièrement positif. Règle fixée le 31.12.2026, avant la première soirée.
 
 ## En direct (31.12.2026)
-- Page `#/direct` : toutes les 5 secondes tant qu'elle est ouverte, le navigateur lit chez ESPN les scores, la feuille du match affiché et celle d'un autre match à tour de rôle. Rien n'est enregistré, rien n'entre dans les verdicts.
+- Page `#/direct` : toutes les 5 secondes tant qu'elle est ouverte, le navigateur lit par le relais Vercel `api/live.js` (ESPN en direct en secours) les scores, la feuille du match affiché et celle d'un autre match à tour de rôle. Rien n'est enregistré, rien n'entre dans les verdicts.
 - « Attendu à ce moment » = prévision × part du match jouée. « Fin estimée » = réel + prévision × part restante. La chance d'un pari en cours applique `odds.js` à ce qui reste. Limite : ni le temps de jeu réel, ni les fautes, ni l'écart au score ne sont pris en compte.
 - Code : `site/live.js` (lecture d'ESPN, testée) et la partie « live » de `site/app.js`.
 
