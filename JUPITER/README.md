@@ -107,7 +107,7 @@
 ## COACH
 - Il lit le marché, JUPITER avec et sans LUNA et NEPTUNE (totaux), et n'écrit que dans `coach_AAAA-MM-JJ.csv`. Aucun ordre, aucune mise conseillée.
 - Chance de COACH = prix du marché + part × écart de JUPITER (écart limité à 15 points). Un choix demande une marge positive au prix payable, frais compris, et un prix entre 12 et 88 centimes.
-- **Game Plan**, en haut de la page Coach (exemple fictif, pas un conseil de mise) : le site partage 100 % d'une somme entre des pronostics, selon la formule de Kelly et la chance de COACH. Il retient le plus petit paquet, 20 paris au plus, qui garde 95 % du meilleur rapport gain moyen / risque. Rien pour un pronostic « à confirmer ». Les paris sont supposés indépendants. Code : `split`, `pack` et `evenings` dans `site/odds.js`.
+- **L'intuition du Coach**, en haut de la page Coach (exemple fictif, pas un conseil de mise) : le site partage 100 % d'une somme entre des pronostics, selon la formule de Kelly et la chance de COACH. Il retient le plus petit paquet, 20 paris au plus, qui garde 95 % du meilleur rapport gain moyen / risque. Rien pour un pronostic « à confirmer ». Les paris sont supposés indépendants. Code : `split`, `pack` et `evenings` dans `site/odds.js`.
 - Au plus 20 choix par soir, 3 par match, 7 par statistique, 1 par joueur. Les plus gros écarts sans expérience favorable (équipes, totaux, vainqueurs, écarts) vont dans « À surveiller ».
 - **Expérience** : la part de départ vient de 85 812 prix d'avant-match de 2026-27, dont 60 679 comparables à une prévision. Pour des écarts de 2 à 15 points :
 

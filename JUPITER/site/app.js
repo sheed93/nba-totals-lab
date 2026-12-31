@@ -512,16 +512,16 @@ const asPick = l => ({chance: own(l, l.coach), cost: l.cost});
 function coachPack(all, top) {
   if (!top.length) return '';
   const pool = coachPool(all), {order, curve, size} = O.pack(pool.map(asPick));
-  if (!size) return `<section class="panel" style="margin-top:var(--gap)"><h2>Game Plan</h2><p class="soft">Aucun pari pour l'instant : l'expérience ne soutient encore aucun pronostic.</p></section>`;
+  if (!size) return `<section class="panel" style="margin-top:var(--gap)"><h2>L'intuition du Coach</h2><p class="soft">Aucun pari pour l'instant : l'expérience ne soutient encore aucun pronostic.</p></section>`;
   const best = order.slice(0, size).map(i => pool[i]), ten = top.slice(0, 10), bets = n => plural(n, 'pari');
-  const packs = {best: ['Game Plan', best], ten: [ten.length < 10 ? `Les ${ten.length} premiers` : 'Les 10 premiers', ten], ...(pool.length > size && pool.length !== ten.length ? {wide: ['Tous les soutenus', pool]} : {})};
+  const packs = {best: ['L\'intuition du Coach', best], ten: [ten.length < 10 ? `Les ${ten.length} premiers` : 'Les 10 premiers', ten], ...(pool.length > size && pool.length !== ten.length ? {wide: ['Tous les soutenus', pool]} : {})};
   if (!packs[state.purse]) state.purse = 'best';
   const [name, lines] = packs[state.purse], stakes = O.split(lines.map(asPick)), most = Math.max(...stakes, 1), rows = lines.map((l, i) => ({l, stake: stakes[i], win: stakes[i] * (1 / l.cost - 1)})).sort((a, b) => b.stake - a.stake), none = rows.filter(r => !r.stake).length;
   const star = pool.reduce((a, b) => asPick(b).chance / b.cost > asPick(a).chance / a.cost ? b : a), ways = [...Object.entries(packs).map(([k, [n, list]]) => [n, list, O.split(list.map(asPick)), k]), [`Tout sur ${coachName(star)}`, [star], [100]]].filter(w => w[2].some(Boolean));
   const wise = Math.min(100, best.reduce((a, l) => a + O.kelly(asPick(l)), 0) * 100), rest = pool.length - size;
   const why = !rest ? `Les ${pool.length} pronostics soutenus par l'expérience apportent chacun quelque chose : Coach les garde tous.`
     : `${size === 1 ? 'Ce seul pari donne' : `Ces ${size} paris donnent`} déjà ${Math.floor(curve[size - 1] * 100)} % du meilleur équilibre entre gain et risque, celui des ${pool.length} pronostics soutenus. ${rest === 1 ? 'Le dernier a' : `Les ${rest} autres ont`} une marge trop petite pour changer le résultat.`;
-  return `<section class="panel" style="margin-top:var(--gap)"><h2>Game Plan : ${bets(size)}</h2><p class="soft">${why}</p>
+  return `<section class="panel" style="margin-top:var(--gap)"><h2>L'intuition du Coach : ${bets(size)}</h2><p class="soft">${why}</p>
     <div style="margin-top:14px">${pick('purse', Object.entries(packs).map(([k, [n, list]]) => [k, n, bets(list.length)]), 'Paquet')}</div>
     <p class="small soft" style="margin-top:12px">Part de la somme à mettre sur chaque pari, quelle que soit la somme. À côté, ce que le pari ajoute s'il est gagné. Exemple fictif.</p>
     <div class="gains">${rows.map(({l, stake, win}) => `<div class="gain stake"${tip(`${coachName(l)}, ${coachWhat(l)}`, [['Chance selon Coach', pct(asPick(l).chance)], ['Prix, frais compris', num(l.cost * 100) + ' c'], ...(stake ? [['Part de la somme', stake + ' %'], ['Gain si gagné', signed(win) + ' %'], ['Perte si perdu', '−' + stake + ' %']] : [])])}><span><b>${esc(coachName(l))}</b><small class="soft">${esc(coachWhat(l))}, ${pct(asPick(l).chance).replace(' ', '\u00a0')} de chance</small></span><span class="num put"><b>${stake} %</b><small class="soft">${stake ? `${signed(win)}\u00a0% si\u00a0gagné` : l.backed ? 'marge trop petite' : 'à confirmer'}</small></span><div class="track"><i style="width:${(stake / most * 100).toFixed(0)}%;background:var(--good)"></i></div></div>`).join('')}</div>
@@ -540,7 +540,7 @@ async function pageCoach() {
   const preview = state.rubric === 'team' && !count0(all) ? (await upcoming()).filter(([id, g]) => soon(g) && (!state.coachGame || id === state.coachGame)) : [], count = k => all.filter(l => rubricOf(l) === k).length, pool = state.rubric === 'top' && !state.coachGame ? top : all.filter(l => (state.rubric === 'top' || rubricOf(l) === state.rubric) && (!state.coachGame || l.game_id === state.coachGame)).slice(0, 15);
   const good = pool.filter(l => l.backed), rest = pool.filter(l => !l.backed && l.likely), long = pool.filter(l => !l.backed && !l.likely), first = top[0], s = c.score.choices, past = c.lines.filter(l => l.list === 'CHOICE' && l.result).sort((a, b) => a.tipoff < b.tipoff ? 1 : -1);
   const block = (title, note, list, from) => list.length ? `<div class="dayhead"><h2>${title}</h2><span class="small soft">${note}</span></div><section class="panel list">${list.map((l, i) => boardLine(l, from + i + 1)).join('')}</section>` : '';
-  return `<h1>Coach</h1><p class="lead">Le Game Plan du moment, puis tous les pronostics à venir.</p>
+  return `<h1>Coach</h1><p class="lead">Son intuition du moment, puis tous les pronostics à venir.</p>
     ${c.paused ? `<p class="warn" style="margin-top:18px"><b>Coach fait une pause</b> : ${esc(c.paused)}. Il reprend dès qu'elles sont à jour.</p>` : ''}
     ${priceAge(c.board.generated_at)}
     ${c.paused ? '' : coachPack(all, top)}
