@@ -365,3 +365,5 @@ details p{margin-top:8px}
 .two-say{display:grid;gap:2px}.two-say small{display:flex;justify-content:space-between;font-size:12.5px;color:var(--soft)}.two-say small b{color:var(--ink)}
 @media(max-width:760px){.says{grid-template-columns:repeat(auto-fit,minmax(92px,1fr))}.says.four{grid-template-columns:repeat(2,minmax(0,1fr))}.chain{gap:6px}.chain em{font-size:20px}.say{padding:10px}.say>b{font-size:20px}.says{gap:8px}.pickline .two-say{grid-column:2/-1;order:3}}
 .pickline .two-say b{display:inline;font-size:inherit}.panel+.brief,.brief+.panel,.brief+.lens{margin-top:var(--gap)}
+.teamstats td{white-space:nowrap}.teamstats td small{font-size:12px}
+main:focus{outline:none}@media(max-width:760px){.teamstats td:first-child span{display:block}.teamstats th,.teamstats td{padding-left:6px;padding-right:6px}}

@@ -202,7 +202,7 @@ function gameRow(g) {
   if (!g.players) facts.push('Match joué avant le lancement de Jupiter');
   return `<a class="row" href="#/match/${esc(g.id)}">${gameTime(g)}
     <div>${side(g.away, shown[1], best)}${side(g.home, shown[0], !best)}</div>
-    <div class="win">${g.game || ok(g.neptune?.total) ? `<small class="soft">${score ? `Total : ${score[0] + score[1]} pour l'instant` : 'Total de points prévu'}</small>${sums(g)}` : ''}</div>
+    <div class="win">${g.game || ok(g.neptune?.total) ? `<small class="soft">${!score ? 'Total de points prévu' : state.live[g.id]?.over ? `Total final : ${score[0] + score[1]}, prévu :` : `Total : ${score[0] + score[1]} pour l'instant, prévu :`}</small>${sums(g)}` : ''}</div>
     <div class="facts">${facts.map(f => `<span>${f}</span>`).join('')}</div><span class="go" aria-hidden="true">›</span></a>`;
 }
 function dayName(day) {
@@ -342,7 +342,7 @@ async function pageMatch(id) {
   return `<a class="back" href="#/">‹ Matchs</a>
   <section class="panel"><div class="duel">${side(game.away)}<div class="mid">${status}</div>${side(game.home)}</div>
     </section>
-  ${recap(game, id, final && score ? score[0] + score[1] : null)}
+  ${recap(game, id, (final || live?.over) && score ? score[0] + score[1] : null, live && !live.over && score ? score[0] + score[1] : null)}
   ${final && hasForecast ? `<p style="margin-top:14px"><a href="#/journal" data-autopsy="${esc(id)}|${esc(summary.day)}">Pourquoi ce résultat ? Voir l'autopsie</a></p>` : ''}
   ${!hasForecast ? '<p class="empty">Jupiter n\'avait pas encore de prévision pour ce match.</p>' : `
   ${game.recomputed ? '<p class="warn" style="margin-top:var(--gap)"><b>Pronostics recalculés</b> avec les seules données connues avant le match. Ils ne comptent pas dans les verdicts.</p>' : `<section class="lens" aria-label="Lunette LUNA"><p><b>Lunette LUNA</b><br>${state.luna ? `Les absences annoncées sont prises en compte, pour les équipes et les joueurs : ${plural(touched, 'joueur gagne ou perd', 'joueurs gagnent ou perdent')} au moins 2 minutes.` : 'Les absences sont ignorées : chaque joueur garde son rythme habituel.'}</p>
@@ -458,6 +458,7 @@ function coachPanel(day) {
 }
 const RUBRICS = {total: ['Total du match', g => g === 'total'], team: ['Stats d\'équipe', g => g === 'team'], props: ['Stats des joueurs', g => g === 'props' || g === 'defense'], winner: ['Vainqueur', g => g === 'winner'], spread: ['Écart', g => g === 'spread']};
 const rubricOf = l => Object.keys(RUBRICS).find(k => RUBRICS[k][1](l.group));
+const count0 = lines => lines.filter(l => rubricOf(l) === 'team').length;
 const leadOf = l => l.lead === 'neptune' ? ['Neptune', l.neptune] : ['Jupiter', l.jupiter];
 function boardLine(l, rank) {
   const key = 'board|' + [l.game_id, l.subject_id, l.stat].join('|'), open = state.open.has(key), g = allGames().find(x => x.id === l.game_id), [who, chance] = leadOf(l);
@@ -474,7 +475,12 @@ function boardWhy(l) {
     <div><h3>En clair</h3><p>${who} y croit plus que le marché. Prix à payer : ${num(l.cost * 100)} centimes, frais compris.</p>${ok(l.neptune) ? `<p>${agree ? 'Neptune et Jupiter penchent du même côté.' : 'Neptune et Jupiter ne sont pas d\'accord : prudence.'}</p>` : ''}${l.group !== 'total' && Math.abs(luna) >= .02 ? `<p>Les absences ${luna > 0 ? 'renforcent' : 'affaiblissent'} ce pronostic de ${Math.round(Math.abs(luna) * 100)} points de chance.</p>` : ''}
     <p>${l.backed ? `<b>Soutenu par l'expérience</b> : ${Math.round(l.weight * 100)} % d'un écart de ce type s'est confirmé. La marge en tient compte.` : '<b>À confirmer</b> : les écarts de ce type ne se sont pas encore confirmés. La marge est celle du moteur, sans correction.'}</p>${g ? `<p><a href="#/match/${esc(l.game_id)}" data-goto="${STAT[l.stat] ? l.group === 'team' ? 'teams' : l.stat : 'summary'}">Ouvrir le match</a></p>` : ''}</div></div>`;
 }
-function pageCoach() {
+/* Team statistics have few prices, and late: the forecasts are shown meanwhile. */
+function teamPreview(games) {
+  const stats = ['points', 'rebounds', 'assists', 'three_pointers_made'], cell = (t, stat) => { const v = meanOf(teamMean(t), stat), usual = meanOf(t.average, stat); return `<td>${num(v, 1)} <small class="side-${v > usual ? 'over' : 'under'}">${signed(v - usual)}</small></td>`; };
+  return `<section class="panel" style="margin-top:14px"><h2>Ce que Jupiter prévoit pour les équipes</h2><p class="small soft">À côté, l'écart avec la moyenne de saison. Coach les comparera au marché dès que des prix ouvrent.</p><div class="scroll" style="margin-top:8px"><table class="faceoff teamstats"><thead><tr><th></th>${stats.map(k => `<th>${STAT[k][0]}</th>`).join('')}</tr></thead><tbody>${games.flatMap(([id, g]) => [g.away, g.home].map(c => `<tr><td><a href="#/match/${esc(id)}" data-goto="teams">${esc(team(c))}</a> <span class="soft small">${c === g.home ? 'reçoit ' + esc(g.away) : 'chez ' + esc(g.home)}, ${hour(g.tipoff)}</span></td>${stats.map(k => cell(g.teams[c], k)).join('')}</tr>`)).join('')}</tbody></table></div></section>`;
+}
+async function pageCoach() {
   const c = state.coach;
   if (!c) return '<h1>Coach</h1><p class="lead">Coach donne ses premiers choix à la prochaine mise à jour des données.</p>';
   if (!c.board) return pageCoachOld();
@@ -482,7 +488,7 @@ function pageCoach() {
   const nights = state.index.days.filter(d => d.day >= state.index.today).flatMap(d => d.games).filter(g => g.status !== 'FINAL' && soon(g)), priced = new Set(all.map(l => l.game_id)), waiting = nights.filter(g => !priced.has(g.id));
   if (state.rubric !== 'top' && !RUBRICS[state.rubric]) state.rubric = 'top';
   if (state.coachGame && !priced.has(state.coachGame)) state.coachGame = '';
-  const count = k => all.filter(l => rubricOf(l) === k).length, pool = state.rubric === 'top' && !state.coachGame ? top : all.filter(l => (state.rubric === 'top' || rubricOf(l) === state.rubric) && (!state.coachGame || l.game_id === state.coachGame)).slice(0, 15);
+  const preview = state.rubric === 'team' && !count0(all) ? (await upcoming()).filter(([id, g]) => soon(g) && (!state.coachGame || id === state.coachGame)) : [], count = k => all.filter(l => rubricOf(l) === k).length, pool = state.rubric === 'top' && !state.coachGame ? top : all.filter(l => (state.rubric === 'top' || rubricOf(l) === state.rubric) && (!state.coachGame || l.game_id === state.coachGame)).slice(0, 15);
   const good = pool.filter(l => l.backed), rest = pool.filter(l => !l.backed && l.likely), long = pool.filter(l => !l.backed && !l.likely), first = top[0], s = c.score.choices, past = c.lines.filter(l => l.list === 'CHOICE' && l.result).sort((a, b) => a.tipoff < b.tipoff ? 1 : -1);
   const block = (title, note, list, from) => list.length ? `<div class="dayhead"><h2>${title}</h2><span class="small soft">${note}</span></div><section class="panel list">${list.map((l, i) => boardLine(l, from + i + 1)).join('')}</section>` : '';
   return `<h1>Coach</h1><p class="lead">Les meilleurs pronostics à venir, toutes rubriques, classés par marge.</p>
@@ -496,7 +502,7 @@ function pageCoach() {
     <div style="margin:20px 0 10px">${pick('rubric', [['top', 'Top 15', top.length], ...Object.entries(RUBRICS).map(([k, v]) => [k, v[0], String(count(k))])], 'Rubrique')}</div>
     ${pick('coachGame', [['', 'Tous les matchs'], ...nights.filter(g => priced.has(g.id)).map(g => [g.id, `${g.away} – ${g.home}`, hour(g.tipoff)])], 'Match')}
     ${block('Soutenus par l\'expérience', 'Ce type d\'écart s\'est déjà confirmé', good, 0)}${block('À confirmer', 'Le moteur voit un écart, l\'expérience ne le prouve pas encore', rest, good.length)}${block('Peu probables, mais bien payés', 'Ils perdent plus souvent qu\'ils ne gagnent', long, good.length + rest.length)}
-    ${pool.length ? '<p class="small soft" style="margin:10px 2px 0">Marge : ce que rapporterait en moyenne une part de 1 dollar si la chance indiquée est juste. Clique sur une ligne pour voir le détail.</p>' : `<p class="empty">${state.rubric === 'team' ? 'Aucun prix sur les stats d\'équipe pour l\'instant. Ils ouvrent souvent plus tard dans la journée.' : 'Rien dans cette rubrique pour l\'instant.'}</p>`}
+    ${pool.length ? '<p class="small soft" style="margin:10px 2px 0">Marge : ce que rapporterait en moyenne une part de 1 dollar si la chance indiquée est juste. Clique sur une ligne pour voir le détail.</p>' : preview.length ? `<p class="soft" style="margin:22px 2px 0">Le marché n'a encore ouvert aucun prix sur les stats d'équipe.</p>${teamPreview(preview)}` : '<p class="empty">Rien dans cette rubrique pour l\'instant.</p>'}
     ${waiting.length ? `<section class="panel" style="margin-top:var(--gap)"><h2>En attente de prix</h2><p class="small soft">Les prévisions sont prêtes. Coach les comparera au marché dès que les prix ouvrent.</p><div class="scroll" style="margin-top:8px"><table class="faceoff"><thead><tr><th></th><th>Total Neptune</th><th>Total Jupiter</th></tr></thead><tbody>${waiting.map(g => `<tr><td><a href="#/match/${esc(g.id)}">${esc(g.away)} – ${esc(g.home)}</a> <span class="soft small">${hour(g.tipoff)}</span></td><td>${ok(g.neptune?.total) ? num(g.neptune.total) : '–'}</td><td>${g.game ? num(g.game.total) : '–'}</td></tr>`).join('')}</tbody></table></div></section>` : ''}
     <details class="panel"><summary>Le bilan de Coach et ses derniers choix</summary>${s ? `<div class="tally"><div><b class="num">${s.won} / ${s.settled}</b>choix gagnés</div><div><b class="num side-${s.mean_gain >= 0 ? 'good' : 'under'}">${signed(s.mean_gain * 100)} c</b>par part, frais compris</div><div><b class="num">${s.settled} / 300</b>avant le premier verdict</div></div><p class="small soft" style="margin-top:12px">Vrai gain probable, à 95 % : ${signed(s.gain_95[0] * 100)} à ${signed(s.gain_95[1] * 100)} c. Seuls les choix soutenus par l'expérience comptent dans ce bilan. Suivi sur le papier : aucun pari n'est passé, aucune mise n'est conseillée.</p>` : ''}<div class="list" style="margin-top:12px">${past.slice(0, 20).map((l, i) => coachLine(l, i + 1)).join('')}</div></details>
     ${coachLearned(c)}`;
@@ -526,7 +532,7 @@ function pageCoachOld() {
     ${past.length ? `<h2 style="margin:30px 2px 12px">Ses derniers choix</h2><section class="panel list">${past.slice(0, 40).map((l, i) => coachLine(l, i + 1)).join('')}</section>` : ''}`;
 }
 /* The same summary on every page about one game: Neptune, what LUNA adds, Jupiter, the market. */
-function recap(game, id, final = null) {
+function recap(game, id, final = null, now = null) {
   const n = game.neptune || {}, l = n.luna, plan = gameOf(game), mine = plan?.total, real = final, names = `${team(game.away)} – ${team(game.home)}`;
   if (!ok(n.total) && !ok(mine)) return '';
   const shown = v => Math.round(v * 10) / 10, alone = l && ok(n.total) ? shown(n.total) - shown(l.effect) : null, line = n.line ?? (final === null ? state.coach?.board?.totals?.[id] : null), both = ok(n.total) && ok(mine), off = both ? mine - n.total : 0;
@@ -538,9 +544,10 @@ function recap(game, id, final = null) {
   if (l) { const who = l.people.filter(p => Math.sign(p[2]) === Math.sign(l.effect)).slice(0, 2).map(p => esc(p[0])); said.push(Math.abs(l.effect) < .5 ? 'LUNA ne change presque rien : les absences se compensent.' : `LUNA ${l.effect > 0 ? 'ajoute' : 'retire'} ${num(Math.abs(l.effect))} point${Math.abs(l.effect) >= 2 ? 's' : ''}${who.length ? `, surtout à cause de ${who.join(' et ').replace(/\.$/, '')}` : ''}.`); }
   if (ok(line) && ok(n.total)) said.push(real === null ? `Le marché attend ${num(line)} : Neptune penche pour <b>${sideOf(n.total, line)}</b>.` : '');
   else if (real === null) said.push('Le marché n\'a pas encore ouvert de ligne sur ce total.');
+  if (now !== null) said.push(`En ce moment : <b>${now} points</b> marqués.`);
   if (real !== null) said.push(`Résultat : <b>${real} points</b>.${ok(n.total) ? ` Neptune s'est trompé de ${num(Math.abs(real - n.total), 0)}` : ''}${ok(mine) ? `${ok(n.total) ? ', ' : ' '}Jupiter de ${num(Math.abs(real - mine), 0)}` : ''}.`);
   return `<section class="panel brief" aria-label="En bref"><h2>En bref${final === null && !location.hash.startsWith('#/match') ? ', ' + esc(names) : ''}</h2>${chain}
-    <div class="says">${ok(mine) ? cell('Jupiter', num(mine), 'absences comprises', 'var(--sand)') : ''}${cell('Marché', ok(line) ? num(line) : '–', ok(line) ? 'ligne du total' : 'pas encore ouvert', 'var(--paper)')}${real !== null ? cell('Réel', real, 'total du match', '#58c08f') : ok(line) && ok(n.total) ? cell('Écart', signed(n.total - line), 'Neptune face au marché', n.total > line ? 'var(--over)' : 'var(--under)') : ''}</div>
+    <div class="says">${ok(mine) ? cell('Jupiter', num(mine), 'absences comprises', 'var(--sand)') : ''}${cell('Marché', ok(line) ? num(line) : '–', ok(line) ? 'ligne du total' : 'pas encore ouvert', 'var(--paper)')}${now !== null ? cell('En direct', now, 'points marqués', '#58c08f') : ''}${real !== null ? cell('Réel', real, 'total du match', '#58c08f') : ok(line) && ok(n.total) ? cell('Écart', signed(n.total - line), 'Neptune face au marché', n.total > line ? 'var(--over)' : 'var(--under)') : ''}</div>
     <p>${said.filter(Boolean).join(' ')}</p></section>`;
 }
 /* Who moves the total tonight, from NEPTUNE's own calculation. */

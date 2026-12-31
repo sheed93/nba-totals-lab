@@ -7,7 +7,7 @@ store="$(mktemp -d)/store"
 git config user.name "github-actions[bot]"
 git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-for attempt in 1 2 3; do
+for attempt in 1 2 3 4 5 6; do
   git fetch origin main
   git reset --hard origin/main
   git fetch origin data
@@ -26,5 +26,6 @@ for attempt in 1 2 3; do
   if git -C "$store" push origin HEAD:data; then exit 0; fi
   echo "Data branch moved (attempt $attempt); recomputing."
   git worktree remove --force "$store"
+  sleep $((RANDOM % 10 + 3 * attempt))  # Jobs started together must not collide again and again.
 done
-echo "Could not publish data after 3 attempts."; exit 1
+echo "Could not publish data after 6 attempts."; exit 1
