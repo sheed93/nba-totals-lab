@@ -23,6 +23,12 @@ class InjuryReportsTest(unittest.TestCase):
         self.assertEqual(reports.parse_reports(payload())["ATL"], [
             {"id": "42", "name": "A Player", "status": "Out", "reported_at": "2026-12-28T23:11Z", "return_date": "2027-01-11"}])
 
+    def test_the_strength_of_a_doubt_is_kept(self):
+        for status, comment, word in (("Day-To-Day", "Player (ankle) is questionable for Friday.", "questionable"), ("Day-To-Day", "Player (rest) was held out.", None), ("Out", "Player is doubtful.", None)):
+            answer = payload(status)
+            answer["injuries"][0]["injuries"][0]["shortComment"] = comment
+            self.assertEqual(reports.parse_reports(answer)["ATL"][0].get("word"), word)
+
     def test_incomplete_answer_is_rejected(self):
         with self.assertRaises(RuntimeError):
             reports.parse_reports(payload(teams=3))

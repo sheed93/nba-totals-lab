@@ -68,6 +68,15 @@
 
 - Verdict (`next_comparison` dans `evaluation.json`) à 400 puis 700 matchs communs, sur les minutes et les points des joueurs à 10 minutes de moyenne ou plus. Les remplaçants comptent donc : le gain vient surtout d'eux. Règle fixée avant sa première prévision réelle.
 
+## Cohérence : essayée, pas retenue dans les prévisions (31.12.2026)
+- Idée : les minutes prévues d'une équipe font 240, et les points des joueurs donnent ceux de l'équipe.
+- Rejeu sur trois saisons, joueurs à 10 minutes et plus : imposer 240 minutes fait passer l'erreur sur les minutes de 4,48 à 4,61 (écart +0,11 à +0,16) ; ramener ensuite les points au total de l'équipe laisse l'erreur sur les points plus haute (4,71 → 4,74). Corriger seulement les équipes qui dépassent 240, ou de moitié, n'aide pas non plus. Additionner les joueurs ne prévoit pas mieux l'équipe que le moteur 4.0 (10,05 contre 9,33).
+- Raison : quand des minutes manquent, elles vont en partie à des joueurs peu utilisés ou de retour, pas aux joueurs déjà prévus.
+- Les prévisions restent donc libres. `place.py` fait le compte pour le site : équipe d'habitude − absents + coéquipiers nommés + reste = ce soir. Le reste est affiché, jamais caché.
+
+## Joueurs incertains
+- `doubt.py` compte, avec les annonces archivées depuis le 30.12.2026, combien d'incertains jouent vraiment. Verdict à 100 annonces : l'hypothèse « une fois sur deux » tient, ou elle est à corriger avec l'accord du propriétaire. L'archive garde aussi le mot d'ESPN (`probable`, `questionable`, `doubtful`).
+
 ## Équipes (moteur 4.0)
 - Chaque équipe reçoit une note d'attaque et de défense, calculée sur tous les matchs de la saison : adversaires vraiment affrontés, domicile, matchs récents plus lourds (demi-vie 60 jours pour les points, 80 pour le reste), saison précédente comme point de départ. Points = rythme × efficacité.
 - S'ajoutent les matchs joués la veille et les absences annoncées des deux côtés.

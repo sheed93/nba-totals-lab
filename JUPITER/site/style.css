@@ -367,3 +367,12 @@ details p{margin-top:8px}
 .pickline .two-say b{display:inline;font-size:inherit}.panel+.brief,.brief+.panel,.brief+.lens{margin-top:var(--gap)}
 .teamstats td{white-space:nowrap}.teamstats td small{font-size:12px}
 main:focus{outline:none}@media(max-width:760px){.teamstats td:first-child span{display:block}.teamstats th,.teamstats td{padding-left:6px;padding-right:6px}}
+/* Who takes the place */
+.place{margin-top:var(--gap)}.place+.two{margin-top:var(--gap)}.place>h2{margin:0 2px}.place>.two{margin-top:12px;align-items:stretch}
+.placehead{display:flex;align-items:center;gap:10px;margin:0;font-size:17px}
+.total{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:14px;padding-bottom:8px;border-bottom:2px solid var(--ink);font-size:14px}.total b{font-size:20px}
+.total.end{margin-top:8px;padding:10px 0 0;border-bottom:0;border-top:2px solid var(--ink)}
+.place .shift small{display:block;font-weight:400;font-size:12.5px;line-height:1.35;color:var(--soft)}
+.trials{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:16px}.trial>div{display:flex;justify-content:space-between;gap:10px;align-items:baseline;font-size:14px}.trial .num{color:var(--soft);font-size:13px;white-space:nowrap}
+.trial progress{appearance:none;width:100%;height:8px;border:0;border-radius:4px;margin:8px 0;background:var(--line)}.trial progress::-webkit-progress-bar{background:var(--line);border-radius:4px}.trial progress::-webkit-progress-value{background:var(--ochre);border-radius:4px}.trial progress::-moz-progress-bar{background:var(--ochre);border-radius:4px}
+@media(max-width:760px){.trials{grid-template-columns:minmax(0,1fr)}}

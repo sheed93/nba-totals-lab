@@ -12,7 +12,7 @@ import json
 from collections import defaultdict
 from datetime import timedelta
 
-from . import absences, ledger, markets, odds, projection, replay, teams as team_engine
+from . import absences, doubt, ledger, markets, odds, place, projection, replay, teams as team_engine
 from .facts import parse_time
 from .markets import EASTERN
 from .store import latest, load
@@ -104,6 +104,7 @@ def build(folder, data, reports, now):
         if kind == "player":
             people[game].append((subject, row, candidate.get((game, kind, subject))))
 
+    season_lines = place.season_lines(facts.values())
     site = folder / "site"
     site.mkdir(parents=True, exist_ok=True)
     days, count = [], 0
@@ -115,6 +116,7 @@ def build(folder, data, reports, now):
         for game in sorted((g for g in starts if _day(starts[g]) == day), key=lambda g: (starts[g], g)):
             games[game] = _game(game, starts[game], sides[game], base, candidate, people[game], prices[game], finals.get(game), facts,
                                 history, boxes, reports, feed.get(game), luna.get(game), kept.get(game, {}), now)
+            games[game]["place"] = _place(games[game], kept.get(game, {}), season_lines, reports, now)
             if game in again:
                 games[game]["recomputed"] = True
             if game in results:
@@ -131,10 +133,12 @@ def build(folder, data, reports, now):
              "models": {"base": projection.MODEL_VERSION, "candidate": absences.MODEL_VERSION},
              "odds": odds.constants(projection.MODEL_VERSION, absences.MODEL_VERSION),
              "rule": {"min_edge": markets.MIN_EDGE, "fee": markets.FEE, "max_spread": markets.MAX_SPREAD}, "days": days,
-             "results": {k: evaluation.get(k) for k in ("generated_at", "models", "announced_status", "comparison", "team_comparison", "market", "confidence")},
+             "results": {k: evaluation.get(k) for k in ("generated_at", "models", "announced_status", "comparison", "next_comparison", "team_comparison", "market", "confidence")},
              "data": {"collected_at": checked.get("generated_at"), "season": season,
                       **{k: current.get(k) for k in ("games_expected", "games_complete", "played_rows", "comparisons")},
                       "differences": len(current.get("differences", []))},
+             "luna_next": _json(data / "luna_evaluation.json").get("luna_1_1"),
+             "doubt": doubt.report(doubt.count(doubt.announcements(data / "injury_reports.jsonl"), facts, teams)),
              "prices": _json(folder / "markets.json"), "neptune": _neptune_record(data), "sources": _sources(folder, data)}
     (site / "index.json").write_text(json.dumps(index, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
     lab = _lab(ledger.load(folder), replay.load(folder, season), facts, teams)
@@ -257,6 +261,16 @@ def _game(game, tipoff, side, base, candidate, people, prices, final, facts, his
                       "over": neptune.get("overProbability"), "luna": _luna_effect(model)} if fresh else kept.get("neptune")
     out["luna"] = luna if luna and parse_time(tipoff) > now else kept.get("luna")
     return out
+
+
+def _place(item, kept, season_lines, reports, now):
+    """Who is missing and who takes the place, per team. Kept as it was once the game has started."""
+    if item["status"] == "FINAL" or parse_time(item["tipoff"]) <= now or reports is None:
+        return kept.get("place")
+    out = {player for player, report in reports.items() if report["status"] == "Out"
+           and absences.chance_to_play(report, _day(item["tipoff"]).isoformat()) == 0}
+    return {team: place.account(season_lines.get(team), out, [p for p in item["players"] if p["team"] == team],
+                                (item["teams"][team]["candidate"] or [None])[0]) for team in (item["away"], item["home"])}
 
 
 def _luna_effect(model):
