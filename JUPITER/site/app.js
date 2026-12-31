@@ -314,7 +314,7 @@ async function pageLuna() {
   const keys = ['minutes', ...state.index.stats], best = r ? Math.max(...keys.map(gain), .1) : 1;
   return `<h1>Ce que changent les absences</h1><p class="lead">Choisis un match : le résumé dit ce que prévoit Neptune, ce que LUNA y change et ce qu'en pense Jupiter.</p>
     ${game ? `${gamePicker(games, g => { const n = g.players.filter(p => p.listed === 'Out').length; return n ? plural(n, 'absent') : 'complet'; })}
-    <div style="margin-top:var(--gap)">${recap(game)}</div>
+    <div style="margin-top:var(--gap)">${recap(game, state.game)}</div>
     <div class="two" style="margin-top:var(--gap)"><section class="panel"><h2>Qui déplace le total</h2><p class="small soft">Effet de chacun sur les points du match, dans le calcul de Neptune.</p>${lunaMoves(game)}<p class="small soft" style="margin-top:10px">Un marqueur absent fait baisser le total. Un joueur qui protège le cercle le fait monter quand il manque. Un retour compte dans l'autre sens.</p></section>
     <section class="panel"><h2>Qui manque</h2>${lunaAbsences(game)}<p class="small" style="margin-top:16px"><a href="#/match/${esc(state.game)}">Ouvrir le match</a></p></section></div>
     <section class="panel" style="margin-top:var(--gap)"><h2>Quels joueurs en profitent</h2>${pick('lunaStat', LUNA_STATS, 'Statistique')}${lunaBars(game, state.lunaStat, 10)}<p class="small soft" style="margin-top:10px">À droite : prévision de Jupiter en hausse grâce aux absences. À gauche : en baisse.</p></section>` : '<p class="empty">Aucun match à venir. Les absences arrivent avec les prochaines prévisions.</p>'}
@@ -342,7 +342,7 @@ async function pageMatch(id) {
   return `<a class="back" href="#/">‹ Matchs</a>
   <section class="panel"><div class="duel">${side(game.away)}<div class="mid">${status}</div>${side(game.home)}</div>
     </section>
-  ${recap(game, final && score ? score[0] + score[1] : null)}
+  ${recap(game, id, final && score ? score[0] + score[1] : null)}
   ${final && hasForecast ? `<p style="margin-top:14px"><a href="#/journal" data-autopsy="${esc(id)}|${esc(summary.day)}">Pourquoi ce résultat ? Voir l'autopsie</a></p>` : ''}
   ${!hasForecast ? '<p class="empty">Jupiter n\'avait pas encore de prévision pour ce match.</p>' : `
   ${game.recomputed ? '<p class="warn" style="margin-top:var(--gap)"><b>Pronostics recalculés</b> avec les seules données connues avant le match. Ils ne comptent pas dans les verdicts.</p>' : `<section class="lens" aria-label="Lunette LUNA"><p><b>Lunette LUNA</b><br>${state.luna ? `Les absences annoncées sont prises en compte, pour les équipes et les joueurs : ${plural(touched, 'joueur gagne ou perd', 'joueurs gagnent ou perdent')} au moins 2 minutes.` : 'Les absences sont ignorées : chaque joueur garde son rythme habituel.'}</p>
@@ -526,10 +526,10 @@ function pageCoachOld() {
     ${past.length ? `<h2 style="margin:30px 2px 12px">Ses derniers choix</h2><section class="panel list">${past.slice(0, 40).map((l, i) => coachLine(l, i + 1)).join('')}</section>` : ''}`;
 }
 /* The same summary on every page about one game: Neptune, what LUNA adds, Jupiter, the market. */
-function recap(game, final = null) {
+function recap(game, id, final = null) {
   const n = game.neptune || {}, l = n.luna, plan = gameOf(game), mine = plan?.total, real = final, names = `${team(game.away)} – ${team(game.home)}`;
   if (!ok(n.total) && !ok(mine)) return '';
-  const shown = v => Math.round(v * 10) / 10, alone = l && ok(n.total) ? shown(n.total) - shown(l.effect) : null, line = n.line, both = ok(n.total) && ok(mine), off = both ? mine - n.total : 0;
+  const shown = v => Math.round(v * 10) / 10, alone = l && ok(n.total) ? shown(n.total) - shown(l.effect) : null, line = n.line ?? (final === null ? state.coach?.board?.totals?.[id] : null), both = ok(n.total) && ok(mine), off = both ? mine - n.total : 0;
   const cell = (name, value, note, tint) => `<div class="say"><span><i style="background:${tint}"></i>${name}</span><b class="num">${value}</b><small>${note}</small></div>`;
   const chain = l ? `<div class="chain">${cell('Neptune sans LUNA', num(alone), 'forme et adversaires', 'var(--over)')}<em>${l.effect < 0 ? '−' : '+'}</em>${cell('LUNA', num(Math.abs(l.effect)), 'absences et retours', 'var(--ochre)')}<em>=</em>${cell('Neptune', num(n.total), 'son total final', 'var(--over)')}</div>`
     : ok(n.total) ? `<div class="chain">${cell('Neptune', num(n.total), 'total prévu', 'var(--over)')}</div>` : '';

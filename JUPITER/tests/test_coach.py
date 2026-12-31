@@ -179,6 +179,7 @@ class Board(unittest.TestCase):
     def test_neptune_speaks_first_on_a_total(self):
         view = coach.board([self.line("total", "total", 0.50, 0.60, 0.02, "GAME", neptune=0.40)])["lines"][0]
         self.assertEqual((view["lead"], view["side"], view["backed"]), ("neptune", "under", False))
+        self.assertEqual(coach.board([self.line("total", "total", 0.52, 0.6, 0, "GAME"), self.line("total", "total", 0.3, 0.6, 0, "GAME", "h")])["totals"], {"g": 10.5})
 
     def test_long_shots_come_last_and_a_gap_eaten_by_the_price_is_left_out(self):
         board = coach.board([self.line("winner", "winner", 0.20, 0.32, -0.01, "NYK"), self.line("total", "total", 0.55, 0.62, -0.01, "GAME", "h"), self.line("props", "points", 0.50, 0.51, -0.02, "a")])

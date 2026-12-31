@@ -331,6 +331,15 @@ def _view(item):
         "side": side, "likely": raw >= 0.5, "cost": price, "lead": lead, "backed": backed, "margin": item["edge"] if backed else raw - price, "raw": raw - price}
 
 
+def main_totals(items):
+    """{game: line}: the total the market finds the most balanced, used while NEPTUNE has no line yet."""
+    best = {}
+    for item in items:
+        if item["group"] == "total" and (item["game_id"] not in best or abs(item["market"] - 0.5) < abs(best[item["game_id"]]["market"] - 0.5)):
+            best[item["game_id"]] = item
+    return {game: item["line"] for game, item in sorted(best.items()) if abs(item["market"] - 0.5) <= 0.1}
+
+
 def board(items):
     """{"lines": best line of each subject and statistic, "top": positions of the 15 to show first}.
 
@@ -377,7 +386,7 @@ def board(items):
             if len(top) >= TOP:
                 break
     top.sort(key=lambda i: (not lines[i]["backed"], not lines[i]["likely"], -lines[i]["margin"]))
-    return {"lines": [{k: round(v, 4) if isinstance(v, float) else v for k, v in view.items()} for view in lines], "top": top}
+    return {"lines": [{k: round(v, 4) if isinstance(v, float) else v for k, v in view.items()} for view in lines], "top": top, "totals": main_totals(items)}
 
 
 # ---------- record of results ----------
