@@ -1,181 +1,229 @@
 #!/usr/bin/env python3
-"""Build the NEPTUNE daily e-mail from the published reports.
+"""Build the NEPTUNE morning e-mail: last night, the record since the start, then tonight.
 
-E-mail clients drop flexbox, SVG and most CSS: the layout uses tables,
-inline styles and bgcolor only. Usage: daily_email.py DATA_DIR OUTPUT.html
+Every finished game is judged: NEPTUNE's last total before tip-off, on the right side of the
+last market line known before tip-off, or not. E-mail clients drop flexbox, SVG and CSS
+backgrounds: tables, bgcolor and short inline styles only, so the page stays small.
+Usage: daily_email.py DATA_DIR OUTPUT.html
 """
 from __future__ import annotations
-import html, json, sys
+
+import html
+import json
+import sys
+from collections import defaultdict
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
 NY, CH = ZoneInfo("America/New_York"), ZoneInfo("Europe/Zurich")
-INK, MUTED, LINE, BLUE, RED, GREEN, SOFT = "#182538", "#66748a", "#e4e9f1", "#2a78d6", "#d03b3b", "#127a46", "#f3f6fb"
-DAYS = ("lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche")
+MUTED, RED, GREEN, GREY = "#66748a", "#c0392b", "#127a46", "#aab4c3"
+MONTHS = ("janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre")
+FORMULAS = {"venus-baseline": "Vénus 1", "venus-1.2-form5": "Vénus 1.2", "venus-2.0-memory": "Vénus 2.0"}
+DETAILED = 14               # nights shown game by game; older ones are grouped by month
+NEPTUNE, JUPITER = "https://sheed93.github.io/nba-totals-lab/", "https://sheed93.github.io/nba-totals-lab/JUPITER/site/"
 
 
 def stamp(value):
     return datetime.fromisoformat(str(value).replace("Z", "+00:00"))
 
 
+def night_of(value):
+    return stamp(value).astimezone(NY).date()
+
+
 def num(value, digits=1, sign=False):
-    if value is None:
-        return "–"
-    return f"{value:{'+' if sign else ''}.{digits}f}".replace(".", ",")
+    return "–" if value is None else f"{value:{'+' if sign else ''}.{digits}f}".replace(".", ",").replace("-", "−")
 
 
-def night_results(report, today):
-    night = today - timedelta(days=1)
-    rows = [r for r in report.get("recent_ledger", [])
-            if r.get("actual_total") is not None and r.get("game_date") and stamp(r["game_date"]).astimezone(NY).date() == night]
-    return sorted(rows, key=lambda r: r["game_date"])
+def share(part, whole):
+    return f"{100 * part / whole:.0f} %" if whole else "–"
 
 
-def tonight_games(feed, trust, today):
-    weight = max(0.0, min(1.0, float(trust.get("trust") or 0)))
-    games = []
-    for game in feed.get("games", []):
-        if game.get("state") != "pre" or stamp(game["date"]).astimezone(NY).date() != today:
-            continue
-        model = game.get("model") or {}
-        line, price = game.get("marketLine"), game.get("overProbability")
-        projected = model.get("projected_total") if model.get("available") else None
-        raw = model.get("over_probability_normal_pct")
-        adjusted = None if raw is None or price is None else price + weight * (raw - price)
-        games.append({"away": game["awayCode"], "home": game["homeCode"], "date": game["date"], "line": line,
-                      "projected": projected, "gap": None if projected is None or line is None else projected - line,
-                      "over": adjusted, "edge": None if adjusted is None else abs(adjusted - price)})
+# ---------- figures ----------
+
+def settled(ledger, feed):
+    """Every finished game with a forecast, oldest first."""
+    lines, finals = {}, {}
+    for row in ledger:
+        game = str(row.get("match_id"))
+        if row.get("event_type") == "prediction" and row.get("market_line") is not None and stamp(row["captured_at"]) < stamp(row["game_date"]):
+            if game not in lines or stamp(row["captured_at"]) > lines[game][0]:
+                lines[game] = stamp(row["captured_at"]), row["market_line"]
+        elif row.get("event_type") == "settlement" and row.get("actual_total") is not None:
+            finals[game] = row
+    scores = {str(g["id"]): (g.get("awayScore"), g.get("homeScore")) for g in feed.get("games", []) if g.get("completed")}
+    out = []
+    for game, row in finals.items():
+        # The closing observation may have lost the line: the last one known before tip-off still counts.
+        line = row["market_line"] if row.get("market_line") is not None else lines.get(game, (None, None))[1]
+        said, real = row["projected_total"], row["actual_total"]
+        won = None if line is None or real == line or said == line else (said > line) == (real > line)
+        out.append({"id": game, "date": row["game_date"], "night": night_of(row["game_date"]), "away": row["away"], "home": row["home"], "said": said, "line": line,
+                    "real": real, "gap": real - said, "won": won, "score": scores.get(game), "formula": row.get("model_version") or ""})
+    return sorted(out, key=lambda g: (g["date"], g["id"]))
+
+
+def record(games):
+    judged = [g for g in games if g["won"] is not None]
+    lined = [g for g in games if g["line"] is not None]
+    average = lambda values: sum(values) / len(values) if values else None  # noqa: E731
+    return {"games": len(games), "judged": len(judged), "won": sum(g["won"] for g in judged), "lost": sum(not g["won"] for g in judged),
+            "error": average([abs(g["gap"]) for g in games]), "same": average([abs(g["gap"]) for g in lined]),
+            "market": average([abs(g["real"] - g["line"]) for g in lined]), "close": sum(abs(g["gap"]) <= 10 for g in games)}
+
+
+def tonight(feed, today):
+    games = [g for g in feed.get("games", []) if g.get("state") == "pre" and night_of(g["date"]) == today and (g.get("model") or {}).get("available")]
     return sorted(games, key=lambda g: g["date"])
 
 
-def cell(content, style="", extra=""):
-    return f'<td {extra} style="padding:9px 6px;border-bottom:1px solid {LINE};{style}">{content}</td>'
+# ---------- page ----------
+
+def row(cells, tag="td"):
+    """Right-aligned by default, to keep the page small."""
+    return '<tr align="right" style="border-bottom:1px solid #e4e9f1">' + "".join(f"<{tag}{'' if side == 'right' else ' align=' + side}>{text}</{tag}>" for text, side in cells) + "</tr>"
 
 
-def table(rows, style=""):
-    return f'<table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;{style}">{rows}</table>'
+def table(rows):
+    return f'<table width="100%" cellpadding="6" style="border-collapse:collapse;font-size:13px">{"".join(rows)}</table>'
+
+
+def small(text, color=MUTED):
+    return f'<span style="font-size:11px;color:{color}">{text}</span>'
+
+
+def title(text, note=""):
+    return f'<h2 style="font-size:18px;margin:28px 0 4px">{text}</h2>' + (f'<p style="font-size:12px;color:{MUTED};margin:0 0 8px">{note}</p>' if note else "")
 
 
 def tiles(items):
-    cells = "".join(f'<td width="{100 // len(items)}%" align="center" bgcolor="{SOFT}" style="padding:12px 4px;border:3px solid #ffffff">'
-                    f'<div style="font-size:22px;font-weight:bold;color:{color}">{value}</div>'
-                    f'<div style="font-size:11px;color:{MUTED}">{label}</div></td>' for value, label, color in items)
-    return table(f"<tr>{cells}</tr>")
+    cells = "".join(f'<td width="{100 // len(items)}%" align="center" bgcolor="#f3f6fb" style="padding:12px 2px;border:2px solid #fff">'
+                    f'<b style="font-size:21px;color:{color}">{value}</b><br>{small(label)}</td>' for value, label, color in items)
+    return f'<table width="100%" cellpadding="0" cellspacing="0" style="margin:8px 0"><tr>{cells}</tr></table>'
 
 
-def heading(text, note=""):
-    extra = f'<div style="font-size:12px;color:{MUTED};padding-top:2px">{note}</div>' if note else ""
-    return f'<div style="padding:22px 0 8px"><div style="font-size:17px;font-weight:bold">{text}</div>{extra}</div>'
+def split_bar(won, lost):
+    """Green part won, red part lost."""
+    whole = won + lost
+    if not whole:
+        return ""
+    parts = "".join(f'<td width="{100 * n / whole:.0f}%" bgcolor="{color}" height="10" style="font-size:0">&nbsp;</td>' for n, color in ((won, GREEN), (lost, RED)) if n)
+    return f'<table width="100%" cellpadding="0" cellspacing="0"><tr>{parts}</tr></table>'
 
 
-def gap_bar(gap, scale):
-    """Two half-width cells around zero: red to the left, blue to the right."""
-    width = 0 if gap is None else round(min(1, abs(gap) / scale) * 100)
-    def half(active, color, align):
-        bar = (f'<table align="{align}" width="{max(width, 3)}%" cellpadding="0" cellspacing="0">'
-               f'<tr><td height="8" bgcolor="{color}" style="font-size:0;line-height:0">&nbsp;</td></tr></table>') if active else "&nbsp;"
-        return f'<td width="50%" style="padding:0;font-size:0">{bar}</td>'
-    left, right = half(gap is not None and gap < 0, RED, "right"), half(gap is not None and gap >= 0, BLUE, "left")
-    return table(f'<tr>{left}<td width="2" bgcolor="{INK}" style="font-size:0">&nbsp;</td>{right}</tr>')
+def verdict(game):
+    if game["won"] is None:
+        return small("Pas de ligne" if game["line"] is None else "Égalité")
+    return f'<b style="color:{GREEN}">✓&nbsp;Réussi</b>' if game["won"] else f'<b style="color:{RED}">✗&nbsp;Faux</b>'
 
 
-def night_section(rows):
-    if not rows:
-        return heading("La nuit dernière") + f'<div style="font-size:13px;color:{MUTED}">Aucun match réglé.</div>'
-    decided = [r for r in rows if r.get("result") in ("WIN", "LOSS")]
-    wins = sum(r["result"] == "WIN" for r in decided)
-    errors = [abs(r["actual_total"] - r["projected_total"]) for r in rows]
-    body = ""
-    for r in rows:
-        line, total = r.get("market_line"), r["actual_total"]
-        side = "–" if line is None else "Over" if r["projected_total"] > line else "Under"
-        mark, color = {"WIN": ("✓ gagné", GREEN), "LOSS": ("✗ perdu", RED)}.get(r.get("result"), ("sans ligne" if line is None else "nul", MUTED))
-        body += ("<tr>" + cell(f'<b>{html.escape(r["away"])} @ {html.escape(r["home"])}</b><br><span style="font-size:11px;color:{MUTED}">{side} {"" if line is None else num(line)}</span>')
-                 + cell(f'<b style="font-size:16px">{total}</b><br><span style="font-size:11px;color:{MUTED}">prévu {num(r["projected_total"])}</span>', extra='align="center"')
-                 + cell(f'<b style="color:{color}">{mark}</b>', extra='align="right"') + "</tr>")
-    return (heading("La nuit dernière", "Total réel des points, comparé au pronostic.")
-            + tiles([(f"{wins} / {len(decided)}", "pronostics gagnés", INK), (num(sum(errors) / len(errors)), "points d’erreur moyenne", INK)])
-            + table(body, "font-size:13px"))
+def tally(r):
+    return tiles([(f'{r["won"]} sur {r["judged"]}', "réussis", GREEN), (share(r["won"], r["judged"]), "de réussite", "#182538"),
+                  (share(r["lost"], r["judged"]), "de faux", RED), (num(r["error"]), "points d'erreur", "#182538")]) + split_bar(r["won"], r["lost"])
+
+
+def night_section(games, waiting):
+    if not games and not waiting:
+        return title("La nuit dernière") + "<p>Aucun match cette nuit.</p>"
+    out = title("La nuit dernière", "Réussi : le total réel est du même côté de la ligne du marché que Neptune. Écart : réel moins prévu.")
+    if games:
+        rows = [row([("Match", "left"), ("Prévu", "right"), ("Réel", "right"), ("Écart", "right"), ("Résultat", "right")], "th")]
+        for g in games:
+            said = "" if g["line"] is None else f'ligne {num(g["line"])}, Neptune disait {"plus" if g["said"] > g["line"] else "moins"}'
+            score = f'{g["score"][0]}–{g["score"][1]}, ' if g["score"] else ""
+            rows.append(row([(f'<b>{html.escape(g["away"])} @ {html.escape(g["home"])}</b><br>{small(score + said)}', "left"), (num(g["said"]), "right"), (f'<b>{g["real"]}</b>', "right"),
+                             (num(g["gap"], sign=True), "right"), (verdict(g), "right")]))
+        r = record(games)
+        best, worst = min(games, key=lambda g: abs(g["gap"])), max(games, key=lambda g: abs(g["gap"]))
+        name = lambda g: f'{g["away"]} @ {g["home"]} ({num(abs(g["gap"]))} points)'  # noqa: E731
+        high = sum(g["gap"] < 0 for g in games)
+        facts = [f'Neptune avait vu trop haut {high} fois et trop bas {len(games) - high} fois.', f'À moins de 10 points du réel : {r["close"]} sur {r["games"]}.']
+        if len(games) > 1:
+            facts.append(f"Le plus juste&nbsp;: {name(best)}. Le plus loin&nbsp;: {name(worst)}.")
+        if r["market"] is not None:
+            facts.append(f'Sur ces matchs, le marché s\'est trompé de {num(r["market"])} points, Neptune de {num(r["same"])}.')
+        out += table(rows) + '<h3 style="font-size:15px;margin:20px 0 0">Récapitulatif de la nuit</h3>' + tally(r) + f'<p style="font-size:13px">{" ".join(facts)}</p>'
+    if waiting:
+        out += f'<p style="font-size:13px"><b>Score pas encore reçu :</b> {", ".join(waiting)}. Compté dans le prochain mail.</p>'
+    return out
+
+
+def record_section(games):
+    if not games:
+        return ""
+    r, nights = record(games), defaultdict(list)
+    for g in games:
+        nights[g["night"]].append(g)
+    out = title("Bilan général", f'Tous les matchs calculés depuis le {games[0]["night"].day} {MONTHS[games[0]["night"].month - 1]}, additionnés.') + tally(r)
+    if r["market"] is not None:
+        out += f'<p style="font-size:13px">Erreur moyenne : Neptune {num(r["same"])} points, marché {num(r["market"])}. À moins de 10 points du réel : {r["close"]} sur {r["games"]}.</p>'
+    ordered, recent, done, lines, months = sorted(nights), set(sorted(nights)[-DETAILED:]), [], [], defaultdict(list)
+    for night in ordered:
+        done += nights[night]
+        so_far, own = record(done), record(nights[night])
+        if night not in recent:
+            months[night.year, night.month].append((own, so_far))
+            continue
+        marks = "".join(f'<font color="{GREY if g["won"] is None else GREEN if g["won"] else RED}">■</font>' for g in nights[night])
+        lines.append(row([(f"{night.day:02d}.{night.month:02d}", "left"), (marks, "left"), (f'<b>{own["won"]} sur {own["judged"]}</b>', "right"), (num(own["error"]), "right"),
+                          (f'<b>{share(so_far["won"], so_far["judged"])}</b>', "right")]))
+    old = [row([(MONTHS[month - 1].capitalize(), "left"), ("", "left"), (f'<b>{sum(o["won"] for o, _ in items)} sur {sum(o["judged"] for o, _ in items)}</b>', "right"),
+                (num(sum(o["error"] * o["games"] for o, _ in items) / sum(o["games"] for o, _ in items)), "right"), (f'<b>{share(items[-1][1]["won"], items[-1][1]["judged"])}</b>', "right")])
+           for (_, month), items in sorted(months.items())]
+    head = row([("Nuit", "left"), ("Chaque match", "left"), ("Réussis", "right"), ("Erreur", "right"), ("Total cumulé", "right")], "th")
+    out += '<h3 style="font-size:15px;margin:20px 0 0">Évolution, nuit après nuit</h3>' + table([head] + old + lines)
+    formulas = defaultdict(list)
+    for g in games:
+        formulas[g["formula"]].append(g)
+    if len(formulas) > 1:
+        parts = [f'{html.escape(FORMULAS.get(k, k))} : {record(v)["won"]} sur {record(v)["judged"]}, erreur {num(record(v)["error"])}' for k, v in formulas.items()]
+        out += f'<p style="font-size:13px"><b>Par formule.</b> {". ".join(parts)}.</p>'
+    if r["judged"] < 100:
+        out += f'<p style="font-size:12px;color:{MUTED}">Le hasard donne 50 %. Avec {r["judged"]} matchs, il est trop tôt pour juger : il en faut plusieurs centaines.</p>'
+    return out
 
 
 def tonight_section(games):
     if not games:
-        return heading("Ce soir") + f'<div style="font-size:13px;color:{MUTED}">Aucun match programmé.</div>'
-    scale = max([6] + [abs(g["gap"]) for g in games if g["gap"] is not None])
-    body = ""
+        return title("Ce soir") + "<p>Aucun match programmé.</p>"
+    rows = [row([("Match", "left"), ("Prévu", "right"), ("Ligne", "right"), ("Neptune dit", "right")], "th")]
     for g in games:
-        color = MUTED if g["gap"] is None else BLUE if g["gap"] >= 0 else RED
-        over = "–" if g["over"] is None else f'{"Over" if g["over"] >= 50 else "Under"} {round(max(g["over"], 100 - g["over"]))} %'
-        body += ("<tr>" + cell(f'<b>{html.escape(g["away"])} @ {html.escape(g["home"])}</b><br><span style="font-size:11px;color:{MUTED}">{stamp(g["date"]).astimezone(CH):%H:%M} · marché {num(g["line"])}</span>', "width:38%")
-                 + cell(f'<div style="text-align:center;font-size:12px"><b style="color:{color}">{num(g["gap"], sign=True)} pts</b></div>{gap_bar(g["gap"], scale)}', "width:36%")
-                 + cell(f'<b>{over}</b><br><span style="font-size:11px;color:{MUTED}">prob. corrigée</span>', extra='align="right"') + "</tr>")
-    return (heading("Ce soir", "Barre : projection Neptune moins ligne du marché. Bleu au-dessus, rouge en dessous. Heure suisse.")
-            + table(body, "font-size:13px"))
+        said, line = g["model"]["projected_total"], g.get("marketLine")
+        gap = None if line is None else said - line
+        side = small("ligne à venir") if gap is None else "neutre" if abs(gap) < 0.5 else f'<b>{"plus" if gap > 0 else "moins"}</b> ({num(gap, sign=True)})'
+        rows.append(row([(f'<b>{html.escape(g["awayCode"])} @ {html.escape(g["homeCode"])}</b> {small(format(stamp(g["date"]).astimezone(CH), "%H:%M"))}', "left"), (num(said), "right"), (num(line), "right"), (side, "right")]))
+    return title("Ce soir", "Les chiffres bougent jusqu'au début des matchs. Le dernier avant le match fait foi demain.") + table(rows)
 
 
-def trust_section(trust):
-    if not trust.get("buckets"):
-        return ""
-    body = ""
-    for bucket in trust["buckets"]:
-        if not bucket["games"]:
-            continue
-        share = round(bucket["won"] / bucket["games"] * 100)
-        bar = table(f'<tr><td width="{share}%" height="10" bgcolor="{BLUE}" style="font-size:0">&nbsp;</td><td bgcolor="{SOFT}" style="font-size:0">&nbsp;</td></tr>')
-        body += "<tr>" + cell(f'Écart {bucket["label"]}', "width:36%") + cell(bar, "width:46%") + cell(f"<b>{share} %</b>", extra='align="right"') + "</tr>"
-    return (heading("Que vaut un écart ?", f'Fois où Neptune a eu raison contre la ligne, sur {trust["games"]} matchs. 50 % = le hasard.')
-            + table(body, "font-size:13px")
-            + f'<div style="font-size:12px;color:{MUTED};padding-top:8px">Erreur moyenne : marché {num(trust["line_mae"])} pts, Neptune {num(trust["model_mae"])} pts.</div>')
-
-
-def jupiter_section(data_dir, now):
-    """JUPITER writes its own part; NEPTUNE's e-mail never depends on it."""
-    try:
-        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "JUPITER"))
-        from jupiter import mail
-        return mail.section(Path(data_dir) / "jupiter" / "site", now)
-    except Exception as error:
-        print("JUPITER section skipped:", type(error).__name__, file=sys.stderr)
-        return ""
-
-
-def build(feed, report, trust, now, extra=""):
+def build(feed, ledger, now):
     today = now.astimezone(NY).date()
+    last, games = today - timedelta(days=1), settled(ledger, feed)
+    night = [g for g in games if g["night"] == last]
+    known = {g["id"] for g in games}
+    waiting = [f'{g["awayCode"]} @ {g["homeCode"]}' for g in feed.get("games", []) if night_of(g["date"]) == last and str(g["id"]) not in known]
+    own, whole, local = record(night), record(games), now.astimezone(CH)
+    headline = f'Cette nuit : {own["won"]} réussi{"s" if own["won"] > 1 else ""} sur {own["judged"]}' if own["judged"] else "Aucun résultat cette nuit"
+    subject = f'NEPTUNE {local:%d.%m} : nuit {own["won"]} sur {own["judged"]}, total {whole["won"]} sur {whole["judged"]} ({share(whole["won"], whole["judged"])})' if own["judged"] \
+        else f'NEPTUNE {local:%d.%m} : pas de résultat cette nuit, total {whole["won"]} sur {whole["judged"]}'
     stale = (now - stamp(feed["generated_at"])).total_seconds() > 6 * 3600
-    night, games = night_results(report, today), tonight_games(feed, trust, today)
-    justified = [g for g in games if (g["edge"] or 0) >= 5]
-    local = now.astimezone(CH)
-    verdict = (f'{len(justified)} pari(s) à étudier' if justified else "Aucun pari justifié ce soir")
-    reason = ("Avantage vérifié d’au moins 5 points de probabilité." if justified
-              else "Les écarts de Neptune n’ont pas encore prouvé qu’ils battent le marché.")
-    validation = (report.get("readiness") or {}).get("forecast_matches", 0)
-    subject = f'NEPTUNE {local:%d.%m} · {len(games)} match(s) ce soir · {verdict.lower()}'
-    page = f'''<div style="margin:0;padding:0;background:#ffffff">
-<table align="center" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;margin:auto;font-family:Arial,Helvetica,sans-serif;color:{INK};line-height:1.4">
-<tr><td bgcolor="#123450" style="padding:20px 18px;border-radius:14px">
-<div style="font-size:11px;letter-spacing:1.5px;color:#9fe3cf">NEPTUNE · {DAYS[local.weekday()].upper()} {local:%d.%m.%Y}</div>
-<div style="font-size:23px;font-weight:bold;color:#ffffff;padding:6px 0 4px">{verdict}</div>
-<div style="font-size:13px;color:#cfe0ec">{reason}</div></td></tr>
-<tr><td style="padding:0 4px">
-{f'<div style="padding-top:12px;font-size:13px;color:{RED}"><b>Attention : données anciennes, les matchs et les lignes ont pu changer.</b></div>' if stale else ""}
-{tonight_section(games)}
-{night_section(night)}
-{trust_section(trust)}
-{extra}
-<div style="font-size:12px;color:{MUTED};padding:18px 0 4px">Modèle en validation : {validation} résultat(s) sur 20.</div>
-<table cellpadding="0" cellspacing="0" style="margin:8px 0 20px"><tr><td bgcolor="{INK}" style="padding:12px 18px;border-radius:10px"><a href="https://nba-totals-lab-preview.vercel.app" style="color:#ffffff;text-decoration:none;font-size:14px;font-weight:bold">Ouvrir le tableau de bord</a></td></tr></table>
-<div style="font-size:11px;color:{MUTED};padding-bottom:20px">Données calculées le {stamp(feed["generated_at"]).astimezone(CH):%d.%m à %H:%M}. Information, pas un conseil de pari.</div>
-</td></tr></table></div>'''
+    page = (f'<table align="center" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;margin:auto;font-family:Arial,sans-serif;color:#182538;line-height:1.4">'
+            f'<tr><td bgcolor="#123450" style="padding:18px;color:#fff"><span style="font-size:12px;color:#9fe3cf">NEPTUNE, {local.day} {MONTHS[local.month - 1]} {local.year}</span><br>'
+            f'<b style="font-size:23px">{headline}</b><br><span style="font-size:14px;color:#cfe0ec">Depuis le début : {whole["won"]} sur {whole["judged"]}, soit {share(whole["won"], whole["judged"])}</span></td></tr>'
+            f'<tr><td style="padding:0 4px">'
+            + (f'<p style="color:{RED}"><b>Attention : données anciennes, des résultats peuvent manquer.</b></p>' if stale else "")
+            + night_section(night, waiting) + record_section(games) + tonight_section(tonight(feed, today))
+            + f'<p style="font-size:13px;margin:24px 0 6px"><a href="{NEPTUNE}">Ouvrir Neptune</a> &nbsp; <a href="{JUPITER}">Ouvrir Jupiter</a></p>'
+            f'<p style="font-size:11px;color:{MUTED}">Données du {stamp(feed["generated_at"]).astimezone(CH):%d.%m à %H:%M}. Information, pas un conseil de pari.</p></td></tr></table>')
     return subject, page
 
 
 def main(data_dir, output):
-    def load(name):
-        return json.loads((Path(data_dir) / name).read_text())
-    now = datetime.now(timezone.utc)
-    subject, page = build(load("market_feed.json"), load("backtest_report.json"), load("model_trust.json"), now, jupiter_section(data_dir, now))
-    Path(output).write_text("".join(line.strip() + ("\n" if line.strip().endswith(">") else " ") for line in page.splitlines()))
+    data = Path(data_dir)
+    feed = json.loads((data / "market_feed.json").read_text(encoding="utf-8"))
+    ledger = [json.loads(line) for line in (data / "predictions_ledger.jsonl").read_text(encoding="utf-8").splitlines() if line.strip()]
+    subject, page = build(feed, ledger, datetime.now(timezone.utc))
+    Path(output).write_text(page, encoding="utf-8")
     print(subject)
 
 
