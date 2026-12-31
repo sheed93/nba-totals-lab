@@ -195,3 +195,6 @@ Aucun nouveau modèle n'est ajouté : aucun gain ne tient sur les trois saisons.
 
 ### Affichage : le total du match d'abord (31.12.2026)
 À la demande du propriétaire, le site et le mail jugent NEPTUNE, JUPITER et DUO sur le total des deux équipes : erreur en points, et bon ou mauvais côté de la ligne du marché, avec la même règle pour tous. Le vainqueur n'est plus un critère de réussite. Il reste dans la simulation et dans les données. Sur les 335 matchs rejoués, bon côté : NEPTUNE 185, JUPITER 163, DUO 182.
+
+### Avec VENUS 2.0 (31.12.2026)
+NEPTUNE utilise désormais VENUS 2.0. Sur les mêmes 335 matchs : NEPTUNE 14,15, JUPITER 14,53, DUO 14,30, marché 14,06. NEPTUNE bat JUPITER de 0,38 [0,08 ; 0,68]. DUO ne fait pas mieux que NEPTUNE seul (+0,15 [−0,01 ; +0,30]). Les chiffres plus haut concernent VENUS 1.2. La version de NEPTUNE est inscrite dans chaque ligne de DUO et le verdict en direct repart de zéro.
