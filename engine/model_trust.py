@@ -13,6 +13,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 import quant_pipeline as Q
+import venus
 
 DATA = Path(__file__).resolve().parents[1] / "data"
 MIN_GAMES = 200
@@ -44,8 +45,12 @@ def main_lines(markets):
     return lines
 
 
-def replay(archive, lines):
-    """Return (projection - line, actual - line, projection, line, actual) per game."""
+def replay(archive, lines, folder=None):
+    """Return (projection - line, actual - line, projection, line, actual) per game.
+
+    With `folder` (data/jupiter), VENUS 2.0 is replayed; who sat out is then read from the box score.
+    """
+    memory = venus.Replay(folder, Q.venus_season(archive)) if folder else None
     games = archive["games"]
     events = sorted((g["event"] for g in games.values()), key=lambda e: e["date"])
     original, Q.fetch_game = Q.fetch_game, lambda ev: (ev, games.get(str(ev["id"]), {}).get("stats", {}))
@@ -60,9 +65,11 @@ def replay(archive, lines):
                 prior = [e for e in events if eastern_day(e["date"]) < day]
                 caches[day] = (Q.build_team_cache(prior, None), prior)
             cache, prior = caches[day]
-            model = Q.project(event, cache["teams"], prior, cache.get("league_avg_total"))
+            model = Q.project_form(event, cache["teams"], prior, cache.get("league_avg_total"))
             if not model.get("available"):
                 continue
+            if memory:
+                model = Q.with_memory(model, memory.forecast(str(event["id"]), Q.canonical_code(event["homeCode"]), Q.canonical_code(event["awayCode"]), venus.day_of(event["date"])))
             actual, line = event["homeScore"] + event["awayScore"], market["line"]
             rows.append((model["projected_total"] - line, actual - line, model["projected_total"], line, actual))
     finally:
@@ -97,7 +104,7 @@ def summarize(rows, samples=3000):
 if __name__ == "__main__":
     lines = main_lines(json.loads((DATA / "market_history.json").read_text())["markets"])
     archive = json.loads((DATA / "game_history.json").read_text())
-    report = summarize(replay(archive, lines))
+    report = summarize(replay(archive, lines, DATA / "jupiter"))
     report["generated_at"] = datetime.now(timezone.utc).isoformat()
     (DATA / "model_trust.json").write_text(json.dumps(report, ensure_ascii=False, indent=1) + "\n")
     print(json.dumps(report, ensure_ascii=False))

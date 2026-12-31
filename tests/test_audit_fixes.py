@@ -50,7 +50,7 @@ class ProductionModelTests(unittest.TestCase):
         ratings = {"BOS": self.team(), "NYK": self.team()}
         old = qp.project_venue_split(self.GAME, ratings, [])
         new = qp.project(self.GAME, ratings, [], 220.0)
-        self.assertEqual(new["model_version"], qp.MODEL_VERSION)
+        self.assertEqual(new["model_version"], qp.FORM_VERSION)
         self.assertEqual(new["projected_total"], qp.form_total(ratings["BOS"], ratings["NYK"], 220.0))
         self.assertEqual(new["challenger_total"], old["projected_total"])
         self.assertAlmostEqual(new["predictive_mean"] + new["p_ot"] * qp.OT_POINTS, new["projected_total"], places=1)

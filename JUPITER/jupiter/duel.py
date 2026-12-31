@@ -123,9 +123,9 @@ def record(folder, data, rows, team_rows, now):
         total, margin = mix(theirs, own)
         speed = pace(home, away, tipoff)
         new = dict(zip(COLUMNS, (game, tipoff, home, away, *theirs, said.get("expected_pace") or "", round(own[0], 2), round(own[1], 2),
-                                 "" if speed is None else round(speed, 2), own[2], round(total, 2), round(margin, 2), MODEL_VERSION)))
+                                 "" if speed is None else round(speed, 2), own[2], round(total, 2), round(margin, 2), f"{MODEL_VERSION}+{said.get('model_version')}")))
         old = known.get(game)
-        if not old or old["tipoff"] != tipoff or old["jupiter_model"] != own[2] or any(abs(float(old[k]) - new[k]) >= MOVE for k in NUMBERS):
+        if not old or old["tipoff"] != tipoff or old["jupiter_model"] != own[2] or old["model_version"] != new["model_version"] or any(abs(float(old[k]) - new[k]) >= MOVE for k in NUMBERS):
             lines[folder / f"duo_{parse_time(tipoff):%Y-%m}.csv"].append([new[k] for k in COLUMNS] + [now.isoformat()])
     for file, fresh in lines.items():
         first = not file.exists()
@@ -254,10 +254,12 @@ def build(folder, data, players, team_rows, now):
             speeds, both = [said.get("expected_pace"), pace(home, away, starts[game])], mix((float(said["projected_total"]), float(said["expected_margin"])), found)
         points = [seen[game, team]["totals"]["points"] for team in (home, away)]
         plays = [possessions(seen[game, team]["totals"]) for team in (home, away)]
-        games.append({"id": game, "tipoff": starts[game], "day": _day(starts[game]).isoformat(), "home": home, "away": away, "score": points, "recorded": bool(kept),
+        games.append({"id": game, "tipoff": starts[game], "day": _day(starts[game]).isoformat(), "home": home, "away": away, "score": points, "recorded": bool(kept), "mix": kept["model_version"] if kept else None,
                       "real": (sum(points), points[0] - points[1]), "neptune": theirs, "jupiter": own, "duo": both,
                       "market": market_line(voices[game]) if game in voices else None, "line": voices.get(game, {}).get("market_line"),
                       "pace": [*speeds, sum(plays) / 2 if all(plays) else None], "gap": _gap((theirs[0], speeds[0]), (own[0], speeds[1]))})
+    # A new version of NEPTUNE makes another DUO: its verdict starts again.
+    latest_mix = max((r for r in load(folder)), key=lambda r: r["recorded_at"], default={}).get("model_version", MODEL_VERSION)
     luna = _luna(rows, latest("players", players), starts)
     nights = []
     for day in sorted({g["day"] for g in games})[-NIGHTS:][::-1]:
@@ -267,7 +269,7 @@ def build(folder, data, players, team_rows, now):
               **{name: [round(float(r[f"{name}_total"]), 1), round(float(r[f"{name}_margin"]), 1)] for name in ("neptune", "jupiter")},
               "duo": [round(float(r["total"]), 1), round(float(r["margin"]), 1)]} for r in sorted(coming.values(), key=lambda r: (r["tipoff"], r["game_id"]))]
     return {"generated_at": now.isoformat(), "model": MODEL_VERSION, "weights": {"total": NEPTUNE_TOTAL, "margin": NEPTUNE_MARGIN},
-            "nights": nights, "all": _score(games) if games else None, "verdict": _verdict([g for g in games if g["recorded"]]), "coming": ahead}
+            "nights": nights, "all": _score(games) if games else None, "verdict": _verdict([g for g in games if g["mix"] == latest_mix]), "coming": ahead}
 
 
 def _plain(game):

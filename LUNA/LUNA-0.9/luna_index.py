@@ -47,7 +47,7 @@ def effect_study(archive, minutes):
                     prior = [e for e in events if eastern_day(e["date"]) < day]
                     caches[day] = (Q.build_team_cache(prior, None), prior)
                 cache, prior = caches[day]
-                model = Q.project(event, cache["teams"], prior, cache.get("league_avg_total"))
+                model = Q.project_form(event, cache["teams"], prior, cache.get("league_avg_total"))
                 if model.get("available"):
                     absent = sum(row[1] for team in teams for player, row in regulars(history[team]).items()
                                  if player not in played.get(team, {}))
@@ -91,11 +91,16 @@ def team_view(code, listed, past):
     return view
 
 
-def game_index(teams, study):
-    """teams: [away view, home view]."""
+def game_index(teams, study, luna=None):
+    """teams: [away view, home view]. `luna`: LUNA 1.0's part of the VENUS 2.0 projection, when it was used."""
     points = round(sum(team["points"] for team in teams), 1)
+    level = next(label for limit, label in LEVELS if points < limit)
+    if luna:
+        return {"points": points, "level": level, "effect": round(luna["effect"], 1), "margin": round(luna["margin"], 1),
+                "proven": abs(luna["effect"]) > luna["margin"], "included": True, "attack": round(luna["attack"], 1),
+                "protection": round(luna["protection"], 1), "people": {code: view["people"] for code, view in luna["teams"].items()}, "teams": teams}
     delta = points - study["mean_points"]
     effect, margin = study["per_point"] * delta, study["margin_per_point"] * abs(delta)
     measured = bool(study["per_point"]) and abs(study["per_point"]) > study["margin_per_point"]
-    return {"points": points, "level": next(label for limit, label in LEVELS if points < limit),
+    return {"points": points, "level": level,
             "effect": round(effect, 1), "margin": round(margin, 1), "proven": measured, "teams": teams}

@@ -1,8 +1,8 @@
 # LUNA — Living Intelligence Satellite
 
 **Status:** Progressive specification and engineering releases 0.1–0.8  
-**Current stage:** LUNA 0.8 — local, deterministic JUPITER shadow-handoff simulation  
-**Production integration:** Disabled. No live JUPITER endpoint, network transport or model mutation.
+**Current stage:** LUNA 1.0 (`LUNA-1.0/`) — measured effect of announced absences, part of VENUS 2.0 since 2026-12-31. Releases 0.1 to 0.8 below are the original specifications.  
+**Production integration:** LUNA 1.0 only, inside VENUS 2.0.
 
 ## Mission
 

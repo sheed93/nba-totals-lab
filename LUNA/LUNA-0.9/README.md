@@ -1,6 +1,6 @@
 # LUNA 0.9 — Live context and measurement
 
-**Status:** descriptive only, running on real announced absences. **Not connected to the model.**
+**Status:** collection and index. The measured effect comes from LUNA 1.0, inside VENUS 2.0; the 0.9 rule below is still evaluated on its own.
 
 - `live_context.py` (every 30 minutes): one validated 0.6 package per game in the next 36 hours, from ESPN injury reports (`Out`, `Day-To-Day`). Each package passes the 0.7 validator and the 0.8 adapter; no numeric effect is produced.
 - `evaluate.py` (daily): tests on settled games whether announced absences reduce the VENUS projection error. The rule is written at the top of the file and was fixed before any result.

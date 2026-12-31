@@ -296,11 +296,12 @@ let ovMode='time',trust=null,teamCache=null,luna=null;
 // Share of Neptune's disagreement with the market that past games have borne out (0 until proven).
 const trustWeight=()=>Math.max(0,Math.min(1,Number(trust?.trust)||0));
 const ovSigned=v=>Number.isFinite(v)?(v>0?'+':'')+sxNum(v):'—';
-// Games the user has switched to "Neptune + LUNA". The stored Neptune projection is never changed.
+// Since VENUS 2.0 the projection already includes LUNA: the switch then shows it without her.
+// With VENUS 1.2 (fallback) the switch adds her. The stored projection is never changed.
 const lunaOn=new Set();
 const lunaFor=g=>status(g)==='upcoming'&&g.model?.available?luna?.games?.[g.id]||null:null;
 const round1=v=>Math.round(v*10)/10;
-const ovProjected=g=>!g.model?.available?null:lunaOn.has(g.id)&&lunaFor(g)?round1(round1(Number(g.model.projected_total))+lunaFor(g).effect):Number(g.model.projected_total);
+const ovProjected=g=>!g.model?.available?null:lunaOn.has(g.id)&&lunaFor(g)?round1(round1(Number(g.model.projected_total))+(lunaFor(g).included?-1:1)*lunaFor(g).effect):Number(g.model.projected_total);
 const ovGap=g=>g.model?.available&&g.marketLine!=null?ovProjected(g)-Number(g.marketLine):null;
 const ovTime=g=>new Date(g.date).toLocaleTimeString('fr-CH',{timeZone:'Europe/Zurich',hour:'2-digit',minute:'2-digit'});
 function setHtml(el,html){
@@ -343,17 +344,20 @@ function lunaTone(level){return {'Forte':'high','Modérée':'mid'}[level]||'low'
 const lunaNeutral=x=>Math.abs(x.effect)<.5;
 function lunaStrip(g){
  const x=lunaFor(g);if(!x)return '';
- const on=lunaOn.has(g.id),base=round1(Number(g.model.projected_total)),sum=round1(base+x.effect),sign=x.effect<0?'−':'+';
+ const on=lunaOn.has(g.id),inside=x.included,total=round1(Number(g.model.projected_total)),alone=inside?round1(total-x.effect):total,both=round1(alone+x.effect),sign=x.effect<0?'−':'+';
  const who=x.points?'Les absents marquent d’habitude '+sxNum(x.points,0)+' pts par match':'Les habituels marqueurs sont disponibles';
- const effect=(lunaNeutral(x)?'presque rien':ovSigned(x.effect)+' pts')+(x.proven?'':' (pas encore prouvé'+(lunaNeutral(x)?'':', marge ±'+sxNum(x.margin))+')');
- return '<div class="lu-strip '+lunaTone(x.level)+'"><b>'+esc(LUNA_WORDS[x.level]||x.level)+'</b><span>'+esc(who)+'</span><span>Effet sur le total du match : <strong>'+esc(effect)+'</strong></span>'+
-  (on?'<p class="lu-sum">Neptune '+sxNum(base)+' '+sign+' LUNA '+sxNum(Math.abs(x.effect))+' = <strong>'+sxNum(sum)+'</strong></p>':'')+
-  '<button type="button" data-luna="'+esc(g.id)+'" aria-pressed="'+on+'">'+(on?'✓ LUNA ajouté · revenir à Neptune seul':'＋ Ajouter LUNA à Neptune')+'</button></div>';
+ const effect=(lunaNeutral(x)?'presque rien':ovSigned(x.effect)+' pts')+(x.proven||inside?(inside&&!lunaNeutral(x)?' (± '+sxNum(x.margin)+')':''):' (pas encore prouvé'+(lunaNeutral(x)?'':', marge ±'+sxNum(x.margin))+')');
+ const why=inside&&(Math.abs(x.attack)>=.3||Math.abs(x.protection)>=.3)?'<span>Marqueurs : <strong>'+ovSigned(x.attack)+'</strong> · Protection du cercle : <strong>'+ovSigned(x.protection)+'</strong></span>':'';
+ const label=inside?(on?'↩ Remettre LUNA':'Voir sans LUNA'):on?'✓ LUNA ajouté · revenir à Neptune seul':'＋ Ajouter LUNA à Neptune';
+ return '<div class="lu-strip '+lunaTone(x.level)+'"><b>'+esc(LUNA_WORDS[x.level]||x.level)+'</b><span>'+esc(who)+'</span><span>Effet sur le total du match : <strong>'+esc(effect)+'</strong></span>'+why+
+  (inside||on?'<p class="lu-sum">Sans LUNA '+sxNum(alone)+' '+sign+' LUNA '+sxNum(Math.abs(x.effect))+' = <strong>'+sxNum(both)+'</strong></p>':'')+
+  '<button type="button" data-luna="'+esc(g.id)+'" aria-pressed="'+on+'">'+label+'</button></div>';
 }
 function lunaPlayers(g){
  const x=lunaFor(g);if(!x)return '';
  const names=(list,note)=>list.map(p=>'<li>'+esc(p.name)+'<span>'+note+' · d’habitude '+sxNum(p.points)+' pts en '+p.minutes+' min</span></li>').join('');
- return '<p class="sx-sub">Qui manque ?</p><div class="lu-teams">'+x.teams.map(t=>'<div><b>'+esc(t.code)+'</b><ul>'+(names(t.out,'Absent')+names(t.uncertain,'Incertain')||'<li>Aucun joueur majeur annoncé absent</li>')+'</ul>'+(t.other_listed?'<small>+ '+t.other_listed+' autre'+(t.other_listed>1?'s':'')+' sur la liste, sans effet compté (peu utilisés ou absents depuis longtemps)</small>':'')+'</div>').join('')+'</div>';
+ const moves=Object.values(x.people||{}).flat().filter(p=>Math.abs(p.effect)>=.3).sort((a,b)=>Math.abs(b.effect)-Math.abs(a.effect)).slice(0,5);
+ return (moves.length?'<p class="sx-sub">Qui déplace le total ? Un absent compte d’un côté, un joueur de retour compte de l’autre.</p><div class="lu-teams"><div><ul>'+moves.map(p=>'<li>'+esc(p.name)+'<span>'+ovSigned(p.effect)+' pt</span></li>').join('')+'</ul></div></div>':'')+'<p class="sx-sub">Qui manque ?</p><div class="lu-teams">'+x.teams.map(t=>'<div><b>'+esc(t.code)+'</b><ul>'+(names(t.out,'Absent')+names(t.uncertain,'Incertain')||'<li>Aucun joueur majeur annoncé absent</li>')+'</ul>'+(t.other_listed?'<small>+ '+t.other_listed+' autre'+(t.other_listed>1?'s':'')+' sur la liste, sans effet compté (peu utilisés ou absents depuis longtemps)</small>':'')+'</div>').join('')+'</div>';
 }
 let todayIds=[];
 function renderLuna(list){
@@ -363,22 +367,22 @@ function renderLuna(list){
  card.hidden=!rows.length;if(!rows.length)return;
  const top=Math.max(40,...rows.map(r=>r[1].points)),all=rows.every(([g])=>lunaOn.has(g.id));
  setHtml($('#luList'),'<div class="lu-head"><span>Match</span><span>Points habituels des absents</span><span>Effet total</span></div>'+rows.map(([g,x])=>'<button class="lu-row" data-goto-game="'+esc(g.id)+'"><span>'+esc(g.awayCode+' @ '+g.homeCode)+'</span><span class="lu-bar"><i class="'+lunaTone(x.level)+'" style="width:'+(x.points/top*100).toFixed(0)+'%"></i></span><em>'+sxNum(x.points,0)+' pts</em><b>'+(lunaNeutral(x)?'≈ 0':esc(ovSigned(x.effect)))+'</b></button>').join('')+
-  '<button type="button" class="lu-all" data-luna-all aria-pressed="'+all+'">'+(all?'✓ LUNA ajouté partout · revenir à Neptune seul':'＋ Ajouter LUNA à tous les matchs')+'</button>');
- sxText('luNote','Quand des joueurs qui marquent beaucoup sont absents, le total du match a un peu tendance à baisser, et inversement. Mesuré sur '+luna.study.games+' matchs'+(rows.some(r=>r[1].proven)?'.':', pas encore prouvé.'));
+  '<button type="button" class="lu-all" data-luna-all aria-pressed="'+all+'">'+(rows.every(r=>r[1].included)?(all?'↩ Remettre LUNA partout':'Voir tous les matchs sans LUNA'):all?'✓ LUNA ajouté partout · revenir à Neptune seul':'＋ Ajouter LUNA à tous les matchs')+'</button>');
+ sxText('luNote',rows.some(r=>r[1].included)?'LUNA est comprise dans le total de Neptune. Un marqueur absent fait baisser le total, un joueur qui protège le cercle le fait monter quand il manque. Gain vérifié sur '+luna.study.games+' matchs rejoués.':'Quand des joueurs qui marquent beaucoup sont absents, le total du match a un peu tendance à baisser, et inversement. Mesuré sur '+luna.study.games+' matchs'+(rows.some(r=>r[1].proven)?'.':', pas encore prouvé.'));
 }
 function marketCard(g){
  g=effectiveGame(g);
  const state=status(g),tracked=positions.some(x=>x.id===g.id),sig=pickSignal(g),model=g.model||{};
- const validated=feed.backtest?.readiness?.ready===true,gap=ovGap(g),projected=ovProjected(g),withLuna=lunaOn.has(g.id)&&!!lunaFor(g);
+ const validated=feed.backtest?.readiness?.ready===true,gap=ovGap(g),projected=ovProjected(g),withLuna=lunaOn.has(g.id)&&!!lunaFor(g),lens=withLuna&&lunaFor(g).included?'Sans LUNA':'Avec LUNA';
  const side=sig.leanSide;
- const badge=withLuna&&gap!=null?'Avec LUNA : '+(gap>0?'OVER':'UNDER'):state!=='upcoming'?(state==='live'?'EN DIRECT':'TERMINÉ'):!side?'PAS DE LECTURE':!validated?'Tendance '+side:sig.side==='WAIT'?'Surveiller '+side:'Jouer '+side;
+ const badge=withLuna&&gap!=null?lens+' : '+(gap>0?'OVER':'UNDER'):state!=='upcoming'?(state==='live'?'EN DIRECT':'TERMINÉ'):!side?'PAS DE LECTURE':!validated?'Tendance '+side:sig.side==='WAIT'?'Surveiller '+side:'Jouer '+side;
  const hasProbability=model.available&&model.over_probability_normal_pct!=null&&g.marketLine!=null;
  return '<article class="sx-card ov-game" data-game="'+esc(g.id)+'">'+
   '<header><div><h4>'+esc(g.awayCode)+' <span>@</span> '+esc(g.homeCode)+'</h4><small>'+esc(g.awayName+' contre '+g.homeName)+'</small></div><div class="ov-when"><b>'+esc(ovTime(g))+'</b><span class="ov-badge '+(withLuna&&gap!=null?(gap>0?'over':'under'):side&&state==='upcoming'?side.toLowerCase():'')+'">'+esc(badge)+'</span></div></header>'+
-  '<div class="ov-figures"><div><span>'+(withLuna?'Neptune + LUNA':'Neptune')+'</span><b>'+sxNum(projected)+'</b></div><div class="ov-diff '+(gap==null?'':gap>0?'over':'under')+'"><span>Écart</span><b>'+ovSigned(gap)+'</b></div><div><span>Marché</span><b>'+(g.marketLine==null?'—':sxNum(Number(g.marketLine)))+'</b></div></div>'+
+  '<div class="ov-figures"><div><span>'+(withLuna?(lens==='Sans LUNA'?'Neptune sans LUNA':'Neptune + LUNA'):'Neptune')+'</span><b>'+sxNum(projected)+'</b></div><div class="ov-diff '+(gap==null?'':gap>0?'over':'under')+'"><span>Écart</span><b>'+ovSigned(gap)+'</b></div><div><span>Marché</span><b>'+(g.marketLine==null?'—':sxNum(Number(g.marketLine)))+'</b></div></div>'+
   (gap==null?'':ovScale(Number(g.marketLine),projected))+
   lunaStrip(g)+
-  (withLuna?'<p class="sx-sub lu-only">La probabilité et le conseil ci-dessous restent ceux de Neptune seul.</p>':'')+
+  (withLuna?'<p class="sx-sub lu-only">La probabilité et le conseil ci-dessous restent ceux de Neptune, tel qu’enregistré.</p>':'')+
   (hasProbability?ovProbability(model.over_probability_normal_pct,g.overProbability==null?NaN:Number(g.overProbability)):'<div class="sx-empty">'+esc(sig.reason||'Données insuffisantes.')+'</div>')+
   '<p class="sx-info" aria-live="polite">'+esc(sig.edge==null?sig.reason||'Données insuffisantes.':sig.edge>=5?'Avantage vérifié : '+sxNum(sig.edge)+' pp côté '+side+'.'+(validated?' À étudier.':' Modèle pas encore validé.'):'Pas de pari justifié. Neptune penche '+side+' ('+sxNum(side==='OVER'?sig.raw:100-sig.raw,0)+' % selon lui), mais ses écarts n’ont pas encore fait mieux que le marché.')+'</p>'+
   '<details data-key="'+esc(g.id)+'"><summary>Tendances et détails</summary>'+

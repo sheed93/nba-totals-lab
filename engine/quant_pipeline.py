@@ -16,7 +16,8 @@ ESPN="https://site.api.espn.com/apis/site/v2/sports/basketball/nba"
 # NBA tag (745) limits the scan to basketball markets instead of global volume leaders.
 GAMMA="https://gamma-api.polymarket.com/markets?tag_id=745&active=true&closed=false&limit=500&order=volume24hr&ascending=false"
 SEASON_START="20261001"; CACHE_HOURS=12; SIGMA=18.5
-STATS_VERSION=7; PREVIOUS_VERSION="venus-1.1-reg48"; OT_POINTS=10.5
+STATS_VERSION=7; PREVIOUS_VERSION="venus-1.1-reg48"; FORM_VERSION="venus-1.2-form5"; OT_POINTS=10.5
+VENUS=None  # VENUS 2.0, set by open_venus() at the start of a run; None keeps VENUS 1.2.
 ALIASES={"ATL":["atlanta hawks","hawks"],"BOS":["boston celtics","celtics"],"BKN":["brooklyn nets","nets"],"CHA":["charlotte hornets","hornets"],"CHI":["chicago bulls","bulls"],"CLE":["cleveland cavaliers","cavaliers"],"DAL":["dallas mavericks","mavericks"],"DEN":["denver nuggets","nuggets"],"DET":["detroit pistons","pistons"],"GSW":["golden state warriors","warriors"],"HOU":["houston rockets","rockets"],"IND":["indiana pacers","pacers"],"LAC":["la clippers","los angeles clippers","clippers"],"LAL":["los angeles lakers","lakers"],"MEM":["memphis grizzlies","grizzlies"],"MIA":["miami heat"],"MIL":["milwaukee bucks","bucks"],"MIN":["minnesota timberwolves","timberwolves"],"NOP":["new orleans pelicans","pelicans"],"NYK":["new york knicks","knicks"],"OKC":["oklahoma city thunder","thunder"],"ORL":["orlando magic"],"PHI":["philadelphia 76ers","76ers"],"PHX":["phoenix suns","suns"],"POR":["portland trail blazers","trail blazers"],"SAC":["sacramento kings","kings"],"SAS":["san antonio spurs","spurs"],"TOR":["toronto raptors","raptors"],"UTA":["utah jazz"],"WAS":["washington wizards","wizards"]}
 def get_json(url,timeout=18):
     req=urllib.request.Request(url,headers={"Accept":"application/json","User-Agent":"Mozilla/5.0 NBA-Totals-Lab/1.0"})
@@ -400,8 +401,8 @@ def project_venue_split(g,ratings,events):
     expected_margin=pace*(home_eff-away_eff)/100
     p_ot=overtime_probability(expected_margin)
     return {"available":True,"expected_pace":round(pace,2),"home_adjusted_ortg":round(home_eff,2),"away_adjusted_ortg":round(away_eff,2),"projected_total":round(base_total+p_ot*OT_POINTS,2),"predictive_mean":round(base_total,2),"model_version":PREVIOUS_VERSION,"predictive_std":SIGMA,"expected_margin":round(expected_margin,2),"p_ot":round(p_ot,6),"ot_points_mean":OT_POINTS,"ot_points_std":5.5,"home_rest_days":rest_days(g["homeCode"],g["date"],[e for e in events if e["completed"]],h),"away_rest_days":rest_days(g["awayCode"],g["date"],[e for e in events if e["completed"]],a),"rest_adjustment_points":0.0,"rest_note":"Repos mesuré; effet points non appliqué sans estimation historique validée."}
-def project(g,ratings,events,league=None):
-    """Production projection (VENUS 1.2); falls back to VENUS 1.1 without enough history."""
+def project_form(g,ratings,events,league=None):
+    """VENUS 1.2, the last five games; falls back to VENUS 1.1 without enough history."""
     model=project_venue_split(g,ratings,events)
     if not model.get("available"):return model
     home,away=ratings[g["homeCode"]],ratings[g["awayCode"]]
@@ -413,10 +414,52 @@ def project(g,ratings,events,league=None):
     p_ot=overtime_probability(margin)
     # challenger_total keeps the previous version recorded for prospective comparison.
     model.update({"challenger_total":model["projected_total"],"projected_total":total,
-                  "predictive_mean":round(total-p_ot*OT_POINTS,2),"model_version":MODEL_VERSION,
+                  "predictive_mean":round(total-p_ot*OT_POINTS,2),"model_version":FORM_VERSION,
                   "expected_pace":round(pace,2),"home_adjusted_ortg":round(home_eff,2),
                   "away_adjusted_ortg":round(away_eff,2),"expected_margin":round(margin,2),"p_ot":round(p_ot,6)})
     return model
+
+def with_memory(model,found):
+    """VENUS 2.0: `found` (venus.Memory.forecast) blended with a VENUS 1.2 projection."""
+    import venus
+    if not found or model.get("model_version")!=FORM_VERSION:return model
+    form=model["projected_total"]; total=venus.blend(found["memory_total"],form); share=1-venus.FORM_SHARE
+    luna=found["luna"]; home_eff,away_eff=found["efficiency"]
+    teams={code:{**view,"people":[{**p,"effect":round(share*p["effect"],1)} for p in view["people"]]} for code,view in luna["teams"].items()}
+    scaled={k:round(share*luna[k],2) for k in ("effect","margin","attack","protection")}
+    return {**model,"challenger_total":form,"projected_total":round(total,2),"predictive_mean":round(total-found["overtime"]*venus.OT_POINTS,2),
+            "model_version":MODEL_VERSION,"expected_pace":round(found["pace"],2),"home_adjusted_ortg":round(home_eff,2),"away_adjusted_ortg":round(away_eff,2),
+            "expected_margin":round(found["margin"],2),"p_ot":round(found["overtime"],6),"ot_points_mean":venus.OT_POINTS,
+            "memory_total":round(found["memory_total"],2),"form_total":form,"league_level":round(found["level"],2),
+            "luna":{**scaled,"version":luna["version"],"points":luna["points"],"blocks":luna["blocks"],"teams":teams},"luna_effect":scaled["effect"]}
+
+def project(g,ratings,events,league=None):
+    """Production projection: VENUS 2.0 when its memory is available, VENUS 1.2 otherwise."""
+    model=project_form(g,ratings,events,league)
+    if VENUS is None or not model.get("available"):return model
+    try:return with_memory(model,VENUS.forecast(canonical_code(g["homeCode"]),canonical_code(g["awayCode"]),g["date"]))
+    except (KeyError,ValueError,ZeroDivisionError) as ex:
+        print("VENUS 2.0 skipped for",g.get("id"),type(ex).__name__,str(ex)[:120]); return model
+
+def venus_season(archive):
+    """Season (its last year) of the newest archived game."""
+    import venus
+    return venus.season_of(venus.moment(max(g["event"]["date"] for g in archive["games"].values())))
+
+def open_venus(events,now):
+    """Load VENUS 2.0 for this run. A missing or late memory is reported and leaves VENUS 1.2 in charge."""
+    global VENUS
+    VENUS=None
+    try:
+        import venus
+        memory=venus.Venus(DATA,now)
+        late=memory.missing([dict(e,regular=canonical_code(e["homeCode"]) in ALIASES and canonical_code(e["awayCode"]) in ALIASES) for e in events],now)
+        if late:return {"status":"late","missing_games":late[:10],"model":FORM_VERSION}
+        VENUS=memory
+        return {"status":"connected","model":MODEL_VERSION,"games_known":len(memory.known),"last_game_day":memory.lines[-1]["day"].isoformat()}
+    except Exception as ex:
+        return {"status":"error","error":(type(ex).__name__+": "+str(ex))[:200],"model":FORM_VERSION}
+
 def backtest_report():
     # No historical Polymarket closing-line archive is included in the source project.
     # Therefore ROI and market-side win rate are deliberately null.
@@ -503,7 +546,7 @@ def capture_ledger(games, now, record_observations=True):
                      "entry_price_over":(g.get("overProbability")/100 if g.get("overProbability") is not None else None),
                      "market_id":g.get("market_id"),"market_volume":g.get("volume"),
                      "model_version":model.get("model_version") or "venus-baseline",
-                     "challenger_total":model.get("challenger_total"),
+                     "challenger_total":model.get("challenger_total"),"luna_effect":model.get("luna_effect"),"memory_total":model.get("memory_total"),
                      "expected_pace":model.get("expected_pace"),"expected_margin":model.get("expected_margin"),
                      "home_adjusted_ortg":model.get("home_adjusted_ortg"),"away_adjusted_ortg":model.get("away_adjusted_ortg"),
                      "home_rest_days":model.get("home_rest_days"),"away_rest_days":model.get("away_rest_days"),
@@ -554,7 +597,7 @@ def capture_ledger(games, now, record_observations=True):
              "actual_total":actual,"absolute_error":abs(actual-projected),"signed_error":actual-projected,
              "result":result,"probability_over":pred.get("probability_over"),"outcome_over":outcome,
              "entry_price_over":pred.get("entry_price_over"),
-             "model_version":pred.get("model_version"),"challenger_total":pred.get("challenger_total"),"predictive_std":pred.get("predictive_std"),
+             "model_version":pred.get("model_version"),"challenger_total":pred.get("challenger_total"),"luna_effect":pred.get("luna_effect"),"predictive_std":pred.get("predictive_std"),
              "expected_pace":pred.get("expected_pace"),"expected_margin":pred.get("expected_margin"),
              "home_rest_days":pred.get("home_rest_days"),"away_rest_days":pred.get("away_rest_days"),
              "home_back_to_back":pred.get("home_back_to_back"),"away_back_to_back":pred.get("away_back_to_back")}
@@ -606,6 +649,7 @@ def build():
     try:
         markets=fetch_polymarket_markets();src["polymarket"]={"status":"connected","markets_scanned":len(markets)}
     except Exception as ex:src["polymarket"]={"status":"error","error":str(ex)[:200]}
+    src["venus"]=open_venus(events,now); print("VENUS:",src["venus"])
     games=[]
     for raw_game in events:
         # A malformed or postponed event must not abort the rest of the daily run.
@@ -649,7 +693,7 @@ def build():
             ae=abs(edge)
             model["tier"]="S-TIER" if ae>=(thresholds.get("s") or 1e9) else ("A-TIER" if ae>=(thresholds.get("a") or 1e9) else ("B-TIER" if ae>=(thresholds.get("b") or 1e9) else None))
         else:model["tier"]="MODE CALIBRATION"
-    snapshot={"schema_version":3,"generated_at":now.isoformat(),"timezone":"UTC","sources":src,"games":games,"team_ratings":cache.get("teams",{}),"backtest":report,"model":{"pregame_projection":"ESPN_boxscore_derived_last10","probability":"regulation_overtime_mixture_prior_not_empirically_calibrated","live_pace":"score_extrapolation_only","tier_status":"disabled_until_walk_forward_validation","note":"Probabilité issue du mélange réglementation/OT, prior non calibré empiriquement. Rest days mesurés; effet de fatigue nul tant qu'il n'est pas estimé hors échantillon. Aucun ROI historique sans archive de prix Polymarket."}}
+    snapshot={"schema_version":3,"generated_at":now.isoformat(),"timezone":"UTC","sources":src,"games":games,"team_ratings":cache.get("teams",{}),"backtest":report,"model":{"pregame_projection":"venus_2_memory_form_luna","probability":"regulation_overtime_mixture_prior_not_empirically_calibrated","live_pace":"score_extrapolation_only","tier_status":"disabled_until_walk_forward_validation","note":"Probabilité issue du mélange réglementation/OT, prior non calibré empiriquement. Rest days mesurés; effet de fatigue nul tant qu'il n'est pas estimé hors échantillon. Aucun ROI historique sans archive de prix Polymarket."}}
     DATA.mkdir(exist_ok=True);OUT.write_text(json.dumps(snapshot,ensure_ascii=False,indent=2)+"\n")
     print("Feed:",len(games),"games; team cache:",len(cache.get("teams",{})),"teams; model projections:",sum(bool(g.get("model",{}).get("available")) for g in games))
 if __name__=="__main__":build()
