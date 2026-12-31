@@ -99,7 +99,8 @@ class SiteFiles(unittest.TestCase):
         self.assertEqual([p["last"][-1][0] for p in game["players"]].count("2026-11-06"), 0)  # the game itself is not "recent form"
 
         text = mail.section(self.folder / "site", parse_time("2026-11-07T14:00:00Z"))
-        self.assertIn("vainqueur trouvé 0 fois sur 1", text)
+        self.assertIn("Nuit dernière, total du match : erreur moyenne de", text)
+        self.assertNotIn("vainqueur", text)
         self.assertIn("Aucun match prévu ce soir", text)
 
     def test_recomputed_games_stay_apart(self):

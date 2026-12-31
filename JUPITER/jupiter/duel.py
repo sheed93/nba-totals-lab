@@ -163,6 +163,10 @@ def _score(games):
         out[name] = {"total": round(mean(abs(g[name][0] - g["real"][0]) for g in games), 2), "margin": round(mean(abs(g[name][1] - g["real"][1]) for g in games), 2),
                      "winners": sum((g[name][1] > 0) == (g["real"][1] > 0) for g in games),
                      "closest_total": sum(abs(g[name][0] - g["real"][0]) == min(abs(g[v][0] - g["real"][0]) for v in ("neptune", "jupiter")) for g in games)}
+    lined = [g for g in games if g["line"] is not None and g["line"] != g["real"][0]]
+    out["lined"] = len(lined)
+    for name in VOICES:  # over or under the market line, like the real total
+        out[name]["right"] = sum((g[name][0] > g["line"]) == (g["real"][0] > g["line"]) for g in lined)
     priced = [g for g in games if g["market"] is not None]
     if priced:
         out["market"] = {"games": len(priced), "total": round(mean(abs(g["market"] - g["real"][0]) for g in priced), 2)}
@@ -252,7 +256,7 @@ def build(folder, data, players, team_rows, now):
         plays = [possessions(seen[game, team]["totals"]) for team in (home, away)]
         games.append({"id": game, "tipoff": starts[game], "day": _day(starts[game]).isoformat(), "home": home, "away": away, "score": points, "recorded": bool(kept),
                       "real": (sum(points), points[0] - points[1]), "neptune": theirs, "jupiter": own, "duo": both,
-                      "market": market_line(voices[game]) if game in voices else None,
+                      "market": market_line(voices[game]) if game in voices else None, "line": voices.get(game, {}).get("market_line"),
                       "pace": [*speeds, sum(plays) / 2 if all(plays) else None], "gap": _gap((theirs[0], speeds[0]), (own[0], speeds[1]))})
     luna = _luna(rows, latest("players", players), starts)
     nights = []
