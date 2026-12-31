@@ -1,37 +1,37 @@
 {
-  "generated_at": "2026-12-31T02:42:41.229419+00:00",
+  "generated_at": "2026-12-31T02:42:44.027530+00:00",
   "status": "calibration",
-  "sample_size": 13,
+  "sample_size": 14,
   "edge_thresholds": {
     "s": 10.05,
     "a": 8.37,
     "b": 3.64
   },
-  "settled_matches": 13,
+  "settled_matches": 14,
   "prediction_count": 448,
   "prediction_match_count": 28,
   "snapshot_count": 457,
   "snapshot_match_count": 31,
   "market_observation_count": 212,
-  "model_mae": 16.448,
-  "model_rmse": 18.734,
-  "mean_bias": -0.298,
-  "clv_mean": null,
-  "brier_score": 0.2584,
-  "eligible_market_bets": 12,
-  "market_wins": 8,
+  "model_mae": 15.751,
+  "model_rmse": 18.141,
+  "mean_bias": -0.754,
+  "clv_mean": -0.06,
+  "brier_score": 0.2564,
+  "eligible_market_bets": 13,
+  "market_wins": 9,
   "market_losses": 4,
-  "market_win_rate": 66.67,
-  "flat_roi_pct": 29.85,
+  "market_win_rate": 69.23,
+  "flat_roi_pct": 33.84,
   "quarter_kelly_roi_pct": -1.97,
-  "roi_denominator": 12,
+  "roi_denominator": 13,
   "model_comparison": {
-    "sample_size": 0,
-    "production_mae": null,
-    "challenger_mae": null,
-    "market_line_mae": null
+    "sample_size": 1,
+    "production_mae": 6.68,
+    "challenger_mae": 8.11,
+    "market_line_mae": 7.5
   },
-  "theoretical_roi": 29.85,
+  "theoretical_roi": 33.84,
   "calibration_curve": [
     {
       "range": "0-35%",
@@ -53,9 +53,9 @@
     },
     {
       "range": "45-50%",
-      "count": 0,
-      "predicted_mean": null,
-      "observed_rate": null
+      "count": 1,
+      "predicted_mean": 0.4818,
+      "observed_rate": 0.0
     },
     {
       "range": "50-55%",
@@ -82,38 +82,38 @@
       "observed_rate": null
     }
   ],
-  "sigma_empirical": 19.497,
-  "sigma_shrunk": 19.07,
+  "sigma_empirical": 18.809,
+  "sigma_shrunk": 18.681,
   "b2b_sample_size": 2,
-  "rested_sample_size": 5,
+  "rested_sample_size": 6,
   "b2b_mean_residual": -12.58,
-  "rested_mean_residual": 9.858,
-  "b2b_residual_difference": -22.438,
+  "rested_mean_residual": 7.102,
+  "b2b_residual_difference": -19.682,
   "readiness": {
     "ready": false,
-    "settled_matches": 0,
-    "forecast_matches": 0,
-    "clv_observations": 0,
-    "probability_observations": 0,
+    "settled_matches": 1,
+    "forecast_matches": 1,
+    "clv_observations": 1,
+    "probability_observations": 1,
     "required_matches": 20,
-    "progress_pct": 0.0,
+    "progress_pct": 5.0,
     "sample_progress": {
-      "forecast_matches_pct": 0.0,
-      "clv_observations_pct": 0.0,
-      "probability_observations_pct": 0.0
+      "forecast_matches_pct": 5.0,
+      "clv_observations_pct": 5.0,
+      "probability_observations_pct": 5.0
     },
-    "overall_sample_progress_pct": 0.0,
-    "mae": null,
-    "mean_bias": null,
-    "clv_mean": null,
-    "brier_score": null,
+    "overall_sample_progress_pct": 5.0,
+    "mae": 6.68,
+    "mean_bias": -6.68,
+    "clv_mean": -0.06,
+    "brier_score": 0.2321,
     "gating": {
       "min_forecast_matches": false,
       "min_clv_observations": false,
       "positive_clv": false,
-      "mae_below_15": false,
+      "mae_below_15": true,
       "min_probability_observations": false,
-      "brier_below_0_25": false
+      "brier_below_0_25": true
     },
     "status": "calibration",
     "model_version": "venus-1.2-form5"
@@ -126,6 +126,14 @@
         "mae": 0.08,
         "rmse": 0.08,
         "mean_bias": -0.08,
+        "reliable_sample": false
+      },
+      {
+        "segment": "DET",
+        "sample_size": 1,
+        "mae": 6.68,
+        "rmse": 6.68,
+        "mean_bias": -6.68,
         "reliable_sample": false
       },
       {
@@ -227,6 +235,14 @@
     ],
     "by_model_version": [
       {
+        "segment": "venus-1.2-form5",
+        "sample_size": 1,
+        "mae": 6.68,
+        "rmse": 6.68,
+        "mean_bias": -6.68,
+        "reliable_sample": false
+      },
+      {
         "segment": "venus-baseline",
         "sample_size": 13,
         "mae": 16.448,
@@ -238,10 +254,10 @@
     "by_pace_band": [
       {
         "segment": "96-100",
-        "sample_size": 7,
-        "mae": 12.316,
-        "rmse": 14.602,
-        "mean_bias": -0.781,
+        "sample_size": 8,
+        "mae": 11.611,
+        "rmse": 13.861,
+        "mean_bias": -1.519,
         "reliable_sample": true
       },
       {
@@ -272,10 +288,10 @@
       },
       {
         "segment": "Repos mixte",
-        "sample_size": 5,
-        "mae": 21.222,
-        "rmse": 22.581,
-        "mean_bias": 9.858,
+        "sample_size": 6,
+        "mae": 18.798,
+        "rmse": 20.793,
+        "mean_bias": 7.102,
         "reliable_sample": true
       }
     ],
@@ -290,11 +306,11 @@
       },
       {
         "segment": "<=3",
-        "sample_size": 4,
-        "mae": 15.877,
-        "rmse": 16.069,
-        "mean_bias": 6.737,
-        "reliable_sample": false
+        "sample_size": 5,
+        "mae": 14.038,
+        "rmse": 14.68,
+        "mean_bias": 4.054,
+        "reliable_sample": true
       },
       {
         "segment": "3-6",
@@ -319,7 +335,7 @@
   "observatory": {
     "prediction_events": 448,
     "prediction_matches": 28,
-    "settled_matches": 13,
+    "settled_matches": 14,
     "snapshot_events": 457,
     "snapshot_matches": 31,
     "market_observations": 212,
@@ -327,10 +343,43 @@
     "predictions_without_probability": 239,
     "last_prediction_at": "2026-12-31T02:42:38.403971+00:00",
     "last_snapshot_at": "2026-12-31T02:42:38.403971+00:00",
-    "last_settlement_at": "2026-12-30T09:54:13.473466+00:00",
+    "last_settlement_at": "2026-12-31T02:42:43.832819+00:00",
     "data_policy": "append_only except post-tipoff snapshots, which are removed; prediction-time values immutable; missing values remain null"
   },
   "recent_ledger": [
+    {
+      "event_type": "settlement",
+      "schema_version": 2,
+      "match_id": "401910220",
+      "window": "settlement",
+      "capture_date": "2026-12-31",
+      "settled_at": "2026-12-31T02:42:43.832819+00:00",
+      "game_date": "2026-12-31T00:00Z",
+      "projected_total": 218.68,
+      "market_line": 219.5,
+      "edge_points": -0.82,
+      "home": "DET",
+      "away": "NOP",
+      "closing_line": 220.5,
+      "clv_entry_line": 220.5,
+      "clv_price": -0.06,
+      "actual_total": 212,
+      "absolute_error": 6.680000000000007,
+      "signed_error": -6.680000000000007,
+      "result": "WIN",
+      "probability_over": 0.48177873,
+      "outcome_over": 0,
+      "entry_price_over": 0.45,
+      "model_version": "venus-1.2-form5",
+      "challenger_total": 220.11,
+      "predictive_std": 19.07,
+      "expected_pace": 98.14,
+      "expected_margin": 4.8,
+      "home_rest_days": 3,
+      "away_rest_days": 2,
+      "home_back_to_back": false,
+      "away_back_to_back": false
+    },
     {
       "event_type": "settlement",
       "schema_version": 2,
