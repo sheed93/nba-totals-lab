@@ -14,7 +14,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import collect  # noqa: E402
-from jupiter import coach, confidence, duel, journal, ledger, markets, publish, replay, store  # noqa: E402
+from jupiter import coach, confidence, duel, intuition, journal, ledger, markets, publish, replay, store  # noqa: E402
 from jupiter.espn import read_injuries, upcoming_games  # noqa: E402
 from jupiter.facts import parse_time, season_of  # noqa: E402
 
@@ -78,11 +78,17 @@ def main(folder=collect.OUT, data=collect.DATA, clock=lambda: datetime.now(timez
     print(f"Forecasts: {len(rows)} for {len({r['game_id'] for r in rows})} games, {written} new or moved.")
     quotes = quote(folder, rows, clock())
     players, teams, paused = store.load(folder, "players", season), store.load(folder, "teams", season), None
-    board = None
+    board, moods = None, {}
     try:
         spoken = coach.speak(folder, data, rows, quotes, collect.download, players, teams, clock())
         paused, board = spoken.get("paused"), spoken.pop("board", None)
+        judged = spoken.pop("items", [])
         print("Coach:", spoken)
+        try:
+            moods, fresh = intuition.speak(folder, judged, coach.load(folder), clock())
+            print("Intuitions:", [(night["day"], len(night["moods"])) for night in moods["live"]], fresh, "lines written.")
+        except (OSError, KeyError, TypeError, ValueError, ZeroDivisionError) as error:  # COACH goes on without them.
+            print("Intuitions skipped:", type(error).__name__, error)
     except (OSError, KeyError, TypeError, ValueError) as error:  # COACH never blocks the forecasts.
         print("Coach skipped:", type(error).__name__, error)
     try:
@@ -100,7 +106,8 @@ def main(folder=collect.OUT, data=collect.DATA, clock=lambda: datetime.now(timez
             covered = {r["game_id"] for r in ledger.load(folder) if parse_time(r["recorded_at"]) < parse_time(r["tipoff"])}
             print("Recomputed for the site:", replay.update(folder, store.latest("players", facts).values(), season, covered), "games")
         print("Site:", publish.build(folder, data, reports, clock()))
-        (folder / "site" / "coach.json").write_text(json.dumps(dict(coach.report(folder, players, teams, clock(), paused), board=board), ensure_ascii=False,
+        moods = dict(moods, **intuition.report(folder, players, teams, clock()))
+        (folder / "site" / "coach.json").write_text(json.dumps(dict(coach.report(folder, players, teams, clock(), paused), board=board, intuitions=moods), ensure_ascii=False,
                                                                separators=(",", ":")) + "\n", encoding="utf-8")
     except (OSError, KeyError, TypeError, ValueError) as error:  # The site shows its age; forecasts must be saved anyway.
         print("Site files not refreshed:", type(error).__name__, error)

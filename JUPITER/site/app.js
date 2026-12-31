@@ -19,7 +19,7 @@ const STAT = {
 const state = {index: null, days: {}, replay: null, live: {}, error: null, day: null, luna: true, tab: 'summary', team: '', priced: false, touched: false,
   sort: 'mean', search: '', stat: 'points', lines: {}, open: new Set(), market: 'all', lead: 'points',
   view: 'match', game: '', club: '', all: false, lunaStat: 'minutes', placeStat: 'points', lab: null, labKind: 'player', labStat: 'points', labTeam: '', labWho: '', labSpan: '0', labSide: 'under', coach: null, coachList: 'CHOICE', coachStat: 'all', sims: {}, replayed: 0,
-  rubric: 'top', purse: 'best', coachGame: '', journal: null, duel: null, duelNight: '', journalTab: 'why', journalDay: '', journalGame: '', journalTeam: '', planet: 'results'};
+  rubric: 'top', mood: 'balanced', coachGame: '', journal: null, duel: null, duelNight: '', journalTab: 'why', journalDay: '', journalGame: '', journalTeam: '', planet: 'results'};
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const ok = v => v !== null && v !== undefined && Number.isFinite(Number(v));
@@ -498,37 +498,50 @@ function teamPreview(games) {
   const stats = ['points', 'rebounds', 'assists', 'three_pointers_made'], cell = (t, stat) => { const v = meanOf(teamMean(t), stat), usual = meanOf(t.average, stat); return `<td>${num(v, 1)} <small class="side-${v > usual ? 'over' : 'under'}">${signed(v - usual)}</small></td>`; };
   return `<section class="panel" style="margin-top:14px"><h2>Ce que Jupiter prévoit pour les équipes</h2><p class="small soft">À côté, l'écart avec la moyenne de saison. Coach les comparera au marché dès que des prix ouvrent.</p><div class="scroll" style="margin-top:8px"><table class="faceoff teamstats"><thead><tr><th></th>${stats.map(k => `<th>${STAT[k][0]}</th>`).join('')}</tr></thead><tbody>${games.flatMap(([id, g]) => [g.away, g.home].map(c => `<tr><td><a href="#/match/${esc(id)}" data-goto="teams">${esc(team(c))}</a> <span class="soft small">${c === g.home ? 'reçoit ' + esc(g.away) : 'chez ' + esc(g.home)}, ${hour(g.tipoff)}</span></td>${stats.map(k => cell(g.teams[c], k)).join('')}</tr>`)).join('')}</tbody></table></div></section>`;
 }
-/* An example on paper, in percent of any sum: which picks to take, how many, and how much on each, with Coach's own chances. */
-function coachPool(lines) {
-  const people = new Set(), games = {}, stats = {}, out = [];  // Same limits as Coach: one per player, 3 per game, 7 per statistic.
-  for (const l of lines.filter(l => l.backed).sort((a, b) => O.kelly(asPick(b)) - O.kelly(asPick(a)))) {
-    const who = l.game_id + '|' + l.subject_id;
-    if (out.length >= 20 || people.has(who) || (games[l.game_id] || 0) >= 3 || (stats[l.stat] || 0) >= 7) continue;
-    out.push(l); people.add(who); games[l.game_id] = (games[l.game_id] || 0) + 1; stats[l.stat] = (stats[l.stat] || 0) + 1;
-  }
-  return out;
+/* The intuitions of Coach: five ways to share one sum, computed and recorded by jupiter/intuition.py. */
+const MOODS = {
+  calm: ['La tranquille', 'Celle qui perd le moins un mauvais soir.', '#2c5aa0'],
+  steady: ['La régulière', 'Celle qui finit gagnante le plus souvent, sans gros risque de tout perdre.', '#1f7a55'],
+  balanced: ['L\'équilibrée', 'Le meilleur compromis entre gain et risque, avec le moins de paris possible.', '#d9a14a'],
+  attack: ['L\'offensive', 'Celle qui vise un gros gain moyen, sans gros risque de tout perdre.', '#a8512f'],
+  bold: ['L\'audacieuse', 'Celle qui rapporte le plus un bon soir, et peut tout perdre.', '#7a4a9c']};
+const share = v => `${signed(v, Math.abs(v) < 10 ? 1 : 0)}\u00a0%`, tiny = v => v < .005 ? '< 1\u00a0%' : pct(v).replace(' ', '\u00a0');
+const nightName = day => zurich(day + 'T12:00:00Z', {weekday: 'long', day: 'numeric', month: 'long'});
+function moodRow(p, most, started) {
+  const win = p.share * (1 / p.cost - 1), result = {WON: mark(true, 'Gagné'), LOST: mark(false, 'Perdu'), VOID: '<span class="tag light">Annulé, part rendue</span>'}[p.result];
+  return `<div class="gain stake"${tip(`${coachName(p)}, ${coachWhat(p)}`, [['Chance selon Coach', pct(p.chance)], ['Prix, frais compris', num(p.cost * 100) + ' c'], ['Part de la somme', p.share + ' %'], ['Gain si gagné', share(win)], ['Perte si perdu', '−' + p.share + ' %']])}><span><b>${esc(coachName(p))}</b><small class="soft">${esc(coachWhat(p))}, ${tiny(p.chance)} de chance</small>${result || (started ? '<span class="tag light">Match commencé</span>' : '')}</span><span class="num put"><b>${p.share} %</b><small class="soft">${share(win)} si\u00a0gagné</small></span><div class="track"><i style="width:${(p.share / most * 100).toFixed(0)}%;background:var(--good)"></i></div></div>`;
 }
-const asPick = l => ({chance: own(l, l.coach), cost: l.cost});
-function coachPack(all, top) {
-  if (!top.length) return '';
-  const pool = coachPool(all), {order, curve, size} = O.pack(pool.map(asPick));
-  if (!size) return `<section class="panel" style="margin-top:var(--gap)"><h2>L'intuition du Coach</h2><p class="soft">Aucun pari pour l'instant : l'expérience ne soutient encore aucun pronostic.</p></section>`;
-  const best = order.slice(0, size).map(i => pool[i]), ten = top.slice(0, 10), bets = n => plural(n, 'pari');
-  const packs = {best: ['L\'intuition du Coach', best], ten: [ten.length < 10 ? `Les ${ten.length} premiers` : 'Les 10 premiers', ten], ...(pool.length > size && pool.length !== ten.length ? {wide: ['Tous les soutenus', pool]} : {})};
-  if (!packs[state.purse]) state.purse = 'best';
-  const [name, lines] = packs[state.purse], stakes = O.split(lines.map(asPick)), most = Math.max(...stakes, 1), rows = lines.map((l, i) => ({l, stake: stakes[i], win: stakes[i] * (1 / l.cost - 1)})).sort((a, b) => b.stake - a.stake), none = rows.filter(r => !r.stake).length;
-  const star = pool.reduce((a, b) => asPick(b).chance / b.cost > asPick(a).chance / a.cost ? b : a), ways = [...Object.entries(packs).map(([k, [n, list]]) => [n, list, O.split(list.map(asPick)), k]), [`Tout sur ${coachName(star)}`, [star], [100]]].filter(w => w[2].some(Boolean));
-  const wise = Math.min(100, best.reduce((a, l) => a + O.kelly(asPick(l)), 0) * 100), rest = pool.length - size;
-  const why = !rest ? `Les ${pool.length} pronostics soutenus par l'expérience apportent chacun quelque chose : Coach les garde tous.`
-    : `${size === 1 ? 'Ce seul pari donne' : `Ces ${size} paris donnent`} déjà ${Math.floor(curve[size - 1] * 100)} % du meilleur équilibre entre gain et risque, celui des ${pool.length} pronostics soutenus. ${rest === 1 ? 'Le dernier a' : `Les ${rest} autres ont`} une marge trop petite pour changer le résultat.`;
-  return `<section class="panel" style="margin-top:var(--gap)"><h2>L'intuition du Coach : ${bets(size)}</h2><p class="soft">${why}</p>
-    <div style="margin-top:14px">${pick('purse', Object.entries(packs).map(([k, [n, list]]) => [k, n, bets(list.length)]), 'Paquet')}</div>
-    <p class="small soft" style="margin-top:12px">Part de la somme à mettre sur chaque pari, quelle que soit la somme. À côté, ce que le pari ajoute s'il est gagné. Exemple fictif.</p>
-    <div class="gains">${rows.map(({l, stake, win}) => `<div class="gain stake"${tip(`${coachName(l)}, ${coachWhat(l)}`, [['Chance selon Coach', pct(asPick(l).chance)], ['Prix, frais compris', num(l.cost * 100) + ' c'], ...(stake ? [['Part de la somme', stake + ' %'], ['Gain si gagné', signed(win) + ' %'], ['Perte si perdu', '−' + stake + ' %']] : [])])}><span><b>${esc(coachName(l))}</b><small class="soft">${esc(coachWhat(l))}, ${pct(asPick(l).chance).replace(' ', '\u00a0')} de chance</small></span><span class="num put"><b>${stake} %</b><small class="soft">${stake ? `${signed(win)}\u00a0% si\u00a0gagné` : l.backed ? 'marge trop petite' : 'à confirmer'}</small></span><div class="track"><i style="width:${(stake / most * 100).toFixed(0)}%;background:var(--good)"></i></div></div>`).join('')}</div>
-    ${none ? '<p class="small soft">0 % : la marge est trop petite, ou l\'expérience ne la confirme pas encore.</p>' : ''}
-    <h3 style="margin-top:22px">Quel paquet vaut le plus la peine ?</h3><div class="scroll" style="margin-top:8px"><table class="faceoff ways"><thead><tr><th></th><th>Gain moyen</th><th>Chance de finir gagnant</th><th>Mauvais soir (1 sur 10)</th></tr></thead><tbody>${ways.map(([n, list, s, k]) => { const w = O.evenings(list.map(asPick), s); return `<tr><td class="${k === 'best' ? 'best' : ''}">${esc(n)}<br><small class="soft">${bets(s.filter(Boolean).length)}</small></td><td>${signed(w.mean)}\u00a0%</td><td>${pct(w.ahead)}</td><td>${w.bad < 0 ? `${signed(w.bad, 0)}\u00a0%` : 'pas de perte'}</td></tr>`; }).join('')}</tbody></table></div>
-    ${pool.length > 2 ? `<h3 style="margin-top:22px">Combien de paris faut-il ?</h3><p class="small soft">Hauteur : gain moyen par rapport au risque. En doré : le nombre choisi. Au-delà, chaque pari en plus n'apporte presque rien.</p><div class="bars2 packs" role="img" aria-label="Qualité du paquet selon le nombre de paris, ${size} choisis">${curve.map((v, i) => `<span${tip(bets(i + 1), [['Qualité, par rapport au mieux', pct(v)]])}><i class="${i + 1 === size ? 'hit' : ''}" style="height:${(v * 100).toFixed(0)}%"></i></span>`).join('')}</div><div class="packs-x num">${curve.map((_, i) => `<span class="${i + 1 === size ? 'on' : ''}">${i + 1}</span>`).join('')}</div>` : ''}
-    <p class="small soft" style="margin-top:14px">${wise < 95 ? `Un joueur prudent ne mettrait en tout qu'environ ${Math.max(1, Math.round(wise))} % de son argent dans ce paquet, et garderait le reste. ` : ''}Ces chiffres supposent que les chances de Coach sont justes, ce qui n'est pas encore prouvé, et que les paris ne dépendent pas les uns des autres.</p></section>`;
+function coachMoods(told) {
+  const begun = p => Date.parse(p.tipoff) <= Date.now(), night = told?.live?.find(n => n.moods.some(m => m.picks.some(p => !begun(p))));
+  const head = '<h2>Les intuitions du Coach</h2>';
+  if (!night) return `<section class="panel" style="margin-top:14px">${head}<p class="soft">Aucun pronostic soutenu par l'expérience pour l'instant. Les intuitions reviennent dès que les prix des prochains matchs ouvrent.</p></section>`;
+  const list = night.moods, now = list.find(m => m.mood === state.mood) || list.find(m => m.mood === 'balanced'), [name, goal] = MOODS[now.mood], most = Math.max(...now.picks.map(p => p.share)), late = list.some(m => m.picks.some(begun));
+  const best = {mean: Math.max(...list.map(m => m.mean)), ahead: Math.max(...list.map(m => m.ahead)), good: Math.max(...list.map(m => m.good)), bad: Math.max(...list.map(m => m.bad)), nothing: Math.min(...list.map(m => m.nothing))};
+  const cell = (m, key, text) => `<td class="${m[key] === best[key] ? 'winner' : ''}">${text}</td>`, size = now.picks.length;
+  return `<section class="panel" style="margin-top:14px">${head}<p class="soft">${list.length === 5 ? 'Cinq façons' : plural(list.length, 'façon')} de miser, de la plus calme à la plus osée. Choisis selon ton humeur. Soirée du ${nightName(night.day)}.</p>
+    <div class="moods" role="group" aria-label="Intuition">${list.map(m => `<button type="button" data-pick="mood:${m.mood}" aria-pressed="${m === now}" style="--tint:${MOODS[m.mood][2]}"><b>${MOODS[m.mood][0]}</b><small>${plural(m.picks.length, 'pari')}</small></button>`).join('')}</div>
+    <h3 style="margin-top:18px">${name} : ${plural(size, 'pari')}</h3><p class="soft">${goal}${now.curve && now.of > size ? ` Avec ces ${size} paris, on a déjà ${Math.floor(now.curve[Math.min(size, now.curve.length) - 1] * 100)} % du meilleur équilibre possible : en ajouter n'apporterait presque rien.` : ''}</p>
+    ${late ? '<p class="small soft" style="margin-top:8px">Des matchs ont commencé : les intuitions se refont avec les matchs restants à la prochaine mise à jour.</p>' : ''}
+    <div class="gains">${now.picks.map(p => moodRow(p, most, begun(p))).join('')}</div>
+    <h3 style="margin-top:22px">Laquelle choisir ?</h3><p class="small soft">En vert, la meilleure de chaque colonne. Tout est en pourcentage de la somme jouée.</p><div class="scroll" style="margin-top:8px"><table class="faceoff ways moodtable"><thead><tr><th></th><th>Gain moyen</th><th>Finit gagnante</th><th>Bon soir (1 sur 10)</th><th>Mauvais soir (1 sur 10)</th><th>Tout perdre</th></tr></thead><tbody>${list.map(m => `<tr class="${m === now ? 'mine' : ''}"><td>${MOODS[m.mood][0]}</td>${cell(m, 'mean', share(m.mean))}${cell(m, 'ahead', tiny(m.ahead))}${cell(m, 'good', share(m.good))}${cell(m, 'bad', share(m.bad))}${cell(m, 'nothing', tiny(m.nothing))}</tr>`).join('')}</tbody></table></div>
+    <p class="small soft" style="margin-top:14px">Exemple fictif : aucun pari n'est passé. Ces chiffres supposent que les chances de Coach sont justes, ce qui n'est pas encore prouvé, et que les paris ne dépendent pas les uns des autres. Chaque soirée est enregistrée avant son premier match, puis jugée : <a href="#/lab">voir le suivi dans le Statistic Lab</a>.</p></section>`;
+}
+/* Statistic Lab: what each intuition really gave, the same sum played every night. */
+function moodLab(told) {
+  const nights = told?.nights || [], score = told?.score || {}, keys = Object.keys(MOODS).filter(k => score[k]), last = [...nights].reverse().find(n => Object.values(n.moods).some(m => m.picks)), size = Math.max(0, ...keys.map(k => score[k].nights));
+  const intro = '<h2 style="margin:30px 2px 12px">Les intuitions du Coach</h2>';
+  if (!nights.length) return `${intro}<section class="panel"><p class="soft">Le suivi commence avec la prochaine soirée : les cinq intuitions sont enregistrées avant le premier match, puis jugées.</p></section>`;
+  const table = keys.length ? `<div class="scroll" style="margin-top:12px"><table class="faceoff ways moodtable"><thead><tr><th></th><th>Total</th><th>Par soir</th><th>Annoncé par soir</th><th>Soirs gagnants</th><th>Pire soir</th></tr></thead><tbody>${keys.map(k => { const s = score[k]; return `<tr><td><i style="background:${MOODS[k][2]}"></i>${MOODS[k][0]}</td><td>${share(s.total)}</td><td>${share(s.mean)}</td><td>${share(s.told_mean)}</td><td>${s.ahead} / ${s.nights}</td><td>${share(s.worst)}</td></tr>`; }).join('')}</tbody></table></div>` : '';
+  const key = last?.moods[state.mood] ? state.mood : Object.keys(last?.moods || {})[0], shown = key && last.moods[key];
+  return `${intro}<section class="panel"><h2>Ce qu'elles ont vraiment donné</h2><p class="small soft">En jouant la même somme chaque soir, en pourcentage de cette somme. ${size ? `${plural(size, 'soirée jugée', 'soirées jugées')}, premier verdict à 50 : avant, c'est surtout du hasard.` : 'Aucune soirée jugée pour l\'instant : la première attend la fin de ses matchs.'}</p>${size > 1 ? moodCurve(nights, keys) : ''}${table}</section>
+    ${shown?.picks ? `<section class="panel" style="margin-top:var(--gap)"><h2>Soirée du ${nightName(last.day)}</h2><p class="small soft">Enregistrée le ${zurich(last.recorded_at, {day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit'})}, avant le premier match. Jamais modifiée ensuite.</p><div style="margin-top:12px">${pick('mood', Object.entries(last.moods).map(([k, m]) => [k, MOODS[k][0], m.gain === null ? 'en attente' : share(m.gain)]), 'Intuition')}</div><div class="gains">${shown.picks.map(p => moodRow(p, Math.max(...shown.picks.map(x => x.share)), !p.result && Date.parse(p.tipoff) <= Date.now())).join('')}</div></section>` : ''}`;
+}
+function moodCurve(nights, keys) {
+  const lines = keys.map(k => { let sum = 0; return [k, nights.map((n, i) => n.moods[k] && n.moods[k].gain !== null ? [i, sum += n.moods[k].gain, n.day] : null).filter(Boolean)]; });
+  const all = [0, ...lines.flatMap(([, l]) => l.map(p => p[1]))], top = Math.max(...all) + 5, low = Math.min(...all) - 5, px = i => 64 + i / Math.max(1, nights.length - 1) * 518, py = v => 200 - (v - low) / (top - low) * 180, date = d => zurich(d + 'T12:00:00Z', {day: 'numeric', month: 'short'});
+  return `<svg class="plot" viewBox="0 0 600 232" style="max-width:680px" role="img" aria-label="Gain total de chaque intuition, soirée après soirée">${[low, 0, top].map(v => `<path d="M64 ${py(v)}H582" stroke="${v ? '#dfe5ee' : '#8590a5'}"/>`).join('')}<text x="58" y="${py(0) + 4}" text-anchor="end">0</text><text x="58" y="${py(top) + 4}" text-anchor="end">${signed(top, 0)} %</text><text x="58" y="${py(low) + 4}" text-anchor="end">${signed(low, 0)} %</text>
+    ${lines.map(([k, l]) => `<path d="${l.map((p, i) => `${i ? 'L' : 'M'}${px(p[0]).toFixed(1)} ${py(p[1]).toFixed(1)}`).join('')}" fill="none" stroke="${MOODS[k][2]}" stroke-width="2.5" stroke-linejoin="round"/>${l.map(p => `<circle cx="${px(p[0]).toFixed(1)}" cy="${py(p[1]).toFixed(1)}" r="4" fill="${MOODS[k][2]}"${tip(MOODS[k][0], [['Soirée', date(p[2])], ['Total', share(p[1])]])}/>`).join('')}`).join('')}
+    <text x="64" y="226">${date(nights[0].day)}</text><text x="582" y="226" text-anchor="end">${date(nights[nights.length - 1].day)}</text></svg>`;
 }
 async function pageCoach() {
   const c = state.coach;
@@ -540,10 +553,10 @@ async function pageCoach() {
   const preview = state.rubric === 'team' && !count0(all) ? (await upcoming()).filter(([id, g]) => soon(g) && (!state.coachGame || id === state.coachGame)) : [], count = k => all.filter(l => rubricOf(l) === k).length, pool = state.rubric === 'top' && !state.coachGame ? top : all.filter(l => (state.rubric === 'top' || rubricOf(l) === state.rubric) && (!state.coachGame || l.game_id === state.coachGame)).slice(0, 15);
   const good = pool.filter(l => l.backed), rest = pool.filter(l => !l.backed && l.likely), long = pool.filter(l => !l.backed && !l.likely), first = top[0], s = c.score.choices, past = c.lines.filter(l => l.list === 'CHOICE' && l.result).sort((a, b) => a.tipoff < b.tipoff ? 1 : -1);
   const block = (title, note, list, from) => list.length ? `<div class="dayhead"><h2>${title}</h2><span class="small soft">${note}</span></div><section class="panel list">${list.map((l, i) => boardLine(l, from + i + 1)).join('')}</section>` : '';
-  return `<h1>Coach</h1><p class="lead">Son intuition du moment, puis tous les pronostics à venir.</p>
+  return `<h1>Coach</h1><p class="lead">Ses cinq intuitions du moment, puis tous les pronostics à venir.</p>
     ${c.paused ? `<p class="warn" style="margin-top:18px"><b>Coach fait une pause</b> : ${esc(c.paused)}. Il reprend dès qu'elles sont à jour.</p>` : ''}
     ${priceAge(c.board.generated_at)}
-    ${c.paused ? '' : coachPack(all, top)}
+    ${c.paused ? '' : coachMoods(c.intuitions)}
     <section class="panel brief" style="margin-top:20px" aria-label="En bref"><h2>En bref</h2><div class="says four">
       <div class="say"><span>Pronostics proposés</span><b class="num">${top.length}</b><small>sur ${plural(priced.size, 'match')}</small></div>
       <div class="say"><span>Soutenus par l'expérience</span><b class="num">${top.filter(l => l.backed).length}</b><small>les autres sont à confirmer</small></div>
@@ -949,6 +962,7 @@ async function pageLab() {
     <section class="panel"><h2>Les chances sont-elles justes ?</h2><p class="small soft">Sur la diagonale, ce qui est annoncé arrive aussi souvent que prévu.</p>${labChances(rows)}</section></div>
     ${state.labWho ? '' : `<section class="panel" style="margin-top:var(--gap)"><h2>Qui surprend Jupiter</h2>${pick('labSide', [['under', 'Font mieux que prévu'], ['over', 'Font moins bien']], 'Sens')}${labRanking(rows, lab)}</section>`}
     <p class="small soft" style="margin:12px 2px">${live ? `${live} pronostics enregistrés avant le match, ${rows.length - live} recalculés.` : 'Pronostics recalculés avec les seules données connues avant chaque match. Les premiers enregistrés en direct arrivent après les matchs de cette nuit.'}</p>` : `<p class="empty">${lab ? 'Aucun pronostic avec ces filtres.' : 'Le laboratoire se remplit à la prochaine mise à jour des données.'}</p>`}
+    ${moodLab(state.coach?.intuitions)}
     <h2 style="margin:30px 2px 12px">Les preuves officielles</h2>
     <div class="two"><section class="panel"><h2>En direct, depuis le 30 décembre</h2><p class="small soft">Seules ces mesures comptent pour les verdicts. Les seuils ont été fixés avant.</p>${proof()}</section>
     <section class="panel"><h2>D'où viennent les données</h2><div class="flows">${(state.index.sources || []).map(([name, at]) => `<div><span>${esc(name)}</span><b>${at ? age(at) : '–'}</b></div>`).join('')}<div><span>Matchs de la saison</span><b>${d.games_complete} / ${d.games_expected}</b></div><div><span>Lignes de joueurs</span><b>${Number(d.played_rows || 0).toLocaleString('fr-CH')}</b></div><div><span>Écarts avec les totaux officiels</span><b>${d.differences} sur ${Number(d.comparisons || 0).toLocaleString('fr-CH')}</b></div></div></section></div>

@@ -172,21 +172,6 @@ class Site(unittest.TestCase):
         self.assertEqual(json.loads((SITE / "replay.json").read_text())["games"], 347)
 
     @unittest.skipUnless(shutil.which("node"), "node is not installed")
-    def test_pack_of_coach(self):
-        script = """const O=require(process.argv[1]),P=(chance,cost)=>({chance,cost}),p=[P(.6,.5),P(.55,.5),P(.4,.5)],s=O.split(p);
-        console.log(JSON.stringify({s,none:O.split([p[2]]),empty:O.pack([p[2]]).size,e:O.evenings(p,s),one:O.evenings(p,[100,0,0]),
-          few:O.pack([P(.51,.5),P(.65,.5),P(.51,.5),P(.62,.5),P(.505,.5)]),many:O.pack(Array(20).fill(P(.53,.5))).size}))"""
-        done = subprocess.run(["node", "-e", script, str(SITE / "odds.js")], capture_output=True, text=True, check=True)
-        answer = json.loads(done.stdout)
-        self.assertEqual((answer["s"], answer["none"], answer["empty"]), ([67, 33, 0], [0], 0))
-        self.assertAlmostEqual(answer["e"]["mean"], 67 * 0.2 + 33 * 0.1)
-        self.assertAlmostEqual(answer["e"]["ahead"], 0.6)
-        self.assertEqual(answer["e"]["bad"], -100)
-        self.assertAlmostEqual(answer["one"]["mean"], 20)
-        # Two strong margins make a small pack; twenty equal ones need almost all of them (95 % of the square root).
-        self.assertEqual((answer["few"]["size"], answer["few"]["order"][:2], answer["many"]), (2, [1, 3], 19))
-
-    @unittest.skipUnless(shutil.which("node"), "node is not installed")
     def test_site_and_engine_give_the_same_chances(self):
         cases = [["player", stat, mean, line, model] for stat in odds.STATS for model in ("base", "candidate")
                  for mean, line in ((0.02, 0.5), (1.3, 1.5), (8.4, 7.5), (31.2, 24.5), (31.2, 45.5))]

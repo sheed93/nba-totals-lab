@@ -104,10 +104,16 @@
 - **Face au marché, toujours aucun avantage** : sur 335 totaux de match, erreur 14,06 pour le marché, 14,23 pour NEPTUNE, 14,54 pour ce moteur.
 - Tourne à côté de 2.0. Verdict sur les points à 400 puis 700 matchs communs, règle fixée le 31.12.2026.
 
+## Les intuitions du Coach (31.12.2026)
+- `jupiter/intuition.py` partage une somme (100 %) de cinq façons entre les choix de COACH à marge positive : tranquille (perd le moins un mauvais soir), régulière (finit gagnante le plus souvent), équilibrée (plus petit paquet qui garde 95 % du meilleur rapport gain / risque), offensive (meilleur gain moyen), audacieuse (gagne le plus un bon soir). **Exemple fictif, pas un conseil de mise.**
+- 1 à 10 paris, 50 % au plus sur un pari dès qu'il y en a deux. Régulière et offensive : moins de 10 % de chance de tout perdre, si c'est possible ; audacieuse : moins de 30 %. Deux intuitions diffèrent d'au moins 15 % de la somme ; s'il y a trop peu de choix, il y a moins de cinq intuitions.
+- Refaites à chaque passage. `intuitions_AAAA-MM.csv`, en ajout seul : une nouvelle version si un pari change, si une part bouge de 5 points ou un prix de 2 centimes, et seulement avant le premier match de la soirée qui a un prix. La dernière version fait foi. Un pari annulé rend sa part.
+- Limite : les paris sont supposés indépendants. Ceux d'un même match ne le sont pas tout à fait.
+- Verdict à 50 puis 100 soirées jugées : l'intervalle du gain moyen doit être entièrement positif. Règle fixée le 31.12.2026, avant la première soirée.
+
 ## COACH
 - Il lit le marché, JUPITER avec et sans LUNA et NEPTUNE (totaux), et n'écrit que dans `coach_AAAA-MM-JJ.csv`. Aucun ordre, aucune mise conseillée.
 - Chance de COACH = prix du marché + part × écart de JUPITER (écart limité à 15 points). Un choix demande une marge positive au prix payable, frais compris, et un prix entre 12 et 88 centimes.
-- **L'intuition du Coach**, en haut de la page Coach (exemple fictif, pas un conseil de mise) : le site partage 100 % d'une somme entre des pronostics, selon la formule de Kelly et la chance de COACH. Il retient le plus petit paquet, 20 paris au plus, qui garde 95 % du meilleur rapport gain moyen / risque. Rien pour un pronostic « à confirmer ». Les paris sont supposés indépendants. Code : `split`, `pack` et `evenings` dans `site/odds.js`.
 - Au plus 20 choix par soir, 3 par match, 7 par statistique, 1 par joueur. Les plus gros écarts sans expérience favorable (équipes, totaux, vainqueurs, écarts) vont dans « À surveiller ».
 - **Expérience** : la part de départ vient de 85 812 prix d'avant-match de 2026-27, dont 60 679 comparables à une prévision. Pour des écarts de 2 à 15 points :
 

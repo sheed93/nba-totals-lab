@@ -55,44 +55,6 @@
       ? { side: 'over', cost: overCost, edge: chance - overCost }
       : { side: 'under', cost: underCost, edge: 1 - chance - underCost };
   }
-  /* Shares 100 % between picks {chance, cost}: each weighs (chance − price) / (1 − price), the Kelly share, which
-     balances gain and risk. Nothing on a pick without a margin. Whole percents that add up to 100. */
-  const kelly = p => Math.max(0, (p.chance - p.cost) / (1 - p.cost));
-  function split(picks) {
-    const sum = picks.reduce((a, p) => a + kelly(p), 0);
-    if (!sum) return picks.map(() => 0);
-    const exact = picks.map(p => kelly(p) / sum * 100), stakes = exact.map(v => Math.floor(v + 1e-9));
-    let left = 100 - stakes.reduce((a, b) => a + b, 0);
-    for (const i of exact.map((_, i) => i).sort((a, b) => exact[b] - stakes[b] - exact[a] + stakes[a] || a - b)) if (left > 0 && exact[i]) { stakes[i]++; left--; }
-    return stakes;
-  }
-  /* Mean gain divided by risk (standard deviation), for the shares of split before rounding. */
-  function quality(picks) {
-    let gain = 0, risk = 0;
-    for (const p of picks) { const k = kelly(p); gain += k * (p.chance / p.cost - 1); risk += k * k * p.chance * (1 - p.chance) / (p.cost * p.cost); }
-    return risk ? gain / Math.sqrt(risk) : 0;
-  }
-  /* How many picks are worth it? Largest shares first, the smallest pack that keeps 95 % of the best quality.
-     A few strong margins give a small pack; many similar ones need a large one. */
-  function pack(picks, enough = 0.95) {
-    const order = picks.map((_, i) => i).filter(i => kelly(picks[i]) > 0).sort((a, b) => kelly(picks[b]) - kelly(picks[a]) || a - b);
-    const curve = order.map((_, n) => quality(order.slice(0, n + 1).map(i => picks[i]))), best = Math.max(0, ...curve);
-    return { order, curve: curve.map(v => v / best), size: curve.findIndex(v => v >= enough * best) + 1 };
-  }
-  /* Every possible evening, won or lost pick by pick, as if the picks were independent. In percent of the sum played. */
-  function evenings(picks, stakes) {
-    let all = new Map([[0, 1]]);  // tenths of a percent given back: chance
-    picks.forEach((p, i) => {
-      if (!stakes[i]) return;
-      const next = new Map(), add = (back, chance) => next.set(back, (next.get(back) || 0) + chance), won = Math.round(stakes[i] / p.cost * 10);
-      for (const [back, chance] of all) { add(back + won, chance * p.chance); add(back, chance * (1 - p.chance)); }
-      all = next;
-    });
-    const list = [...all].sort((a, b) => a[0] - b[0]), paid = stakes.reduce((a, b) => a + b, 0);
-    let seen = 0;
-    const bad = list.find(([, chance]) => (seen += chance) >= 0.1 - 1e-12);
-    return { mean: picks.reduce((a, p, i) => a + stakes[i] * (p.chance / p.cost - 1), 0), ahead: list.reduce((a, [back, chance]) => a + (back > paid * 10 ? chance : 0), 0), bad: bad[0] / 10 - paid };
-  }
   /* Plays the game n times. Every margin and total follows the chances shown elsewhere; a player's points, rebounds
      and assists share part of their luck, as measured on two seasons. Same seed, same result. */
   const SHARED = 0.045;
@@ -115,6 +77,6 @@
     }
     return { n, home, away, lines };
   }
-  const api = { over, range, total, cost, best, kelly, split, quality, pack, evenings, simulate };
+  const api = { over, range, total, cost, best, simulate };
   if (typeof module !== 'undefined') module.exports = api; else root.JupiterOdds = api;
 })(typeof self !== 'undefined' ? self : this);

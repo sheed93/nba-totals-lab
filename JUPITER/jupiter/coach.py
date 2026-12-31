@@ -452,4 +452,4 @@ def speak(folder, data, rows, quotes, download, players, team_rows, now):
         note["game_markets"] = f"{type(error).__name__}: {error}"[:200]
     learned = experience(settle(load(folder), players, team_rows))
     items = [judge(item, learned) for item in items if item["jupiter"] is not None and item["without_luna"] is not None]
-    return dict(note, candidates=len(items), groups=dict(Counter(i["group"] for i in items)), written=record(folder, items, now), board=dict(board(items), generated_at=now.isoformat()))
+    return dict(note, candidates=len(items), groups=dict(Counter(i["group"] for i in items)), written=record(folder, items, now), board=dict(board(items), generated_at=now.isoformat()), items=items)
