@@ -370,24 +370,26 @@ function renderLuna(list){
   '<button type="button" class="lu-all" data-luna-all aria-pressed="'+all+'">'+(rows.every(r=>r[1].included)?(all?'↩ Remettre LUNA partout':'Voir tous les matchs sans LUNA'):all?'✓ LUNA ajouté partout · revenir à Neptune seul':'＋ Ajouter LUNA à tous les matchs')+'</button>');
  sxText('luNote',rows.some(r=>r[1].included)?'LUNA est comprise dans le total de Neptune. Un marqueur absent fait baisser le total, un joueur qui protège le cercle le fait monter quand il manque. Gain vérifié sur '+luna.study.games+' matchs rejoués.':'Quand des joueurs qui marquent beaucoup sont absents, le total du match a un peu tendance à baisser, et inversement. Mesuré sur '+luna.study.games+' matchs'+(rows.some(r=>r[1].proven)?'.':', pas encore prouvé.'));
 }
+// Under half a point from the line, Neptune and the market agree: no side is announced.
+const ovSide=gap=>gap==null?null:Math.abs(round1(gap))<.5?'NEUTRE':gap>0?'OVER':'UNDER';
 function marketCard(g){
  g=effectiveGame(g);
  const state=status(g),tracked=positions.some(x=>x.id===g.id),sig=pickSignal(g),model=g.model||{};
  const validated=feed.backtest?.readiness?.ready===true,gap=ovGap(g),projected=ovProjected(g),withLuna=lunaOn.has(g.id)&&!!lunaFor(g),lens=withLuna&&lunaFor(g).included?'Sans LUNA':'Avec LUNA';
- const side=sig.leanSide;
- const badge=withLuna&&gap!=null?lens+' : '+(gap>0?'OVER':'UNDER'):state!=='upcoming'?(state==='live'?'EN DIRECT':'TERMINÉ'):!side?'PAS DE LECTURE':!validated?'Tendance '+side:sig.side==='WAIT'?'Surveiller '+side:'Jouer '+side;
+ const lean=sig.leanSide,tilt=ovSide(gap),side=!lean?null:sig.side!=='WAIT'?sig.side:tilt||lean,neutral=side==='NEUTRE';
+ const badge=withLuna&&gap!=null?lens+' : '+tilt:state!=='upcoming'?(state==='live'?'EN DIRECT':'TERMINÉ'):!side?'PAS DE LECTURE':neutral?'Neutre':!validated?'Tendance '+side:sig.side==='WAIT'?'Surveiller '+side:'Jouer '+side;
  const hasProbability=model.available&&model.over_probability_normal_pct!=null&&g.marketLine!=null;
  return '<article class="sx-card ov-game" data-game="'+esc(g.id)+'">'+
-  '<header><div><h4>'+esc(g.awayCode)+' <span>@</span> '+esc(g.homeCode)+'</h4><small>'+esc(g.awayName+' contre '+g.homeName)+'</small></div><div class="ov-when"><b>'+esc(ovTime(g))+'</b><span class="ov-badge '+(withLuna&&gap!=null?(gap>0?'over':'under'):side&&state==='upcoming'?side.toLowerCase():'')+'">'+esc(badge)+'</span></div></header>'+
-  '<div class="ov-figures"><div><span>'+(withLuna?(lens==='Sans LUNA'?'Neptune sans LUNA':'Neptune + LUNA'):'Neptune')+'</span><b>'+sxNum(projected)+'</b></div><div class="ov-diff '+(gap==null?'':gap>0?'over':'under')+'"><span>Écart</span><b>'+ovSigned(gap)+'</b></div><div><span>Marché</span><b>'+(g.marketLine==null?'—':sxNum(Number(g.marketLine)))+'</b></div></div>'+
+  '<header><div><h4>'+esc(g.awayCode)+' <span>@</span> '+esc(g.homeCode)+'</h4><small>'+esc(g.awayName+' contre '+g.homeName)+'</small></div><div class="ov-when"><b>'+esc(ovTime(g))+'</b><span class="ov-badge '+(withLuna&&gap!=null?tilt.toLowerCase():side&&state==='upcoming'?side.toLowerCase():'')+'">'+esc(badge)+'</span></div></header>'+
+  '<div class="ov-figures"><div><span>'+(withLuna?(lens==='Sans LUNA'?'Neptune sans LUNA':'Neptune + LUNA'):'Neptune')+'</span><b>'+sxNum(projected)+'</b></div><div class="ov-diff '+(gap==null?'':tilt.toLowerCase())+'"><span>Écart</span><b>'+ovSigned(gap)+'</b></div><div><span>Marché</span><b>'+(g.marketLine==null?'—':sxNum(Number(g.marketLine)))+'</b></div></div>'+
   (gap==null?'':ovScale(Number(g.marketLine),projected))+
   lunaStrip(g)+
   (withLuna?'<p class="sx-sub lu-only">La probabilité et le conseil ci-dessous restent ceux de Neptune, tel qu’enregistré.</p>':'')+
   (hasProbability?ovProbability(model.over_probability_normal_pct,g.overProbability==null?NaN:Number(g.overProbability)):'<div class="sx-empty">'+esc(sig.reason||'Données insuffisantes.')+'</div>')+
-  '<p class="sx-info" aria-live="polite">'+esc(sig.edge==null?sig.reason||'Données insuffisantes.':sig.edge>=5?'Avantage vérifié : '+sxNum(sig.edge)+' pp côté '+side+'.'+(validated?' À étudier.':' Modèle pas encore validé.'):'Pas de pari justifié. Neptune penche '+side+' ('+sxNum(side==='OVER'?sig.raw:100-sig.raw,0)+' % selon lui), mais ses écarts n’ont pas encore fait mieux que le marché.')+'</p>'+
+  '<p class="sx-info" aria-live="polite">'+esc(sig.edge==null?sig.reason||'Données insuffisantes.':sig.edge>=5?'Avantage vérifié : '+sxNum(sig.edge)+' pp côté '+side+'.'+(validated?' À étudier.':' Modèle pas encore validé.'):neutral?'Pas de pari justifié. Neptune et le marché attendent presque le même total : moins d’un demi-point d’écart.':'Pas de pari justifié. Neptune penche '+side+' ('+sxNum(side==='OVER'?sig.raw:100-sig.raw,0)+' % selon lui), mais ses écarts n’ont pas encore fait mieux que le marché.')+'</p>'+
   '<details data-key="'+esc(g.id)+'"><summary>Tendances et détails</summary>'+
    '<p class="sx-sub">Total des points lors des 5 derniers matchs de chaque équipe, comparé à la ligne du jour.</p><div class="ov-forms">'+ovTrend(g.awayCode,g.marketLine)+ovTrend(g.homeCode,g.marketLine)+'</div>'+
-   (model.available?'<div class="ov-facts"><div><span>Rythme attendu</span><b>'+sxNum(Number(model.expected_pace))+'</b></div><div><span>Prolongation</span><b>'+(model.p_ot!=null?sxNum(model.p_ot*100,0):'6')+' %</b></div><div><span>Repos (ext. / dom.)</span><b>'+esc((model.away_rest_days??ovRest(g.awayCode,g.date)??'—')+' j / '+(model.home_rest_days??ovRest(g.homeCode,g.date)??'—')+' j')+'</b></div><div><span>Prix '+esc(side||'Over')+'</span><b>'+(sig.marketProb==null?'—':sxNum(sig.marketProb)+' %')+'</b></div></div>':'<p class="sx-sub">Projection indisponible : '+esc(model.reason||'données insuffisantes')+'</p>')+
+   (model.available?'<div class="ov-facts"><div><span>Rythme attendu</span><b>'+sxNum(Number(model.expected_pace))+'</b></div><div><span>Prolongation</span><b>'+(model.p_ot!=null?sxNum(model.p_ot*100,0):'6')+' %</b></div><div><span>Repos (ext. / dom.)</span><b>'+esc((model.away_rest_days??ovRest(g.awayCode,g.date)??'—')+' j / '+(model.home_rest_days??ovRest(g.homeCode,g.date)??'—')+' j')+'</b></div><div><span>Prix '+esc(lean||'Over')+'</span><b>'+(sig.marketProb==null?'—':sxNum(sig.marketProb)+' %')+'</b></div></div>':'<p class="sx-sub">Projection indisponible : '+esc(model.reason||'données insuffisantes')+'</p>')+
    lunaPlayers(g)+
    (g.bridgeOverride?'<span class="bridge-tag">CONTEXTE EXTERNE NON VÉRIFIÉ</span>':'')+
   '</details>'+
@@ -395,18 +397,18 @@ function marketCard(g){
 }
 function renderOverview(today){
  const list=today.map(effectiveGame),withGap=list.filter(g=>status(g)==='upcoming'&&ovGap(g)!=null);
- const overs=withGap.filter(g=>ovGap(g)>0).length,edges=withGap.filter(g=>(pickSignal(g).edge??0)>=5).length;
+ const count=side=>withGap.filter(g=>ovSide(ovGap(g))===side).length,edges=withGap.filter(g=>(pickSignal(g).edge??0)>=5).length;
  sxText('todayGameCount',today.length?today.length+(today.length>1?' matchs ce soir':' match ce soir'):'Aucun match ce soir');
  const top=[...withGap].sort((a,b)=>Math.abs(ovGap(b))-Math.abs(ovGap(a)))[0];
  sxText('ovHeadline',top?'Plus gros écart : '+top.awayCode+' @ '+top.homeCode+', '+ovSigned(ovGap(top))+' pts.'+(edges?'':' Aucun pari justifié par les résultats passés.'):'Aucun écart à comparer pour le moment.');
- setHtml($('#ovKpis'),[[overs,'penchent Over'],[withGap.length-overs,'penchent Under'],[edges,'paris justifiés']].map(x=>'<div><b>'+x[0]+'</b><span>'+x[1]+'</span></div>').join(''));
+ setHtml($('#ovKpis'),[[count('OVER'),'penchent Over'],[count('UNDER'),'penchent Under'],[count('NEUTRE'),'neutres'],[edges,'paris justifiés']].map(x=>'<div><b>'+x[0]+'</b><span>'+x[1]+'</span></div>').join(''));
  const scale=Math.max(6,...withGap.map(g=>Math.abs(ovGap(g))));
  setHtml($('#ovGapMap'),withGap.length?[...withGap].sort((a,b)=>ovGap(b)-ovGap(a)).map(g=>{const d=ovGap(g),w=(Math.abs(d)/scale*34).toFixed(1);
-  return '<button class="ov-row" data-goto-game="'+esc(g.id)+'"><span>'+esc(g.awayCode+' @ '+g.homeCode)+'</span><span class="ov-track"><i class="'+(d>0?'over':'under')+'" style="width:'+w+'%"></i><em style="'+(d>0?'left:'+(51+Number(w)):'right:'+(51+Number(w)))+'%">'+ovSigned(d)+'</em></span></button>'}).join(''):'<div class="sx-empty">Les écarts apparaîtront avec les prochaines lignes.</div>');
+  return '<button class="ov-row" data-goto-game="'+esc(g.id)+'"><span>'+esc(g.awayCode+' @ '+g.homeCode)+'</span><span class="ov-track"><i class="'+ovSide(d).toLowerCase()+'" style="width:'+w+'%"></i><em style="'+(d>0?'left:'+(51+Number(w)):'right:'+(51+Number(w)))+'%">'+ovSigned(d)+'</em></span></button>'}).join(''):'<div class="sx-empty">Les écarts apparaîtront avec les prochaines lignes.</div>');
  renderLuna(list);
  let shown=list;
  if(ovMode==='gap')shown=[...list].sort((a,b)=>Math.abs(ovGap(b)??0)-Math.abs(ovGap(a)??0));
- if(ovMode==='over'||ovMode==='under')shown=list.filter(g=>ovGap(g)!=null&&(ovMode==='over'?ovGap(g)>0:ovGap(g)<=0));
+ if(ovMode==='over'||ovMode==='under')shown=list.filter(g=>ovSide(ovGap(g))===ovMode.toUpperCase());
  setHtml($('#topMarkets'),shown.length?shown.map(marketCard).join(''):'<div class="sx-empty">'+(today.length?'Aucun match dans ce filtre.':'La liste se remplira à la prochaine actualisation.')+'</div>');
 }
 // Past record of Neptune's disagreements with the pregame market line.

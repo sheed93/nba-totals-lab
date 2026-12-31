@@ -57,4 +57,7 @@ assert.ok(intraday.includes('cron: "*/10 * * * *"'), "Intraday CLV capture must 
 assert.match(settlement, /cron: "\*\/5 \* \* \* \*"/);
 assert.match(settlementEngine, /record_observations=False/);
 
+const ovSide = new Function('round1', app.match(/const ovSide=.*$/m)[0] + ';return ovSide')(x => Math.round(x * 10) / 10);
+assert.deepEqual([null, 0, .44, -.44, .5, -.5, 6, -6.7].map(ovSide), [null, 'NEUTRE', 'NEUTRE', 'NEUTRE', 'OVER', 'UNDER', 'OVER', 'UNDER']);
+
 console.log('Statistics Lab UI structure, data sources, browser refresh and NEPTUNE schedules: PASS');
