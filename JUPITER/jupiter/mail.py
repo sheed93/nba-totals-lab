@@ -33,15 +33,17 @@ def _note(text):
 
 
 def _last_night(day, folder):
-    """Winner found and points error, on the games JUPITER had really forecast."""
+    """Error on the total of both teams, side of the market line, and players' points, on the games JUPITER had really forecast."""
     done = [g for g in day["games"] if g["status"] == "FINAL" and g.get("game") and g.get("score") and not g.get("recomputed")] if day else []
     if not done:
         return _note("Nuit dernière : aucun match avec une prévision Jupiter réglée.")
-    right = sum((g["score"][0] > g["score"][1]) == (g["game"]["home_wins"] > 0.5) for g in done)
+    gap = sum(abs(g["game"]["total"] - sum(g["score"])) for g in done) / len(done)
+    lined = [g for g in done if (g.get("neptune") or {}).get("line") is not None]
+    right = sum((g["game"]["total"] > g["neptune"]["line"]) == (sum(g["score"]) > g["neptune"]["line"]) for g in lined)
     details = json.loads((folder / day["file"]).read_text(encoding="utf-8"))["games"]
     errors = [[abs(p[key][0] - p["actual"][1]) for key in ("average", "candidate")] for g in done for p in details[g["id"]]["players"]
               if isinstance(p["actual"], list) and p["candidate"] and p["average_minutes"] >= 20]
-    text = f"Nuit dernière : vainqueur trouvé {right} fois sur {len(done)}."
+    text = f"Nuit dernière, total du match : erreur moyenne de {_number(gap)} points" + (f", bon côté de la ligne {right} fois sur {len(lined)}." if lined else ".")
     if errors:
         average, own = (sum(e[i] for e in errors) / len(errors) for i in (0, 1))
         text += f" Points des joueurs : erreur {_number(own, 2)}, contre {_number(average, 2)} pour la moyenne de saison."
@@ -67,12 +69,11 @@ def section(folder, now):
     games = [g for g in days.get(today, {}).get("games", []) if g["status"] != "FINAL" and g.get("game")]
     rows = []
     for game in games:
-        favourite = game["home"] if game["game"]["home_wins"] >= 0.5 else game["away"]
-        chance = max(game["game"]["home_wins"], 1 - game["game"]["home_wins"])
+        neptune = (game.get("neptune") or {}).get("total")
         rows.append(_row((f'<b>{html.escape(game["away"])} @ {html.escape(game["home"])}</b><br>'
                           f'<span style="font-size:11px;color:{SOFT}">{parse_time(game["tipoff"]).astimezone(SWISS):%H:%M}</span>', "left"),
                          (f'<b>{round(game["points"][1])}–{round(game["points"][0])}</b><br><span style="font-size:11px;color:{SOFT}">score prévu</span>', "center"),
-                         (f'<b>{html.escape(favourite)} {round(chance * 100)} %</b><br><span style="font-size:11px;color:{SOFT}">chance de gagner</span>', "right")))
+                         (f'<b>{_number(game["game"]["total"])}</b><br><span style="font-size:11px;color:{SOFT}">total prévu{"" if neptune is None else ", Neptune " + _number(neptune)}</span>', "right")))
     lines = [_row((f'<b>{html.escape(item["name"])}</b>, {"plus" if item["side"] == "over" else "moins"} de {_number(item["line"])} {NAMES.get(item["stat"], "")}', "left"),
                   (f'<b>+{_number(100 * item["edge"])} c</b>', "right")) for item in _coach(folder, now)]
     old = now - parse_time(index["generated_at"]) > timedelta(hours=6)

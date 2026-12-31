@@ -192,3 +192,6 @@ Erreur de JUPITER 4.0 sur le total, 1 076 matchs par saison passée et 335 en 20
 - **Prudence** (total rapproché de la moyenne de la ligue) : −0,09 à −0,20 en 2026-27, mais une perte sur les deux saisons passées.
 
 Aucun nouveau modèle n'est ajouté : aucun gain ne tient sur les trois saisons.
+
+### Affichage : le total du match d'abord (31.12.2026)
+À la demande du propriétaire, le site et le mail jugent NEPTUNE, JUPITER et DUO sur le total des deux équipes : erreur en points, et bon ou mauvais côté de la ligne du marché, avec la même règle pour tous. Le vainqueur n'est plus un critère de réussite. Il reste dans la simulation et dans les données. Sur les 335 matchs rejoués, bon côté : NEPTUNE 185, JUPITER 163, DUO 182.
