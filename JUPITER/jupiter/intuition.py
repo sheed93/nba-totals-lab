@@ -227,13 +227,13 @@ def _summary(nights):
             "gain_95": None if wide is None else [round(mean - wide, 2), round(mean + wide, 2)]}
 
 
-def report(folder, players, team_rows, now):
+def report(folder, players, team_rows, now, recorded=None, names=MOODS):
     """Every night with its result, and the record of each intuition. A bet that is cancelled gives its share back."""
     nights = []
-    for day, rows in sorted(_last(load(folder)).items()):
+    for day, rows in sorted(_last(load(folder) if recorded is None else recorded).items()):
         ended = {id(row): (won, value) for row, won, value in settle(rows, players, team_rows)}
         moods = {}
-        for mood in MOODS:
+        for mood in names:
             mine = [r for r in rows if r["mood"] == mood]
             if not mine:
                 continue
@@ -253,7 +253,7 @@ def report(folder, players, team_rows, now):
                            "told_mean": round(told["mean"], 2), "told_ahead": round(told["ahead"], 4), "picks": picks}
         nights.append({"day": day, "recorded_at": rows[0]["recorded_at"], "moods": moods})
     score, checks = {}, {}
-    for mood in MOODS:
+    for mood in names:
         done = [n["moods"][mood] for n in nights if mood in n["moods"] and n["moods"][mood]["gain"] is not None and n["moods"][mood]["bets"]]
         score[mood], checks[mood] = _summary(done), {}
         for size in CHECKPOINTS:

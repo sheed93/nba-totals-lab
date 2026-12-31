@@ -111,6 +111,13 @@
 - Limite : les paris sont supposés indépendants. Ceux d'un même match ne le sont pas tout à fait.
 - Verdict à 50 puis 100 soirées jugées : l'intervalle du gain moyen doit être entièrement positif. Règle fixée le 31.12.2026, avant la première soirée.
 
+### L'ultime, à l'essai (31.12.2026)
+- `jupiter/ultimate.py`, demandé par Kilian. Chaque passage est noté dans `passes_AAAA-MM-JJ.csv` (choix possibles de COACH, et matchs qui ont des prix). Une demi-heure compte une fois : son dernier passage parle.
+- Un pari est retenu s'il était là dans au moins la moitié des demi-heures où son match avait des prix, sur 4 demi-heures au moins, et s'il garde une marge positive au dernier prix. 5 paris au plus. Part = Kelly × présence ; chance et prix sont les derniers connus, jamais une moyenne de la journée.
+- Écrite dans `ultimate_AAAA-MM.csv`, en ajout seul, jusqu'au premier match qui a un prix ; ensuite elle ne bouge plus. Si plus rien ne convient, une ligne vide (part 0) annule la version précédente. Elle ne modifie pas les cinq autres.
+- Limite : cent passages ne sont pas cent avis, c'est le même modèle sur presque les mêmes données.
+- Jugée comme les cinq autres, à 50 puis 100 soirées, et comparée à elles sur les mêmes soirées (Statistic Lab). Règle fixée le 31.12.2026, avant la première soirée. Absente des mails pendant l'essai.
+
 ## En direct (31.12.2026)
 - Page `#/direct` : toutes les 5 secondes tant qu'elle est ouverte, le navigateur lit par le relais Vercel `api/live.js` (ESPN en direct en secours) les scores, la feuille du match affiché et celle d'un autre match à tour de rôle. Rien n'est enregistré, rien n'entre dans les verdicts.
 - « Attendu à ce moment » = prévision × part du match jouée. « Fin estimée » = réel + prévision × part restante. La chance d'un pari en cours applique `odds.js` à ce qui reste. Limite : ni le temps de jeu réel, ni les fautes, ni l'écart au score ne sont pris en compte.

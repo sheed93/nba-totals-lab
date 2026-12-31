@@ -14,7 +14,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import collect  # noqa: E402
-from jupiter import coach, confidence, duel, intuition, journal, ledger, markets, publish, replay, store  # noqa: E402
+from jupiter import coach, confidence, duel, intuition, journal, ledger, markets, publish, replay, store, ultimate  # noqa: E402
 from jupiter.espn import read_injuries, upcoming_games  # noqa: E402
 from jupiter.facts import parse_time, season_of  # noqa: E402
 
@@ -78,7 +78,7 @@ def main(folder=collect.OUT, data=collect.DATA, clock=lambda: datetime.now(timez
     print(f"Forecasts: {len(rows)} for {len({r['game_id'] for r in rows})} games, {written} new or moved.")
     quotes = quote(folder, rows, clock())
     players, teams, paused = store.load(folder, "players", season), store.load(folder, "teams", season), None
-    board, moods = None, {}
+    board, moods, last = None, {}, None
     try:
         spoken = coach.speak(folder, data, rows, quotes, collect.download, players, teams, clock())
         paused, board = spoken.get("paused"), spoken.pop("board", None)
@@ -89,6 +89,11 @@ def main(folder=collect.OUT, data=collect.DATA, clock=lambda: datetime.now(timez
             print("Intuitions:", [(night["day"], len(night["moods"])) for night in moods["live"]], fresh, "lines written.")
         except (OSError, KeyError, TypeError, ValueError, ZeroDivisionError) as error:  # COACH goes on without them.
             print("Intuitions skipped:", type(error).__name__, error)
+        try:
+            last, fresh = ultimate.speak(folder, judged, coach.load(folder), clock())
+            print("Ultimate:", [(night["day"], night["slots"], len(night["picks"])) for night in last], fresh, "lines written.")
+        except (OSError, KeyError, TypeError, ValueError, ZeroDivisionError) as error:  # On trial: it never stops the others.
+            print("Ultimate skipped:", type(error).__name__, error)
     except (OSError, KeyError, TypeError, ValueError) as error:  # COACH never blocks the forecasts.
         print("Coach skipped:", type(error).__name__, error)
     try:
@@ -107,6 +112,10 @@ def main(folder=collect.OUT, data=collect.DATA, clock=lambda: datetime.now(timez
             print("Recomputed for the site:", replay.update(folder, store.latest("players", facts).values(), season, covered), "games")
         print("Site:", publish.build(folder, data, reports, clock()))
         moods = dict(moods, **intuition.report(folder, players, teams, clock()))
+        try:
+            moods["ultimate"] = dict(ultimate.report(folder, players, teams, clock()), live=last or [])
+        except (OSError, KeyError, TypeError, ValueError, ZeroDivisionError) as error:
+            print("Ultimate not judged:", type(error).__name__, error)
         (folder / "site" / "coach.json").write_text(json.dumps(dict(coach.report(folder, players, teams, clock(), paused), board=board, intuitions=moods), ensure_ascii=False,
                                                                separators=(",", ":")) + "\n", encoding="utf-8")
     except (OSError, KeyError, TypeError, ValueError) as error:  # The site shows its age; forecasts must be saved anyway.
