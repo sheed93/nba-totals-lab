@@ -104,6 +104,8 @@ def build_intraday(now=None):
     readiness = bool((prior.get("readiness") or {}).get("ready"))
     calibration_curve = prior.get("calibration_curve") or []
 
+    source_status["venus"] = qp.open_venus(events, now)
+    print("VENUS:", source_status["venus"])
     games = []
     for raw_game in events:
         game = dict(raw_game)
@@ -229,7 +231,7 @@ def build_intraday(now=None):
         "team_ratings": cache.get("teams", {}),
         "backtest": report,
         "model": {
-            "pregame_projection": "ESPN_boxscore_derived_last10_cached",
+            "pregame_projection": "venus_2_memory_form_luna",
             "probability": "regulation_overtime_mixture_prior_or_validated_calibration",
             "pipeline_mode": "intraday_lightweight",
             "note": "Intraday refresh uses the validated team cache; season archive and walk-forward are refreshed only by the full daily pipeline.",

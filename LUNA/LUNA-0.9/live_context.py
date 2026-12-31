@@ -13,10 +13,11 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path[:0] = [str(ROOT / "engine"), str(ROOT / "LUNA" / "LUNA-0.8")]
+sys.path[:0] = [str(ROOT / "engine"), str(ROOT / "LUNA" / "LUNA-0.8"), str(ROOT / "LUNA" / "LUNA-1.0"), str(ROOT / "JUPITER")]
 
 import build_shadow_handoff as adapter  # noqa: E402
 import injury_reports  # noqa: E402
+import lens  # noqa: E402
 import luna_index  # noqa: E402
 from calibration_engine import read_jsonl  # noqa: E402
 from quant_pipeline import canonical_code  # noqa: E402
@@ -146,8 +147,11 @@ def index_document(feed, packages, archive, minutes, study, now):
             team = package["game"][f"{side}_team_id"]
             view = luna_index.team_view(game[f"{side}Code"], listed[team], team_history(team, now, archive, minutes))
             teams.append(view)
-        entries[game_id] = dict(luna_index.game_index(teams, study), revision=package["package_revision"])
-    return {"version": "0.9.1", "model_connected": False, "study": study, "games": entries}
+        entries[game_id] = dict(luna_index.game_index(teams, study, (game.get("model") or {}).get("luna")), revision=package["package_revision"])
+    connected = any(entry.get("included") for entry in entries.values())
+    if connected:
+        study = {"games": lens.MEASURED_ON, "version": lens.VERSION}
+    return {"version": "1.0.0" if connected else "0.9.1", "model_connected": connected, "study": study, "games": entries}
 
 
 def build(feed, report_rows, previous, now):

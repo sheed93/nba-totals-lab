@@ -8,6 +8,8 @@ on:
     paths:
       - "engine/market_history.py"
       - "engine/model_trust.py"
+      - "engine/venus.py"
+      - "LUNA/LUNA-1.0/**"
       - ".github/workflows/market_history.yml"
 permissions:
   contents: write
@@ -29,6 +31,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git fetch origin data
           mkdir -p data && git show FETCH_HEAD:data/game_history.json > data/game_history.json
+          git archive FETCH_HEAD data/jupiter | tar x
           python engine/market_history.py
           python engine/model_trust.py
           cp data/market_history.json data/model_trust.json "$RUNNER_TEMP/"

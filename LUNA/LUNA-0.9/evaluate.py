@@ -81,13 +81,30 @@ def evaluate(games):
     return report
 
 
+def included_gain(ledger):
+    """LUNA 1.0 is part of the projection since VENUS 2.0: error with and without it, on settled games."""
+    rows = {}
+    for row in ledger:
+        if row.get("event_type") == "settlement" and row.get("luna_effect") is not None and row.get("actual_total") is not None:
+            rows[str(row["match_id"])] = row
+    gains = [abs(r["actual_total"] - r["projected_total"] + r["luna_effect"]) - abs(r["actual_total"] - r["projected_total"]) for r in rows.values()]
+    report = {"games": len(gains), "games_required": REQUIRED, "status": "waiting"}
+    if len(gains) > 1:
+        mean = sum(gains) / len(gains)
+        half = 1.96 * math.sqrt(sum((g - mean) ** 2 for g in gains) / (len(gains) - 1) / len(gains))
+        report.update(gain=round(mean, 3), ci_low=round(mean - half, 3), ci_high=round(mean + half, 3))
+        if len(gains) >= REQUIRED:
+            report["status"] = "helps" if mean - half > 0 else "hurts" if mean + half < 0 else "not proven"
+    return report
+
+
 def main():
     player_minutes.main()  # Keep minutes current for the games settled since the last run.
     archive, minutes = load_history(DATA)
     effect = luna_index.effect_study({"games": archive}, minutes)
     (DATA / "luna_effect.json").write_text(json.dumps(effect) + "\n", encoding="utf-8")
     games = scored_games(read_jsonl(DATA / "luna_snapshots.jsonl"), read_jsonl(DATA / "predictions_ledger.jsonl"), archive, minutes)
-    report = evaluate(games)
+    report = dict(evaluate(games), luna_1_0=included_gain(read_jsonl(DATA / "predictions_ledger.jsonl")))
     (DATA / "luna_evaluation.json").write_text(json.dumps(report) + "\n", encoding="utf-8")
     print("LUNA evaluation:", report)
 
