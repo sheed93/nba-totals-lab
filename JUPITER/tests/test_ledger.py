@@ -48,7 +48,7 @@ class Forecasts(unittest.TestCase):
 
     def test_content(self):
         rows = ledger.forecast(history(), [GAME], {"1": {"status": "Out", "return_date": "2026-12-01"}}, NOW)
-        self.assertEqual((len(rows), sum(r["kind"] == "team" for r in rows)), (22, 2))
+        self.assertEqual((len(rows), sum(r["kind"] == "team" for r in rows)), (32, 2))
         candidate = {r["subject_id"]: r for r in rows if r["model_version"] == absences.MODEL_VERSION}
         rows = [r for r in rows if r["model_version"] == MODEL_VERSION]
         self.assertEqual(len(rows), 12)
@@ -72,11 +72,11 @@ class Forecasts(unittest.TestCase):
     def test_traded_player_follows_his_new_team(self):
         moved = read_rows([row(1, 1500, "NYK", "BOS", 13)], ingested_at=SEEN)[0]
         rows = ledger.forecast(history() + moved, [GAME], {}, NOW)
-        self.assertEqual([r["team"] for r in rows if r["subject_id"] == "1"], ["NYK", "NYK"])
+        self.assertEqual([r["team"] for r in rows if r["subject_id"] == "1"], ["NYK"] * 3)
 
     def test_nothing_is_rewritten(self):
         rows = ledger.forecast(history(), [GAME], {}, NOW)
-        self.assertEqual(ledger.record(self.folder, rows, NOW), 22)
+        self.assertEqual(ledger.record(self.folder, rows, NOW), 32)
         file = next(self.folder.glob("forecasts_*.csv"))
         before = file.read_text()
         self.assertEqual(ledger.record(self.folder, rows, NOW + timedelta(hours=1)), 0)
@@ -96,6 +96,9 @@ class Forecasts(unittest.TestCase):
         self.assertAlmostEqual(base["players"]["points"]["engine_mae"], 6, places=1)
         self.assertEqual((duel["games"], duel["players"]["points"]["rows"]), (1, 9))
         self.assertEqual(duel["players"]["points"]["base_mae"], base["players"]["points"]["engine_mae"])
+        after = report["next_comparison"]
+        self.assertEqual((after["candidate"], after["base"], after["games"], after["players"]["minutes"]["rows"]), (absences.NEXT_VERSION, absences.MODEL_VERSION, 1, 9))
+        self.assertNotIn(absences.NEXT_VERSION, report["models"])  # compared, never shown
         self.assertEqual(report["announced_status"], {"NOT_LISTED": {"forecasts": 9, "played": 9}, "Out": {"forecasts": 1, "played": 0}})
         self.assertNotIn("checkpoints", report["models"][absences.MODEL_VERSION])
         self.assertEqual(duel["checkpoints"]["400"], {"status": "WAITING", "games_left": 399})

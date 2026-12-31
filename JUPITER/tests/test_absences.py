@@ -65,5 +65,43 @@ class Absences(unittest.TestCase):
         self.assertLessEqual(A.adjust(dict(base, minutes=43.0), 43, 400, {"points": 0, "rebounds": 0}, 0)["minutes"], A.MAX_MINUTES)
 
 
+class Replacements(unittest.TestCase):
+    """Engine 5.0: who takes the place."""
+
+    def setUp(self):
+        self.facts = sorted(season(20), key=lambda f: f["tipoff"])
+
+    def test_nobody_missing_changes_nothing(self):
+        same, personal, started = A.Rotation(self.facts).details("1", "BOS", {})
+        self.assertAlmostEqual(same, 0)
+        self.assertAlmostEqual(personal, 0)
+        self.assertTrue(0 <= started <= 1)
+
+    def test_a_player_who_plays_alike_frees_more_room(self):
+        def big(fact):  # Player 2 becomes an inside player.
+            return dict(fact, stats=dict(fact["stats"], rebounds=20.0, blocks=5.0, assists=0.0)) if fact["player_id"] == "2" else fact
+        alike = A.Rotation(self.facts).details("1", "BOS", {"2": 0.0})[0]
+        other = A.Rotation([big(f) for f in self.facts]).details("1", "BOS", {"2": 0.0})[0]
+        self.assertGreater(alike, 5 * other)
+
+    def test_his_own_history_without_the_absent_counts_little_by_little(self):
+        def history(gone):
+            kept = without(self.facts, "2", gone)
+            return A.Rotation([dict(f, seconds=f["seconds"] // 2) if f["player_id"] == "1" and f["game_id"] not in gone else f for f in kept])
+        few, many = (history({str(1000 + g) for g in games}).details("1", "BOS", {"2": 0.0})[1] for games in ((3,), (1, 3, 5, 7, 9)))
+        self.assertTrue(0 < few < many)
+        self.assertEqual(A.Rotation(self.facts).details("1", "BOS", {"2": 0.0})[1], 0)  # never seen without him
+
+    def test_forecast(self):
+        base = {"minutes": 14.0, "model_version": "x", "means": {"points": 6.0, "rebounds": 3.0}}
+        nothing = {"points": 0, "rebounds": 0}
+        calm, helped = A.replace(base, 14, 30, nothing, 0, (0, 0, 0)), A.replace(base, 14, 30, nothing, 0, (30, 5, 0))
+        self.assertEqual(helped["model_version"], A.NEXT_VERSION)
+        self.assertGreater(helped["minutes"], calm["minutes"] + 2)
+        self.assertAlmostEqual(helped["means"]["points"] / helped["minutes"], 6 / 14)
+        self.assertLessEqual(A.replace(dict(base, minutes=43.0), 43, 400, nothing, 0, (400, 50, 1))["minutes"], A.MAX_MINUTES)
+        self.assertGreaterEqual(A.replace(dict(base, minutes=1.0), 10, -400, nothing, 9, (-400, -50, 0))["minutes"], 0)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -9,6 +9,7 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "engine"), str(ROOT / "LUNA" / "LUNA-1.0"), str(ROOT / "JUPITER")]
 
+import influence  # noqa: E402
 import lens  # noqa: E402
 import quant_pipeline as qp  # noqa: E402
 import venus  # noqa: E402
@@ -107,6 +108,52 @@ class LensTests(unittest.TestCase):
         self.assertGreater(self.view({"scorer": 0.0}, gone)["effect"], self.view({"scorer": 0.0})["effect"])
 
 
+class InfluenceTests(unittest.TestCase):
+    """LUNA 1.1, recorded beside LUNA 1.0."""
+
+    def effect(self, chances, people=None):
+        return influence.effect(lens.Lens(absences.Rotation(facts())).gaps("ATL", chances), people or {})
+
+    def test_a_star_weighs_more_than_his_points(self):
+        star, bench = self.effect({"scorer": 0.0}), self.effect({"bench": 0.0})
+        self.assertAlmostEqual(star / bench, 9, places=3)  # three times the points
+        self.assertLess(star, -4)
+        self.assertGreater(self.effect({"tower": 0.0}), 3)
+        self.assertEqual(self.effect({}), 0)
+
+    def test_the_personal_effect_needs_many_games(self):
+        people, gaps = {}, [("scorer", 1.0, 32, {}), ("bench", 0.1, 20, {})]
+        influence.learn(people, gaps, -10)
+        first = influence.personal(people["scorer"])
+        for _ in range(50):
+            influence.learn(people, gaps, -10)
+        self.assertGreater(first, -0.5)
+        self.assertLess(influence.personal(people["scorer"]), -6)
+        self.assertNotIn("bench", people)  # too small a change to teach anything
+        self.assertLess(self.effect({"scorer": 0.0}, people), self.effect({"scorer": 0.0}))
+
+    def test_memory_file(self):
+        with tempfile.TemporaryDirectory() as folder:
+            self.assertIsNone(influence.load(Path(folder)))
+            (Path(folder) / influence.FILE).write_text('{"version": "luna-1.1", "games": ["1"], "people": {"7": [2.0, -9.0]}}')
+            self.assertEqual(influence.load(Path(folder)), {"7": (2.0, -9.0)})
+            (Path(folder) / influence.FILE).write_text('{"version": "other", "people": {}}')
+            self.assertIsNone(influence.load(Path(folder)))
+
+    def test_neptune_total_is_the_same_with_or_without_it(self):
+        def ask(people):
+            entry = venus.Venus.__new__(venus.Venus)
+            entry.data, entry.people, day = Path("/nowhere"), people, START + timedelta(days=20)
+            entry.memories = {day: (venus.Memory(season(20), {}, facts(), day), {"scorer": 0.0})}
+            return entry.forecast("ATL", "BOS", f"{day}T23:00Z")
+        plain, beside, broken = ask(None), ask({"scorer": (10.0, -80.0)}), ask({"scorer": None})
+        self.assertNotIn("luna_1_1", plain)
+        self.assertLess(beside["luna_1_1"], -4)
+        self.assertNotIn("luna_1_1", broken)
+        self.assertEqual(plain["memory_total"], beside["memory_total"])
+        self.assertEqual(plain["memory_total"], broken["memory_total"])
+
+
 class ProductionTests(unittest.TestCase):
     MODEL = {"available": True, "model_version": qp.FORM_VERSION, "projected_total": 220.0, "challenger_total": 215.0}
     FOUND = {"memory_total": 228.0, "level": 224.0, "pace": 99.0, "efficiency": [114.0, 112.0], "margin": 1.98, "overtime": 0.05,
@@ -117,6 +164,9 @@ class ProductionTests(unittest.TestCase):
         self.assertEqual((new["model_version"], new["projected_total"], new["challenger_total"], new["luna_effect"]), (qp.MODEL_VERSION, 226.0, 220.0, -3.0))
         self.assertAlmostEqual(new["predictive_mean"] + new["p_ot"] * new["ot_points_mean"], new["projected_total"], places=1)
         self.assertEqual(qp.with_memory(self.MODEL, None), self.MODEL)
+        beside = qp.with_memory(self.MODEL, dict(self.FOUND, luna_1_1=-6.0))
+        self.assertEqual(beside.pop("luna_1_1_total"), 224.5)  # 226 - 0.75 x 2
+        self.assertEqual(beside, new)
 
     def test_a_missing_memory_leaves_the_previous_version_in_charge(self):
         with tempfile.TemporaryDirectory() as folder, patch.object(qp, "DATA", Path(folder)):

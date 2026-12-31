@@ -6,6 +6,7 @@ so the comparison uses exactly what was known at that moment.
 
 Models run side by side: 2.0, whose evaluation must not be disturbed, 3.0 for the
 players and 4.0 for the teams, which both take the announced absences into account.
+5.0 also looks at who takes the place of the absent; it is recorded and judged, not shown.
 """
 from __future__ import annotations
 
@@ -29,7 +30,7 @@ MIN_SCORED_MINUTES = 20      # season average needed to count in the evaluation
 CHECKPOINTS = (400, 700)
 GATE = tuple((group, name) for group in ("players", "teams") for name in ("points", "rebounds", "assists"))
 TEAM_GATE = (("teams", "points"),)  # 4.0 against 2.0, fixed on 31.12.2026 before its first forecast
-CANDIDATE_GATE = (("players", "minutes"), ("players", "points"))  # 3.0 against 2.0
+CANDIDATE_GATE = (("players", "minutes"), ("players", "points"))  # 3.0 against 2.0, and 5.0 against 3.0 (fixed on 31.12.2026)
 SUBJECT = ("game_id", "kind", "subject_id")
 VERSION = SUBJECT + ("model_version",)
 MOVE = 0.02                  # 2 %, or 0.02 for values under one
@@ -95,9 +96,11 @@ def forecast(facts, games, reports, now):
                 rows.append(dict(line, minutes=round(result["minutes"], 2), **numbers(result["means"], stats)))
                 if reports is not None:  # Without a report, 3.0 has nothing to say.
                     shift, freed = rotation.shift(player, team, chances)
-                    other = absences.adjust(result, average, shift, freed, rotation.missed(player, team))
-                    rows.append(dict(line, model_version=other["model_version"], minutes=round(other["minutes"], 2),
-                                     **numbers(other["means"], stats)))
+                    missed = rotation.missed(player, team)
+                    for other in (absences.adjust(result, average, shift, freed, missed),
+                                  absences.replace(result, average, shift, freed, missed, rotation.details(player, team, chances))):
+                        rows.append(dict(line, model_version=other["model_version"], minutes=round(other["minutes"], 2),
+                                         **numbers(other["means"], stats)))
     return rows
 
 
@@ -211,13 +214,13 @@ def _calibration(chosen, players, teams):
                    "announced_observed_cases": odds.reliability(rows)} for name, rows in sorted(pairs.items())}
 
 
-def _duel(candidate, base, players):
-    """Errors of two models on exactly the same players and games."""
+def _duel(candidate, base, players, least=MIN_SCORED_MINUTES):
+    """Errors of two models on exactly the same players and games. `least`: season average in minutes."""
     errors = defaultdict(lambda: defaultdict(list))
     for key in candidate.keys() & base.keys():
         fact = players.get((key[0], key[2]))
         if key[1] != "player" or not fact or fact["status"] != "PLAYED" \
-                or float(base[key]["average_minutes"]) < MIN_SCORED_MINUTES:
+                or float(base[key]["average_minutes"]) < least:
             continue
         actual = dict(fact["stats"], minutes=fact["seconds"] / 60)
         for name in ("minutes",) + TARGETS:
@@ -280,6 +283,10 @@ def evaluation(rows, players, team_rows, now):
     base, candidate = MODEL_VERSION, absences.MODEL_VERSION
     order = played_order(base, candidate)
     shared = played_order(base, teams.MODEL_VERSION)
+    # 5.0 is only compared: its chances are not calibrated, so it never prices a market. Substitutes count
+    # too (10 minutes): they are the ones it changes. Fixed on 31.12.2026, before its first forecast.
+    chosen[absences.NEXT_VERSION] = official([r for r in rows if r["model_version"] == absences.NEXT_VERSION], tipoffs)
+    after = played_order(candidate, absences.NEXT_VERSION)
     listed = defaultdict(lambda: {"forecasts": 0, "played": 0})
     for (game, kind, subject), row in chosen[base].items():
         if kind == "player":
@@ -293,6 +300,10 @@ def evaluation(rows, players, team_rows, now):
                            "checkpoints": _checkpoints(order, CANDIDATE_GATE, lambda games: _duel(
                                keep(candidate, games), keep(base, games), players)),
                            **_duel(chosen[candidate], chosen[base], players)},
+            "next_comparison": {"candidate": absences.NEXT_VERSION, "base": candidate, "games": len(after),
+                                "checkpoints": _checkpoints(after, CANDIDATE_GATE, lambda games: _duel(
+                                    keep(absences.NEXT_VERSION, games), keep(candidate, games), players, MIN_LISTED_MINUTES)),
+                                **_duel(chosen[absences.NEXT_VERSION], chosen[candidate], players, MIN_LISTED_MINUTES)},
             "team_comparison": {"candidate": teams.MODEL_VERSION, "base": base, "games": len(shared),
                                 "checkpoints": _checkpoints(shared, TEAM_GATE, lambda games: _team_duel(
                                     keep(teams.MODEL_VERSION, games), keep(base, games), seen)),

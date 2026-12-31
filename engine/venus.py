@@ -27,6 +27,7 @@ for folder in (ROOT / "LUNA" / "LUNA-1.0", ROOT / "JUPITER"):
     if str(folder) not in sys.path:
         sys.path.insert(1, str(folder))
 
+import influence  # noqa: E402
 import lens  # noqa: E402
 from jupiter import absences, store  # noqa: E402
 from jupiter.facts import season_of  # noqa: E402
@@ -195,6 +196,10 @@ class Venus:
         rows, minutes, self.facts = season(folder, year)
         self.lines = lines_of(rows, minutes, luck)
         self.known = {game for game, _ in rows}
+        try:
+            self.people = influence.load(data)
+        except (OSError, KeyError, TypeError, ValueError):
+            self.people = None
 
     def missing(self, events, now):
         """Finished games that should be known by now and are not."""
@@ -206,7 +211,13 @@ class Venus:
         if day not in self.memories:
             self.memories[day] = Memory(self.lines, self.starts, self.facts, day), announced(self.data / "injury_reports.jsonl", day)
         memory, chances = self.memories[day]
-        return memory.forecast(home, away, chances)
+        found = memory.forecast(home, away, chances)
+        if found and getattr(self, "people", None) is not None:  # LUNA 1.1, recorded beside: it never touches the forecast.
+            try:
+                found["luna_1_1"] = influence.effect([gap for team in (home, away) for gap in memory.lens.gaps(team, chances)], self.people)
+            except (KeyError, TypeError, ValueError) as error:
+                print("LUNA 1.1 skipped:", type(error).__name__, str(error)[:120])
+        return found
 
 
 class Replay:
