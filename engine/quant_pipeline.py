@@ -200,12 +200,16 @@ def market_for(markets, home, away, game_date=None):
             "price_source_timestamp_utc": None,
         })
     # A fixture can have several alternative total lines. Select the main line by
-    # uniquely highest 24h volume; reject ties instead of making an arbitrary choice.
+    # highest 24h volume. Before the first trades every volume is equal: the line priced
+    # closest to even money is then the main one, and only a remaining tie is rejected.
     unique = {item["market_id"]: item for item in found}
     if not unique:
         return None
-    ranked = sorted(unique.values(), key=lambda item: item["volume"], reverse=True)
-    if len(ranked) > 1 and ranked[0]["volume"] == ranked[1]["volume"]:
+    def balance(item):
+        return abs(item["over_probability"] - 50) if item["over_probability"] is not None else math.inf
+    ranked = sorted(unique.values(), key=lambda item: (-item["volume"], balance(item)))
+    tied = len(ranked) > 1 and ranked[0]["volume"] == ranked[1]["volume"]
+    if tied and (balance(ranked[0]) == balance(ranked[1]) or balance(ranked[0]) > 15):
         return None
     selected = dict(ranked[0])
     selected["candidate_count"] = len(ranked)
@@ -213,7 +217,7 @@ def market_for(markets, home, away, game_date=None):
     # Kept so a price move can still be measured once another line becomes the main one.
     selected["other_prices"] = {item["market_id"]: round(item["over_probability"] / 100, 4)
                                 for item in ranked[1:] if item["over_probability"] is not None}
-    selected["selection_method"] = "unique_highest_24h_volume_full_game_total"
+    selected["selection_method"] = "closest_to_even_before_first_trades" if tied else "unique_highest_24h_volume_full_game_total"
     return selected
 
 
@@ -616,7 +620,7 @@ def build():
         calibration_curve=prior.get("calibration_curve") or []
     except Exception:
         SIGMA=18.5; bias=0.0; b2b_adjustment=0.0; readiness=False; calibration_curve=[]
-    now=datetime.now(timezone.utc); start=SEASON_START; end=now.strftime("%Y%m%d")
+    now=datetime.now(timezone.utc); start=SEASON_START; end=(now+timedelta(days=1)).strftime("%Y%m%d")  # Tomorrow too, like the intraday refresh.
     src={"espn":{"status":"unavailable"},"polymarket":{"status":"unavailable"}}
     try:
         raw_events, failed_ranges = scoreboard_season(start, end)
