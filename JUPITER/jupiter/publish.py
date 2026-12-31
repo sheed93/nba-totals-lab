@@ -254,9 +254,19 @@ def _game(game, tipoff, side, base, candidate, people, prices, final, facts, his
     model = (neptune or {}).get("model") or {}
     fresh = neptune and neptune.get("state") == "pre" and parse_time(tipoff) > now
     out["neptune"] = {"total": model.get("projected_total") if model.get("available") else None, "line": neptune.get("marketLine"),
-                      "over": neptune.get("overProbability")} if fresh else kept.get("neptune")
+                      "over": neptune.get("overProbability"), "luna": _luna_effect(model)} if fresh else kept.get("neptune")
     out["luna"] = luna if luna and parse_time(tipoff) > now else kept.get("luna")
     return out
+
+
+def _luna_effect(model):
+    """LUNA's part of NEPTUNE's total and the players behind it, or None before VENUS 2.0."""
+    luna = model.get("luna")
+    if not luna:
+        return None
+    people = [[p["name"], code, p["effect"]] for code, view in luna["teams"].items() for p in view["people"]]
+    return {"effect": luna["effect"], "margin": luna["margin"], "attack": luna["attack"], "protection": luna["protection"],
+            "people": sorted(people, key=lambda p: (-abs(p[2]), p[0]))[:8]}
 
 
 def _recent_regular(person, team):

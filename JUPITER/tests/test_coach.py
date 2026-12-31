@@ -159,5 +159,32 @@ class Coach(unittest.TestCase):
         self.assertEqual(coach.load(self.folder), [])
 
 
+
+class Board(unittest.TestCase):
+    def line(self, group, stat, market, jupiter, edge, who="1", game="g", neptune=None, side=None):
+        return {"group": group, "stat": stat, "game_id": game, "subject_id": who, "name": who, "team": "BOS", "opponent": "NYK", "tipoff": TIPOFF.isoformat(), "line": 10.5,
+                "bid": market - 0.01, "ask": market + 0.01, "market": market, "jupiter": jupiter, "without_luna": jupiter, "neptune": neptune, "coach": market,
+                "weight": 0.5, "liquidity": 100, "edge": edge, "side": side or ("over" if jupiter > market else "under")}
+
+    def test_every_kind_is_there_and_what_experience_supports_comes_first(self):
+        items = [self.line("props", "points", 0.45, 0.60, 0.03, "a"), self.line("props", "rebounds", 0.45, 0.60, -0.01, "b"), self.line("team", "points", 0.45, 0.60, -0.01, "BOS"),
+                 self.line("total", "total", 0.45, 0.60, -0.01, "GAME"), self.line("winner", "winner", 0.45, 0.60, -0.01, "NYK"), self.line("spread", "margin", 0.45, 0.70, -0.01, "NYK")]
+        board = coach.board(items)
+        top = [board["lines"][i] for i in board["top"]]
+        self.assertEqual((top[0]["group"], top[0]["backed"]), ("props", True))
+        self.assertEqual({v["group"] for v in top}, {"props", "team", "total", "winner"})  # the spread tells the same story as the winner
+        self.assertEqual({v["group"] for v in board["lines"]}, {"props", "team", "total", "winner", "spread"})
+        self.assertFalse(any(v["backed"] for v in top[1:]))
+
+    def test_neptune_speaks_first_on_a_total(self):
+        view = coach.board([self.line("total", "total", 0.50, 0.60, 0.02, "GAME", neptune=0.40)])["lines"][0]
+        self.assertEqual((view["lead"], view["side"], view["backed"]), ("neptune", "under", False))
+        self.assertEqual(coach.board([self.line("total", "total", 0.52, 0.6, 0, "GAME"), self.line("total", "total", 0.3, 0.6, 0, "GAME", "h")])["totals"], {"g": 10.5})
+
+    def test_long_shots_come_last_and_a_gap_eaten_by_the_price_is_left_out(self):
+        board = coach.board([self.line("winner", "winner", 0.20, 0.32, -0.01, "NYK"), self.line("total", "total", 0.55, 0.62, -0.01, "GAME", "h"), self.line("props", "points", 0.50, 0.51, -0.02, "a")])
+        self.assertEqual([board["lines"][i]["likely"] for i in board["top"]], [True, False])
+
+
 if __name__ == "__main__":
     unittest.main()
