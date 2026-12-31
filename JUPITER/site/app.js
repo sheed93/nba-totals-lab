@@ -18,7 +18,8 @@ const STAT = {
   [SUM]: ['Pts + reb + passes', 'points, rebonds et passes']};
 const state = {index: null, days: {}, replay: null, live: {}, error: null, day: null, luna: true, tab: 'summary', team: '', priced: false, touched: false,
   sort: 'mean', search: '', stat: 'points', lines: {}, open: new Set(), market: 'all', lead: 'points',
-  view: 'match', game: '', club: '', all: false, lunaStat: 'minutes', lab: null, labKind: 'player', labStat: 'points', labTeam: '', labWho: '', labSpan: '0', labSide: 'under', coach: null, coachList: 'CHOICE', coachStat: 'all', sims: {}, replayed: 0};
+  view: 'match', game: '', club: '', all: false, lunaStat: 'minutes', lab: null, labKind: 'player', labStat: 'points', labTeam: '', labWho: '', labSpan: '0', labSide: 'under', coach: null, coachList: 'CHOICE', coachStat: 'all', sims: {}, replayed: 0,
+  journal: null, journalTab: 'why', journalDay: '', journalGame: '', journalTeam: '', planet: 'results'};
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const ok = v => v !== null && v !== undefined && Number.isFinite(Number(v));
@@ -49,7 +50,9 @@ async function getJSON(url, timeout = 12000) {
 }
 async function loadIndex() {
   try {
+    const before = state.index?.generated_at;
     state.index = await getJSON(DATA + 'index.json?t=' + Date.now());
+    if (before !== state.index.generated_at) state.journal = null;
     state.error = null;
   } catch (error) { state.error = error; }
   state.coach = await getJSON(DATA + 'coach.json?t=' + Date.now()).catch(() => state.coach);
@@ -336,6 +339,7 @@ async function pageMatch(id) {
   return `<a class="back" href="#/">‹ Matchs</a>
   <section class="panel"><div class="duel">${side(game.away)}<div class="mid">${status}</div>${side(game.home)}</div>
     ${ok(chance) ? `<div class="versus"><div class="chances num"><span>${esc(team(game.away))}, chance de gagner ${pct(1 - chance)}</span><span>${pct(chance)}, ${esc(team(game.home))}</span></div><div class="split"><i style="width:${100 - chance * 100}%;background:${color(game.away)}"></i><i style="width:${chance * 100}%;background:${color(game.home)}"></i></div></div>` : ''}</section>
+  ${final && hasForecast ? `<p style="margin-top:14px"><a href="#/journal" data-autopsy="${esc(id)}|${esc(summary.day)}">Pourquoi ce résultat ? Voir l'autopsie</a></p>` : ''}
   ${!hasForecast ? '<p class="empty">Jupiter n\'avait pas encore de prévision pour ce match.</p>' : `
   ${game.recomputed ? '<p class="warn" style="margin-top:var(--gap)"><b>Pronostics recalculés</b> avec les seules données connues avant le match. Ils ne comptent pas dans les verdicts.</p>' : `<section class="lens" aria-label="Lunette LUNA"><p><b>Lunette LUNA</b><br>${state.luna ? `Les absences annoncées sont prises en compte, pour les équipes et les joueurs : ${plural(touched, 'joueur gagne ou perd', 'joueurs gagnent ou perdent')} au moins 2 minutes.` : 'Les absences sont ignorées : chaque joueur garde son rythme habituel.'}</p>
     <div class="switch" role="group" aria-label="Lunette LUNA"><button type="button" data-luna="0" aria-pressed="${!state.luna}">Sans LUNA</button><button type="button" data-luna="1" aria-pressed="${state.luna}">Avec LUNA</button></div></section>`}
@@ -554,12 +558,11 @@ function versus(l, big) {
   return `<div class="versusbar ${big ? 'big' : ''}"${tip(`${l.name}, plus de ${num(l.line)}`, [['Marché', pct(l.market)], ['Jupiter', pct(l.chance)], ['Acheter / vendre', `${cents(l.ask)} / ${cents(l.bid)}`], ['Prix payé, frais compris', num(l.best.cost * 100) + ' c'], ['Écart après frais', signed(l.best.edge * 100) + ' c'], ['Confiance', pct(l.trust)], ['Liquidité', l.liquidity.toLocaleString('fr-CH') + ' $']], `Écart calculé en achetant « ${l.best.side === 'over' ? 'plus' : 'moins'} »`)}>
     <s style="left:${Math.min(a, b).toFixed(1)}%;width:${Math.abs(a - b).toFixed(1)}%"></s><i style="left:${a.toFixed(1)}%;background:var(--ink)"></i><i style="left:${b.toFixed(1)}%;background:var(--ochre)"></i>${big ? `<em style="left:${a.toFixed(1)}%">Marché ${pct(l.market)}</em><em class="low" style="left:${b.toFixed(1)}%">Jupiter ${pct(l.chance)}</em>` : ''}</div>`;
 }
-async function pageResults() {
+function pageResults() {
   const days = [...state.index.days].reverse().map(d => [d.day, d.games.filter(g => g.status === 'FINAL')]).filter(d => d[1].length);
   const all = days.flatMap(d => d[1]), judged = all.filter(g => g.game), both = judged.filter(g => ok(g.neptune?.total)), n = state.index.neptune || {}, bets = (n.market_wins || 0) + (n.market_losses || 0);
   const miss = at => num(average(both.map(g => Math.abs(at(g) - g.score[0] - g.score[1]))));
-  return `<h1>Résultats</h1><p class="lead">Chaque pronostic de Jupiter et de Neptune face au score réel.</p>
-    <div class="two" style="margin-top:22px"><section class="panel"><h2>Jupiter, qui gagne</h2><div class="tally"><div><b class="num">${judged.filter(foundWinner).length} / ${judged.length}</b>vainqueurs trouvés sur les derniers jours</div></div>${judged.length ? `<div class="run" aria-hidden="true">${judged.slice().sort((a, b) => a.tipoff < b.tipoff ? -1 : 1).map(g => `<i class="${foundWinner(g) ? 'yes' : 'no'}"${tip(`${team(g.away)} ${g.score[1]} – ${g.score[0]} ${team(g.home)}`, [['Prévu', `${Math.round(g.points[1])}–${Math.round(g.points[0])}`], ['Résultat', foundWinner(g) ? 'trouvé' : 'raté']])}></i>`).join('')}</div>` : ''}</section>
+  return `<div class="two"><section class="panel"><h2>Jupiter, qui gagne</h2><div class="tally"><div><b class="num">${judged.filter(foundWinner).length} / ${judged.length}</b>vainqueurs trouvés sur les derniers jours</div></div>${judged.length ? `<div class="run" aria-hidden="true">${judged.slice().sort((a, b) => a.tipoff < b.tipoff ? -1 : 1).map(g => `<i class="${foundWinner(g) ? 'yes' : 'no'}"${tip(`${team(g.away)} ${g.score[1]} – ${g.score[0]} ${team(g.home)}`, [['Prévu', `${Math.round(g.points[1])}–${Math.round(g.points[0])}`], ['Résultat', foundWinner(g) ? 'trouvé' : 'raté']])}></i>`).join('')}</div>` : ''}</section>
     <section class="panel"><h2>Neptune, total de points</h2><div class="tally"><div><b class="num">${n.market_wins ?? '–'} / ${bets}</b>totaux gagnés depuis le début</div></div><div class="run" aria-hidden="true">${all.filter(g => g.neptune?.result).sort((a, b) => a.tipoff < b.tipoff ? -1 : 1).map(g => `<i class="${g.neptune.result === 'WIN' ? 'yes' : 'no'}"${tip(`${team(g.away)} – ${team(g.home)}`, [['Total réel', g.score[0] + g.score[1]], ['Ligne', num(g.neptune.line)], ['Neptune', num(g.neptune.total)]])}></i>`).join('')}</div></section></div>
     ${both.length ? `<p class="soft" style="margin:14px 2px 0">Sur les ${both.length} matchs prévus par les deux, l'erreur moyenne sur le total est de <b>${miss(g => g.game.total)}</b> points pour Jupiter et <b>${miss(g => g.neptune.total)}</b> pour Neptune.${both.length < 100 ? ' Trop peu de matchs pour les départager.' : ''}</p>` : ''}
     ${days.map(([day, games]) => `<div class="dayhead"><h2>${dayName(day)}</h2>${legend(['Réel', 'Jupiter', 'Neptune', 'Marché'])}</div><section class="panel games">${games.map(pastRow).join('')}</section>`).join('')}${again(all)}`;
@@ -569,6 +572,83 @@ function paperPanel(paper) {
   return `<section class="panel"><h2>Suivi sur le papier</h2><p class="small soft">Première fois où l'écart atteint ${Math.round(state.index.rule.min_edge * 100)} centimes, au prix réel et frais compris. Aucun pari n'est passé.</p>
     ${a ? `<div class="verdict"><div><b class="num">${a.won} / ${a.positions}</b>positions gagnées</div><div><b class="num">${signed(a.mean_gain * 100)} c</b>gain moyen par part</div><div><b class="num">${signed(a.gain_95[0] * 100)} à ${signed(a.gain_95[1] * 100)} c</b>intervalle à 95 %</div><div><b class="num">${a.games}</b>${a.games > 1 ? 'matchs' : 'match'}, verdict à 200 puis 400</div></div>` : '<p style="margin-top:12px">Aucune position réglée pour l\'instant.</p>'}</section>`;
 }
+/* ---------- Journal ---------- */
+const CAUSE = {
+  pace: ['Rythme du match', 'Plus ou moins de possessions que d\'habitude'], volume: ['Nombre de tirs', 'Rebonds offensifs, balles perdues et choix des tirs'],
+  threes: ['Adresse à 3 points', 'Réussite au-dessus ou au-dessous de l\'habitude'], twos: ['Adresse à 2 points', 'Réussite au-dessus ou au-dessous de l\'habitude'],
+  free_throws: ['Lancers francs', 'Points marqués aux lancers francs'], overtime: ['Prolongation', 'Points des minutes en plus'],
+  engine: ['Vision du moteur', 'Ce que Jupiter attendait en plus ou en moins de la simple moyenne']};
+const PLAYER_CAUSE = {minutes: 'temps de jeu', attempts: 'nombre de tirs', shooting: 'adresse'};
+const PLANETS = {
+  results: ['Résultats', 50, 50, 'var(--ochre)', 'Les scores et statistiques réels. Tout le monde tourne autour.', 'espn'],
+  neptune: ['Neptune', 23, 30, '#2c5aa0', 'Le total de points de chaque match et le prix du marché.', 'neptune'],
+  venus: ['Vénus', 12, 66, '#b9803a', 'Le moteur de calcul à l\'intérieur de Neptune.', null],
+  luna: ['LUNA', 40, 84, '#8590a5', 'Les absences annoncées et leur poids.', 'luna'],
+  jupiter: ['Jupiter', 77, 27, '#a8512f', 'Toutes les prévisions d\'équipes et de joueurs.', 'jupiter'],
+  coach: ['Coach', 86, 70, '#1d7a52', 'Les écarts avec le marché qui valent le coup d\'œil.', 'coach'],
+  orbit: ['ORBIT', 50, 13, '#161d33', 'La surveillance de tout le système, toutes les 2 heures.', null]};
+/* [from, to, open, what flows] */
+const LINKS = [['results', 'neptune', 1, 'les scores, pour noter ses totaux'], ['results', 'venus', 1, 'les matchs passés, pour ses calculs'], ['results', 'luna', 1, 'qui a vraiment joué'],
+  ['results', 'jupiter', 1, 'les statistiques de chaque joueur'], ['results', 'coach', 1, 'le résultat de chaque choix'], ['venus', 'neptune', 1, 'le total prévu'],
+  ['luna', 'jupiter', 1, 'les absences, qui déplacent minutes et points'], ['neptune', 'coach', 1, 'son avis sur les totaux'], ['jupiter', 'coach', 1, 'une chance pour chaque ligne'],
+  ['luna', 'venus', 0, 'l\'effet des absences sur le total, fermé jusqu\'à 200 matchs jugés'], ['orbit', 'neptune', 1, 'ses contrôles'], ['orbit', 'jupiter', 1, 'ses contrôles'], ['orbit', 'coach', 1, 'ses contrôles']];
+const sumCauses = (g, side) => Object.fromEntries(Object.keys(CAUSE).map(k => [k, (side ? [side] : [g.away, g.home]).reduce((a, t) => a + (g.causes[t]?.[k] || 0), 0)]));
+function journalGame(g) {
+  const names = `${team(g.away)} – ${team(g.home)}`, total = g.score[0] + g.score[1], whole = g.causes[g.home] && g.causes[g.away];
+  const marks = [['Marché', g.voices.market], ['Neptune', g.voices.neptune], ['Jupiter', g.voices.jupiter], ['Réel', total]].filter(m => ok(m[1])), ends = marks.map(m => m[1]);
+  const head = `<section class="panel"><h2>${esc(names)}, ${g.score[1]}–${g.score[0]}</h2><p class="small soft">${g.overtime ? 'Après prolongation. ' : ''}${g.live ? 'Prévisions enregistrées avant le match.' : 'Prévisions de Jupiter recalculées.'}</p>
+    <h3 class="gapless" style="margin-top:16px">Total de points : qui était le plus près ?</h3>${dots(marks, names + ', total', [Math.min(...ends) - 8, Math.max(...ends) + 8])}${legend(marks.map(m => m[0]))}
+    <div class="voices">${marks.filter(m => m[0] !== 'Réel').map(m => [m[0], m[1], total - m[1]]).sort((a, b) => Math.abs(a[2]) - Math.abs(b[2])).map(([n, v, e]) => `<div class="voice"><span>${n}</span><span class="small soft">prévu ${num(v)}, réel ${total}</span><b class="num">${signed(e, 0)}</b></div>`).join('')}</div>`;
+  if (!whole) return `<div class="two">${head}</section><section class="panel"><h2>Pourquoi</h2><p class="soft" style="margin-top:8px">Pas assez de matchs avant celui-ci pour en chercher les causes.</p></section></div>`;
+  if (![g.home, g.away].includes(state.journalTeam)) state.journalTeam = '';
+  const side = state.journalTeam, parts = sumCauses(g, side), real = side ? g.score[side === g.home ? 0 : 1] : total, said = side ? g.forecast[side] : g.voices.jupiter, gap = real - said;
+  const rows = Object.entries(parts).filter(([, v]) => Math.abs(v) >= .5).sort((a, b) => b[1] - a[1]), max = Math.max(...rows.map(r => Math.abs(r[1])), 1), main = [...rows].filter(r => Math.sign(r[1]) === Math.sign(gap)).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]))[0];
+  const why = Math.abs(gap) < 3 ? `Presque pile : ${signed(gap, 0)} ${Math.abs(gap) >= 1.5 ? 'points' : 'point'}. Les causes se sont annulées entre elles.` : `${Math.abs(Math.round(gap))} points de ${gap > 0 ? 'plus' : 'moins'} que prévu. ${main ? `Première cause : <b>${CAUSE[main[0]][0].toLowerCase()}</b>, ${signed(main[1], 0)} points.` : ''}`;
+  const people = g.players.map(([name, code, f, r, p]) => { const top = Object.entries(p).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).find(e => Math.sign(e[1]) === Math.sign(r - f)) || ['shooting', 0];
+    return `<div class="lead-row"${tip(name, [['Prévu', num(f)], ['Marqué', r], ...Object.entries(p).map(([k, v]) => [PLAYER_CAUSE[k][0].toUpperCase() + PLAYER_CAUSE[k].slice(1), signed(v)])])}><b>${esc(name)} <span class="soft small">${esc(code)}, surtout ${PLAYER_CAUSE[top[0]]}</span></b><span class="num side-${r > f ? 'over' : 'under'}">${signed(r - f, 0)}</span></div>`; }).join('');
+  const luna = [...g.late.map(([n, c, s, p]) => `${esc(n)} (${esc(c)}, ${num(p)} points de moyenne) n'a pas joué, ${s === 'Day-To-Day' ? 'il était annoncé incertain' : 'sans être annoncé'}.`), ...g.wrong.map(([n, c]) => `${esc(n)} (${esc(c)}) était annoncé absent, mais il a joué.`)];
+  return `<div class="two">${head}
+      <h3 class="gapless" style="margin-top:18px">Ce que LUNA avait vu</h3><p class="small">${!g.live ? 'Les absences annoncées ne sont archivées que depuis le 30 décembre.' : luna.length ? luna.join('<br>') : 'Aucune surprise : les annonces étaient justes.'}</p>
+      ${g.coach.length ? `<h3 class="gapless">Les choix de Coach</h3>${g.coach.map(([n, s, l, st, won, v]) => `<p class="small">${won === null ? '<span class="tag light">Annulé</span>' : mark(won, won ? 'Gagné' : 'Perdu')} ${esc(n)}, ${s === 'over' ? 'plus' : 'moins'} de ${num(l)} ${esc(COACH_STAT[st][1])}${v === null ? '' : `, réel ${v}`}</p>`).join('')}` : ''}</section>
+    <section class="panel"><h2>Pourquoi cet écart avec Jupiter ?</h2><div style="margin-top:10px">${pick('journalTeam', [['', 'Le match'], [g.away, team(g.away)], [g.home, team(g.home)]], 'Équipe')}</div><p style="margin-top:12px">${why}</p>
+      <div class="shifts">${rows.map(([k, v]) => `<div class="shift"${tip(CAUSE[k][0], [['Points', signed(v)]], CAUSE[k][1])}><b>${CAUSE[k][0]}</b><span class="mid"><i class="${v > 0 ? 'up' : 'down'}" style="${v > 0 ? 'left' : 'right'}:50%;width:${(Math.abs(v) / max * 50).toFixed(1)}%"></i></span><span class="num side-${v > 0 ? 'over' : 'under'}">${signed(v, 0)}</span></div>`).join('')}</div>
+      <p class="small soft" style="margin-top:8px">À droite, ce qui a ajouté des points. À gauche, ce qui en a retiré. Le tout fait ${signed(gap, 0)}.</p></section></div>
+    ${people ? `<section class="panel" style="margin-top:var(--gap)"><h2>Les joueurs qui ont le plus surpris</h2><div class="leads wide">${people}</div></section>` : ''}`;
+}
+function journalSeason(j) {
+  const v = j.season_view, s = j.scores;
+  if (!v) return '';
+  const rows = Object.entries(v.causes).filter(([k]) => k !== 'engine').sort((a, b) => b[1].share - a[1].share), max = Math.max(...rows.map(r => r[1].share), .01), hand = v.causes.threes.share + v.causes.twos.share, back = rows.filter(([, c]) => c.repeats && c.repeats[1] > 0);
+  return `<section class="panel" style="margin-top:var(--gap)"><h2>Sur toute la saison</h2><p style="margin-top:8px">L'adresse aux tirs explique <b>${pct(hand)}</b> de nos erreurs sur les points d'équipe. ${back.length ? `Une cause revient au match suivant : <b>${back.map(b => CAUSE[b[0]][0].toLowerCase()).join(', ')}</b>. C'est là qu'il y a quelque chose à corriger.` : 'Aucune cause ne revient de façon nette au match suivant : cela ressemble surtout à du hasard, pas à un défaut à corriger.'}</p>
+    <div class="gains">${rows.map(([k, c]) => `<div class="gain" style="grid-template-columns:minmax(110px,170px) 1fr 52px"${tip(CAUSE[k][0], [['Part des erreurs', pct(c.share)], ['Effet moyen', num(c.size) + ' points'], ...(c.repeats ? [['Revient au match suivant', `${num(c.repeats[0], 2)} (${num(c.repeats[1], 2)} à ${num(c.repeats[2], 2)})`]] : [])], '0 : aucun lien d\'un match au suivant. 1 : lien parfait.')}><span>${CAUSE[k][0]}</span><div class="track"><i style="width:${Math.max(0, c.share / max * 100).toFixed(1)}%;background:var(--ochre)"></i></div><b class="num">${pct(Math.max(0, c.share))}</b></div>`).join('')}</div>
+    <p class="small soft" style="margin-top:10px">${v.lines} lignes d'équipe. ${s.market && s.jupiter ? `Sur les mêmes ${s.market.games} totaux de match, le marché se trompe de ${num(s.market.error)} points et Jupiter de ${num(s.jupiter.error)}.` : ''}${s.neptune ? ` Neptune : ${num(s.neptune.error)} points sur ${s.neptune.games} matchs réglés.` : ''}</p></section>`;
+}
+function journalNetwork(j) {
+  const now = PLANETS[state.planet] ? state.planet : 'results', p = PLANETS[now], linked = LINKS.filter(l => l[0] === now || l[1] === now), near = new Set(linked.flatMap(l => [l[0], l[1]]));
+  const days = [...new Set(Object.values(j.intake).flatMap(d => Object.keys(d)))].sort().reverse().slice(0, 7), kinds = [['espn', 'Statistiques ESPN'], ['neptune', 'Neptune et Vénus'], ['luna', 'LUNA'], ['jupiter', 'Jupiter'], ['prices', 'Prix des lignes'], ['coach', 'Coach']];
+  const d = state.index.data, age = t => t ? (Date.now() - Date.parse(t)) / 36e5 : 99, checks = [...(state.index.sources || []).map(([name, at]) => [name, age(at) <= 9, at ? `il y a ${age(at) < 1 ? 'moins d\'une heure' : Math.round(age(at)) + ' h'}` : 'jamais']), ['Matchs de la saison', d.games_complete >= d.games_expected * .99, `${d.games_complete} / ${d.games_expected}`], ['Coach', !state.coach?.paused, state.coach?.paused ? 'en pause' : 'actif']];
+  const flow = (title, list, at) => list.length ? `<h3 class="gapless">${title}</h3>${list.map(l => `<p class="small">${l[2] ? '' : '<span class="tag light">Fermé</span> '}<b>${PLANETS[l[at]][0]}</b> : ${l[3]}</p>`).join('')}` : '';
+  const last = p[5] && Object.entries(j.intake[p[5]] || {}).pop();
+  return `<div class="cols"><section class="panel"><div class="system"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><ellipse cx="50" cy="50" rx="25" ry="25"/><ellipse cx="50" cy="50" rx="42" ry="40"/>${LINKS.map(l => { const a = PLANETS[l[0]], b = PLANETS[l[1]], on = l[0] === now || l[1] === now; return `<line x1="${a[1]}" y1="${a[2]}" x2="${b[1]}" y2="${b[2]}" class="${on ? 'on' : ''} ${l[2] ? '' : 'shut'}"/>`; }).join('')}</svg>
+      ${Object.entries(PLANETS).map(([k, q]) => `<button type="button" class="planet ${k === 'results' ? 'sun' : ''} ${near.has(k) ? '' : 'far'}" data-pick="planet:${k}" aria-pressed="${k === now}" style="left:${q[1]}%;top:${q[2]}%;--tint:${q[3]}"><i></i><span>${q[0]}</span></button>`).join('')}</div><p class="small soft">Trait plein : les données circulent. Pointillé : lien fermé tant qu'il n'est pas prouvé.</p></section>
+    <aside><section class="panel"><h2>${p[0]}</h2><p style="margin-top:8px">${p[4]}</p>${last ? `<p class="small soft">${last[1].toLocaleString('fr-CH')} données reçues le ${zurich(last[0] + 'T12:00:00Z', {day: 'numeric', month: 'long'})}.</p>` : ''}${flow('Reçoit de', linked.filter(l => l[1] === now), 0)}${flow('Donne à', linked.filter(l => l[0] === now), 1)}</section></aside></div>
+    <div class="two" style="margin-top:var(--gap)"><section class="panel"><h2>Ce qui entre chaque jour</h2><div class="scroll" style="margin-top:10px"><table><thead><tr><th>Source</th>${days.map(x => `<th>${zurich(x + 'T12:00:00Z', {day: 'numeric', month: 'numeric'})}</th>`).join('')}</tr></thead><tbody>${kinds.map(([k, name]) => `<tr><td>${name}</td>${days.map(x => `<td>${(j.intake[k]?.[x] || 0).toLocaleString('fr-CH')}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="small soft" style="margin-top:10px">Nombre de lignes enregistrées, jamais modifiées ensuite. L'historique des statistiques est entré d'un coup le 30 décembre.</p></section>
+    <section class="panel"><h2>État du système</h2><div class="flows">${checks.map(([n, good, t]) => `<div><span>${esc(n)}</span><b class="side-${good ? 'good' : 'under'}">${esc(t)}</b></div>`).join('')}</div><p class="small soft" style="margin-top:10px">ORBIT refait ses propres contrôles toutes les 2 heures et t'écrit en cas de problème.</p></section></div>`;
+}
+async function pageJournal() {
+  const j = state.journal ||= await getJSON(DATA + 'journal.json?t=' + Date.now()).catch(() => null), tabs = [['why', 'Pourquoi'], ['results', 'Résultats'], ['network', 'Réseau']];
+  const head = `<h1>Journal</h1><p class="lead">Ce que chacun avait dit, ce qui s'est passé, et pourquoi.</p><div style="margin:20px 0">${pick('journalTab', tabs, 'Partie du journal')}</div>`;
+  if (state.journalTab === 'results') return head + pageResults();
+  if (!j) return head + '<p class="empty">Le journal s\'écrit à la prochaine mise à jour des données.</p>';
+  if (state.journalTab === 'network') return head + journalNetwork(j);
+  if (!j.games.length) return head + '<p class="empty">Aucun match terminé ces derniers jours.</p>';
+  if (!j.games.some(g => g.id === state.journalGame)) state.journalGame = j.games[0].id;
+  const days = [...new Set(j.games.map(g => g.day))];
+  if (!days.includes(state.journalDay) || !j.games.some(g => g.day === state.journalDay && g.id === state.journalGame)) { if (days.includes(state.journalDay)) state.journalGame = j.games.find(g => g.day === state.journalDay).id; else state.journalDay = j.games.find(g => g.id === state.journalGame).day; }
+  return `${head}${pick('journalDay', days.map(x => [x, dayName(x)]), 'Jour')}<div style="margin:10px 0 var(--gap)">${pick('journalGame', j.games.filter(g => g.day === state.journalDay).map(g => [g.id, `${g.away} – ${g.home}`, ok(g.voices.jupiter) ? signed(g.score[0] + g.score[1] - g.voices.jupiter, 0) : '']), 'Match')}</div>
+    ${journalGame(j.games.find(g => g.id === state.journalGame))}${journalSeason(j)}`;
+}
+
 /* ---------- Statistic Lab ---------- */
 /* One line of lab.json: [game, subject, team, opponent, live, forecast, average, actual, minutes, average_minutes, actual_minutes, with_luna]. */
 function labRows(lab) {
@@ -684,7 +764,7 @@ async function pageLab() {
 }
 
 /* ---------- navigation ---------- */
-const PAGES = {'': ['games', pageGames], coach: ['coach', pageCoach], joueurs: ['players', pagePlayers], luna: ['luna', pageLuna], marche: ['market', pageMarket], resultats: ['results', pageResults], fiabilite: ['trust', pageLab], lab: ['trust', pageLab]};
+const PAGES = {'': ['games', pageGames], coach: ['coach', pageCoach], joueurs: ['players', pagePlayers], luna: ['luna', pageLuna], marche: ['market', pageMarket], journal: ['journal', pageJournal], resultats: ['journal', pageJournal], fiabilite: ['trust', pageLab], lab: ['trust', pageLab]};
 let turn = 0;
 async function render({top = false} = {}) {
   const mine = ++turn, [name, id] = location.hash.replace(/^#\/?/, '').split('/'), main = $('#main');
@@ -725,9 +805,10 @@ function freshness() {
   text.textContent = state.error ? 'Hors ligne' : minutes < 60 ? `Mis à jour il y a ${minutes} min` : `Mis à jour il y a ${Math.round(minutes / 60)} h`;
 }
 document.addEventListener('click', event => {
-  const hit = event.target.closest('[data-line],[data-open],[data-tab],[data-day],[data-luna],[data-pick],[data-again],[data-reset],[data-goto]');
+  const hit = event.target.closest('[data-line],[data-open],[data-tab],[data-day],[data-luna],[data-pick],[data-again],[data-reset],[data-autopsy],[data-goto]');
   if (!hit) return;
   const d = hit.dataset;
+  if (d.autopsy) { [state.journalGame, state.journalDay] = d.autopsy.split('|'); state.journalTab = 'why'; return; }
   if (d.goto) { state.tab = d.goto; return; }
   if (d.line) state.lines[d.line] = Number(d.to);
   else if (d.open) state.open.has(d.open) ? state.open.delete(d.open) : state.open.add(d.open);

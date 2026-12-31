@@ -94,6 +94,13 @@
 - Verdict à 300 puis 600 choix jugés : l'intervalle à 95 % du gain, par match, doit être entièrement au-dessus de zéro. Règle fixée le 31.12.2026, avant le premier choix.
 - Si la collecte a plus de 9 heures, COACH se tait.
 
+## Journal commun
+- `jupiter/journal.py` relit les registres de NEPTUNE (avec VENUS), LUNA, JUPITER et COACH, et écrit seulement `site/journal.json`. C'est une vue recalculée à chaque passage : aucune donnée source n'est modifiée et rien n'entre dans un calcul.
+- **Autopsie d'une équipe** : résultat − prévision = rythme + nombre de tirs + adresse à 3 points + adresse à 2 points + lancers francs + prolongation + vision du moteur (ce qu'il attendait en plus de la moyenne des deux équipes). La somme est exacte. Il faut 10 matchs avant.
+- **Autopsie d'un joueur** : temps de jeu + nombre de tirs + adresse.
+- Sur 2026-27 (670 lignes, prévisions 2.0 recalculées), l'adresse explique 76 % des erreurs. Aucune cause n'est liée au match suivant de la même équipe : tous les intervalles à 95 % contiennent zéro.
+- Une correction ne sera proposée que si une erreur se répète, puis testée en parallèle avant tout accord du propriétaire.
+
 ## Simulation
 - Dans le navigateur (`odds.js`), chaque match à venir est joué 4 000 fois. Marge et total suivent les chances affichées ; points, rebonds et passes d'un joueur partagent une part de hasard.
 - Contrôle : doubles-doubles annoncés 10,8 % et observés 10,9 % en 2025-26 ; 11,6 % et 11,8 % en 2026-27.

@@ -14,7 +14,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import collect  # noqa: E402
-from jupiter import coach, confidence, ledger, markets, publish, replay, store  # noqa: E402
+from jupiter import coach, confidence, journal, ledger, markets, publish, replay, store  # noqa: E402
 from jupiter.espn import read_injuries, upcoming_games  # noqa: E402
 from jupiter.facts import parse_time, season_of  # noqa: E402
 
@@ -99,6 +99,12 @@ def main(folder=collect.OUT, data=collect.DATA, clock=lambda: datetime.now(timez
                                                                separators=(",", ":")) + "\n", encoding="utf-8")
     except (OSError, KeyError, TypeError, ValueError) as error:  # The site shows its age; forecasts must be saved anyway.
         print("Site files not refreshed:", type(error).__name__, error)
+    try:
+        told = journal.build(folder, data, players, teams, season, clock())
+        (folder / "site" / "journal.json").write_text(json.dumps(told, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+        print(f"Journal: {len(told['games'])} games.")
+    except (OSError, KeyError, TypeError, ValueError) as error:
+        print("Journal not refreshed:", type(error).__name__, error)
 
 
 if __name__ == "__main__":
