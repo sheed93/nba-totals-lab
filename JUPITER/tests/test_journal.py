@@ -32,6 +32,26 @@ class Autopsy(unittest.TestCase):
         result_points = journal.rebuild(SEEN) + 6
         self.assertAlmostEqual(sum(journal.causes(study, result_points, 108.0).values()), result_points - 108, delta=0.4)
 
+    def test_a_season_of_coherent_boxes(self):
+        rng, rows, facts = random.Random(5), {}, {}
+        for day in range(14):
+            for home, away in (("BOS", "NYK"), ("MIA", "CHI")):
+                for own, rival, extra in ((home, away, 1), (away, home, 0)):
+                    game, made, threes, free = f"{day}{home}", rng.randint(36, 46), rng.randint(8, 18), rng.randint(10, 25)
+                    totals = {"field_goals_attempted": 88, "three_pointers_attempted": 36, "field_goals_made": made, "three_pointers_made": threes,
+                              "free_throws_made": free, "free_throws_attempted": 26, "offensive_rebounds": 10, "turnovers": 13, "points": 2 * made + threes + free}
+                    rows[game, own] = {"game_id": game, "team": own, "opponent": rival, "stage": "REGULAR", "tipoff": (NOW + timedelta(days=day)).isoformat(), "totals": totals}
+                    minutes = 265 if day == 13 else 240  # the last one goes to overtime
+                    facts[game, own] = {"game_id": game, "team": own, "status": "PLAYED", "seconds": minutes * 60}
+        found = journal.autopsies(facts, rows)
+        self.assertEqual({game for game, _ in found}, {f"{day}{home}" for day in range(10, 14) for home in ("BOS", "MIA")})
+        for (game, team), study in found.items():
+            points = rows[game, team]["totals"]["points"]
+            self.assertAlmostEqual(sum(journal.causes(study, points, 110).values()), points - 110, delta=0.4)
+            self.assertEqual((study["periods"], study["overtime"] > 0), (1, True) if game.startswith("13") else (0, False))
+        rows["12BOS", "BOS"]["totals"]["points"] += 5
+        self.assertNotIn(("12BOS", "BOS"), journal.autopsies(facts, rows))
+
     def test_player(self):
         stats = {"field_goals_attempted": 20, "three_pointers_attempted": 5, "free_throws_attempted": 4, "field_goals_made": 12, "three_pointers_made": 3,
                  "free_throws_made": 4, "points": 31}
@@ -79,9 +99,7 @@ class Journal(unittest.TestCase):
         self.assertEqual((game["id"], game["live"], game["score"], game["voices"]["neptune"], game["voices"]["market"]), ("9000", True, [104, 130], 221.5, 220.5))
         self.assertEqual([(late[0], late[2]) for late in game["late"]], [("P2", "NOT_LISTED")])
         self.assertEqual((game["coach"][0][0], game["coach"][0][4], game["wrong"]), ("p1", True, []))
-        for place, team in enumerate((game["home"], game["away"])):
-            if team in game["causes"]:
-                self.assertAlmostEqual(sum(game["causes"][team].values()), game["score"][place] - game["forecast"][team], delta=0.4)
+        self.assertEqual(game["causes"], {})  # this box score contradicts itself: never explained
         self.assertEqual(told["scores"]["neptune"]["games"], 1)
         self.assertEqual(sum(told["intake"]["jupiter"].values()), len(rows))
         self.assertEqual(sum(told["intake"]["coach"].values()), 2)

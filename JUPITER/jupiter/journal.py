@@ -115,8 +115,10 @@ def autopsies(facts, team_rows):
             continue
         seen = profile({"totals": row["totals"], "possessions": (own + other) / 2}, played * 5)
         expected = known.expected(row["team"], row["opponent"])
+        points = row["totals"]["points"]
+        if seen and abs(rebuild(seen) * played / 48 - points) > 0.5:
+            continue  # The shots of this box do not add up to its points: no autopsy, and no trace in the averages.
         if seen and expected:
-            points = row["totals"]["points"]
             out[row["game_id"], row["team"]] = {"base": rebuild(expected), "parts": split(expected, seen),
                                                 "overtime": points * (1 - 48 / played), "periods": (played - 48) // 5}
         if seen:
