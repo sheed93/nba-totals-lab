@@ -1,3 +1,5 @@
 *.jsonl.lock
 
 data/
+__pycache__/
+*.pyc
