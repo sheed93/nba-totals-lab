@@ -311,7 +311,7 @@ GOALS = {"calm": "Perd le moins un mauvais soir", "steady": "Finit gagnante le p
 def compare(moods):
     """The five side by side, the best of each column in green."""
     best = {key: max(m[key] for m in moods) for key in ("mean", "ahead", "good", "bad")}
-    head = "".join(f'<td align="right" valign="bottom" width="17%" style="line-height:1.2;padding-bottom:4px">{small(name)}</td>' for name in ("Gain moyen", "Chance de gagner", "Bon soir", "Mauvais soir"))
+    head = "".join(f'<td align="right" valign="bottom" width="17%" style="line-height:1.2;padding:0 0 4px 6px">{small(name)}</td>' for name in ("Gain moyen", "Finit gagnante", "Bon soir", "Mauvais soir"))
     rows = []
     for m in moods:
         cells = "".join(f'<td align="right"><b style="color:{GREEN if m[key] == best[key] else INK}">{text}</b></td>' for key, text in (
