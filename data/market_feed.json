@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "generated_at": "2026-12-31T10:36:14.544851+00:00",
+  "generated_at": "2026-12-31T10:51:57.432145+00:00",
   "timezone": "UTC",
   "sources": {
     "espn": {
@@ -17,7 +17,7 @@
       "status": "connected",
       "teams": 30,
       "cache_generated_at": "2026-12-31T10:10:19.707917+00:00",
-      "cache_age_hours": 0.43
+      "cache_age_hours": 0.69
     },
     "polymarket": {
       "status": "connected",
@@ -37,6 +37,12 @@
       "status": "connected",
       "players": 114,
       "teams_changed": 0
+    },
+    "venus": {
+      "status": "connected",
+      "model": "venus-2.0-memory",
+      "games_known": 497,
+      "last_game_day": "2026-12-30"
     }
   },
   "games": [
@@ -257,22 +263,111 @@
       "marketMatchStatus": "not_found_in_scanned_markets",
       "model": {
         "available": true,
-        "expected_pace": 95.03,
-        "home_adjusted_ortg": 112.87,
-        "away_adjusted_ortg": 113.8,
-        "projected_total": 218.08,
-        "predictive_mean": 216.87,
-        "model_version": "venus-1.2-form5",
+        "expected_pace": 94.45,
+        "home_adjusted_ortg": 108.04,
+        "away_adjusted_ortg": 113.87,
+        "projected_total": 210.12,
+        "predictive_mean": 209.32,
+        "model_version": "venus-2.0-memory",
         "predictive_std": 17.877,
-        "expected_margin": -0.88,
-        "p_ot": 0.115211,
-        "ot_points_mean": 10.5,
+        "expected_margin": -5.51,
+        "p_ot": 0.040166,
+        "ot_points_mean": 20.0,
         "ot_points_std": 5.5,
         "home_rest_days": 2,
         "away_rest_days": 2,
         "rest_adjustment_points": 0.0,
         "rest_note": "Repos mesuré; effet points non appliqué sans estimation historique validée.",
-        "challenger_total": 209.27,
+        "challenger_total": 218.08,
+        "memory_total": 207.47,
+        "form_total": 218.08,
+        "league_level": 223.41,
+        "luna": {
+          "effect": -1.23,
+          "margin": 0.57,
+          "attack": 0.9,
+          "protection": -2.13,
+          "version": "luna-1.0",
+          "points": -9.8,
+          "blocks": -1.32,
+          "teams": {
+            "CHA": {
+              "points": -2.4033447170420814,
+              "blocks": -0.45163492450896076,
+              "minutes": -20.284854364519468,
+              "people": [
+                {
+                  "name": "Coby White",
+                  "points": 12.8,
+                  "blocks": 0.11,
+                  "effect": -1.0
+                },
+                {
+                  "name": "Dennis Schroder",
+                  "points": -3.9,
+                  "blocks": -0.0,
+                  "effect": 0.4
+                },
+                {
+                  "name": "Grayson Allen",
+                  "points": -2.2,
+                  "blocks": -0.01,
+                  "effect": 0.2
+                },
+                {
+                  "name": "Moussa Diabate",
+                  "points": -1.7,
+                  "blocks": -0.2,
+                  "effect": -0.2
+                },
+                {
+                  "name": "Royce O'Neale",
+                  "points": -1.5,
+                  "blocks": -0.01,
+                  "effect": 0.2
+                }
+              ]
+            },
+            "SAS": {
+              "points": -7.393112422716972,
+              "blocks": -0.8682547146344866,
+              "minutes": -10.505696858032552,
+              "people": [
+                {
+                  "name": "Victor Wembanyama",
+                  "points": -3.5,
+                  "blocks": -0.42,
+                  "effect": -0.4
+                },
+                {
+                  "name": "De'Aaron Fox",
+                  "points": 7.1,
+                  "blocks": 0.21,
+                  "effect": -0.3
+                },
+                {
+                  "name": "Keldon Johnson",
+                  "points": 5.3,
+                  "blocks": 0.1,
+                  "effect": -0.3
+                },
+                {
+                  "name": "Dylan Harper",
+                  "points": -3.7,
+                  "blocks": -0.07,
+                  "effect": 0.2
+                },
+                {
+                  "name": "Ja'Kobi Gillespie",
+                  "points": -2.0,
+                  "blocks": -0.02,
+                  "effect": 0.2
+                }
+              ]
+            }
+          }
+        },
+        "luna_effect": -1.23,
         "probability_status": "unavailable",
         "tier": "MODE CALIBRATION"
       },
@@ -304,22 +399,117 @@
       "marketMatchStatus": "not_found_in_scanned_markets",
       "model": {
         "available": true,
-        "expected_pace": 97.96,
-        "home_adjusted_ortg": 114.26,
-        "away_adjusted_ortg": 109.18,
-        "projected_total": 220.67,
-        "predictive_mean": 219.66,
-        "model_version": "venus-1.2-form5",
+        "expected_pace": 102.0,
+        "home_adjusted_ortg": 117.23,
+        "away_adjusted_ortg": 105.99,
+        "projected_total": 226.46,
+        "predictive_mean": 225.78,
+        "model_version": "venus-2.0-memory",
         "predictive_std": 17.877,
-        "expected_margin": 4.98,
-        "p_ot": 0.095819,
-        "ot_points_mean": 10.5,
+        "expected_margin": 11.47,
+        "p_ot": 0.033983,
+        "ot_points_mean": 20.0,
         "ot_points_std": 5.5,
         "home_rest_days": 2,
         "away_rest_days": 2,
         "rest_adjustment_points": 0.0,
         "rest_note": "Repos mesuré; effet points non appliqué sans estimation historique validée.",
-        "challenger_total": 222.76,
+        "challenger_total": 220.67,
+        "memory_total": 228.39,
+        "form_total": 220.67,
+        "league_level": 223.41,
+        "luna": {
+          "effect": -1.0,
+          "margin": 0.61,
+          "attack": -2.78,
+          "protection": 1.78,
+          "version": "luna-1.0",
+          "points": 30.34,
+          "blocks": 1.105,
+          "teams": {
+            "ATL": {
+              "points": 3.2676257892300566,
+              "blocks": -0.3685363205787676,
+              "minutes": -0.7971090615558296,
+              "people": [
+                {
+                  "name": "Jalen Johnson",
+                  "points": 12.0,
+                  "blocks": 0.19,
+                  "effect": -0.8
+                },
+                {
+                  "name": "Aaron Wiggins",
+                  "points": 10.1,
+                  "blocks": 0.21,
+                  "effect": -0.6
+                },
+                {
+                  "name": "Corey Kispert",
+                  "points": -2.5,
+                  "blocks": -0.01,
+                  "effect": 0.2
+                },
+                {
+                  "name": "Jalen Wilson",
+                  "points": -1.6,
+                  "blocks": -0.0,
+                  "effect": 0.2
+                },
+                {
+                  "name": "Kingston Flemings",
+                  "points": -1.6,
+                  "blocks": -0.01,
+                  "effect": 0.2
+                }
+              ]
+            },
+            "MIL": {
+              "points": 27.07645985830211,
+              "blocks": 1.473691058929193,
+              "minutes": 43.304538779301296,
+              "people": [
+                {
+                  "name": "Myles Turner",
+                  "points": 4.7,
+                  "blocks": 1.22,
+                  "effect": 1.5
+                },
+                {
+                  "name": "Ryan Rollins",
+                  "points": 14.4,
+                  "blocks": 0.14,
+                  "effect": -1.1
+                },
+                {
+                  "name": "Jaime Jaquez Jr.",
+                  "points": 10.8,
+                  "blocks": 0.18,
+                  "effect": -0.7
+                },
+                {
+                  "name": "Kyle Kuzma",
+                  "points": 11.2,
+                  "blocks": 0.4,
+                  "effect": -0.4
+                },
+                {
+                  "name": "Kasparas Jakucionis",
+                  "points": -3.0,
+                  "blocks": -0.0,
+                  "effect": 0.3
+                },
+                {
+                  "name": "Tyler Herro",
+                  "points": -3.2,
+                  "blocks": -0.04,
+                  "effect": 0.2
+                }
+              ]
+            }
+          }
+        },
+        "luna_effect": -1.0,
         "probability_status": "unavailable",
         "tier": "MODE CALIBRATION"
       },
@@ -351,22 +541,111 @@
       "marketMatchStatus": "not_found_in_scanned_markets",
       "model": {
         "available": true,
-        "expected_pace": 99.45,
-        "home_adjusted_ortg": 119.47,
-        "away_adjusted_ortg": 110.33,
-        "projected_total": 227.92,
-        "predictive_mean": 227.08,
-        "model_version": "venus-1.2-form5",
+        "expected_pace": 100.46,
+        "home_adjusted_ortg": 117.68,
+        "away_adjusted_ortg": 111.64,
+        "projected_total": 227.2,
+        "predictive_mean": 226.43,
+        "model_version": "venus-2.0-memory",
         "predictive_std": 17.877,
-        "expected_margin": 9.08,
-        "p_ot": 0.080384,
-        "ot_points_mean": 10.5,
+        "expected_margin": 6.07,
+        "p_ot": 0.03894,
+        "ot_points_mean": 20.0,
         "ot_points_std": 5.5,
         "home_rest_days": 3,
         "away_rest_days": 2,
         "rest_adjustment_points": 0.0,
         "rest_note": "Repos mesuré; effet points non appliqué sans estimation historique validée.",
-        "challenger_total": 223.32,
+        "challenger_total": 227.92,
+        "memory_total": 226.97,
+        "form_total": 227.92,
+        "league_level": 223.41,
+        "luna": {
+          "effect": -0.04,
+          "margin": 0.55,
+          "attack": 2.11,
+          "protection": -2.15,
+          "version": "luna-1.0",
+          "points": -23.05,
+          "blocks": -1.331,
+          "teams": {
+            "CLE": {
+              "points": -8.606328082431629,
+              "blocks": -0.5503274873068618,
+              "minutes": -12.65641269198355,
+              "people": [
+                {
+                  "name": "Mario Hezonja",
+                  "points": 3.0,
+                  "blocks": 0.02,
+                  "effect": -0.2
+                },
+                {
+                  "name": "Craig Porter Jr.",
+                  "points": -1.1,
+                  "blocks": -0.16,
+                  "effect": -0.2
+                },
+                {
+                  "name": "Evan Mobley",
+                  "points": -5.6,
+                  "blocks": -0.21,
+                  "effect": 0.2
+                },
+                {
+                  "name": "Sam Merrill",
+                  "points": -2.1,
+                  "blocks": -0.04,
+                  "effect": 0.2
+                }
+              ]
+            },
+            "LAC": {
+              "points": -14.442748219123416,
+              "blocks": -0.7805549984453225,
+              "minutes": -38.344065627532515,
+              "people": [
+                {
+                  "name": "Yanic Konan Niederhauser",
+                  "points": -4.4,
+                  "blocks": -0.61,
+                  "effect": -0.6
+                },
+                {
+                  "name": "Aaron Gordon",
+                  "points": -10.5,
+                  "blocks": -0.27,
+                  "effect": 0.5
+                },
+                {
+                  "name": "Keaton Wagler",
+                  "points": 6.4,
+                  "blocks": 0.06,
+                  "effect": -0.5
+                },
+                {
+                  "name": "Darius Garland",
+                  "points": 5.6,
+                  "blocks": 0.02,
+                  "effect": -0.4
+                },
+                {
+                  "name": "Brandon Ingram",
+                  "points": -8.3,
+                  "blocks": -0.25,
+                  "effect": 0.4
+                },
+                {
+                  "name": "Baba Miller",
+                  "points": 2.8,
+                  "blocks": 0.26,
+                  "effect": 0.2
+                }
+              ]
+            }
+          }
+        },
+        "luna_effect": -0.04,
         "probability_status": "unavailable",
         "tier": "MODE CALIBRATION"
       },
@@ -398,22 +677,105 @@
       "marketMatchStatus": "not_found_in_scanned_markets",
       "model": {
         "available": true,
-        "expected_pace": 96.72,
-        "home_adjusted_ortg": 110.32,
-        "away_adjusted_ortg": 110.71,
-        "projected_total": 216.84,
-        "predictive_mean": 215.6,
-        "model_version": "venus-1.2-form5",
+        "expected_pace": 98.23,
+        "home_adjusted_ortg": 111.38,
+        "away_adjusted_ortg": 110.28,
+        "projected_total": 218.44,
+        "predictive_mean": 217.15,
+        "model_version": "venus-2.0-memory",
         "predictive_std": 17.877,
-        "expected_margin": -0.38,
-        "p_ot": 0.11792,
-        "ot_points_mean": 10.5,
+        "expected_margin": 1.08,
+        "p_ot": 0.064402,
+        "ot_points_mean": 20.0,
         "ot_points_std": 5.5,
         "home_rest_days": 2,
         "away_rest_days": 2,
         "rest_adjustment_points": 0.0,
         "rest_note": "Repos mesuré; effet points non appliqué sans estimation historique validée.",
-        "challenger_total": 216.11,
+        "challenger_total": 216.84,
+        "memory_total": 218.97,
+        "form_total": 216.84,
+        "league_level": 223.41,
+        "luna": {
+          "effect": 0.97,
+          "margin": 0.36,
+          "attack": -0.26,
+          "protection": 1.22,
+          "version": "luna-1.0",
+          "points": 2.79,
+          "blocks": 0.761,
+          "teams": {
+            "IND": {
+              "points": -6.180702746383137,
+              "blocks": -0.3033892060631249,
+              "minutes": -24.72860040358275,
+              "people": [
+                {
+                  "name": "Quenton Jackson",
+                  "points": 5.7,
+                  "blocks": 0.11,
+                  "effect": -0.4
+                },
+                {
+                  "name": "Aaron Nesmith",
+                  "points": -2.2,
+                  "blocks": -0.01,
+                  "effect": 0.2
+                },
+                {
+                  "name": "Ivica Zubac",
+                  "points": -2.0,
+                  "blocks": -0.02,
+                  "effect": 0.2
+                },
+                {
+                  "name": "Johnny Furphy",
+                  "points": -1.5,
+                  "blocks": -0.0,
+                  "effect": 0.2
+                }
+              ]
+            },
+            "ORL": {
+              "points": 8.972849983391633,
+              "blocks": 1.0640987825337829,
+              "minutes": 15.410243761333884,
+              "people": [
+                {
+                  "name": "Goga Bitadze",
+                  "points": 5.8,
+                  "blocks": 1.05,
+                  "effect": 1.1
+                },
+                {
+                  "name": "Franz Wagner",
+                  "points": 18.3,
+                  "blocks": 0.43,
+                  "effect": -1.0
+                },
+                {
+                  "name": "Kevin Porter Jr.",
+                  "points": -8.2,
+                  "blocks": -0.06,
+                  "effect": 0.7
+                },
+                {
+                  "name": "Jalen Suggs",
+                  "points": -3.8,
+                  "blocks": -0.06,
+                  "effect": 0.2
+                },
+                {
+                  "name": "Paolo Banchero",
+                  "points": 1.5,
+                  "blocks": 0.0,
+                  "effect": -0.2
+                }
+              ]
+            }
+          }
+        },
+        "luna_effect": 0.97,
         "probability_status": "unavailable",
         "tier": "MODE CALIBRATION"
       },
@@ -445,22 +807,105 @@
       "marketMatchStatus": "not_found_in_scanned_markets",
       "model": {
         "available": true,
-        "expected_pace": 101.89,
-        "home_adjusted_ortg": 104.33,
-        "away_adjusted_ortg": 111.32,
-        "projected_total": 221.3,
-        "predictive_mean": 220.38,
-        "model_version": "venus-1.2-form5",
+        "expected_pace": 101.84,
+        "home_adjusted_ortg": 112.27,
+        "away_adjusted_ortg": 110.47,
+        "projected_total": 224.83,
+        "predictive_mean": 223.68,
+        "model_version": "venus-2.0-memory",
         "predictive_std": 17.877,
-        "expected_margin": -7.13,
-        "p_ot": 0.087301,
-        "ot_points_mean": 10.5,
+        "expected_margin": 1.83,
+        "p_ot": 0.057423,
+        "ot_points_mean": 20.0,
         "ot_points_std": 5.5,
         "home_rest_days": 3,
         "away_rest_days": 3,
         "rest_adjustment_points": 0.0,
         "rest_note": "Repos mesuré; effet points non appliqué sans estimation historique validée.",
-        "challenger_total": 233.09,
+        "challenger_total": 221.3,
+        "memory_total": 226.01,
+        "form_total": 221.3,
+        "league_level": 223.41,
+        "luna": {
+          "effect": -0.61,
+          "margin": 0.52,
+          "attack": -2.34,
+          "protection": 1.72,
+          "version": "luna-1.0",
+          "points": 25.57,
+          "blocks": 1.072,
+          "teams": {
+            "MIN": {
+              "points": 30.48177451415111,
+              "blocks": 0.47138052241859985,
+              "minutes": 51.0744066958211,
+              "people": [
+                {
+                  "name": "Joan Beringer",
+                  "points": 4.3,
+                  "blocks": 1.23,
+                  "effect": 1.6
+                },
+                {
+                  "name": "Bones Hyland",
+                  "points": 14.8,
+                  "blocks": 0.11,
+                  "effect": -1.2
+                },
+                {
+                  "name": "Terrence Shannon Jr.",
+                  "points": 10.5,
+                  "blocks": 0.0,
+                  "effect": -1.0
+                },
+                {
+                  "name": "Jonathan Kuminga",
+                  "points": 14.0,
+                  "blocks": 0.26,
+                  "effect": -0.8
+                },
+                {
+                  "name": "Donte DiVincenzo",
+                  "points": -9.7,
+                  "blocks": -0.94,
+                  "effect": -0.6
+                },
+                {
+                  "name": "LaMelo Ball",
+                  "points": -4.0,
+                  "blocks": -0.03,
+                  "effect": 0.3
+                }
+              ]
+            },
+            "DEN": {
+              "points": -4.910792482488026,
+              "blocks": 0.600472947532248,
+              "minutes": -8.76304372559501,
+              "people": [
+                {
+                  "name": "Trevon Brazile",
+                  "points": 5.4,
+                  "blocks": 0.72,
+                  "effect": 0.7
+                },
+                {
+                  "name": "Julian Strawther",
+                  "points": -6.5,
+                  "blocks": -0.09,
+                  "effect": 0.4
+                },
+                {
+                  "name": "Spencer Jones",
+                  "points": 1.1,
+                  "blocks": 0.14,
+                  "effect": 0.2
+                }
+              ]
+            }
+          }
+        },
+        "luna_effect": -0.61,
         "probability_status": "unavailable",
         "tier": "MODE CALIBRATION"
       },
@@ -492,22 +937,111 @@
       "marketMatchStatus": "not_found_in_scanned_markets",
       "model": {
         "available": true,
-        "expected_pace": 100.36,
-        "home_adjusted_ortg": 108.42,
-        "away_adjusted_ortg": 116.4,
-        "projected_total": 225.74,
-        "predictive_mean": 224.86,
-        "model_version": "venus-1.2-form5",
+        "expected_pace": 99.53,
+        "home_adjusted_ortg": 109.85,
+        "away_adjusted_ortg": 115.49,
+        "projected_total": 225.96,
+        "predictive_mean": 225.16,
+        "model_version": "venus-2.0-memory",
         "predictive_std": 17.877,
-        "expected_margin": -8.01,
-        "p_ot": 0.084096,
-        "ot_points_mean": 10.5,
+        "expected_margin": -5.61,
+        "p_ot": 0.039929,
+        "ot_points_mean": 20.0,
         "ot_points_std": 5.5,
         "home_rest_days": 2,
         "away_rest_days": 2,
         "rest_adjustment_points": 0.0,
         "rest_note": "Repos mesuré; effet points non appliqué sans estimation historique validée.",
-        "challenger_total": 225.79,
+        "challenger_total": 225.74,
+        "memory_total": 226.03,
+        "form_total": 225.74,
+        "league_level": 223.41,
+        "luna": {
+          "effect": 1.81,
+          "margin": 0.58,
+          "attack": 2.35,
+          "protection": -0.55,
+          "version": "luna-1.0",
+          "points": -25.71,
+          "blocks": -0.339,
+          "teams": {
+            "SAC": {
+              "points": -2.1704765939384414,
+              "blocks": 0.3165523137652765,
+              "minutes": 10.769636899554584,
+              "people": [
+                {
+                  "name": "Leaky Black",
+                  "points": 1.9,
+                  "blocks": 0.35,
+                  "effect": 0.4
+                },
+                {
+                  "name": "De'Andre Hunter",
+                  "points": 5.0,
+                  "blocks": 0.12,
+                  "effect": -0.3
+                },
+                {
+                  "name": "Maxime Raynaud",
+                  "points": -5.1,
+                  "blocks": -0.12,
+                  "effect": 0.3
+                },
+                {
+                  "name": "Zach LaVine",
+                  "points": -3.7,
+                  "blocks": -0.1,
+                  "effect": 0.2
+                }
+              ]
+            },
+            "BKN": {
+              "points": -23.53493068807131,
+              "blocks": -0.6556328129644499,
+              "minutes": -50.657880345985966,
+              "people": [
+                {
+                  "name": "Trey Murphy III",
+                  "points": -12.1,
+                  "blocks": -0.32,
+                  "effect": 0.6
+                },
+                {
+                  "name": "Jordan Poole",
+                  "points": -5.6,
+                  "blocks": -0.05,
+                  "effect": 0.4
+                },
+                {
+                  "name": "Nolan Traore",
+                  "points": 5.6,
+                  "blocks": 0.12,
+                  "effect": -0.3
+                },
+                {
+                  "name": "Grant Nelson",
+                  "points": -1.2,
+                  "blocks": -0.2,
+                  "effect": -0.2
+                },
+                {
+                  "name": "Tyler Bilodeau",
+                  "points": -5.3,
+                  "blocks": -0.16,
+                  "effect": 0.2
+                },
+                {
+                  "name": "Chaney Johnson",
+                  "points": 0.9,
+                  "blocks": 0.13,
+                  "effect": 0.2
+                }
+              ]
+            }
+          }
+        },
+        "luna_effect": 1.81,
         "probability_status": "unavailable",
         "tier": "MODE CALIBRATION"
       },
@@ -539,22 +1073,105 @@
       "marketMatchStatus": "not_found_in_scanned_markets",
       "model": {
         "available": true,
-        "expected_pace": 98.62,
-        "home_adjusted_ortg": 107.23,
-        "away_adjusted_ortg": 114.06,
-        "projected_total": 220.2,
-        "predictive_mean": 219.27,
-        "model_version": "venus-1.2-form5",
+        "expected_pace": 100.74,
+        "home_adjusted_ortg": 108.45,
+        "away_adjusted_ortg": 116.43,
+        "projected_total": 227.11,
+        "predictive_mean": 226.38,
+        "model_version": "venus-2.0-memory",
         "predictive_std": 17.877,
-        "expected_margin": -6.73,
-        "p_ot": 0.088803,
-        "ot_points_mean": 10.5,
+        "expected_margin": -8.04,
+        "p_ot": 0.036085,
+        "ot_points_mean": 20.0,
         "ot_points_std": 5.5,
         "home_rest_days": 1,
         "away_rest_days": 2,
         "rest_adjustment_points": 0.0,
         "rest_note": "Repos mesuré; effet points non appliqué sans estimation historique validée.",
-        "challenger_total": 224.66,
+        "challenger_total": 220.2,
+        "memory_total": 229.41,
+        "form_total": 220.2,
+        "league_level": 223.41,
+        "luna": {
+          "effect": 1.12,
+          "margin": 0.57,
+          "attack": 2.62,
+          "protection": -1.49,
+          "version": "luna-1.0",
+          "points": -28.62,
+          "blocks": -0.928,
+          "teams": {
+            "NOP": {
+              "points": -12.486960813018056,
+              "blocks": -0.44986887662726405,
+              "minutes": -30.426425503045753,
+              "people": [
+                {
+                  "name": "Jalen Green",
+                  "points": -10.4,
+                  "blocks": -0.16,
+                  "effect": 0.7
+                },
+                {
+                  "name": "Saddiq Bey",
+                  "points": 6.3,
+                  "blocks": 0.12,
+                  "effect": -0.4
+                },
+                {
+                  "name": "Yves Missi",
+                  "points": -1.5,
+                  "blocks": -0.3,
+                  "effect": -0.4
+                },
+                {
+                  "name": "Michael Porter Jr.",
+                  "points": -3.9,
+                  "blocks": -0.05,
+                  "effect": 0.3
+                },
+                {
+                  "name": "Karlo Matkovic",
+                  "points": 1.0,
+                  "blocks": 0.16,
+                  "effect": 0.2
+                }
+              ]
+            },
+            "LAL": {
+              "points": -16.137222076262592,
+              "blocks": -0.47786058328586845,
+              "minutes": -22.903383375585204,
+              "people": [
+                {
+                  "name": "Luka Doncic",
+                  "points": -7.5,
+                  "blocks": -0.06,
+                  "effect": 0.6
+                },
+                {
+                  "name": "Austin Reaves",
+                  "points": -4.8,
+                  "blocks": -0.02,
+                  "effect": 0.4
+                },
+                {
+                  "name": "Adou Thiero",
+                  "points": -0.7,
+                  "blocks": -0.2,
+                  "effect": -0.2
+                },
+                {
+                  "name": "Walker Kessler",
+                  "points": -0.3,
+                  "blocks": -0.09,
+                  "effect": -0.2
+                }
+              ]
+            }
+          }
+        },
+        "luna_effect": 1.12,
         "probability_status": "unavailable",
         "tier": "MODE CALIBRATION"
       },
@@ -586,22 +1203,74 @@
       "marketMatchStatus": "not_found_in_scanned_markets",
       "model": {
         "available": true,
-        "expected_pace": 98.0,
-        "home_adjusted_ortg": 123.48,
-        "away_adjusted_ortg": 110.98,
-        "projected_total": 228.83,
-        "predictive_mean": 228.09,
-        "model_version": "venus-1.2-form5",
+        "expected_pace": 100.83,
+        "home_adjusted_ortg": 117.86,
+        "away_adjusted_ortg": 112.05,
+        "projected_total": 227.15,
+        "predictive_mean": 226.36,
+        "model_version": "venus-2.0-memory",
         "predictive_std": 17.877,
-        "expected_margin": 12.25,
-        "p_ot": 0.07062,
-        "ot_points_mean": 10.5,
+        "expected_margin": 5.85,
+        "p_ot": 0.039401,
+        "ot_points_mean": 20.0,
         "ot_points_std": 5.5,
         "home_rest_days": 2,
         "away_rest_days": 2,
         "rest_adjustment_points": 0.0,
         "rest_note": "Repos mesuré; effet points non appliqué sans estimation historique validée.",
-        "challenger_total": 227.82,
+        "challenger_total": 228.83,
+        "memory_total": 226.59,
+        "form_total": 228.83,
+        "league_level": 223.41,
+        "luna": {
+          "effect": -0.35,
+          "margin": 0.24,
+          "attack": 0.61,
+          "protection": -0.95,
+          "version": "luna-1.0",
+          "points": -6.69,
+          "blocks": -0.592,
+          "teams": {
+            "OKC": {
+              "points": -1.5827101034232105,
+              "blocks": -0.42261739914121976,
+              "minutes": -21.98550475848677,
+              "people": [
+                {
+                  "name": "Ajay Mitchell",
+                  "points": 12.3,
+                  "blocks": 0.17,
+                  "effect": -0.8
+                },
+                {
+                  "name": "Nikola Topic",
+                  "points": -4.0,
+                  "blocks": -0.0,
+                  "effect": 0.4
+                },
+                {
+                  "name": "Aday Mara",
+                  "points": -2.2,
+                  "blocks": -0.3,
+                  "effect": -0.3
+                },
+                {
+                  "name": "Chet Holmgren",
+                  "points": 1.1,
+                  "blocks": 0.26,
+                  "effect": 0.3
+                }
+              ]
+            },
+            "MIA": {
+              "points": -5.107946075092676,
+              "blocks": -0.16954547187081315,
+              "minutes": -13.195110740988067,
+              "people": []
+            }
+          }
+        },
+        "luna_effect": -0.35,
         "probability_status": "unavailable",
         "tier": "MODE CALIBRATION"
       },
@@ -633,22 +1302,75 @@
       "marketMatchStatus": "not_found_in_scanned_markets",
       "model": {
         "available": true,
-        "expected_pace": 96.32,
-        "home_adjusted_ortg": 111.5,
-        "away_adjusted_ortg": 114.27,
-        "projected_total": 219.61,
-        "predictive_mean": 218.5,
-        "model_version": "venus-1.2-form5",
+        "expected_pace": 95.81,
+        "home_adjusted_ortg": 112.05,
+        "away_adjusted_ortg": 112.44,
+        "projected_total": 214.92,
+        "predictive_mean": 213.47,
+        "model_version": "venus-2.0-memory",
         "predictive_std": 17.877,
-        "expected_margin": -2.68,
-        "p_ot": 0.106188,
-        "ot_points_mean": 10.5,
+        "expected_margin": -0.37,
+        "p_ot": 0.072798,
+        "ot_points_mean": 20.0,
         "ot_points_std": 5.5,
         "home_rest_days": 1,
         "away_rest_days": 1,
         "rest_adjustment_points": 0.0,
         "rest_note": "Repos mesuré; effet points non appliqué sans estimation historique validée.",
-        "challenger_total": 222.1,
+        "challenger_total": 219.61,
+        "memory_total": 213.36,
+        "form_total": 219.61,
+        "league_level": 223.41,
+        "luna": {
+          "effect": -0.1,
+          "margin": 0.04,
+          "attack": 0.07,
+          "protection": -0.17,
+          "version": "luna-1.0",
+          "points": -0.74,
+          "blocks": -0.104,
+          "teams": {
+            "PHX": {
+              "points": 4.0378800682625196,
+              "blocks": -0.18269020100811514,
+              "minutes": -10.60562316961601,
+              "people": [
+                {
+                  "name": "Dillon Brooks",
+                  "points": 16.7,
+                  "blocks": 0.0,
+                  "effect": -1.5
+                },
+                {
+                  "name": "Dejounte Murray",
+                  "points": -7.7,
+                  "blocks": -0.01,
+                  "effect": 0.7
+                },
+                {
+                  "name": "Collin Gillespie",
+                  "points": -2.0,
+                  "blocks": -0.02,
+                  "effect": 0.2
+                }
+              ]
+            },
+            "NYK": {
+              "points": -4.778609611824541,
+              "blocks": 0.07887463099336386,
+              "minutes": -6.571948108882099,
+              "people": [
+                {
+                  "name": "Andre Drummond",
+                  "points": 0.8,
+                  "blocks": 0.28,
+                  "effect": 0.4
+                }
+              ]
+            }
+          }
+        },
+        "luna_effect": -0.1,
         "probability_status": "unavailable",
         "tier": "MODE CALIBRATION"
       },
@@ -680,22 +1402,99 @@
       "marketMatchStatus": "not_found_in_scanned_markets",
       "model": {
         "available": true,
-        "expected_pace": 98.61,
-        "home_adjusted_ortg": 105.33,
-        "away_adjusted_ortg": 115.78,
-        "projected_total": 220.05,
-        "predictive_mean": 219.25,
-        "model_version": "venus-1.2-form5",
+        "expected_pace": 99.4,
+        "home_adjusted_ortg": 103.71,
+        "away_adjusted_ortg": 115.96,
+        "projected_total": 219.09,
+        "predictive_mean": 218.41,
+        "model_version": "venus-2.0-memory",
         "predictive_std": 17.877,
-        "expected_margin": -10.3,
-        "p_ot": 0.076432,
-        "ot_points_mean": 10.5,
+        "expected_margin": -12.17,
+        "p_ot": 0.033778,
+        "ot_points_mean": 20.0,
         "ot_points_std": 5.5,
         "home_rest_days": 2,
         "away_rest_days": 3,
         "rest_adjustment_points": 0.0,
         "rest_note": "Repos mesuré; effet points non appliqué sans estimation historique validée.",
-        "challenger_total": 214.1,
+        "challenger_total": 220.05,
+        "memory_total": 218.77,
+        "form_total": 220.05,
+        "league_level": 223.41,
+        "luna": {
+          "effect": -0.78,
+          "margin": 0.23,
+          "attack": -0.26,
+          "protection": -0.53,
+          "version": "luna-1.0",
+          "points": 2.77,
+          "blocks": -0.329,
+          "teams": {
+            "WAS": {
+              "points": 10.162527969274068,
+              "blocks": 0.5391989550658693,
+              "minutes": 15.960717507740553,
+              "people": [
+                {
+                  "name": "John Ukomadu",
+                  "points": -5.1,
+                  "blocks": -0.68,
+                  "effect": -0.6
+                },
+                {
+                  "name": "Anthony Davis",
+                  "points": 6.6,
+                  "blocks": 0.59,
+                  "effect": 0.4
+                },
+                {
+                  "name": "Deandre Ayton",
+                  "points": 1.3,
+                  "blocks": 0.16,
+                  "effect": 0.2
+                }
+              ]
+            },
+            "SAS": {
+              "points": -7.393112422716972,
+              "blocks": -0.8682547146344866,
+              "minutes": -10.505696858032552,
+              "people": [
+                {
+                  "name": "Victor Wembanyama",
+                  "points": -3.5,
+                  "blocks": -0.42,
+                  "effect": -0.4
+                },
+                {
+                  "name": "De'Aaron Fox",
+                  "points": 7.1,
+                  "blocks": 0.21,
+                  "effect": -0.3
+                },
+                {
+                  "name": "Keldon Johnson",
+                  "points": 5.3,
+                  "blocks": 0.1,
+                  "effect": -0.3
+                },
+                {
+                  "name": "Dylan Harper",
+                  "points": -3.7,
+                  "blocks": -0.07,
+                  "effect": 0.2
+                },
+                {
+                  "name": "Ja'Kobi Gillespie",
+                  "points": -2.0,
+                  "blocks": -0.02,
+                  "effect": 0.2
+                }
+              ]
+            }
+          }
+        },
+        "luna_effect": -0.78,
         "probability_status": "unavailable",
         "tier": "MODE CALIBRATION"
       },
@@ -727,22 +1526,111 @@
       "marketMatchStatus": "not_found_in_scanned_markets",
       "model": {
         "available": true,
-        "expected_pace": 96.94,
-        "home_adjusted_ortg": 110.31,
-        "away_adjusted_ortg": 109.71,
-        "projected_total": 216.49,
-        "predictive_mean": 215.26,
-        "model_version": "venus-1.2-form5",
+        "expected_pace": 96.49,
+        "home_adjusted_ortg": 111.73,
+        "away_adjusted_ortg": 107.54,
+        "projected_total": 214.07,
+        "predictive_mean": 213.17,
+        "model_version": "venus-2.0-memory",
         "predictive_std": 17.877,
-        "expected_margin": 0.59,
-        "p_ot": 0.116798,
-        "ot_points_mean": 10.5,
+        "expected_margin": 4.05,
+        "p_ot": 0.044684,
+        "ot_points_mean": 20.0,
         "ot_points_std": 5.5,
         "home_rest_days": 2,
         "away_rest_days": 3,
         "rest_adjustment_points": 0.0,
         "rest_note": "Repos mesuré; effet points non appliqué sans estimation historique validée.",
-        "challenger_total": 214.26,
+        "challenger_total": 216.49,
+        "memory_total": 213.26,
+        "form_total": 216.49,
+        "league_level": 223.41,
+        "luna": {
+          "effect": 1.31,
+          "margin": 0.5,
+          "attack": -0.39,
+          "protection": 1.7,
+          "version": "luna-1.0",
+          "points": 4.27,
+          "blocks": 1.058,
+          "teams": {
+            "DET": {
+              "points": -4.701249008629866,
+              "blocks": -0.006023894526164621,
+              "minutes": -10.441938010642403,
+              "people": [
+                {
+                  "name": "Cade Cunningham",
+                  "points": 10.7,
+                  "blocks": 0.32,
+                  "effect": -0.4
+                },
+                {
+                  "name": "Isaiah Joe",
+                  "points": -5.5,
+                  "blocks": -0.03,
+                  "effect": 0.4
+                },
+                {
+                  "name": "John Collins",
+                  "points": 11.1,
+                  "blocks": 0.88,
+                  "effect": 0.4
+                },
+                {
+                  "name": "Ebuka Okorie",
+                  "points": -4.5,
+                  "blocks": -0.04,
+                  "effect": 0.3
+                },
+                {
+                  "name": "Paul Reed",
+                  "points": -1.6,
+                  "blocks": -0.27,
+                  "effect": -0.3
+                }
+              ]
+            },
+            "ORL": {
+              "points": 8.972849983391633,
+              "blocks": 1.0640987825337829,
+              "minutes": 15.410243761333884,
+              "people": [
+                {
+                  "name": "Goga Bitadze",
+                  "points": 5.8,
+                  "blocks": 1.05,
+                  "effect": 1.1
+                },
+                {
+                  "name": "Franz Wagner",
+                  "points": 18.3,
+                  "blocks": 0.43,
+                  "effect": -1.0
+                },
+                {
+                  "name": "Kevin Porter Jr.",
+                  "points": -8.2,
+                  "blocks": -0.06,
+                  "effect": 0.7
+                },
+                {
+                  "name": "Jalen Suggs",
+                  "points": -3.8,
+                  "blocks": -0.06,
+                  "effect": 0.2
+                },
+                {
+                  "name": "Paolo Banchero",
+                  "points": 1.5,
+                  "blocks": 0.0,
+                  "effect": -0.2
+                }
+              ]
+            }
+          }
+        },
+        "luna_effect": 1.31,
         "probability_status": "unavailable",
         "tier": "MODE CALIBRATION"
       },
@@ -774,22 +1662,123 @@
       "marketMatchStatus": "not_found_in_scanned_markets",
       "model": {
         "available": true,
-        "expected_pace": 99.49,
-        "home_adjusted_ortg": 111.12,
-        "away_adjusted_ortg": 109.17,
-        "projected_total": 220.89,
-        "predictive_mean": 219.74,
-        "model_version": "venus-1.2-form5",
+        "expected_pace": 99.03,
+        "home_adjusted_ortg": 114.18,
+        "away_adjusted_ortg": 108.3,
+        "projected_total": 218.91,
+        "predictive_mean": 218.13,
+        "model_version": "venus-2.0-memory",
         "predictive_std": 17.877,
-        "expected_margin": 1.94,
-        "p_ot": 0.109767,
-        "ot_points_mean": 10.5,
+        "expected_margin": 5.82,
+        "p_ot": 0.039472,
+        "ot_points_mean": 20.0,
         "ot_points_std": 5.5,
         "home_rest_days": 2,
         "away_rest_days": 3,
         "rest_adjustment_points": 0.0,
         "rest_note": "Repos mesuré; effet points non appliqué sans estimation historique validée.",
-        "challenger_total": 217.54,
+        "challenger_total": 220.89,
+        "memory_total": 218.26,
+        "form_total": 220.89,
+        "league_level": 223.41,
+        "luna": {
+          "effect": -0.65,
+          "margin": 0.3,
+          "attack": 0.48,
+          "protection": -1.12,
+          "version": "luna-1.0",
+          "points": -5.23,
+          "blocks": -0.699,
+          "teams": {
+            "TOR": {
+              "points": 9.215380702216827,
+              "blocks": 0.08109571189731131,
+              "minutes": -9.35782457397777,
+              "people": [
+                {
+                  "name": "Immanuel Quickley",
+                  "points": 7.5,
+                  "blocks": 0.0,
+                  "effect": -0.7
+                },
+                {
+                  "name": "Nate Bittle",
+                  "points": -2.3,
+                  "blocks": -0.45,
+                  "effect": -0.5
+                },
+                {
+                  "name": "RJ Barrett",
+                  "points": -6.2,
+                  "blocks": -0.06,
+                  "effect": 0.4
+                },
+                {
+                  "name": "Scottie Barnes",
+                  "points": 17.6,
+                  "blocks": 0.72,
+                  "effect": -0.4
+                },
+                {
+                  "name": "Trayce Jackson-Davis",
+                  "points": 1.4,
+                  "blocks": 0.24,
+                  "effect": 0.3
+                },
+                {
+                  "name": "Tyreke Key",
+                  "points": -2.9,
+                  "blocks": -0.0,
+                  "effect": 0.3
+                }
+              ]
+            },
+            "LAC": {
+              "points": -14.442748219123416,
+              "blocks": -0.7805549984453225,
+              "minutes": -38.344065627532515,
+              "people": [
+                {
+                  "name": "Yanic Konan Niederhauser",
+                  "points": -4.4,
+                  "blocks": -0.61,
+                  "effect": -0.6
+                },
+                {
+                  "name": "Aaron Gordon",
+                  "points": -10.5,
+                  "blocks": -0.27,
+                  "effect": 0.5
+                },
+                {
+                  "name": "Keaton Wagler",
+                  "points": 6.4,
+                  "blocks": 0.06,
+                  "effect": -0.5
+                },
+                {
+                  "name": "Darius Garland",
+                  "points": 5.6,
+                  "blocks": 0.02,
+                  "effect": -0.4
+                },
+                {
+                  "name": "Brandon Ingram",
+                  "points": -8.3,
+                  "blocks": -0.25,
+                  "effect": 0.4
+                },
+                {
+                  "name": "Baba Miller",
+                  "points": 2.8,
+                  "blocks": 0.26,
+                  "effect": 0.2
+                }
+              ]
+            }
+          }
+        },
+        "luna_effect": -0.65,
         "probability_status": "unavailable",
         "tier": "MODE CALIBRATION"
       },
@@ -821,22 +1810,117 @@
       "marketMatchStatus": "not_found_in_scanned_markets",
       "model": {
         "available": true,
-        "expected_pace": 98.58,
-        "home_adjusted_ortg": 106.54,
-        "away_adjusted_ortg": 117.22,
-        "projected_total": 221.94,
-        "predictive_mean": 221.15,
-        "model_version": "venus-1.2-form5",
+        "expected_pace": 99.9,
+        "home_adjusted_ortg": 110.59,
+        "away_adjusted_ortg": 116.89,
+        "projected_total": 224.43,
+        "predictive_mean": 223.66,
+        "model_version": "venus-2.0-memory",
         "predictive_std": 17.877,
-        "expected_margin": -10.53,
-        "p_ot": 0.07571,
-        "ot_points_mean": 10.5,
+        "expected_margin": -6.29,
+        "p_ot": 0.038525,
+        "ot_points_mean": 20.0,
         "ot_points_std": 5.5,
         "home_rest_days": 3,
         "away_rest_days": 2,
         "rest_adjustment_points": 0.0,
         "rest_note": "Repos mesuré; effet points non appliqué sans estimation historique validée.",
-        "challenger_total": 223.62,
+        "challenger_total": 221.94,
+        "memory_total": 225.26,
+        "form_total": 221.94,
+        "league_level": 223.41,
+        "luna": {
+          "effect": -0.16,
+          "margin": 0.22,
+          "attack": -0.94,
+          "protection": 0.78,
+          "version": "luna-1.0",
+          "points": 10.28,
+          "blocks": 0.486,
+          "teams": {
+            "MIL": {
+              "points": 11.835471257159865,
+              "blocks": 1.1354739525902129,
+              "minutes": 14.521081726747566,
+              "people": [
+                {
+                  "name": "Myles Turner",
+                  "points": 4.7,
+                  "blocks": 1.22,
+                  "effect": 1.5
+                },
+                {
+                  "name": "Jaime Jaquez Jr.",
+                  "points": 10.8,
+                  "blocks": 0.18,
+                  "effect": -0.7
+                },
+                {
+                  "name": "Ryan Rollins",
+                  "points": 6.5,
+                  "blocks": 0.06,
+                  "effect": -0.5
+                },
+                {
+                  "name": "Kasparas Jakucionis",
+                  "points": -3.0,
+                  "blocks": -0.0,
+                  "effect": 0.3
+                },
+                {
+                  "name": "Tyler Herro",
+                  "points": -3.2,
+                  "blocks": -0.04,
+                  "effect": 0.2
+                },
+                {
+                  "name": "Kyle Kuzma",
+                  "points": 3.9,
+                  "blocks": 0.14,
+                  "effect": -0.2
+                }
+              ]
+            },
+            "PHI": {
+              "points": -1.553444037866191,
+              "blocks": -0.6498356355884678,
+              "minutes": -8.364776620687259,
+              "people": [
+                {
+                  "name": "Dominick Barlow",
+                  "points": -4.6,
+                  "blocks": -0.56,
+                  "effect": -0.4
+                },
+                {
+                  "name": "Adem Bona",
+                  "points": -0.8,
+                  "blocks": -0.28,
+                  "effect": -0.4
+                },
+                {
+                  "name": "Jaylen Brown",
+                  "points": -7.1,
+                  "blocks": -0.17,
+                  "effect": 0.4
+                },
+                {
+                  "name": "LeBron James",
+                  "points": 4.6,
+                  "blocks": 0.08,
+                  "effect": -0.3
+                },
+                {
+                  "name": "Tacko Fall",
+                  "points": -0.4,
+                  "blocks": -0.1,
+                  "effect": -0.2
+                }
+              ]
+            }
+          }
+        },
+        "luna_effect": -0.16,
         "probability_status": "unavailable",
         "tier": "MODE CALIBRATION"
       },
@@ -868,22 +1952,111 @@
       "marketMatchStatus": "not_found_in_scanned_markets",
       "model": {
         "available": true,
-        "expected_pace": 97.78,
-        "home_adjusted_ortg": 112.07,
-        "away_adjusted_ortg": 118.02,
-        "projected_total": 225.25,
-        "predictive_mean": 224.28,
-        "model_version": "venus-1.2-form5",
+        "expected_pace": 98.86,
+        "home_adjusted_ortg": 116.91,
+        "away_adjusted_ortg": 112.98,
+        "projected_total": 226.66,
+        "predictive_mean": 225.76,
+        "model_version": "venus-2.0-memory",
         "predictive_std": 17.877,
-        "expected_margin": -5.81,
-        "p_ot": 0.09241,
-        "ot_points_mean": 10.5,
+        "expected_margin": 3.88,
+        "p_ot": 0.04535,
+        "ot_points_mean": 20.0,
         "ot_points_std": 5.5,
         "home_rest_days": 2,
         "away_rest_days": 3,
         "rest_adjustment_points": 0.0,
         "rest_note": "Repos mesuré; effet points non appliqué sans estimation historique validée.",
-        "challenger_total": 229.14,
+        "challenger_total": 225.25,
+        "memory_total": 227.14,
+        "form_total": 225.25,
+        "league_level": 223.41,
+        "luna": {
+          "effect": -0.38,
+          "margin": 0.69,
+          "attack": -2.88,
+          "protection": 2.5,
+          "version": "luna-1.0",
+          "points": 31.49,
+          "blocks": 1.552,
+          "teams": {
+            "HOU": {
+              "points": 11.061551954306656,
+              "blocks": 0.5265454840711328,
+              "minutes": 20.185289981431424,
+              "people": [
+                {
+                  "name": "Kevin Durant",
+                  "points": 9.7,
+                  "blocks": 0.28,
+                  "effect": -0.4
+                },
+                {
+                  "name": "Tari Eason",
+                  "points": 5.3,
+                  "blocks": 0.52,
+                  "effect": 0.4
+                },
+                {
+                  "name": "Alperen Sengun",
+                  "points": -2.2,
+                  "blocks": -0.05,
+                  "effect": 0.2
+                },
+                {
+                  "name": "Clint Capela",
+                  "points": -0.6,
+                  "blocks": -0.13,
+                  "effect": -0.2
+                },
+                {
+                  "name": "Fred VanVleet",
+                  "points": 3.0,
+                  "blocks": 0.1,
+                  "effect": -0.2
+                },
+                {
+                  "name": "Julian Phillips",
+                  "points": -1.4,
+                  "blocks": -0.0,
+                  "effect": 0.2
+                }
+              ]
+            },
+            "DAL": {
+              "points": 20.423930132653314,
+              "blocks": 1.0256358827586307,
+              "minutes": 23.652180296079383,
+              "people": [
+                {
+                  "name": "Cooper Flagg",
+                  "points": 16.4,
+                  "blocks": 0.77,
+                  "effect": -0.2
+                },
+                {
+                  "name": "Santi Aldama",
+                  "points": -3.5,
+                  "blocks": -0.06,
+                  "effect": 0.2
+                },
+                {
+                  "name": "Naji Marshall",
+                  "points": -1.3,
+                  "blocks": -0.0,
+                  "effect": 0.2
+                },
+                {
+                  "name": "P.J. Washington",
+                  "points": 10.2,
+                  "blocks": 0.51,
+                  "effect": -0.2
+                }
+              ]
+            }
+          }
+        },
+        "luna_effect": -0.38,
         "probability_status": "unavailable",
         "tier": "MODE CALIBRATION"
       },
@@ -915,22 +2088,111 @@
       "marketMatchStatus": "not_found_in_scanned_markets",
       "model": {
         "available": true,
-        "expected_pace": 100.5,
-        "home_adjusted_ortg": 109.71,
-        "away_adjusted_ortg": 118.5,
-        "projected_total": 228.54,
-        "predictive_mean": 227.69,
-        "model_version": "venus-1.2-form5",
+        "expected_pace": 100.32,
+        "home_adjusted_ortg": 105.79,
+        "away_adjusted_ortg": 117.66,
+        "projected_total": 227.85,
+        "predictive_mean": 227.17,
+        "model_version": "venus-2.0-memory",
         "predictive_std": 17.877,
-        "expected_margin": -8.83,
-        "p_ot": 0.08123,
-        "ot_points_mean": 10.5,
+        "expected_margin": -11.9,
+        "p_ot": 0.033851,
+        "ot_points_mean": 20.0,
         "ot_points_std": 5.5,
         "home_rest_days": 2,
         "away_rest_days": 2,
         "rest_adjustment_points": 0.0,
         "rest_note": "Repos mesuré; effet points non appliqué sans estimation historique validée.",
-        "challenger_total": 233.22,
+        "challenger_total": 228.54,
+        "memory_total": 227.61,
+        "form_total": 228.54,
+        "league_level": 223.41,
+        "luna": {
+          "effect": 1.61,
+          "margin": 0.49,
+          "attack": 1.88,
+          "protection": -0.26,
+          "version": "luna-1.0",
+          "points": -20.46,
+          "blocks": -0.159,
+          "teams": {
+            "UTA": {
+              "points": -10.762837593527095,
+              "blocks": 0.22011331694856695,
+              "minutes": -5.156337395455193,
+              "people": [
+                {
+                  "name": "Cam Thomas",
+                  "points": -7.2,
+                  "blocks": -0.02,
+                  "effect": 0.6
+                },
+                {
+                  "name": "Mo Bamba",
+                  "points": -1.8,
+                  "blocks": -0.42,
+                  "effect": -0.5
+                },
+                {
+                  "name": "Darryn Peterson",
+                  "points": 10.1,
+                  "blocks": 0.83,
+                  "effect": 0.4
+                },
+                {
+                  "name": "Lauri Markkanen",
+                  "points": -9.7,
+                  "blocks": -0.33,
+                  "effect": 0.4
+                },
+                {
+                  "name": "Jaxson Hayes",
+                  "points": 3.8,
+                  "blocks": 0.39,
+                  "effect": 0.3
+                },
+                {
+                  "name": "Jaren Jackson Jr.",
+                  "points": -7.3,
+                  "blocks": -0.32,
+                  "effect": 0.2
+                }
+              ]
+            },
+            "BOS": {
+              "points": -9.698745783826734,
+              "blocks": -0.37908610233672235,
+              "minutes": -20.67759473553397,
+              "people": [
+                {
+                  "name": "Mitchell Robinson",
+                  "points": -1.1,
+                  "blocks": -0.2,
+                  "effect": -0.2
+                },
+                {
+                  "name": "Paul George",
+                  "points": -3.3,
+                  "blocks": -0.03,
+                  "effect": 0.2
+                },
+                {
+                  "name": "Jayson Tatum",
+                  "points": -2.4,
+                  "blocks": -0.06,
+                  "effect": 0.2
+                },
+                {
+                  "name": "Payton Pritchard",
+                  "points": -1.6,
+                  "blocks": -0.01,
+                  "effect": 0.2
+                }
+              ]
+            }
+          }
+        },
+        "luna_effect": 1.61,
         "probability_status": "unavailable",
         "tier": "MODE CALIBRATION"
       },
@@ -947,7 +2209,7 @@
       "status": "not_applicable_completed",
       "market_id": null,
       "market_date": null,
-      "captured_at_utc": "2026-12-31T10:36:14.544851+00:00",
+      "captured_at_utc": "2026-12-31T10:51:57.432145+00:00",
       "market_updated_at": null,
       "price_source": null,
       "price_source_timestamp_utc": null,
@@ -972,7 +2234,7 @@
       "status": "not_applicable_completed",
       "market_id": null,
       "market_date": null,
-      "captured_at_utc": "2026-12-31T10:36:14.544851+00:00",
+      "captured_at_utc": "2026-12-31T10:51:57.432145+00:00",
       "market_updated_at": null,
       "price_source": null,
       "price_source_timestamp_utc": null,
@@ -997,7 +2259,7 @@
       "status": "not_applicable_completed",
       "market_id": null,
       "market_date": null,
-      "captured_at_utc": "2026-12-31T10:36:14.544851+00:00",
+      "captured_at_utc": "2026-12-31T10:51:57.432145+00:00",
       "market_updated_at": null,
       "price_source": null,
       "price_source_timestamp_utc": null,
@@ -1022,7 +2284,7 @@
       "status": "not_applicable_completed",
       "market_id": null,
       "market_date": null,
-      "captured_at_utc": "2026-12-31T10:36:14.544851+00:00",
+      "captured_at_utc": "2026-12-31T10:51:57.432145+00:00",
       "market_updated_at": null,
       "price_source": null,
       "price_source_timestamp_utc": null,
@@ -1047,7 +2309,7 @@
       "status": "not_applicable_completed",
       "market_id": null,
       "market_date": null,
-      "captured_at_utc": "2026-12-31T10:36:14.544851+00:00",
+      "captured_at_utc": "2026-12-31T10:51:57.432145+00:00",
       "market_updated_at": null,
       "price_source": null,
       "price_source_timestamp_utc": null,
@@ -1072,7 +2334,7 @@
       "status": "not_applicable_completed",
       "market_id": null,
       "market_date": null,
-      "captured_at_utc": "2026-12-31T10:36:14.544851+00:00",
+      "captured_at_utc": "2026-12-31T10:51:57.432145+00:00",
       "market_updated_at": null,
       "price_source": null,
       "price_source_timestamp_utc": null,
@@ -1097,7 +2359,7 @@
       "status": "not_found_in_scanned_markets",
       "market_id": null,
       "market_date": null,
-      "captured_at_utc": "2026-12-31T10:36:14.544851+00:00",
+      "captured_at_utc": "2026-12-31T10:51:57.432145+00:00",
       "market_updated_at": null,
       "price_source": null,
       "price_source_timestamp_utc": null,
@@ -1122,7 +2384,7 @@
       "status": "not_found_in_scanned_markets",
       "market_id": null,
       "market_date": null,
-      "captured_at_utc": "2026-12-31T10:36:14.544851+00:00",
+      "captured_at_utc": "2026-12-31T10:51:57.432145+00:00",
       "market_updated_at": null,
       "price_source": null,
       "price_source_timestamp_utc": null,
@@ -1147,7 +2409,7 @@
       "status": "not_found_in_scanned_markets",
       "market_id": null,
       "market_date": null,
-      "captured_at_utc": "2026-12-31T10:36:14.544851+00:00",
+      "captured_at_utc": "2026-12-31T10:51:57.432145+00:00",
       "market_updated_at": null,
       "price_source": null,
       "price_source_timestamp_utc": null,
@@ -1172,7 +2434,7 @@
       "status": "not_found_in_scanned_markets",
       "market_id": null,
       "market_date": null,
-      "captured_at_utc": "2026-12-31T10:36:14.544851+00:00",
+      "captured_at_utc": "2026-12-31T10:51:57.432145+00:00",
       "market_updated_at": null,
       "price_source": null,
       "price_source_timestamp_utc": null,
@@ -1197,7 +2459,7 @@
       "status": "not_found_in_scanned_markets",
       "market_id": null,
       "market_date": null,
-      "captured_at_utc": "2026-12-31T10:36:14.544851+00:00",
+      "captured_at_utc": "2026-12-31T10:51:57.432145+00:00",
       "market_updated_at": null,
       "price_source": null,
       "price_source_timestamp_utc": null,
@@ -1222,7 +2484,7 @@
       "status": "not_found_in_scanned_markets",
       "market_id": null,
       "market_date": null,
-      "captured_at_utc": "2026-12-31T10:36:14.544851+00:00",
+      "captured_at_utc": "2026-12-31T10:51:57.432145+00:00",
       "market_updated_at": null,
       "price_source": null,
       "price_source_timestamp_utc": null,
@@ -1247,7 +2509,7 @@
       "status": "not_found_in_scanned_markets",
       "market_id": null,
       "market_date": null,
-      "captured_at_utc": "2026-12-31T10:36:14.544851+00:00",
+      "captured_at_utc": "2026-12-31T10:51:57.432145+00:00",
       "market_updated_at": null,
       "price_source": null,
       "price_source_timestamp_utc": null,
@@ -1272,7 +2534,7 @@
       "status": "not_found_in_scanned_markets",
       "market_id": null,
       "market_date": null,
-      "captured_at_utc": "2026-12-31T10:36:14.544851+00:00",
+      "captured_at_utc": "2026-12-31T10:51:57.432145+00:00",
       "market_updated_at": null,
       "price_source": null,
       "price_source_timestamp_utc": null,
@@ -1297,7 +2559,7 @@
       "status": "not_found_in_scanned_markets",
       "market_id": null,
       "market_date": null,
-      "captured_at_utc": "2026-12-31T10:36:14.544851+00:00",
+      "captured_at_utc": "2026-12-31T10:51:57.432145+00:00",
       "market_updated_at": null,
       "price_source": null,
       "price_source_timestamp_utc": null,
@@ -1322,7 +2584,7 @@
       "status": "not_found_in_scanned_markets",
       "market_id": null,
       "market_date": null,
-      "captured_at_utc": "2026-12-31T10:36:14.544851+00:00",
+      "captured_at_utc": "2026-12-31T10:51:57.432145+00:00",
       "market_updated_at": null,
       "price_source": null,
       "price_source_timestamp_utc": null,
@@ -1347,7 +2609,7 @@
       "status": "not_found_in_scanned_markets",
       "market_id": null,
       "market_date": null,
-      "captured_at_utc": "2026-12-31T10:36:14.544851+00:00",
+      "captured_at_utc": "2026-12-31T10:51:57.432145+00:00",
       "market_updated_at": null,
       "price_source": null,
       "price_source_timestamp_utc": null,
@@ -1372,7 +2634,7 @@
       "status": "not_found_in_scanned_markets",
       "market_id": null,
       "market_date": null,
-      "captured_at_utc": "2026-12-31T10:36:14.544851+00:00",
+      "captured_at_utc": "2026-12-31T10:51:57.432145+00:00",
       "market_updated_at": null,
       "price_source": null,
       "price_source_timestamp_utc": null,
@@ -1397,7 +2659,7 @@
       "status": "not_found_in_scanned_markets",
       "market_id": null,
       "market_date": null,
-      "captured_at_utc": "2026-12-31T10:36:14.544851+00:00",
+      "captured_at_utc": "2026-12-31T10:51:57.432145+00:00",
       "market_updated_at": null,
       "price_source": null,
       "price_source_timestamp_utc": null,
@@ -1422,7 +2684,7 @@
       "status": "not_found_in_scanned_markets",
       "market_id": null,
       "market_date": null,
-      "captured_at_utc": "2026-12-31T10:36:14.544851+00:00",
+      "captured_at_utc": "2026-12-31T10:51:57.432145+00:00",
       "market_updated_at": null,
       "price_source": null,
       "price_source_timestamp_utc": null,
@@ -1447,7 +2709,7 @@
       "status": "not_found_in_scanned_markets",
       "market_id": null,
       "market_date": null,
-      "captured_at_utc": "2026-12-31T10:36:14.544851+00:00",
+      "captured_at_utc": "2026-12-31T10:51:57.432145+00:00",
       "market_updated_at": null,
       "price_source": null,
       "price_source_timestamp_utc": null,
@@ -6808,7 +8070,7 @@
     }
   },
   "backtest": {
-    "generated_at": "2026-12-31T10:36:16.767355+00:00",
+    "generated_at": "2026-12-31T10:51:58.740703+00:00",
     "status": "calibration",
     "sample_size": 19,
     "edge_thresholds": {
@@ -6817,9 +8079,9 @@
       "b": 3.64
     },
     "settled_matches": 19,
-    "prediction_count": 487,
+    "prediction_count": 502,
     "prediction_match_count": 34,
-    "snapshot_count": 511,
+    "snapshot_count": 526,
     "snapshot_match_count": 37,
     "market_observation_count": 212,
     "model_mae": 14.766,
@@ -6835,10 +8097,10 @@
     "quarter_kelly_roi_pct": -23.87,
     "roi_denominator": 18,
     "model_comparison": {
-      "sample_size": 6,
-      "production_mae": 11.12,
-      "challenger_mae": 11.265,
-      "market_line_mae": 8.667
+      "sample_size": 0,
+      "production_mae": null,
+      "challenger_mae": null,
+      "market_line_mae": null
     },
     "theoretical_roi": -3.33,
     "calibration_curve": [
@@ -6856,33 +8118,33 @@
       },
       {
         "range": "40-45%",
-        "count": 1,
-        "predicted_mean": 0.4054,
-        "observed_rate": 1.0
+        "count": 0,
+        "predicted_mean": null,
+        "observed_rate": null
       },
       {
         "range": "45-50%",
-        "count": 1,
-        "predicted_mean": 0.4818,
-        "observed_rate": 0.0
+        "count": 0,
+        "predicted_mean": null,
+        "observed_rate": null
       },
       {
         "range": "50-55%",
-        "count": 2,
-        "predicted_mean": 0.5111,
-        "observed_rate": 0.0
+        "count": 0,
+        "predicted_mean": null,
+        "observed_rate": null
       },
       {
         "range": "55-60%",
-        "count": 1,
-        "predicted_mean": 0.5887,
-        "observed_rate": 0.0
+        "count": 0,
+        "predicted_mean": null,
+        "observed_rate": null
       },
       {
         "range": "60-65%",
-        "count": 1,
-        "predicted_mean": 0.6076,
-        "observed_rate": 0.0
+        "count": 0,
+        "predicted_mean": null,
+        "observed_rate": null
       },
       {
         "range": "65-100%",
@@ -6900,32 +8162,32 @@
     "b2b_residual_difference": -11.264,
     "readiness": {
       "ready": false,
-      "settled_matches": 6,
-      "forecast_matches": 6,
-      "clv_observations": 6,
-      "probability_observations": 6,
+      "settled_matches": 0,
+      "forecast_matches": 0,
+      "clv_observations": 0,
+      "probability_observations": 0,
       "required_matches": 20,
-      "progress_pct": 30.0,
+      "progress_pct": 0.0,
       "sample_progress": {
-        "forecast_matches_pct": 30.0,
-        "clv_observations_pct": 30.0,
-        "probability_observations_pct": 30.0
+        "forecast_matches_pct": 0.0,
+        "clv_observations_pct": 0.0,
+        "probability_observations_pct": 0.0
       },
-      "overall_sample_progress_pct": 30.0,
-      "mae": 11.12,
-      "mean_bias": -4.097,
-      "clv_mean": -0.0067,
-      "brier_score": 0.304,
+      "overall_sample_progress_pct": 0.0,
+      "mae": null,
+      "mean_bias": null,
+      "clv_mean": null,
+      "brier_score": null,
       "gating": {
         "min_forecast_matches": false,
         "min_clv_observations": false,
         "positive_clv": false,
-        "mae_below_15": true,
+        "mae_below_15": false,
         "min_probability_observations": false,
         "brier_below_0_25": false
       },
       "status": "calibration",
-      "model_version": "venus-1.2-form5"
+      "model_version": "venus-2.0-memory"
     },
     "diagnostics": {
       "by_team": [
@@ -7174,16 +8436,16 @@
       "warning": "Segments descriptifs; petits échantillons instables et aucune causalité démontrée. Aucune correction automatique n'est appliquée."
     },
     "observatory": {
-      "prediction_events": 487,
+      "prediction_events": 502,
       "prediction_matches": 34,
       "settled_matches": 19,
-      "snapshot_events": 511,
+      "snapshot_events": 526,
       "snapshot_matches": 37,
       "market_observations": 212,
-      "predictions_without_market": 278,
-      "predictions_without_probability": 278,
-      "last_prediction_at": "2026-12-31T10:36:14.544851+00:00",
-      "last_snapshot_at": "2026-12-31T10:36:14.544851+00:00",
+      "predictions_without_market": 293,
+      "predictions_without_probability": 293,
+      "last_prediction_at": "2026-12-31T10:51:57.432145+00:00",
+      "last_snapshot_at": "2026-12-31T10:51:57.432145+00:00",
       "last_settlement_at": "2026-12-31T07:39:26.395270+00:00",
       "data_policy": "append_only except post-tipoff snapshots, which are removed; prediction-time values immutable; missing values remain null"
     },
@@ -7669,7 +8931,7 @@
     "note": "Mesures prospectives issues des enregistrements append-only. Les seuils de validation exigent désormais au moins 20 règlements, 20 observations CLV et 20 observations probabilistes distinctes. ROI hypothétique, non assimilable à un rendement réel."
   },
   "model": {
-    "pregame_projection": "ESPN_boxscore_derived_last10_cached",
+    "pregame_projection": "venus_2_memory_form_luna",
     "probability": "regulation_overtime_mixture_prior_or_validated_calibration",
     "pipeline_mode": "intraday_lightweight",
     "note": "Intraday refresh uses the validated team cache; season archive and walk-forward are refreshed only by the full daily pipeline."
