@@ -13,6 +13,7 @@ from calibration_engine import read_jsonl
 from quant_pipeline import ALIASES, DATA, ESPN, get_json
 
 REPORTS = DATA / "injury_reports.jsonl"
+WORD = re.compile(r"\b(probable|questionable|doubtful|game-time)\b", re.I)
 MIN_TEAMS = 10  # Fewer teams means a broken answer, not a healthy league.
 TEAM_CODES = {alias: code for code, aliases in ALIASES.items() for alias in aliases}
 
@@ -26,6 +27,12 @@ def athlete_id(athlete):
         if match:
             return match.group(1)
     return None
+
+
+def uncertainty(item):
+    """ESPN's status lumps every doubt together; its comment often says how strong it is."""
+    found = WORD.search(str(item.get("shortComment") or "")) if item.get("status") == "Day-To-Day" else None
+    return {"word": found.group(1).lower()} if found else {}
 
 
 def parse_reports(payload):
@@ -42,7 +49,8 @@ def parse_reports(payload):
                 continue
             teams[code].append({"id": athlete_id(athlete), "name": athlete["displayName"], "status": item["status"],
                                 "reported_at": item.get("date"),
-                                "return_date": (item.get("details") or {}).get("returnDate")})
+                                "return_date": (item.get("details") or {}).get("returnDate"),
+                                **uncertainty(item)})
         teams[code].sort(key=lambda player: player["name"])
     if len(seen) < MIN_TEAMS:
         raise RuntimeError(f"ESPN injury report covers only {len(seen)} teams; nothing recorded.")
