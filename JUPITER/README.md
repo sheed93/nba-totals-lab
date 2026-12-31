@@ -198,3 +198,7 @@ Aucun nouveau modèle n'est ajouté : aucun gain ne tient sur les trois saisons.
 
 ### Avec VENUS 2.0 (31.12.2026)
 NEPTUNE utilise désormais VENUS 2.0. Sur les mêmes 335 matchs : NEPTUNE 14,15, JUPITER 14,53, DUO 14,30, marché 14,06. NEPTUNE bat JUPITER de 0,38 [0,08 ; 0,68]. DUO ne fait pas mieux que NEPTUNE seul (+0,15 [−0,01 ; +0,30]). Les chiffres plus haut concernent VENUS 1.2. La version de NEPTUNE est inscrite dans chaque ligne de DUO et le verdict en direct repart de zéro.
+
+### Tableau de COACH et résumés (31.12.2026)
+- `coach.board` donne au site les meilleurs pronostics du moment dans toutes les rubriques : d'abord ceux que l'expérience soutient, puis les autres, marqués « à confirmer ». Sur un total, l'avis de NEPTUNE passe en premier. C'est une vue : seuls les choix enregistrés (`CHOICE`) comptent dans le verdict, dont les règles n'ont pas changé.
+- Le résumé « En bref » reprend les valeurs publiées : NEPTUNE, la part de LUNA, JUPITER et la ligne du marché (celle de NEPTUNE, sinon la plus équilibrée vue par COACH).
