@@ -174,3 +174,12 @@ Joueurs : 3 927 lignes, 347 matchs. Équipes : 670 lignes, 335 matchs. Le gain e
 Les travaux 0.1 à 1.3 restent dans les branches `jupiter-foundation`, `jupiter-1.2-data-flow`, `jupiter-1.3-vault` et `feat/jupiter-1.3-box-sync`. Ce sont des archives : ne pas les fusionner, elles modifient le moteur de NEPTUNE. L'archive SQLite et sa sauvegarde chiffrée y restent : l'historique de la branche `data` les remplace.
 
 Historique : SportsDataverse (sportsdataverse.org), CC BY 4.0. Les droits d'ESPN restent distincts.
+
+## Duel : NEPTUNE, JUPITER et DUO
+
+- `jupiter/duel.py` compare NEPTUNE et JUPITER sur les mêmes matchs, avec leur dernier mot avant le début, et enregistre un prono commun, DUO (`duo-1.0`), dans `duo_AAAA-MM.csv` : ajout seul, avant le match.
+- Total : 50 % NEPTUNE, 50 % JUPITER. Écart : 35 % NEPTUNE, 65 % JUPITER. Poids fixés le 31.12.2026.
+- Étude (`site/duel_season.json`, 335 matchs rejoués du 09.11 au 29.12.2026). Erreur sur le total : NEPTUNE 14,23, JUPITER 14,53, DUO 14,19, marché 14,06. Sur l'écart : 11,72, 11,30, 11,16. Vainqueurs : 201, 219, 208.
+- Gains nets (intervalle à 95 %) : DUO contre NEPTUNE sur l'écart, −0,56 [−0,96 ; −0,15] ; DUO contre JUPITER sur le total, −0,34 [−0,66 ; −0,03]. Les autres écarts ne sont pas prouvés, et DUO ne bat pas le marché.
+- Limites : le dosage a été choisi sur ces mêmes matchs (appris sur la première moitié : 0,54 et 0,37, ce qui tient sur la seconde), et les absences du rejeu sont les vraies, connues après coup.
+- Verdict en direct à 200 puis 400 matchs enregistrés : DUO est déclaré meilleur sur le total ou sur l'écart seulement s'il bat les deux moteurs, intervalle entier sous zéro. Il n'alimente ni NEPTUNE, ni VENUS, ni COACH.

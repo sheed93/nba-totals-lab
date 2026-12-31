@@ -14,7 +14,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import collect  # noqa: E402
-from jupiter import coach, confidence, journal, ledger, markets, publish, replay, store  # noqa: E402
+from jupiter import coach, confidence, duel, journal, ledger, markets, publish, replay, store  # noqa: E402
 from jupiter.espn import read_injuries, upcoming_games  # noqa: E402
 from jupiter.facts import parse_time, season_of  # noqa: E402
 
@@ -84,6 +84,10 @@ def main(folder=collect.OUT, data=collect.DATA, clock=lambda: datetime.now(timez
         print("Coach:", spoken)
     except (OSError, KeyError, TypeError, ValueError) as error:  # COACH never blocks the forecasts.
         print("Coach skipped:", type(error).__name__, error)
+    try:
+        print("Duo:", duel.record(folder, data, rows, teams, clock()), "new or moved.")
+    except (OSError, KeyError, TypeError, ValueError) as error:  # Neither does DUO.
+        print("Duo skipped:", type(error).__name__, error)
     if due:
         quotes = markets.load(folder)
         result = dict(ledger.evaluation(ledger.load(folder), players, teams, now),
@@ -105,6 +109,12 @@ def main(folder=collect.OUT, data=collect.DATA, clock=lambda: datetime.now(timez
         print(f"Journal: {len(told['games'])} games.")
     except (OSError, KeyError, TypeError, ValueError) as error:
         print("Journal not refreshed:", type(error).__name__, error)
+    try:
+        faced = duel.build(folder, data, players, teams, clock())
+        (folder / "site" / "duel.json").write_text(json.dumps(faced, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+        print(f"Duel: {len(faced['nights'])} nights, {len(faced['coming'])} coming games.")
+    except (OSError, KeyError, TypeError, ValueError) as error:
+        print("Duel not refreshed:", type(error).__name__, error)
 
 
 if __name__ == "__main__":
