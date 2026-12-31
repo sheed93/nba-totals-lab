@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-31T12:26:53.654499+00:00",
+  "generated_at": "2026-12-31T12:54:06.342598+00:00",
   "status": "evaluated",
   "methodology": "Walk-forward: each game is forecast using only strictly earlier completed games; at least the full selected window of prior games per team (5, 10 or 15). Pace and efficiency use exactly that rolling window. League ORtg is calculated from prior observations only.",
   "windows": [
