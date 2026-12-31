@@ -286,8 +286,9 @@ details p{margin-top:8px}
 .played .tile{width:54px;height:34px;font-size:15px}
 .solid{font-size:15px;min-height:44px;padding:0 18px;border:0;border-radius:10px;background:var(--ink);color:#fff;font-weight:640}
 
-.gain.stake{grid-template-columns:minmax(0,1.5fr) 1fr 104px}.gain.stake b,.gain.stake small{display:block}.gain.stake>span:first-child b{text-align:left}.gain.stake>span:last-child{text-align:right}
-@media(max-width:760px){.gain.stake{grid-template-columns:minmax(0,1.7fr) .6fr 92px}.faceoff.ways{min-width:0;width:100%;font-size:13px}.faceoff.ways th,.faceoff.ways td,.faceoff.ways td:first-child{white-space:normal;padding-left:4px;padding-right:4px}.faceoff.ways th{font-size:12px}}
+.gain.stake{grid-template-columns:minmax(0,300px) 110px 1fr;gap:20px}.gain.stake b,.gain.stake small{display:block}.gain.stake>span:first-child b{text-align:left}.gain.stake .put{text-align:right}.gain.stake .put b{font-size:19px;line-height:1.2}
+.bars2.packs{height:110px;gap:4px}.packs-x{display:flex;gap:4px;margin-top:4px;font-size:12px;color:var(--soft)}.packs-x span{flex:1;text-align:center}.packs-x .on{font-weight:760;color:var(--ink)}
+@media(max-width:760px){.gain.stake{grid-template-columns:minmax(0,1.7fr) .5fr 112px;gap:10px}.gain.stake .put{order:3}.faceoff.ways{min-width:0;width:100%;font-size:13px}.faceoff.ways th,.faceoff.ways td,.faceoff.ways td:first-child{white-space:normal;padding-left:4px;padding-right:4px}.faceoff.ways th{font-size:12px}}
 
 /* Journal */
 .system{position:relative;aspect-ratio:1.5;min-height:330px;width:100%}

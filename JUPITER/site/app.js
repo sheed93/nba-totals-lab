@@ -19,7 +19,7 @@ const STAT = {
 const state = {index: null, days: {}, replay: null, live: {}, error: null, day: null, luna: true, tab: 'summary', team: '', priced: false, touched: false,
   sort: 'mean', search: '', stat: 'points', lines: {}, open: new Set(), market: 'all', lead: 'points',
   view: 'match', game: '', club: '', all: false, lunaStat: 'minutes', placeStat: 'points', lab: null, labKind: 'player', labStat: 'points', labTeam: '', labWho: '', labSpan: '0', labSide: 'under', coach: null, coachList: 'CHOICE', coachStat: 'all', sims: {}, replayed: 0,
-  rubric: 'top', coachGame: '', journal: null, duel: null, duelNight: '', journalTab: 'why', journalDay: '', journalGame: '', journalTeam: '', planet: 'results'};
+  rubric: 'top', purse: 'best', coachGame: '', journal: null, duel: null, duelNight: '', journalTab: 'why', journalDay: '', journalGame: '', journalTeam: '', planet: 'results'};
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const ok = v => v !== null && v !== undefined && Number.isFinite(Number(v));
@@ -498,20 +498,37 @@ function teamPreview(games) {
   const stats = ['points', 'rebounds', 'assists', 'three_pointers_made'], cell = (t, stat) => { const v = meanOf(teamMean(t), stat), usual = meanOf(t.average, stat); return `<td>${num(v, 1)} <small class="side-${v > usual ? 'over' : 'under'}">${signed(v - usual)}</small></td>`; };
   return `<section class="panel" style="margin-top:14px"><h2>Ce que Jupiter prévoit pour les équipes</h2><p class="small soft">À côté, l'écart avec la moyenne de saison. Coach les comparera au marché dès que des prix ouvrent.</p><div class="scroll" style="margin-top:8px"><table class="faceoff teamstats"><thead><tr><th></th>${stats.map(k => `<th>${STAT[k][0]}</th>`).join('')}</tr></thead><tbody>${games.flatMap(([id, g]) => [g.away, g.home].map(c => `<tr><td><a href="#/match/${esc(id)}" data-goto="teams">${esc(team(c))}</a> <span class="soft small">${c === g.home ? 'reçoit ' + esc(g.away) : 'chez ' + esc(g.home)}, ${hour(g.tipoff)}</span></td>${stats.map(k => cell(g.teams[c], k)).join('')}</tr>`)).join('')}</tbody></table></div></section>`;
 }
-/* An example on paper: how a player would share 10 francs between the first ten picks, with Coach's own chances. */
-function coachPurse(top) {
-  const budget = 10, lines = top.slice(0, 10), picks = lines.map(l => ({chance: own(l, l.coach), cost: l.cost})), {stakes, kelly} = O.split(picks, budget), played = stakes.filter(Boolean).length;
-  if (!lines.length) return '';
-  const title = `<h2>Exemple : 10 francs sur ${lines.length > 1 ? `ces ${lines.length} pronostics` : 'ce pronostic'}</h2>`;
-  if (!played) return `<section class="panel" style="margin-top:var(--gap)">${title}<p class="soft">Coach garderait ses 10 francs : aucun de ces pronostics n'est soutenu par l'expérience pour l'instant.</p></section>`;
-  const rows = lines.map((l, i) => ({l, stake: stakes[i], back: stakes[i] / l.cost, chance: picks[i].chance})).sort((a, b) => b.stake - a.stake), most = rows[0].stake, zero = lines.length - played;
-  const star = picks.reduce((best, p, i) => p.chance / p.cost > picks[best].chance / picks[best].cost ? i : best, 0), wise = budget * kelly.reduce((a, b) => a + b, 0);
-  const ways = [['Répartition de Coach', stakes], ['Même somme partout', picks.map(() => budget / picks.length)], [`Tout sur ${coachName(lines[star])}`, picks.map((_, i) => i === star ? budget : 0)]].filter((w, i) => !i || lines.length > 1).map(([name, s]) => [name, O.evenings(picks, s)]);
-  return `<section class="panel" style="margin-top:var(--gap)">${title}<p class="small soft">Plus la marge est grande et la chance élevée, plus la part est grosse. Tout est fictif : aucun pari n'est passé.</p>
-    <div class="gains">${rows.map(({l, stake, back, chance}) => `<div class="gain stake"${tip(`${coachName(l)}, ${coachWhat(l)}`, [['Chance selon Coach', pct(chance)], ['Prix, frais compris', num(l.cost * 100) + ' c'], ...(stake ? [['Mise', num(stake, 2) + ' fr.'], ['Récupéré si gagné', num(back, 2) + ' fr.']] : [])])}><span><b>${esc(coachName(l))}</b><small class="soft">${esc(coachWhat(l))}, ${pct(chance)} de chance</small></span><div class="track"><i style="width:${(stake / most * 100).toFixed(0)}%;background:var(--good)"></i></div><span class="num"><b>${num(stake, 2)} fr.</b><small class="soft">${stake ? `${num(back, 2)} si gagné` : l.backed ? 'part trop petite' : 'à confirmer'}</small></span></div>`).join('')}</div>
-    ${zero ? `<p class="small soft">0 franc : la marge est trop petite, ou l'expérience ne la confirme pas encore.</p>` : ''}
-    <h3 style="margin-top:20px">Et avec une autre répartition ?</h3><div class="scroll" style="margin-top:8px"><table class="faceoff ways"><thead><tr><th></th><th>Récupéré en moyenne</th><th>Chance de finir gagnant</th><th>Mauvais soir (1 sur 10)</th></tr></thead><tbody>${ways.map(([name, w]) => `<tr><td>${esc(name)}</td><td>${num(w.mean, 2)} fr.</td><td>${pct(w.ahead)}</td><td>${w.bad < .005 ? '0 fr.' : `${num(w.bad, 2)} fr. ou moins`}</td></tr>`).join('')}</tbody></table></div>
-    <p class="small soft" style="margin-top:12px">${wise < budget - .5 ? `Sans devoir tout miser, la même formule jouerait environ ${num(wise)} fr. et garderait le reste. ` : ''}Ces chiffres supposent que les chances de Coach sont justes, ce qui n'est pas encore prouvé, et que les pronostics ne dépendent pas les uns des autres.</p></section>`;
+/* An example on paper, in percent of any sum: which picks to take, how many, and how much on each, with Coach's own chances. */
+function coachPool(lines) {
+  const people = new Set(), games = {}, stats = {}, out = [];  // Same limits as Coach: one per player, 3 per game, 7 per statistic.
+  for (const l of lines.filter(l => l.backed).sort((a, b) => O.kelly(asPick(b)) - O.kelly(asPick(a)))) {
+    const who = l.game_id + '|' + l.subject_id;
+    if (out.length >= 20 || people.has(who) || (games[l.game_id] || 0) >= 3 || (stats[l.stat] || 0) >= 7) continue;
+    out.push(l); people.add(who); games[l.game_id] = (games[l.game_id] || 0) + 1; stats[l.stat] = (stats[l.stat] || 0) + 1;
+  }
+  return out;
+}
+const asPick = l => ({chance: own(l, l.coach), cost: l.cost});
+function coachPack(all, top) {
+  if (!top.length) return '';
+  const pool = coachPool(all), {order, curve, size} = O.pack(pool.map(asPick));
+  if (!size) return `<section class="panel" style="margin-top:var(--gap)"><h2>Le paquet de Coach</h2><p class="soft">Aucun pari pour l'instant : l'expérience ne soutient aucun de ces pronostics.</p></section>`;
+  const best = order.slice(0, size).map(i => pool[i]), ten = top.slice(0, 10), bets = n => plural(n, 'pari');
+  const packs = {best: [`Le paquet de Coach`, best], ten: [ten.length < 10 ? `Les ${ten.length} premiers` : 'Les 10 premiers', ten], ...(pool.length > size && pool.length !== ten.length ? {wide: ['Tous les soutenus', pool]} : {})};
+  if (!packs[state.purse]) state.purse = 'best';
+  const [name, lines] = packs[state.purse], stakes = O.split(lines.map(asPick)), most = Math.max(...stakes, 1), rows = lines.map((l, i) => ({l, stake: stakes[i], win: stakes[i] * (1 / l.cost - 1)})).sort((a, b) => b.stake - a.stake), none = rows.filter(r => !r.stake).length;
+  const star = pool.reduce((a, b) => asPick(b).chance / b.cost > asPick(a).chance / a.cost ? b : a), ways = [...Object.entries(packs).map(([k, [n, list]]) => [n, list, O.split(list.map(asPick)), k]), [`Tout sur ${coachName(star)}`, [star], [100]]].filter(w => w[2].some(Boolean));
+  const wise = Math.min(100, best.reduce((a, l) => a + O.kelly(asPick(l)), 0) * 100), rest = pool.length - size;
+  const why = !rest ? `Les ${pool.length} pronostics soutenus par l'expérience apportent chacun quelque chose : Coach les garde tous.`
+    : `${size === 1 ? 'Ce seul pari donne' : `Ces ${size} paris donnent`} déjà ${Math.floor(curve[size - 1] * 100)} % du meilleur équilibre entre gain et risque, celui des ${pool.length} pronostics soutenus. ${rest === 1 ? 'Le dernier a' : `Les ${rest} autres ont`} une marge trop petite pour changer le résultat.`;
+  return `<section class="panel" style="margin-top:var(--gap)"><h2>Le paquet de Coach : ${bets(size)}</h2><p class="soft">${why}</p>
+    <div style="margin-top:14px">${pick('purse', Object.entries(packs).map(([k, [n, list]]) => [k, n, bets(list.length)]), 'Paquet')}</div>
+    <p class="small soft" style="margin-top:12px">Part de la somme à mettre sur chaque pari, quelle que soit la somme. À côté, ce que le pari ajoute s'il est gagné. Exemple fictif.</p>
+    <div class="gains">${rows.map(({l, stake, win}) => `<div class="gain stake"${tip(`${coachName(l)}, ${coachWhat(l)}`, [['Chance selon Coach', pct(asPick(l).chance)], ['Prix, frais compris', num(l.cost * 100) + ' c'], ...(stake ? [['Part de la somme', stake + ' %'], ['Gain si gagné', signed(win) + ' %'], ['Perte si perdu', '−' + stake + ' %']] : [])])}><span><b>${esc(coachName(l))}</b><small class="soft">${esc(coachWhat(l))}, ${pct(asPick(l).chance).replace(' ', '\u00a0')} de chance</small></span><span class="num put"><b>${stake} %</b><small class="soft">${stake ? `${signed(win)}\u00a0% si\u00a0gagné` : l.backed ? 'marge trop petite' : 'à confirmer'}</small></span><div class="track"><i style="width:${(stake / most * 100).toFixed(0)}%;background:var(--good)"></i></div></div>`).join('')}</div>
+    ${none ? '<p class="small soft">0 % : la marge est trop petite, ou l\'expérience ne la confirme pas encore.</p>' : ''}
+    <h3 style="margin-top:22px">Quel paquet vaut le plus la peine ?</h3><div class="scroll" style="margin-top:8px"><table class="faceoff ways"><thead><tr><th></th><th>Gain moyen</th><th>Chance de finir gagnant</th><th>Mauvais soir (1 sur 10)</th></tr></thead><tbody>${ways.map(([n, list, s, k]) => { const w = O.evenings(list.map(asPick), s); return `<tr><td class="${k === 'best' ? 'best' : ''}">${esc(n)}<br><small class="soft">${bets(s.filter(Boolean).length)}</small></td><td>${signed(w.mean)}\u00a0%</td><td>${pct(w.ahead)}</td><td>${w.bad < 0 ? `${signed(w.bad, 0)}\u00a0%` : 'pas de perte'}</td></tr>`; }).join('')}</tbody></table></div>
+    ${pool.length > 2 ? `<h3 style="margin-top:22px">Combien de paris faut-il ?</h3><p class="small soft">Hauteur : gain moyen par rapport au risque. En doré : le nombre choisi. Au-delà, chaque pari en plus n'apporte presque rien.</p><div class="bars2 packs" role="img" aria-label="Qualité du paquet selon le nombre de paris, ${size} choisis">${curve.map((v, i) => `<span${tip(bets(i + 1), [['Qualité, par rapport au mieux', pct(v)]])}><i class="${i + 1 === size ? 'hit' : ''}" style="height:${(v * 100).toFixed(0)}%"></i></span>`).join('')}</div><div class="packs-x num">${curve.map((_, i) => `<span class="${i + 1 === size ? 'on' : ''}">${i + 1}</span>`).join('')}</div>` : ''}
+    <p class="small soft" style="margin-top:14px">${wise < 95 ? `Un joueur prudent ne mettrait en tout qu'environ ${Math.max(1, Math.round(wise))} % de son argent dans ce paquet, et garderait le reste. ` : ''}Ces chiffres supposent que les chances de Coach sont justes, ce qui n'est pas encore prouvé, et que les paris ne dépendent pas les uns des autres.</p></section>`;
 }
 async function pageCoach() {
   const c = state.coach;
@@ -536,7 +553,7 @@ async function pageCoach() {
     ${pick('coachGame', [['', 'Tous les matchs'], ...nights.filter(g => priced.has(g.id)).map(g => [g.id, `${g.away} – ${g.home}`, hour(g.tipoff)])], 'Match')}
     ${block('Soutenus par l\'expérience', 'Ce type d\'écart s\'est déjà confirmé', good, 0)}${block('À confirmer', 'Le moteur voit un écart, l\'expérience ne le prouve pas encore', rest, good.length)}${block('Peu probables, mais bien payés', 'Ils perdent plus souvent qu\'ils ne gagnent', long, good.length + rest.length)}
     ${pool.length ? '<p class="small soft" style="margin:10px 2px 0">Marge : ce que rapporterait en moyenne une part de 1 dollar si la chance indiquée est juste. Clique sur une ligne pour voir le détail.</p>' : preview.length ? `<p class="soft" style="margin:22px 2px 0">Le marché n'a encore ouvert aucun prix sur les stats d'équipe.</p>${teamPreview(preview)}` : '<p class="empty">Rien dans cette rubrique pour l\'instant.</p>'}
-    ${state.rubric === 'top' && !state.coachGame && !c.paused ? coachPurse(top) : ''}
+    ${state.rubric === 'top' && !state.coachGame && !c.paused ? coachPack(all, top) : ''}
     ${waiting.length ? `<section class="panel" style="margin-top:var(--gap)"><h2>En attente de prix</h2><p class="small soft">Les prévisions sont prêtes. Coach les comparera au marché dès que les prix ouvrent.</p><div class="scroll" style="margin-top:8px"><table class="faceoff"><thead><tr><th></th><th>Total Neptune</th><th>Total Jupiter</th></tr></thead><tbody>${waiting.map(g => `<tr><td><a href="#/match/${esc(g.id)}">${esc(g.away)} – ${esc(g.home)}</a> <span class="soft small">${hour(g.tipoff)}</span></td><td>${ok(g.neptune?.total) ? num(g.neptune.total) : '–'}</td><td>${g.game ? num(g.game.total) : '–'}</td></tr>`).join('')}</tbody></table></div></section>` : ''}
     <details class="panel"><summary>Le bilan de Coach et ses derniers choix</summary>${s ? `<div class="tally"><div><b class="num">${s.won} / ${s.settled}</b>choix gagnés</div><div><b class="num side-${s.mean_gain >= 0 ? 'good' : 'under'}">${signed(s.mean_gain * 100)} c</b>par part, frais compris</div><div><b class="num">${s.settled} / 300</b>avant le premier verdict</div></div><p class="small soft" style="margin-top:12px">Vrai gain probable, à 95 % : ${signed(s.gain_95[0] * 100)} à ${signed(s.gain_95[1] * 100)} c. Seuls les choix soutenus par l'expérience comptent dans ce bilan. Suivi sur le papier : aucun pari n'est passé, aucune mise n'est conseillée.</p>` : ''}<div class="list" style="margin-top:12px">${past.slice(0, 20).map((l, i) => coachLine(l, i + 1)).join('')}</div></details>
     ${coachLearned(c)}`;
