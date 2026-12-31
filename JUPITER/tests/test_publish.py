@@ -100,7 +100,7 @@ class SiteFiles(unittest.TestCase):
 
         subject, text = mail.build(self.folder, parse_time("2026-11-07T14:00:00Z"))
         self.assertEqual(subject, "JUPITER 07.11 : pas de résultat de Coach cette nuit")
-        for expected in ("vainqueurs trouvés", "Peut-on s'y fier ?", "Aucun match."):
+        for expected in ("Les vainqueurs", "Peut-on s'y fier ?", "Aucun match."):
             self.assertIn(expected, text)
 
     def test_recomputed_games_stay_apart(self):
@@ -146,7 +146,7 @@ class SiteFiles(unittest.TestCase):
     def test_mail(self):
         self.build(NOW)
         text = mail.build(self.folder, NOW)[1]
-        for expected in ("<b>1 match</b>", "Celtics", "Les paris de Coach arrivent", "pas un conseil de pari", mail.SITE):
+        for expected in ("1 match, dès 04:00", ">BOS</span>", "Les paris de Coach arrivent", "pas un conseil de pari", mail.SITE):
             self.assertIn(expected, text)
         self.assertNotIn("données anciennes", text)
         self.assertIn("données anciennes", mail.build(self.folder, NOW + timedelta(hours=7))[1])
@@ -159,9 +159,12 @@ class SiteFiles(unittest.TestCase):
         self.assertEqual([(p["name"], p["won"], round(p["chance"], 2), p["night"]) for p in found], [("P1", True, 0.6, "2026-11-05"), ("P2", False, 0.6, "2026-11-05")])
         told = mail.sums(found)
         self.assertEqual((told["count"], told["won"], round(told["told"], 2), round(told["gain"], 6)), (2, 1, 1.2, 0.0))
-        text = mail.last_night(found, mail.added([]), {"nights": []}, "2026-11-05") + mail.trust(found, {})
-        for expected in ("1/2", "✓</b> P1 (12&nbsp;points)", "✗</b> P2 (12&nbsp;points)", "50 % de réussite", "Il en annonçait 60 % : comme prévu", "Encore 298 choix"):
+        text = mail.summary(found, [], None) + mail.coach_card(found) + mail.trust(found, {})
+        for expected in ("1/2", "✓</b> <b>P1</b>", "✗</b> <b>P2</b>", "</b> / 10 points", "</b> points, 9 au plus", ">50 %</b>", ">60 %</b>", "<b>2</b> / 300"):
             self.assertIn(expected, text)
+        self.assertIn("<b>120</b>–99 ", mail.winners_card([{"home": "BOS", "away": "NYK", "score": [99.0, 120.0], "found": True}]))
+        gains = mail.mood_card({"calm": {"gain": -20.0}, "bold": {"gain": 40.0}, "steady": {"gain": None}})
+        self.assertEqual((gains.count("<tr>"), "−20&nbsp;%" in gains, "+40&nbsp;%" in gains), (2, True, True))
         self.assertNotRegex(text, "P3|P4")
         self.assertEqual(mail.what(line("BOS", "under", True, group="winner")[0]), ("<b>NYK</b>", "gagne le match"))
 
