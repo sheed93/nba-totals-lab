@@ -286,6 +286,9 @@ details p{margin-top:8px}
 .played .tile{width:54px;height:34px;font-size:15px}
 .solid{font-size:15px;min-height:44px;padding:0 18px;border:0;border-radius:10px;background:var(--ink);color:#fff;font-weight:640}
 
+.gain.stake{grid-template-columns:minmax(0,1.5fr) 1fr 104px}.gain.stake b,.gain.stake small{display:block}.gain.stake>span:first-child b{text-align:left}.gain.stake>span:last-child{text-align:right}
+@media(max-width:760px){.gain.stake{grid-template-columns:minmax(0,1.7fr) .6fr 92px}.faceoff.ways{min-width:0;width:100%;font-size:13px}.faceoff.ways th,.faceoff.ways td,.faceoff.ways td:first-child{white-space:normal;padding-left:4px;padding-right:4px}.faceoff.ways th{font-size:12px}}
+
 /* Journal */
 .system{position:relative;aspect-ratio:1.5;min-height:330px;width:100%}
 .system svg{position:absolute;inset:0;width:100%;height:100%}

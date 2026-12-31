@@ -172,6 +172,20 @@ class Site(unittest.TestCase):
         self.assertEqual(json.loads((SITE / "replay.json").read_text())["games"], 347)
 
     @unittest.skipUnless(shutil.which("node"), "node is not installed")
+    def test_example_of_ten_francs(self):
+        script = """const O=require(process.argv[1]),p=[{chance:.6,cost:.5},{chance:.55,cost:.5},{chance:.4,cost:.5}],s=O.split(p,10);
+        console.log(JSON.stringify({s:s.stakes,k:s.kelly,none:O.split([p[2]],10).stakes,e:O.evenings(p,s.stakes),one:O.evenings(p,[10,0,0])}))"""
+        done = subprocess.run(["node", "-e", script, str(SITE / "odds.js")], capture_output=True, text=True, check=True)
+        answer = json.loads(done.stdout)
+        self.assertEqual((answer["s"], answer["none"]), ([6.7, 3.3, 0], [0]))
+        self.assertAlmostEqual(answer["k"][0], 0.2)
+        self.assertAlmostEqual(answer["e"]["mean"], 6.7 * 1.2 + 3.3 * 1.1)
+        self.assertAlmostEqual(answer["e"]["ahead"], 0.6)
+        self.assertEqual(answer["e"]["bad"], 0)
+        self.assertAlmostEqual(answer["one"]["mean"], 12)
+        self.assertAlmostEqual(answer["one"]["ahead"], 0.6)
+
+    @unittest.skipUnless(shutil.which("node"), "node is not installed")
     def test_site_and_engine_give_the_same_chances(self):
         cases = [["player", stat, mean, line, model] for stat in odds.STATS for model in ("base", "candidate")
                  for mean, line in ((0.02, 0.5), (1.3, 1.5), (8.4, 7.5), (31.2, 24.5), (31.2, 45.5))]

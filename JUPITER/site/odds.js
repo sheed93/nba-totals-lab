@@ -55,6 +55,26 @@
       ? { side: 'over', cost: overCost, edge: chance - overCost }
       : { side: 'under', cost: underCost, edge: 1 - chance - underCost };
   }
+  /* Shares a budget between picks {chance, cost}: each weighs (chance − price) / (1 − price), the Kelly share, which
+     balances gain and risk. Nothing on a pick without a margin. Stakes are whole steps and add up to the budget. */
+  function split(picks, budget, step = 0.1) {
+    const kelly = picks.map(p => Math.max(0, (p.chance - p.cost) / (1 - p.cost))), sum = kelly.reduce((a, b) => a + b, 0);
+    if (!sum) return { stakes: picks.map(() => 0), kelly };
+    const exact = kelly.map(k => k / sum * budget / step), units = exact.map(v => Math.floor(v + 1e-9));
+    let left = Math.round(budget / step) - units.reduce((a, b) => a + b, 0);
+    for (const i of exact.map((_, i) => i).sort((a, b) => exact[b] - units[b] - exact[a] + units[a] || a - b)) if (left > 0 && kelly[i]) { units[i]++; left--; }
+    return { stakes: units.map(u => Math.round(u * step * 100) / 100), kelly };
+  }
+  /* Every possible evening, won or lost pick by pick, as if the picks were independent. */
+  function evenings(picks, stakes) {
+    let all = [[0, 1]];
+    picks.forEach((p, i) => { if (stakes[i]) all = all.flatMap(([back, chance]) => [[back + stakes[i] / p.cost, chance * p.chance], [back, chance * (1 - p.chance)]]); });
+    all.sort((a, b) => a[0] - b[0]);
+    const paid = stakes.reduce((a, b) => a + b, 0);
+    let seen = 0;
+    const bad = all.find(([, chance]) => (seen += chance) >= 0.1 - 1e-12);
+    return { mean: all.reduce((a, [back, chance]) => a + back * chance, 0), ahead: all.reduce((a, [back, chance]) => a + (back > paid + 1e-9 ? chance : 0), 0), bad: bad[0] };
+  }
   /* Plays the game n times. Every margin and total follows the chances shown elsewhere; a player's points, rebounds
      and assists share part of their luck, as measured on two seasons. Same seed, same result. */
   const SHARED = 0.045;
@@ -77,6 +97,6 @@
     }
     return { n, home, away, lines };
   }
-  const api = { over, range, total, cost, best, simulate };
+  const api = { over, range, total, cost, best, split, evenings, simulate };
   if (typeof module !== 'undefined') module.exports = api; else root.JupiterOdds = api;
 })(typeof self !== 'undefined' ? self : this);
