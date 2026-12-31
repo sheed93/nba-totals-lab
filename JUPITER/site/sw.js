@@ -1,8 +1,8 @@
 'use strict';
 /* Network first, last copy kept for reading offline. */
-const CACHE = 'jupiter-v7';
+const CACHE = 'jupiter-v8';
 const SHELL = ['./', 'index.html', 'style.css', 'odds.js', 'app.js', 'replay.json', 'icon.svg', 'manifest.json'];
-self.addEventListener('install', event => event.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())));
+self.addEventListener('install', event => event.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL.map(file => new Request(file, {cache: 'no-cache'})))).then(() => self.skipWaiting())));
 self.addEventListener('activate', event => event.waitUntil(caches.keys()
   .then(keys => Promise.all(keys.filter(k => k.startsWith('jupiter-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', event => {
@@ -13,7 +13,7 @@ self.addEventListener('fetch', event => {
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);
     try {
-      const answer = await fetch(event.request);
+      const answer = await fetch(event.request, {cache: 'no-cache'});
       if (answer.ok) await cache.put(key, answer.clone());
       return answer;
     } catch (error) {
