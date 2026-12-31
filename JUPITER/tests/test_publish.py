@@ -98,10 +98,10 @@ class SiteFiles(unittest.TestCase):
         self.assertEqual((actual["1"][:2], actual["2"]), ([48, 26.0], "DID_NOT_PLAY"))
         self.assertEqual([p["last"][-1][0] for p in game["players"]].count("2026-11-06"), 0)  # the game itself is not "recent form"
 
-        text = mail.section(self.folder / "site", parse_time("2026-11-07T14:00:00Z"))
-        self.assertIn("Nuit dernière, total du match : erreur moyenne de", text)
-        self.assertNotIn("vainqueur", text)
-        self.assertIn("Aucun match prévu ce soir", text)
+        subject, text = mail.build(self.folder, parse_time("2026-11-07T14:00:00Z"))
+        self.assertEqual(subject, "JUPITER 07.11 : pas de résultat de Coach cette nuit, total 0 sur 0")
+        for expected in ("vainqueurs trouvés", "Balles perdues", "Peut-on s'y fier ?", "Aucun match programmé"):
+            self.assertIn(expected, text)
 
     def test_recomputed_games_stay_apart(self):
         """They fill the site's past, are marked, and never reach the ledger, the verdicts or the e-mail."""
@@ -125,7 +125,7 @@ class SiteFiles(unittest.TestCase):
         self.assertEqual(line["neptune"], {"total": 210.4, "line": 208.5, "over": 61.0, "result": "LOSS"})
         self.assertEqual(ledger.load(self.folder), before)
         self.assertEqual({f.name: f.read_bytes() for f in self.data.iterdir() if f.is_file()}, theirs)  # NEPTUNE's and LUNA's files are only read
-        self.assertIn("aucun match avec une prévision Jupiter réglée", mail.section(self.folder / "site", last + timedelta(hours=14)))
+        self.assertIn("Aucune prévision jugée cette nuit", mail.build(self.folder, last + timedelta(hours=14))[1])
 
         lab = json.loads((self.folder / "site/lab.json").read_text())
         self.assertEqual({lab["games"][row[0]][0] for row in lab["players"]}, games)
@@ -145,18 +145,25 @@ class SiteFiles(unittest.TestCase):
 
     def test_mail(self):
         self.build(NOW)
-        text = mail.section(self.folder / "site", NOW)
-        for expected in ("NYK @ BOS", "100–100", "Avantage non démontré", mail.SITE):
+        text = mail.build(self.folder, NOW)[1]
+        for expected in ("NYK @ BOS", "100–100", "Aucun avantage", mail.SITE):
             self.assertIn(expected, text)
-        self.assertNotIn("Les choix de Coach", text)
-        pick = {"list": "CHOICE", "result": None, "tipoff": TIPOFF.isoformat(), "edge": 0.031, "name": "P1", "side": "over", "line": 7.5, "stat": "assists"}
-        (self.folder / "site/coach.json").write_text(json.dumps({"lines": [pick, dict(pick, name="P9", list="WATCH"), dict(pick, name="P8", result="WON")]}))
-        text = mail.section(self.folder / "site", NOW)
-        self.assertIn("<b>P1</b>, plus de 7,5 passes", text)
-        self.assertNotRegex(text, "P8|P9")
-        self.assertNotIn("données Jupiter anciennes", text)
-        self.assertIn("données Jupiter anciennes", mail.section(self.folder / "site", NOW + timedelta(hours=7)))
-        self.assertEqual(mail.section(self.folder / "nothing", NOW), "")
+        self.assertNotIn("données anciennes", text)
+        self.assertIn("données anciennes", mail.build(self.folder, NOW + timedelta(hours=7))[1])
+
+    def test_mail_judges_the_choices_of_coach(self):
+        def line(name, side, won, night="2026-11-05", kind="CHOICE", chance=0.6, **more):
+            return dict({"list": kind, "group": "props", "stat": "points", "name": name, "opponent": "NYK", "tipoff": night + "T23:00:00+00:00", "line": "9.5", "side": side,
+                         "cost": "0.5", "coach": str(chance if side == "over" else 1 - chance), "edge": "0.1"}, **more), won, 12
+        found = mail.choices([line("P1", "over", True), line("P2", "under", False), line("P3", "over", None), line("P4", "over", True, kind="WATCH")])
+        self.assertEqual([(p["name"], p["won"], round(p["chance"], 2), p["night"]) for p in found], [("P1", True, 0.6, "2026-11-05"), ("P2", False, 0.6, "2026-11-05")])
+        told = mail.sums(found)
+        self.assertEqual((told["count"], told["won"], round(told["told"], 2), round(told["gain"], 6)), (2, 1, 1.2, 0.0))
+        text = mail.coach_section(found, told)
+        for expected in ("1&nbsp;sur&nbsp;2", "50 %", "✓&nbsp;Réussi", "✗&nbsp;Faux", "moins de 9,5 points"):
+            self.assertIn(expected, text)
+        self.assertNotRegex(text, "P3|P4")
+        self.assertEqual(mail.what(line("BOS", "under", True, group="winner")[0]), ("<b>NYK</b>", "gagne le match"))
 
 
 class Site(unittest.TestCase):
