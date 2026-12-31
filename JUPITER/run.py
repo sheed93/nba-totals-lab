@@ -78,9 +78,10 @@ def main(folder=collect.OUT, data=collect.DATA, clock=lambda: datetime.now(timez
     print(f"Forecasts: {len(rows)} for {len({r['game_id'] for r in rows})} games, {written} new or moved.")
     quotes = quote(folder, rows, clock())
     players, teams, paused = store.load(folder, "players", season), store.load(folder, "teams", season), None
+    board = None
     try:
         spoken = coach.speak(folder, data, rows, quotes, collect.download, players, teams, clock())
-        paused = spoken.get("paused")
+        paused, board = spoken.get("paused"), spoken.pop("board", None)
         print("Coach:", spoken)
     except (OSError, KeyError, TypeError, ValueError) as error:  # COACH never blocks the forecasts.
         print("Coach skipped:", type(error).__name__, error)
@@ -99,7 +100,7 @@ def main(folder=collect.OUT, data=collect.DATA, clock=lambda: datetime.now(timez
             covered = {r["game_id"] for r in ledger.load(folder) if parse_time(r["recorded_at"]) < parse_time(r["tipoff"])}
             print("Recomputed for the site:", replay.update(folder, store.latest("players", facts).values(), season, covered), "games")
         print("Site:", publish.build(folder, data, reports, clock()))
-        (folder / "site" / "coach.json").write_text(json.dumps(coach.report(folder, players, teams, clock(), paused), ensure_ascii=False,
+        (folder / "site" / "coach.json").write_text(json.dumps(dict(coach.report(folder, players, teams, clock(), paused), board=board), ensure_ascii=False,
                                                                separators=(",", ":")) + "\n", encoding="utf-8")
     except (OSError, KeyError, TypeError, ValueError) as error:  # The site shows its age; forecasts must be saved anyway.
         print("Site files not refreshed:", type(error).__name__, error)

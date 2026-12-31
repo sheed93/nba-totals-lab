@@ -34,6 +34,8 @@ MAX_GAP = 0.15                  # beyond it, a tight market more likely knows so
 PRICE_RANGE = (0.12, 0.88)      # middle of the quote
 MAX_CHOICES, MAX_WATCH = 20, 8  # per US day
 PER_GAME, PER_STAT, WATCH_PER_GROUP = 3, 7, 3
+TOP, TOP_BACKED, BOARD_PER_GROUP = 15, 10, 20  # the board of the site
+GAME_GROUPS = ("total", "winner", "spread")
 CHECKPOINTS = (300, 600)        # settled choices; fixed on 31.12.2026 before the first one
 STALE = timedelta(hours=9)      # collection age beyond which COACH stays silent
 GAME_KINDS = ("totals", "spreads", "moneyline")
@@ -314,6 +316,70 @@ def record(folder, items, now):
     return dict(written)
 
 
+# ---------- the board: every kind of forecast, for the site ----------
+
+def _view(item):
+    """One line of the board. On a total NEPTUNE speaks first: it is the more accurate of the two (see README)."""
+    lead = "neptune" if item["group"] == "total" and item["neptune"] is not None else "jupiter"
+    gap = max(-MAX_GAP, min(MAX_GAP, item[lead] - item["market"]))
+    side = "over" if gap > 0 else "under"
+    price = markets.cost(item["ask"] if side == "over" else 1 - item["bid"])
+    raw = item["market"] + gap if side == "over" else 1 - item["market"] - gap
+    backed = side == item["side"] and item["edge"] > 0
+    return {k: item[k] for k in ("group", "game_id", "subject_id", "stat", "name", "team", "opponent", "tipoff", "line", "bid", "ask", "market",
+                                 "jupiter", "without_luna", "neptune", "coach", "weight", "liquidity")} | {
+        "side": side, "likely": raw >= 0.5, "cost": price, "lead": lead, "backed": backed, "margin": item["edge"] if backed else raw - price, "raw": raw - price}
+
+
+def board(items):
+    """{"lines": best line of each subject and statistic, "top": positions of the 15 to show first}.
+
+    First what experience supports, then the widest gaps of every other kind, in turn. A view of the
+    moment: only the recorded choices are judged.
+    """
+    best = {}
+    for item in items:
+        if PRICE_RANGE[0] <= item["market"] <= PRICE_RANGE[1]:
+            view = _view(item)
+            key = tuple(view[k] for k in KEY)
+            if view["raw"] > 0 and (key not in best or (view["backed"], view["margin"]) > (best[key]["backed"], best[key]["margin"])):
+                best[key] = view
+    ranked = sorted(best.values(), key=lambda v: (not v["backed"], not v["likely"], -v["margin"], v["game_id"], v["subject_id"], v["stat"]))
+    lines, kept = [], Counter()
+    for view in ranked:
+        kept[view["group"], view["backed"]] += 1
+        if kept[view["group"], view["backed"]] <= BOARD_PER_GROUP:
+            lines.append(view)
+    top, games, stats, people = [], Counter(), Counter(), set()
+    for place, view in enumerate(lines):
+        person = view["game_id"], view["subject_id"]
+        if not view["backed"] or len(top) >= TOP_BACKED or person in people or games[view["game_id"]] >= PER_GAME or stats[view["stat"]] >= PER_STAT:
+            continue
+        top.append(place)
+        people.add(person)
+        games[view["game_id"]] += 1
+        stats[view["stat"]] += 1
+    def family(view):  # The winner and the margin of a game tell the same story; so do two lines on its total.
+        return (view["game_id"], "margin" if view["group"] in ("winner", "spread") else view["group"]) if view["group"] in GAME_GROUPS else (view["game_id"], view["subject_id"])
+
+    # The side the engine finds likely first: a cheap long shot is not what "best" should mean.
+    told = {family(lines[i]) for i in top}
+    waiting = {group: sorted((i for i, v in enumerate(lines) if v["group"] == group and not v["backed"]), key=lambda i: (not lines[i]["likely"], i))
+               for group in ("total", "team", "winner", "spread", "props", "defense")}
+    while len(top) < TOP and any(waiting.values()):
+        for places in waiting.values():
+            while places:
+                place = places.pop(0)
+                if family(lines[place]) not in told:
+                    told.add(family(lines[place]))
+                    top.append(place)
+                    break
+            if len(top) >= TOP:
+                break
+    top.sort(key=lambda i: (not lines[i]["backed"], not lines[i]["likely"], -lines[i]["margin"]))
+    return {"lines": [{k: round(v, 4) if isinstance(v, float) else v for k, v in view.items()} for view in lines], "top": top}
+
+
 # ---------- record of results ----------
 
 def _score(rows, samples=1000):
@@ -377,4 +443,4 @@ def speak(folder, data, rows, quotes, download, players, team_rows, now):
         note["game_markets"] = f"{type(error).__name__}: {error}"[:200]
     learned = experience(settle(load(folder), players, team_rows))
     items = [judge(item, learned) for item in items if item["jupiter"] is not None and item["without_luna"] is not None]
-    return dict(note, candidates=len(items), groups=dict(Counter(i["group"] for i in items)), written=record(folder, items, now))
+    return dict(note, candidates=len(items), groups=dict(Counter(i["group"] for i in items)), written=record(folder, items, now), board=dict(board(items), generated_at=now.isoformat()))
