@@ -3,7 +3,8 @@
 const LOCAL = ['localhost', '127.0.0.1'].includes(location.hostname);
 const DATA = LOCAL ? 'data/' : 'https://raw.githubusercontent.com/sheed93/nba-totals-lab/data/data/jupiter/site/';
 const SCORES = 'https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=';
-const O = window.JupiterOdds;
+const SUMMARY = 'https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=';
+const O = window.JupiterOdds, L = window.JupiterLive;
 const TEAMS = {
   ATL: ['Hawks', '#c8102e'], BOS: ['Celtics', '#007a33'], BKN: ['Nets', '#2b2b2b'], CHA: ['Hornets', '#1d1160'], CHI: ['Bulls', '#b3112e'],
   CLE: ['Cavaliers', '#6f263d'], DAL: ['Mavericks', '#00538c'], DEN: ['Nuggets', '#0e2240'], DET: ['Pistons', '#1d42ba'], GSW: ['Warriors', '#1d428a'],
@@ -19,7 +20,7 @@ const STAT = {
 const state = {index: null, days: {}, replay: null, live: {}, error: null, day: null, luna: true, tab: 'summary', team: '', priced: false, touched: false,
   sort: 'mean', search: '', stat: 'points', lines: {}, open: new Set(), market: 'all', lead: 'points',
   view: 'match', game: '', club: '', all: false, lunaStat: 'minutes', placeStat: 'points', lab: null, labKind: 'player', labStat: 'points', labTeam: '', labWho: '', labSpan: '0', labSide: 'under', coach: null, coachList: 'CHOICE', coachStat: 'all', sims: {}, replayed: 0,
-  home: '', homeOrder: '', homeTeam: 'winner', rubric: 'top', mood: 'balanced', coachGame: '', journal: null, duel: null, duelNight: '', journalTab: 'why', journalDay: '', journalGame: '', journalTeam: '', planet: 'results'};
+  liveGame: '', boxes: {}, liveAt: 0, liveLost: false, home: '', homeOrder: '', homeTeam: 'winner', rubric: 'top', mood: 'balanced', coachGame: '', journal: null, duel: null, duelNight: '', journalTab: 'why', journalDay: '', journalGame: '', journalTeam: '', planet: 'results'};
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const ok = v => v !== null && v !== undefined && Number.isFinite(Number(v));
@@ -78,9 +79,9 @@ async function loadLab() {
   return state.lab?.data || null;
 }
 async function loadScores() {
-  const day = state.index?.today;
-  if (!day || !state.index.days.some(d => d.games.some(g => g.status !== 'FINAL' && Date.parse(g.tipoff) < Date.now() + 6e5))) return;
-  for (const wanted of new Set([shiftDay(day, -1), day])) {
+  const wants = (state.index?.days || []).filter(d => d.games.some(g => g.status !== 'FINAL' && Date.parse(g.tipoff) < Date.now() + 6e5 && Date.parse(g.tipoff) > Date.now() - 864e5)).map(d => d.day);
+  let good = true;
+  for (const wanted of wants) {
     try {
       const board = await getJSON(SCORES + wanted.replaceAll('-', ''), 8000);
       for (const event of board.events || []) {
@@ -89,8 +90,9 @@ async function loadScores() {
         const points = where => Number(sides.find(s => s.homeAway === where)?.score) || 0;
         state.live[event.id] = {home: points('home'), away: points('away'), over: !!type.completed, period: event.status.period, clock: event.status.displayClock};
       }
-    } catch { /* The forecasts stay readable without live scores. */ }
+    } catch { good = false; /* The forecasts stay readable without live scores. */ }
   }
+  return good;
 }
 const shiftDay = (day, n) => new Date(Date.parse(day + 'T12:00:00Z') + n * 864e5).toISOString().slice(0, 10);
 const allGames = () => (state.index?.days || []).flatMap(d => d.games.map(g => ({...g, day: d.day})));
@@ -331,6 +333,144 @@ async function pageGames() {
     <div class="pick days" role="group" aria-label="Jour">${days.map(d => `<button type="button" data-day="${d.day}" aria-pressed="${d === now}">${dayName(d.day)}</button>`).join('')}</div>
     ${slate(now.games)}${one ? `<p class="openone"><a class="solid" href="#/match/${esc(one.id)}">Ouvrir ${esc(team(one.away))} – ${esc(team(one.home))}</a></p>` : ''}
     ${games.length ? `${homeBrief(rows, games, past)}<div class="two homecols" style="margin-top:var(--gap)"><div class="stack">${homePlayers(rows, past, !one)}${past ? '' : homeAbsent(kept)}</div><div class="stack">${homeTeams(games)}${past ? '' : coachPanel(kept)}</div></div>` : '<p class="empty">Les pronostics de cette journée arrivent à la prochaine mise à jour.</p>'}${again(now.games)}`;
+}
+
+/* ---------- live: the night as it goes ---------- */
+const liveNight = () => {
+  const days = state.index.days, on = days.find(d => d.games.some(g => state.live[g.id] && !state.live[g.id].over)), near = days.find(d => d.day === state.index.today) || days.find(d => d.day > state.index.today);
+  return on || near;
+};
+/* 0 before the start, 1 at the end. */
+const partOf = g => { const live = state.live[g.id]; return g.status === 'FINAL' || live?.over ? 1 : live ? L.elapsed(live.period, live.clock) : 0; };
+const begun = g => g.status === 'FINAL' || !!state.live[g.id];
+const ended = g => g.status === 'FINAL' || !!state.live[g.id]?.over;
+/* What a player or a team has done so far: ESPN's box score, else our own file once the game is settled. */
+function doneBy(g, game, kind, id, stat) {
+  const box = state.boxes[g.id]?.data;
+  if (kind === 'team') {
+    const where = id === g.home ? 'home' : 'away', score = scoreOf(g);
+    if (stat === 'points' && score) return score[where === 'home' ? 0 : 1];
+    return box?.teams[where] ? meanOf(box.teams[where], stat) : game?.teams[id]?.actual ? meanOf(game.teams[id].actual, stat) : null;
+  }
+  if (box?.players[id]) return meanOf(box.players[id].values, stat);
+  const person = game?.players.find(p => p.id === id);
+  if (Array.isArray(person?.actual)) return played(person.actual, stat, 1);
+  return box && Object.keys(box.players).length && begun(g) ? 0 : null;
+}
+const minutesOf = (g, person) => state.boxes[g.id]?.data.players[person.id]?.minutes ?? (Array.isArray(person.actual) ? person.actual[0] : 0);
+/* One bet of Coach right now: what is done, the line, and the chance that is left. */
+function betNow(l, night, full) {
+  const g = night.games.find(x => x.id === l.game_id), game = full?.games[l.game_id];
+  if (!g || !begun(g)) return {word: g ? hour(g.tipoff) : '–', state: 'wait', now: null, chance: null};
+  const part = partOf(g), over = ended(g), score = scoreOf(g), person = game?.players.find(p => p.id === l.subject_id);
+  let now = null, mean = null, model_ = 'base', kind = 'player';
+  if (l.group === 'props' || l.group === 'defense') { now = doneBy(g, game, 'player', l.subject_id, l.stat); if (person) { model_ = model(person); mean = meanOf(person[model_], l.stat); } }
+  else if (l.group === 'team') { kind = 'team'; now = doneBy(g, game, 'team', l.subject_id, l.stat); const t = game?.teams[l.subject_id]; if (t) { model_ = model(t); mean = meanOf(teamMean(t), l.stat); } }
+  else if (l.group === 'total') now = score ? score[0] + score[1] : null;
+  else now = score ? (l.subject_id === g.home ? 1 : -1) * (score[0] - score[1]) : null;
+  if (now === null) return {word: 'En attente', state: 'wait', now, chance: null, part};
+  const counting = !['winner', 'spread'].includes(l.group), past = now > l.line, wantOver = l.side === 'over';
+  if (over) { if (kind === 'player' && ['props', 'defense'].includes(l.group) && person && !minutesOf(g, person)) return {word: 'Annulé', state: 'wait', now, chance: null, part}; return {word: past === wantOver ? 'Gagné' : 'Perdu', state: past === wantOver ? 'won' : 'lost', now, chance: past === wantOver ? 1 : 0, part}; }
+  if (counting && past) return {word: wantOver ? 'Déjà gagné' : 'Déjà perdu', state: wantOver ? 'won' : 'lost', now, chance: wantOver ? 1 : 0, part};
+  const above = mean === null ? null : O.over(state.index.odds, kind, l.stat, mean * (1 - part), l.line - now, model_), chance = above === null ? null : wantOver ? above : 1 - above;
+  return {word: 'En cours', state: 'run', now, chance, part};
+}
+function betRow(l, night, full) {
+  const b = betNow(l, night, full), g = night.games.find(x => x.id === l.game_id), first = own(l, l.coach) ?? l.chance, goal = Math.ceil(Math.max(1, l.line)), bar = b.now !== null && l.line > 0;
+  return `<a class="bet" href="#/direct" data-pick="liveGame:${esc(l.game_id)}"><span><b>${esc(coachName(l))}</b><small class="soft">${esc(coachWhat(l))}, ${fixture(l, g)}</small></span><span class="num"><b>${b.now === null ? '–' : ['winner', 'spread'].includes(l.group) ? signed(b.now, 0) : `${b.now} <small class="soft">/ ${goal}</small>`}</b></span>
+    <div class="track">${bar ? `<i style="width:${Math.min(100, b.now / goal * 100).toFixed(0)}%;background:var(--${b.state === 'won' ? 'good' : b.state === 'lost' ? 'under' : 'ochre'})"></i>` : ''}</div><span class="small num">${b.state === 'won' ? mark(true, b.word) : b.state === 'lost' ? mark(false, b.word) : b.chance !== null ? `${pct(b.chance)} de chance <span class="soft">(${pct(first)} au départ)</span>` : `<span class="soft">${b.word}</span>`}</span></a>`;
+}
+/* Error so far, against what was expected at that minute, for Jupiter and for the season average. */
+function liveScore(night, full, stat) {
+  let mine = 0, usual = 0, n = 0;
+  for (const g of night.games.filter(begun)) {
+    const game = full?.games[g.id], part = partOf(g);
+    if (!game || !part || (!state.boxes[g.id] && g.status !== 'FINAL')) continue;
+    for (const p of game.players) {
+      const now = doneBy(g, game, 'player', p.id, stat);
+      if (now === null || !minutesOf(g, p)) continue;
+      mine += Math.abs(now - meanOf(p[model(p)], stat) * part); usual += Math.abs(now - meanOf(p.average, stat) * part); n++;
+    }
+  }
+  return n ? {mine: mine / n, usual: usual / n, n} : null;
+}
+function liveCards(games, chosen) {
+  return `<div class="slate" role="group" aria-label="Match">${games.map(g => {
+    const score = scoreOf(g), shown = score || [null, null], side = (code, value, best) => `<span class="${best ? 'best' : ''}">${tile(code)}<b class="num">${ok(value) ? value : '–'}</b></span>`;
+    return `<button type="button" data-pick="liveGame:${esc(g.id)}" aria-pressed="${g === chosen}" aria-label="${esc(team(g.away))} – ${esc(team(g.home))}">${gameTime(g)}${side(g.away, shown[1], shown[1] > shown[0])}${side(g.home, shown[0], shown[0] > shown[1])}</button>`;
+  }).join('')}</div>`;
+}
+/* Total points minute after minute, against the pace Jupiter expected. */
+function liveCurve(g, game) {
+  const mean = gameOf(game)?.total ?? null, part = partOf(g), score = scoreOf(g), track = [...(state.boxes[g.id]?.data.track || [])].map(([p, a, h]) => [p, a + h]);
+  if (mean === null || !score) return '';
+  const now = score[0] + score[1], line = g.neptune?.line, all = [[0, 0], ...track, ...(!track.length || track[track.length - 1][0] < part ? [[part, now]] : [])], end = L.finish(now, mean, part), top = Math.max(mean, end, line || 0, now) * 1.08;
+  const px = p => 44 + p * 520, py = v => 206 - v / top * 190, gap = now - mean * part;
+  return `<section class="panel"><h2>Le total au fil du match</h2><p class="soft">${ended(g) ? `Terminé à <b>${now}</b> points, Jupiter prévoyait ${num(mean)}.` : `<b>${now}</b> points marqués, Jupiter en attendait ${num(mean * part, 0)} à ce moment. Fin estimée : <b>${num(end, 0)}</b> (prévu ${num(mean, 0)}).`}</p>
+    <svg class="plot" viewBox="0 0 600 236" role="img" aria-label="Total de points au fil du match, face au rythme prévu par Jupiter">${[0, .25, .5, .75, 1].map((p, i) => `<path d="M${px(p)} 16V206" stroke="#dfe5ee"/><text x="${px(p)}" y="226" text-anchor="middle">${['Début', 'QT 1', 'Mi-temps', 'QT 3', 'Fin'][i]}</text>`).join('')}
+      <path d="M${px(0)} ${py(0)}L${px(1)} ${py(mean).toFixed(1)}" stroke="#8590a5" stroke-width="2" stroke-dasharray="5 5"/>${ok(line) ? `<circle cx="${px(1)}" cy="${py(line).toFixed(1)}" r="5" fill="#161d33"${tip('Ligne du marché', [['Total', num(line)]])}/>` : ''}
+      ${ended(g) ? '' : `<path d="M${px(part).toFixed(1)} ${py(now).toFixed(1)}L${px(1)} ${py(end).toFixed(1)}" stroke="#d9a14a" stroke-width="2" stroke-dasharray="2 5"/>`}<path d="${all.map(([p, v], i) => `${i ? 'L' : 'M'}${px(p).toFixed(1)} ${py(v).toFixed(1)}`).join('')}" fill="none" stroke="${gap >= 0 ? '#2c5aa0' : '#a8512f'}" stroke-width="3" stroke-linejoin="round"/><circle cx="${px(part).toFixed(1)}" cy="${py(now).toFixed(1)}" r="5" fill="${gap >= 0 ? '#2c5aa0' : '#a8512f'}"/></svg>
+    <p class="small soft">Trait plein : le réel. Pointillé gris : le rythme prévu.${ok(line) ? ' Point noir : la ligne du marché.' : ''}</p></section>`;
+}
+function liveTeams(g, game) {
+  const part = partOf(g), cell = (code, stat) => {
+    const now = doneBy(g, game, 'team', code, stat), mean = meanOf(teamMean(game.teams[code]), stat);
+    return `<td${tip(`${team(code)}, ${STAT[stat][1]}`, [['Maintenant', now ?? '–'], ['Attendu à ce moment', num(mean * part)], ['Prévu à la fin', num(mean)], ...(now === null ? [] : [['Fin estimée', num(L.finish(now, mean, part))]])])}>${now ?? '–'} <small class="side-${now === null || now >= mean * part ? 'over' : 'under'}">${now === null ? '' : signed(now - mean * part)}</small></td>`;
+  };
+  const lead = gameOf(game), score = scoreOf(g), favourite = lead.home_wins >= .5 ? g.home : g.away, ahead = score && score[0] !== score[1] ? (score[0] > score[1] ? g.home : g.away) : null;
+  return `<section class="panel"><h2>Équipes</h2><p class="soft">Jupiter voyait <b>${esc(team(favourite))}</b> gagner, à ${pct(Math.max(lead.home_wins, 1 - lead.home_wins))}. ${!ahead ? 'Égalité.' : ahead === favourite ? mark(true, ended(g) ? 'gagné' : 'devant') : mark(false, ended(g) ? 'perdu' : 'derrière')}</p>
+    <table class="faceoff"><thead><tr><th></th><th>${esc(team(g.away))}</th><th>${esc(team(g.home))}</th></tr></thead><tbody>${state.index.stats.map(s => `<tr><td>${STAT[s][0]}</td>${cell(g.away, s)}${cell(g.home, s)}</tr>`).join('')}</tbody></table><p class="small soft" style="margin-top:8px">À côté : l'écart avec ce que Jupiter attendait à cette minute.</p></section>`;
+}
+function livePlayers(g, game) {
+  const stat = state.stat, part = partOf(g), rows = game.players.map(p => ({p, now: doneBy(g, game, 'player', p.id, stat), mean: meanOf(p[model(p)], stat), minutes: minutesOf(g, p)})).filter(r => r.now !== null && (r.minutes || r.p.listed !== 'Out') && (r.minutes || !ended(g))).sort((a, b) => b.mean - a.mean).slice(0, 16), max = Math.max(1, ...rows.map(r => Math.max(r.now, r.mean)));
+  return `<section class="panel" style="margin-top:var(--gap)"><h2>Joueurs</h2>${pick('stat', Object.entries(STAT).map(([k, v]) => [k, v[0]]), 'Statistique')}${rows.length ? `<div class="prows wide">${rows.map(({p, now, mean, minutes}) => {
+    const due = mean * part, end = L.finish(now, mean, part), up = now >= due;
+    return `<div class="prow"${tip(p.name, [['Maintenant', now], ['Attendu à ce moment', num(due)], ['Fin estimée', num(end)], ['Prévu avant le match', num(mean)], ['Moyenne de saison', num(meanOf(p.average, stat))], ['Minutes', minutes]])}><b>${esc(p.name)} <span class="soft small">${esc(p.team)}, ${minutes} min</span></b><span class="num big">${now}</span>
+      <div class="track"><i style="width:${(now / max * 100).toFixed(1)}%;background:${color(p.team)}"></i><u style="left:${(mean / max * 100).toFixed(1)}%"></u></div><span class="small soft num">${ended(g) ? `Prévu ${num(mean)}, <span class="side-${now >= mean ? 'over' : 'under'}">${signed(now - mean)}</span>` : `<span class="side-${up ? 'over' : 'under'}">${signed(now - due)}</span> sur son rythme. Fin estimée ${num(end)}, prévu ${num(mean)}`}</span></div>`;
+  }).join('')}</div>` : '<p class="soft" style="margin-top:12px">La feuille de match n\'est pas encore arrivée.</p>'}<p class="small soft">Barre : le réel. Trait : la prévision pour tout le match.</p></section>`;
+}
+async function pageLive() {
+  const night = liveNight();
+  if (!night) return '<h1>En direct</h1><p class="lead">Aucun match au programme pour l\'instant.</p>';
+  const full = await loadDay(night.day), order = g => ended(g) ? 2 : begun(g) ? 0 : 1, games = [...night.games].sort((a, b) => order(a) - order(b) || (a.tipoff < b.tipoff ? -1 : 1)), going = games.filter(g => order(g) === 0), over = games.filter(ended), next = games.find(g => order(g) === 1);
+  const g = games.find(x => x.id === state.liveGame) || games[0], game = full?.games[g.id], score = liveScore(night, full, 'points');
+  const led = games.filter(x => begun(x) && x.game && scoreOf(x) && scoreOf(x)[0] !== scoreOf(x)[1]), right = led.filter(x => ((gameOf(full?.games[x.id] || x) || x.game).home_wins >= .5) === (scoreOf(x)[0] > scoreOf(x)[1]));
+  const bets = (state.coach?.lines || []).filter(l => l.list === 'CHOICE' && l.day === night.day), states = bets.map(l => betNow(l, night, full)), plan = state.coach?.intuitions?.nights?.find(n => n.day === night.day);
+  const cell = (title, value, note) => `<div class="say"><span>${title}</span><b class="num">${value}</b><small>${note}</small></div>`, wait = next ? Math.max(0, Math.round((Date.parse(next.tipoff) - Date.now()) / 6e4)) : 0;
+  const moods = plan ? Object.entries(plan.moods).filter(([, m]) => m.picks).map(([k, m]) => { const now = m.picks.map(p => betNow(p, night, full)), known = now.every(b => b.chance !== null || b.state === 'wait'); return {k, n: m.picks.length, won: now.filter(b => b.state === 'won').length, lost: now.filter(b => b.state === 'lost').length, hope: known ? m.picks.reduce((a, p, i) => a + p.share * (now[i].word === 'Annulé' ? 0 : (now[i].chance ?? p.chance) / p.cost - 1), 0) : null, sure: m.picks.reduce((a, p, i) => a + (now[i].state === 'won' ? p.share / p.cost : 0), 0)}; }) : [];
+  return `<h1 class="livehead">En direct</h1><p class="lead">Ce que Jupiter avait prévu, face à ce qui se passe. <span class="pulse ${state.liveLost ? 'off' : ''}"><i></i><span id="liveAge">${state.liveAt ? 'à jour' : 'connexion…'}</span></span></p>
+    <section class="panel brief" style="margin-top:20px" aria-label="En ce moment"><h2>En ce moment</h2><div class="says four">
+      ${cell('Matchs en cours', going.length, `${plural(over.length, 'fini')}${next ? `, prochain ${wait ? `dans ${wait >= 60 ? `${Math.floor(wait / 60)} h ${String(wait % 60).padStart(2, '0')}` : wait + ' min'}` : 'maintenant'}` : ''}`)}
+      ${cell('Favoris devant', led.length ? `${right.length} / ${led.length}` : '–', 'équipes que Jupiter voyait gagner')}
+      ${cell('Écart par joueur', score ? num(score.mine) : '–', score ? `point${score.mine >= 2 ? 's' : ''}, contre ${num(score.usual)} avec la moyenne de saison` : 'dès les premiers points')}
+      ${cell('Choix de Coach', `${states.filter(b => b.state === 'won').length} / ${bets.length}`, `gagnés, ${plural(states.filter(b => b.state === 'lost').length, 'perdu')}`)}</div>
+      ${score ? `<p>${Math.abs(score.mine - score.usual) < .1 ? 'Pour l\'instant, Jupiter et la moyenne de saison font <b>jeu égal</b>' : score.mine < score.usual ? 'Pour l\'instant, Jupiter est <b>plus proche du réel</b> que la moyenne de saison' : 'Pour l\'instant, Jupiter est <b>moins proche du réel</b> que la moyenne de saison'}, sur les points de ${plural(score.n, 'joueur')}. Une soirée ne suffit pas pour conclure.</p>` : ''}</section>
+    ${liveCards(games, g)}
+    ${begun(g) && game ? `<div class="two" style="margin-top:var(--gap)">${liveCurve(g, game)}${liveTeams(g, game)}</div>${livePlayers(g, game)}` : `<section class="panel"><h2>${esc(team(g.away))} – ${esc(team(g.home))}</h2><p class="soft">Le match commence à ${hour(g.tipoff)}. ${game?.game ? `Jupiter prévoit ${num(g.points[1], 0)} – ${num(g.points[0], 0)}.` : ''} <a href="#/match/${esc(g.id)}">Voir les pronostics</a></p></section>`}
+    ${bets.length ? `<section class="panel" style="margin-top:var(--gap)"><h2>Les choix de Coach</h2><p class="small soft">La chance se recalcule avec ce qui est déjà fait et le temps qui reste. C'est une estimation.</p><div class="bets">${bets.map((l, i) => [l, states[i]]).sort((a, b) => ['run', 'won', 'lost', 'wait'].indexOf(a[1].state) - ['run', 'won', 'lost', 'wait'].indexOf(b[1].state)).map(([l]) => betRow(l, night, full)).join('')}</div></section>` : ''}
+    ${moods.length ? `<section class="panel" style="margin-top:var(--gap)"><h2>Les intuitions du Coach</h2><p class="small soft">Celles enregistrées avant le premier match. Exemple fictif, en pourcentage de la somme.</p><div class="scroll" style="margin-top:8px"><table class="faceoff ways moodtable four"><thead><tr><th></th><th>Gagnés</th><th>Perdus</th><th>Déjà récupéré</th><th>Bilan estimé</th></tr></thead><tbody>${moods.map(m => `<tr><td><i style="background:${MOODS[m.k][2]}"></i>${MOODS[m.k][0]}</td><td>${m.won} / ${m.n}</td><td>${m.lost}</td><td>${num(m.sure, 0)} %</td><td><b class="side-${m.hope >= 0 ? 'good' : 'under'}">${m.hope === null ? '–' : share(m.hope)}</b></td></tr>`).join('')}</tbody></table></div></section>` : ''}`;
+}
+/* Every 5 seconds while the page is open: the scores, the game on screen, and one other game in turn. */
+let liveBusy = false, liveTurn = 0;
+const onLive = () => location.hash.startsWith('#/direct');
+async function readBox(g) {
+  const data = L.box(await getJSON(SUMMARY + g.id, 8000));
+  if (Object.keys(data.players).length || !state.boxes[g.id]) state.boxes[g.id] = {over: ended(g), data};
+}
+async function liveTick() {
+  if (liveBusy || document.hidden || !state.index || !onLive()) return;
+  liveBusy = true;
+  try {
+    const good = await loadScores(), night = liveNight(), open = (night?.games || []).filter(g => begun(g) && g.status !== 'FINAL' && !state.boxes[g.id]?.over), shown = open.find(g => g.id === state.liveGame) || open.find(g => !ended(g)), missing = open.filter(g => !state.boxes[g.id]), others = open.filter(g => g !== shown);
+    const asked = new Set([shown, ...missing, others[liveTurn++ % Math.max(1, others.length)]].filter(Boolean)), read = await Promise.allSettled([...asked].map(readBox));
+    state.liveLost = !good || (read.length > 0 && read.every(r => r.status === 'rejected'));
+    if (!state.liveLost) state.liveAt = Date.now();
+    if (onLive()) await render();
+  } finally { liveBusy = false; }
+}
+function liveClock() {
+  const slot = $('#liveAge');
+  if (slot && state.liveAt) { const s = Math.round((Date.now() - state.liveAt) / 1000); slot.textContent = state.liveLost ? `connexion perdue, données d'il y a ${s} s` : s < 2 ? 'à jour' : `il y a ${s} s`; }
 }
 
 /* ---------- LUNA ---------- */
@@ -1012,7 +1152,7 @@ async function pageLab() {
 }
 
 /* ---------- navigation ---------- */
-const PAGES = {'': ['games', pageGames], coach: ['coach', pageCoach], joueurs: ['players', pagePlayers], luna: ['luna', pageLuna], marche: ['market', pageMarket], journal: ['journal', pageJournal], resultats: ['journal', pageJournal], fiabilite: ['trust', pageLab], lab: ['trust', pageLab]};
+const PAGES = {'': ['games', pageGames], direct: ['live', pageLive], coach: ['coach', pageCoach], joueurs: ['players', pagePlayers], luna: ['luna', pageLuna], marche: ['market', pageMarket], journal: ['journal', pageJournal], resultats: ['journal', pageJournal], fiabilite: ['trust', pageLab], lab: ['trust', pageLab]};
 let turn = 0;
 async function render({top = false} = {}) {
   const mine = ++turn, [name, id] = location.hash.replace(/^#\/?/, '').split('/'), main = $('#main');
@@ -1111,10 +1251,12 @@ let last = location.hash;
 addEventListener('hashchange', () => {
   const [name] = location.hash.replace(/^#\/?/, '').split('/');
   if (last.startsWith('#/match') === false && name === 'match' && !['summary'].includes(state.tab) && !document.activeElement?.dataset?.goto) state.tab = 'summary';
-  last = location.hash; state.open.clear(); state.team = ''; render({top: true});
+  last = location.hash; state.open.clear(); state.team = ''; render({top: true}); liveTick();
 });
 async function update() { await loadIndex(); await loadScores(); await render(); }
-render(); update();
+render(); update().then(liveTick);
+setInterval(liveTick, 5000); setInterval(liveClock, 1000);
+document.addEventListener('visibilitychange', liveTick);
 setInterval(() => { if (!document.hidden) update(); }, 120000);
 setInterval(async () => { if (!document.hidden && state.index && Object.values(state.live).some(g => !g.over)) { await loadScores(); render(); } }, 30000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) update(); });

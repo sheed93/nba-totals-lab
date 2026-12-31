@@ -111,6 +111,11 @@
 - Limite : les paris sont supposés indépendants. Ceux d'un même match ne le sont pas tout à fait.
 - Verdict à 50 puis 100 soirées jugées : l'intervalle du gain moyen doit être entièrement positif. Règle fixée le 31.12.2026, avant la première soirée.
 
+## En direct (31.12.2026)
+- Page `#/direct` : toutes les 5 secondes tant qu'elle est ouverte, le navigateur lit chez ESPN les scores, la feuille du match affiché et celle d'un autre match à tour de rôle. Rien n'est enregistré, rien n'entre dans les verdicts.
+- « Attendu à ce moment » = prévision × part du match jouée. « Fin estimée » = réel + prévision × part restante. La chance d'un pari en cours applique `odds.js` à ce qui reste. Limite : ni le temps de jeu réel, ni les fautes, ni l'écart au score ne sont pris en compte.
+- Code : `site/live.js` (lecture d'ESPN, testée) et la partie « live » de `site/app.js`.
+
 ## COACH
 - Il lit le marché, JUPITER avec et sans LUNA et NEPTUNE (totaux), et n'écrit que dans `coach_AAAA-MM-JJ.csv`. Aucun ordre, aucune mise conseillée.
 - Chance de COACH = prix du marché + part × écart de JUPITER (écart limité à 15 points). Un choix demande une marge positive au prix payable, frais compris, et un prix entre 12 et 88 centimes.

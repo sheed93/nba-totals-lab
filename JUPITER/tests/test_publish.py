@@ -167,9 +167,29 @@ class Site(unittest.TestCase):
         self.assertEqual([name for name in wanted if not (SITE / name).exists()], [])
         # One number for the page, its files and its cache: a visitor never mixes two versions.
         self.assertEqual(set(re.findall(r"\?v=(\d+)", page)), set(re.findall(r"jupiter-v(\d+)", worker)))
-        self.assertEqual(page.count("?v="), 3)
+        self.assertEqual(page.count("?v="), 4)
         json.loads((SITE / "manifest.json").read_text())
         self.assertEqual(json.loads((SITE / "replay.json").read_text())["games"], 347)
+
+    @unittest.skipUnless(shutil.which("node"), "node is not installed")
+    def test_live_box_score(self):
+        side = lambda code, where, score: {"homeAway": where, "score": score, "team": {"id": code}}
+        summary = {"header": {"competitions": [{"competitors": [side("1", "home", "50"), side("2", "away", "48")]}]},
+                   "boxscore": {"teams": [{"team": {"id": "1"}, "statistics": [{"name": "totalRebounds", "displayValue": "20"},
+                                                                               {"name": "threePointFieldGoalsMade-threePointFieldGoalsAttempted", "displayValue": "6-15"}]}],
+                                "players": [{"team": {"id": "1"}, "statistics": [{"names": ["MIN", "PTS", "3PT", "REB"], "athletes": [
+                                    {"athlete": {"id": "9"}, "stats": ["17", "12", "2-5", "4"]}, {"athlete": {"id": "8"}, "didNotPlay": True, "stats": []}]}]}]},
+                   "plays": [{"period": {"number": 1}, "clock": {"displayValue": "6:00"}, "awayScore": 10, "homeScore": 12},
+                             {"period": {"number": 2}, "clock": {"displayValue": "0.0"}, "awayScore": 48, "homeScore": 50}]}
+        script = """const L=require(process.argv[1]),s=JSON.parse(require('fs').readFileSync(0));
+        console.log(JSON.stringify({b:L.box(s),e:[L.elapsed(1,'12:00'),L.elapsed(3,'6:00'),L.elapsed(4,'30.0'),L.elapsed(5,'2:00')],f:L.finish(10,20,.75),empty:L.box({})}))"""
+        done = subprocess.run(["node", "-e", script, str(SITE / "live.js")], input=json.dumps(summary), capture_output=True, text=True, check=True)
+        answer = json.loads(done.stdout)
+        self.assertEqual(answer["b"]["players"], {"9": {"minutes": 17, "values": [12, 4, 0, 2, 0, 0, 0]}})
+        self.assertEqual(answer["b"]["teams"]["home"], [50, 20, 0, 6, 0, 0, 0])
+        self.assertEqual(answer["b"]["track"], [[0.125, 10, 12], [0.5, 48, 50]])
+        self.assertEqual((answer["e"][0], answer["e"][1], answer["e"][3], answer["f"]), (0, 0.625, 1, 15))
+        self.assertEqual(answer["empty"], {"players": {}, "teams": {}, "track": []})
 
     @unittest.skipUnless(shutil.which("node"), "node is not installed")
     def test_site_and_engine_give_the_same_chances(self):
