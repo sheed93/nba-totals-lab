@@ -13,3 +13,4 @@ day,mood,share,game_id,subject_id,group,stat,name,team,opponent,tipoff,line,side
 2027-01-01,ultimate,50,401910236,4684742,defense,blocks,Ausar Thompson,DET,ORL,2027-01-02T00:30:00+00:00,1.5,over,0.2799,0.318,ultimate-1.1,2027-01-01T12:00:18+00:00,28,34
 2027-01-01,ultimate,50,401910235,4277905,props,assists,Trae Young,WAS,SAS,2027-01-01T22:00:00+00:00,7.5,over,0.5624,0.5783,ultimate-1.1,2027-01-01T12:00:18+00:00,62,75
 2027-01-01,ultimate,100,401910235,4277905,props,assists,Trae Young,WAS,SAS,2027-01-01T22:00:00+00:00,7.5,over,0.5624,0.5783,ultimate-1.1,2027-01-01T12:35:13+00:00,69,82
+2027-01-01,ultimate,100,401910235,4277905,props,assists,Trae Young,WAS,SAS,2027-01-01T22:00:00+00:00,5.5,over,0.7691,0.7819,ultimate-1.1,2027-01-01T13:00:16+00:00,74,87
