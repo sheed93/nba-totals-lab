@@ -18,3 +18,5 @@ day,mood,share,game_id,subject_id,group,stat,name,team,opponent,tipoff,line,side
 2027-01-01,ultimate,50,401910240,4251,defense,steals,Paul George,BOS,UTA,2027-01-02T02:30:00+00:00,1.5,over,0.5624,0.5991,ultimate-1.1,2027-01-01T13:35:03+00:00,34,53
 2027-01-01,ultimate,37,401910235,4277905,props,assists,Trae Young,WAS,SAS,2027-01-01T22:00:00+00:00,7.5,over,0.5624,0.5783,ultimate-1.1,2027-01-01T13:35:03+00:00,81,94
 2027-01-01,ultimate,13,401910235,5104157,props,points,Victor Wembanyama,SAS,WAS,2027-01-01T22:00:00+00:00,39.5,over,0.1667,0.1844,ultimate-1.1,2027-01-01T13:35:03+00:00,47,94
+2027-01-01,ultimate,50,401910240,4251,defense,steals,Paul George,BOS,UTA,2027-01-02T02:30:00+00:00,1.5,over,0.5425,0.5974,ultimate-1.1,2027-01-01T14:05:13+00:00,38,59
+2027-01-01,ultimate,50,401910235,4277905,props,assists,Trae Young,WAS,SAS,2027-01-01T22:00:00+00:00,7.5,over,0.5524,0.5783,ultimate-1.1,2027-01-01T14:05:13+00:00,87,100
