@@ -1,37 +1,37 @@
 {
-  "generated_at": "2027-01-01T01:22:00.275938+00:00",
+  "generated_at": "2027-01-01T03:12:43.137776+00:00",
   "status": "calibration",
-  "sample_size": 24,
+  "sample_size": 25,
   "edge_thresholds": {
     "s": 9.62,
-    "a": 5.33,
-    "b": 3.64
+    "a": 4.57,
+    "b": 3.28
   },
-  "settled_matches": 24,
+  "settled_matches": 25,
   "prediction_count": 744,
   "prediction_match_count": 34,
   "snapshot_count": 768,
   "snapshot_match_count": 37,
   "market_observation_count": 334,
-  "model_mae": 15.174,
-  "model_rmse": 17.673,
-  "mean_bias": 2.102,
-  "clv_mean": 0.0,
-  "brier_score": 0.2747,
-  "eligible_market_bets": 23,
-  "market_wins": 11,
+  "model_mae": 14.902,
+  "model_rmse": 17.397,
+  "mean_bias": 2.353,
+  "clv_mean": -0.0025,
+  "brier_score": 0.2728,
+  "eligible_market_bets": 24,
+  "market_wins": 12,
   "market_losses": 12,
-  "market_win_rate": 47.83,
-  "flat_roi_pct": -6.78,
-  "quarter_kelly_roi_pct": -22.21,
-  "roi_denominator": 23,
+  "market_win_rate": 50.0,
+  "flat_roi_pct": -2.07,
+  "quarter_kelly_roi_pct": -19.41,
+  "roi_denominator": 24,
   "model_comparison": {
-    "sample_size": 5,
-    "production_mae": 16.724,
-    "challenger_mae": 20.47,
-    "market_line_mae": 14.9
+    "sample_size": 6,
+    "production_mae": 15.332,
+    "challenger_mae": 18.435,
+    "market_line_mae": 14.0
   },
-  "theoretical_roi": -6.78,
+  "theoretical_roi": -2.07,
   "calibration_curve": [
     {
       "range": "0-35%",
@@ -59,8 +59,8 @@
     },
     {
       "range": "50-55%",
-      "count": 1,
-      "predicted_mean": 0.5371,
+      "count": 2,
+      "predicted_mean": 0.5294,
       "observed_rate": 1.0
     },
     {
@@ -82,31 +82,31 @@
       "observed_rate": null
     }
   ],
-  "sigma_empirical": 17.925,
-  "sigma_shrunk": 18.096,
+  "sigma_empirical": 17.592,
+  "sigma_shrunk": 17.856,
   "b2b_sample_size": 5,
-  "rested_sample_size": 13,
+  "rested_sample_size": 14,
   "b2b_mean_residual": -6.966,
-  "rested_mean_residual": 8.714,
-  "b2b_residual_difference": -15.68,
+  "rested_mean_residual": 8.689,
+  "b2b_residual_difference": -15.655,
   "readiness": {
     "ready": false,
-    "settled_matches": 5,
-    "forecast_matches": 5,
-    "clv_observations": 5,
-    "probability_observations": 5,
+    "settled_matches": 6,
+    "forecast_matches": 6,
+    "clv_observations": 6,
+    "probability_observations": 6,
     "required_matches": 20,
-    "progress_pct": 25.0,
+    "progress_pct": 30.0,
     "sample_progress": {
-      "forecast_matches_pct": 25.0,
-      "clv_observations_pct": 25.0,
-      "probability_observations_pct": 25.0
+      "forecast_matches_pct": 30.0,
+      "clv_observations_pct": 30.0,
+      "probability_observations_pct": 30.0
     },
-    "overall_sample_progress_pct": 25.0,
-    "mae": 16.724,
-    "mean_bias": 15.78,
-    "clv_mean": 0.008,
-    "brier_score": 0.2787,
+    "overall_sample_progress_pct": 30.0,
+    "mae": 15.332,
+    "mean_bias": 14.545,
+    "clv_mean": 0.0017,
+    "brier_score": 0.2703,
     "gating": {
       "min_forecast_matches": false,
       "min_clv_observations": false,
@@ -154,10 +154,10 @@
       },
       {
         "segment": "SAC",
-        "sample_size": 1,
-        "mae": 10.13,
-        "rmse": 10.13,
-        "mean_bias": -10.13,
+        "sample_size": 2,
+        "mae": 9.25,
+        "rmse": 9.292,
+        "mean_bias": -0.88,
         "reliable_sample": false
       },
       {
@@ -283,29 +283,29 @@
         "reliable_sample": true
       },
       {
+        "segment": "venus-2.0-memory",
+        "sample_size": 6,
+        "mae": 15.332,
+        "rmse": 18.193,
+        "mean_bias": 14.545,
+        "reliable_sample": true
+      },
+      {
         "segment": "venus-baseline",
         "sample_size": 13,
         "mae": 16.448,
         "rmse": 18.734,
         "mean_bias": -0.298,
         "reliable_sample": true
-      },
-      {
-        "segment": "venus-2.0-memory",
-        "sample_size": 5,
-        "mae": 16.724,
-        "rmse": 19.574,
-        "mean_bias": 15.78,
-        "reliable_sample": true
       }
     ],
     "by_pace_band": [
       {
         "segment": "96-100",
-        "sample_size": 12,
-        "mae": 12.959,
-        "rmse": 15.495,
-        "mean_bias": 1.707,
+        "sample_size": 13,
+        "mae": 12.606,
+        "rmse": 15.067,
+        "mean_bias": 2.22,
         "reliable_sample": true
       },
       {
@@ -344,10 +344,10 @@
       },
       {
         "segment": "Repos mixte",
-        "sample_size": 11,
-        "mae": 17.399,
-        "rmse": 20.029,
-        "mean_bias": 9.29,
+        "sample_size": 12,
+        "mae": 16.647,
+        "rmse": 19.328,
+        "mean_bias": 9.213,
         "reliable_sample": true
       }
     ],
@@ -362,10 +362,10 @@
       },
       {
         "segment": "<=3",
-        "sample_size": 10,
-        "mae": 14.751,
-        "rmse": 17.006,
-        "mean_bias": 8.113,
+        "sample_size": 11,
+        "mae": 14.171,
+        "rmse": 16.409,
+        "mean_bias": 8.136,
         "reliable_sample": true
       },
       {
@@ -391,7 +391,7 @@
   "observatory": {
     "prediction_events": 744,
     "prediction_matches": 34,
-    "settled_matches": 24,
+    "settled_matches": 25,
     "snapshot_events": 768,
     "snapshot_matches": 37,
     "market_observations": 334,
@@ -399,10 +399,45 @@
     "predictions_without_probability": 413,
     "last_prediction_at": "2027-01-01T01:21:58.339427+00:00",
     "last_snapshot_at": "2027-01-01T01:21:58.339427+00:00",
-    "last_settlement_at": "2026-12-31T23:48:50.631972+00:00",
+    "last_settlement_at": "2027-01-01T03:12:42.581458+00:00",
     "data_policy": "append_only except post-tipoff snapshots, which are removed; prediction-time values immutable; missing values remain null"
   },
   "recent_ledger": [
+    {
+      "event_type": "settlement",
+      "schema_version": 2,
+      "match_id": "401910231",
+      "window": "settlement",
+      "capture_date": "2027-01-01",
+      "settled_at": "2027-01-01T03:12:42.581458+00:00",
+      "game_date": "2026-12-31T23:00Z",
+      "projected_total": 225.63,
+      "market_line": 224.5,
+      "edge_points": 1.13,
+      "home": "SAC",
+      "away": "BKN",
+      "closing_line": 224.5,
+      "clv_entry_line": 224.5,
+      "clv_price": -0.03,
+      "actual_total": 234,
+      "absolute_error": 8.370000000000005,
+      "signed_error": 8.370000000000005,
+      "result": "WIN",
+      "probability_over": 0.52178492,
+      "outcome_over": 1,
+      "entry_price_over": 0.485,
+      "model_version": "venus-2.0-memory",
+      "challenger_total": 225.74,
+      "luna_effect": 1.48,
+      "luna_1_1_total": 224.36,
+      "predictive_std": 17.562,
+      "expected_pace": 99.53,
+      "expected_margin": -5.61,
+      "home_rest_days": 2,
+      "away_rest_days": 2,
+      "home_back_to_back": false,
+      "away_back_to_back": false
+    },
     {
       "event_type": "settlement",
       "schema_version": 2,
@@ -868,37 +903,6 @@
       "away_rest_days": 3,
       "home_back_to_back": false,
       "away_back_to_back": false
-    },
-    {
-      "event_type": "settlement",
-      "schema_version": 2,
-      "match_id": "401910216",
-      "window": "settlement",
-      "capture_date": "2026-12-30",
-      "settled_at": "2026-12-30T09:54:13.473466+00:00",
-      "game_date": "2026-12-30T01:00Z",
-      "projected_total": 228.22,
-      "market_line": 224.5,
-      "edge_points": 3.72,
-      "home": "OKC",
-      "away": "MIL",
-      "closing_line": null,
-      "actual_total": 220,
-      "absolute_error": 8.219999999999999,
-      "signed_error": -8.219999999999999,
-      "result": "LOSS",
-      "probability_over": 0.58989839,
-      "outcome_over": 0,
-      "entry_price_over": 0.545,
-      "clv_points": null,
-      "model_version": "venus-baseline",
-      "predictive_std": 19.41,
-      "expected_pace": 99.37,
-      "expected_margin": 10.52,
-      "home_rest_days": null,
-      "away_rest_days": null,
-      "home_back_to_back": null,
-      "away_back_to_back": null
     }
   ],
   "note": "Mesures prospectives issues des enregistrements append-only. Les seuils de validation exigent désormais au moins 20 règlements, 20 observations CLV et 20 observations probabilistes distinctes. ROI hypothétique, non assimilable à un rendement réel."
