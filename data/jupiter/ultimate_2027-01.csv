@@ -2,3 +2,5 @@ day,mood,share,game_id,subject_id,group,stat,name,team,opponent,tipoff,line,side
 2027-01-01,ultimate,100,401910239,2991230,props,rebounds,Fred VanVleet,HOU,DAL,2027-01-02T01:30:00+00:00,3.5,over,0.2389,0.2517,ultimate-1.1,2027-01-01T04:10:03+00:00,21,31
 2027-01-01,ultimate,0,,,,,,,,,,,,,ultimate-1.1,2027-01-01T04:45:05+00:00,,
 2027-01-01,ultimate,100,401910235,4277905,props,assists,Trae Young,WAS,SAS,2027-01-01T22:00:00+00:00,7.5,over,0.5723,0.5807,ultimate-1.1,2027-01-01T08:00:14+00:00,14,27
+2027-01-01,ultimate,50,401910235,4277905,props,assists,Trae Young,WAS,SAS,2027-01-01T22:00:00+00:00,7.5,over,0.5624,0.5783,ultimate-1.1,2027-01-01T09:45:03+00:00,35,48
+2027-01-01,ultimate,50,401910239,2991230,props,rebounds,Fred VanVleet,HOU,DAL,2027-01-02T01:30:00+00:00,3.5,over,0.2594,0.2598,ultimate-1.1,2027-01-01T09:45:03+00:00,49,98
