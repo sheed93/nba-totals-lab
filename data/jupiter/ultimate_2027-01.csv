@@ -76,3 +76,8 @@ day,mood,share,game_id,subject_id,group,stat,name,team,opponent,tipoff,line,side
 2027-01-01,ultimate,17,401910236,4278562,defense,steals,Paul Reed,DET,ORL,2027-01-02T00:30:00+00:00,0.5,over,0.6811,0.7137,ultimate-1.1,2027-01-01T20:35:59+00:00,80,133
 2027-01-01,ultimate,11,401910235,5104157,props,rebounds,Victor Wembanyama,SAS,WAS,2027-01-01T22:00:00+00:00,11.5,over,0.5624,0.5942,ultimate-1.1,2027-01-01T20:35:59+00:00,91,175
 2027-01-01,ultimate,10,401910235,4277905,props,assists,Trae Young,WAS,SAS,2027-01-01T22:00:00+00:00,11.5,over,0.146,0.1772,ultimate-1.1,2027-01-01T20:35:59+00:00,162,175
+2027-01-01,ultimate,38,401910240,4251,defense,steals,Paul George,BOS,UTA,2027-01-02T02:30:00+00:00,0.5,over,0.8274,0.8601,ultimate-1.1,2027-01-01T20:50:01+00:00,100,137
+2027-01-01,ultimate,25,401910240,3133602,props,points,Svi Mykhailiuk,UTA,BOS,2027-01-02T02:30:00+00:00,4.5,over,0.808,0.8366,ultimate-1.1,2027-01-01T20:50:01+00:00,131,217
+2027-01-01,ultimate,18,401910236,4278562,defense,steals,Paul Reed,DET,ORL,2027-01-02T00:30:00+00:00,0.5,over,0.6811,0.7145,ultimate-1.1,2027-01-01T20:50:01+00:00,86,139
+2027-01-01,ultimate,11,401910235,5104157,props,rebounds,Victor Wembanyama,SAS,WAS,2027-01-01T22:00:00+00:00,11.5,over,0.5624,0.5942,ultimate-1.1,2027-01-01T20:50:01+00:00,97,181
+2027-01-01,ultimate,8,401910235,4277905,props,assists,Trae Young,WAS,SAS,2027-01-01T22:00:00+00:00,9.5,over,0.3309,0.3504,ultimate-1.1,2027-01-01T20:50:01+00:00,168,181
