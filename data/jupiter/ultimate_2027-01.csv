@@ -30,3 +30,6 @@ day,mood,share,game_id,subject_id,group,stat,name,team,opponent,tipoff,line,side
 2027-01-01,ultimate,25,401910235,4277905,props,assists,Trae Young,WAS,SAS,2027-01-01T22:00:00+00:00,7.5,over,0.5524,0.5783,ultimate-1.1,2027-01-01T15:45:12+00:00,107,120
 2027-01-01,ultimate,50,401910238,5105623,props,rebounds,Kel'el Ware,MIL,PHI,2027-01-02T01:00:00+00:00,5.5,over,0.8853,0.8982,ultimate-1.1,2027-01-01T16:06:19+00:00,65,122
 2027-01-01,ultimate,50,401910235,4277905,props,assists,Trae Young,WAS,SAS,2027-01-01T22:00:00+00:00,7.5,over,0.5524,0.5785,ultimate-1.1,2027-01-01T16:06:19+00:00,108,121
+2027-01-01,ultimate,43,401910240,4251,defense,steals,Paul George,BOS,UTA,2027-01-02T02:30:00+00:00,1.5,over,0.5425,0.601,ultimate-1.1,2027-01-01T17:22:31+00:00,60,91
+2027-01-01,ultimate,39,401910238,5105623,props,rebounds,Kel'el Ware,MIL,PHI,2027-01-02T01:00:00+00:00,5.5,over,0.8853,0.9005,ultimate-1.1,2027-01-01T17:22:31+00:00,77,136
+2027-01-01,ultimate,18,401910235,4277905,props,assists,Trae Young,WAS,SAS,2027-01-01T22:00:00+00:00,7.5,over,0.5524,0.5697,ultimate-1.1,2027-01-01T17:22:31+00:00,122,135
