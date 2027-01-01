@@ -61,3 +61,8 @@ day,mood,share,game_id,subject_id,group,stat,name,team,opponent,tipoff,line,side
 2027-01-01,ultimate,26,401910240,3133602,props,points,Svi Mykhailiuk,UTA,BOS,2027-01-02T02:30:00+00:00,4.5,over,0.808,0.8318,ultimate-1.1,2027-01-01T19:24:00+00:00,112,198
 2027-01-01,ultimate,21,401910236,4278562,defense,steals,Paul Reed,DET,ORL,2027-01-02T00:30:00+00:00,0.5,over,0.6811,0.7137,ultimate-1.1,2027-01-01T19:24:00+00:00,67,120
 2027-01-01,ultimate,17,401910235,4277905,props,assists,Trae Young,WAS,SAS,2027-01-01T22:00:00+00:00,7.5,over,0.5425,0.5649,ultimate-1.1,2027-01-01T19:24:00+00:00,149,162
+2027-01-01,ultimate,27,401910238,5105623,props,rebounds,Kel'el Ware,MIL,PHI,2027-01-02T01:00:00+00:00,5.5,over,0.8853,0.9005,ultimate-1.1,2027-01-01T19:45:03+00:00,110,169
+2027-01-01,ultimate,24,401910240,3133602,props,points,Svi Mykhailiuk,UTA,BOS,2027-01-02T02:30:00+00:00,4.5,over,0.808,0.8342,ultimate-1.1,2027-01-01T19:45:03+00:00,118,204
+2027-01-01,ultimate,20,401910240,4251,defense,steals,Paul George,BOS,UTA,2027-01-02T02:30:00+00:00,1.5,over,0.5624,0.6025,ultimate-1.1,2027-01-01T19:45:03+00:00,87,124
+2027-01-01,ultimate,19,401910236,4278562,defense,steals,Paul Reed,DET,ORL,2027-01-02T00:30:00+00:00,0.5,over,0.6811,0.7153,ultimate-1.1,2027-01-01T19:45:03+00:00,73,126
+2027-01-01,ultimate,10,401910235,4277905,props,assists,Trae Young,WAS,SAS,2027-01-01T22:00:00+00:00,7.5,over,0.5524,0.5673,ultimate-1.1,2027-01-01T19:45:03+00:00,155,168
