@@ -258,3 +258,9 @@ day,mood,share,game_id,subject_id,group,stat,name,team,opponent,tipoff,line,side
 2027-01-02,calm,23,401910241,5060701,props,rebounds,Christian Anderson,CHA,CLE,2027-01-02T18:00:00+00:00,1.5,over,0.6318,0.6422,intuition-1.0,2027-01-02T08:28:55+00:00
 2027-01-02,balanced,50,401910241,4066757,props,points,Sam Merrill,CLE,CHA,2027-01-02T18:00:00+00:00,4.5,over,0.8371,0.845,intuition-1.0,2027-01-02T08:28:55+00:00
 2027-01-02,balanced,50,401910241,5060701,props,rebounds,Christian Anderson,CHA,CLE,2027-01-02T18:00:00+00:00,1.5,over,0.6318,0.6422,intuition-1.0,2027-01-02T08:28:55+00:00
+2027-01-02,calm,43,401910241,4066757,props,points,Sam Merrill,CLE,CHA,2027-01-02T18:00:00+00:00,4.5,over,0.8467,0.8509,intuition-1.0,2027-01-02T09:24:14+00:00
+2027-01-02,calm,33,401910241,4066218,props,three_pointers_made,Grant Williams,CHA,CLE,2027-01-02T18:00:00+00:00,0.5,over,0.7496,0.7538,intuition-1.0,2027-01-02T09:24:14+00:00
+2027-01-02,calm,24,401910241,5060701,props,rebounds,Christian Anderson,CHA,CLE,2027-01-02T18:00:00+00:00,1.5,over,0.6318,0.6422,intuition-1.0,2027-01-02T09:24:14+00:00
+2027-01-02,balanced,39,401910241,5060701,props,rebounds,Christian Anderson,CHA,CLE,2027-01-02T18:00:00+00:00,1.5,over,0.6318,0.6422,intuition-1.0,2027-01-02T09:24:14+00:00
+2027-01-02,balanced,38,401910241,4066757,props,points,Sam Merrill,CLE,CHA,2027-01-02T18:00:00+00:00,4.5,over,0.8467,0.8509,intuition-1.0,2027-01-02T09:24:14+00:00
+2027-01-02,balanced,23,401910241,4066218,props,three_pointers_made,Grant Williams,CHA,CLE,2027-01-02T18:00:00+00:00,0.5,over,0.7496,0.7538,intuition-1.0,2027-01-02T09:24:14+00:00
