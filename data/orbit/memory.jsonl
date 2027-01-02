@@ -1,0 +1,18 @@
+{"at":"2027-01-02T12:14:26+00:00","id":"health_VENUS","project":"VENUS","before":null,"state":"OK","title":"Santé","text":""}
+{"at":"2027-01-02T12:14:26+00:00","id":"health_JUPITER","project":"JUPITER","before":null,"state":"OK","title":"Santé","text":""}
+{"at":"2027-01-02T12:14:26+00:00","id":"health_LUNA","project":"LUNA","before":null,"state":"OK","title":"Santé","text":""}
+{"at":"2027-01-02T12:14:26+00:00","id":"venus_market","project":"VENUS","before":null,"state":"bad:EARLY","title":"Vénus face au marché","text":"Elle se trompe de 0,1 point de plus que le marché sur le total."}
+{"at":"2027-01-02T12:14:26+00:00","id":"venus_certainty","project":"VENUS","before":null,"state":"bad:SURE","title":"Ses grandes certitudes","text":"Quand elle annonce 57 % ou plus, cela arrive 47 % du temps, au lieu de 60 %."}
+{"at":"2027-01-02T12:14:26+00:00","id":"jupiter_better","project":"JUPITER","before":null,"state":"good:EARLY","title":"Où Jupiter apporte quelque chose","text":"Il fait mieux que la moyenne de saison sur : minutes, passes."}
+{"at":"2027-01-02T12:14:26+00:00","id":"jupiter_bets_props","project":"JUPITER","before":null,"state":"bad:EARLY","title":"Suivre tout Jupiter sur les joueurs","text":"Cela perd 3,6 centimes par part d'un dollar. Le tri de Coach est nécessaire."}
+{"at":"2027-01-02T12:14:26+00:00","id":"coach_props_over","project":"JUPITER","before":null,"state":"bad:HINT","title":"Coach était trop confiant","text":"Sur les joueurs, côté « plus », 13 % de l'écart se confirme en direct, contre 65 % dans l'archive. Il s'est déjà corrigé à 42 %."}
+{"at":"2027-01-02T12:14:26+00:00","id":"luna_out","project":"LUNA","before":null,"state":"good:SURE","title":"Les absences annoncées","text":"Quand un joueur est annoncé absent, il ne joue pas 99 % du temps."}
+{"at":"2027-01-02T12:14:26+00:00","id":"luna_surprise","project":"LUNA","before":null,"state":"plain:HINT","title":"Les absences surprises","text":"7 % des joueurs sans annonce ne jouent pas (entre 5 et 10 %). Personne ne peut les voir venir, mais on peut en tenir compte."}
+{"at":"2027-01-02T12:14:26+00:00","id":"luna_minutes","project":"LUNA","before":null,"state":"good:EARLY","title":"LUNA et le temps de jeu","text":"Avec elle, Jupiter se trompe de 0,14 minute de moins par joueur."}
+{"at":"2027-01-02T12:14:26+00:00","id":"idea_team_bridge","project":"JUPITER","before":null,"state":"TEST","title":"Le Pont des équipes","text":"Les points d'équipe de Jupiter, rapprochés de Vénus aux trois quarts."}
+{"at":"2027-01-02T12:14:26+00:00","id":"idea_player_bridge","project":"JUPITER","before":null,"state":"TEST","title":"Le Pont des joueurs","text":"Les points des joueurs de Jupiter, mis à l'échelle de ce que Vénus attend de leur équipe."}
+{"at":"2027-01-02T12:14:26+00:00","id":"idea_margin_bridge","project":"VENUS","before":null,"state":"TEST","title":"L'écart de Jupiter","text":"Les points d'équipe de Vénus, avec la moitié de l'écart prévu par Jupiter."}
+{"at":"2027-01-02T12:14:26+00:00","id":"idea_luna_total","project":"VENUS","before":null,"state":"KEEP","title":"Les absences dans le total","text":"Le total de Vénus avec LUNA, comparé au même sans LUNA."}
+{"at":"2027-01-02T12:14:26+00:00","id":"idea_uneven_games","project":"VENUS","before":null,"state":"DROP","title":"Les matchs déséquilibrés","text":"Deux points de plus quand une équipe est largement favorite."}
+{"at":"2027-01-02T12:14:26+00:00","id":"idea_blocks_average","project":"JUPITER","before":null,"state":"TEST","title":"Les contres","text":"Moitié Jupiter, moitié moyenne de saison."}
+{"at":"2027-01-02T12:14:26+00:00","id":"idea_pace_players","project":"JUPITER","before":null,"state":"DROP","title":"Le rythme de Vénus","text":"Les points des joueurs, corrigés par le rythme attendu."}
