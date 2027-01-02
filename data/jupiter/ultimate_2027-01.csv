@@ -143,3 +143,8 @@ day,mood,share,game_id,subject_id,group,stat,name,team,opponent,tipoff,line,side
 2027-01-02,ultimate,34,401910241,5060701,props,rebounds,Christian Anderson,CHA,CLE,2027-01-02T18:00:00+00:00,1.5,over,0.6318,0.6422,ultimate-1.2,2027-01-02T11:47:21+00:00,89,118
 2027-01-02,ultimate,33,401910242,3934672,props,points,Jalen Brunson,NYK,DEN,2027-01-02T22:00:00+00:00,34.5,over,0.1564,0.1703,ultimate-1.2,2027-01-02T11:47:21+00:00,29,112
 2027-01-02,ultimate,33,401910242,3112335,defense,steals,Nikola Jokic,DEN,NYK,2027-01-02T22:00:00+00:00,1.5,under,0.5823,0.588,ultimate-1.2,2027-01-02T11:47:21+00:00,10,22
+2027-01-02,ultimate,20,401910246,3907498,defense,steals,Matisse Thybulle,LAL,CHI,2027-01-03T01:00:00+00:00,2.5,over,0.3715,0.4112,ultimate-1.2,2027-01-02T11:55:16+00:00,22,28
+2027-01-02,ultimate,20,401910245,4869342,defense,steals,Dyson Daniels,ATL,DAL,2027-01-03T00:30:00+00:00,3.5,over,0.3105,0.3354,ultimate-1.2,2027-01-02T11:55:16+00:00,26,28
+2027-01-02,ultimate,20,401910246,4397014,props,points,Quentin Grimes,LAL,CHI,2027-01-03T01:00:00+00:00,11.5,over,0.4825,0.5072,ultimate-1.2,2027-01-02T11:55:16+00:00,68,77
+2027-01-02,ultimate,20,401910248,4997536,props,points,Gui Santos,GSW,BKN,2027-01-03T01:30:00+00:00,14.5,over,0.1977,0.2223,ultimate-1.2,2027-01-02T11:55:16+00:00,62,77
+2027-01-02,ultimate,20,401910244,4437244,props,points,Jalen Green,NOP,MIA,2027-01-03T00:00:00+00:00,19.5,over,0.2696,0.2916,ultimate-1.2,2027-01-02T11:55:16+00:00,56,77
