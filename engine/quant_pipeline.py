@@ -144,11 +144,15 @@ def flag_unmatched(status, markets, games):
         print(f"::warning title=Lignes du marché::{len(listed)} matchs cotés sur Polymarket, aucun reconnu")
 
 
-def market_for(markets, home, away, game_date=None):
+MAX_IMBALANCE = 25  # points away from even money: beyond that, a pregame line is not the main one
+
+
+def market_for(markets, home, away, game_date=None, live=False):
     """Return only a uniquely identified full-game total for the exact NBA fixture/date.
 
     When game_date is supplied (production intraday path), the Polymarket slug must
     contain the same US/Eastern calendar date. Ambiguous multiple market IDs fail closed.
+    Once the game is live every price drifts away from even money, so the balance rule stops.
     """
     expected_date = _expected_market_date(game_date) if game_date else None
     if game_date and not expected_date:
@@ -224,16 +228,22 @@ def market_for(markets, home, away, game_date=None):
         return None
     def balance(item):
         return abs(item["over_probability"] - 50) if item["over_probability"] is not None else math.inf
-    ranked = sorted(unique.values(), key=lambda item: (-item["volume"], balance(item)))
+    # A few early trades on a far-off line must not make it the main one (owner's decision, 02.01.2027).
+    balanced = {key: item for key, item in unique.items()
+                if live or item["over_probability"] is None or balance(item) <= MAX_IMBALANCE}
+    if not balanced:
+        return None
+    ranked = sorted(balanced.values(), key=lambda item: (-item["volume"], balance(item)))
     tied = len(ranked) > 1 and ranked[0]["volume"] == ranked[1]["volume"]
     if tied and (balance(ranked[0]) == balance(ranked[1]) or balance(ranked[0]) > 15):
         return None
     selected = dict(ranked[0])
-    selected["candidate_count"] = len(ranked)
-    selected["alternative_market_ids"] = [item["market_id"] for item in ranked[1:]]
+    selected["candidate_count"] = len(unique)
+    selected["alternative_market_ids"] = [key for key in unique if key != selected["market_id"]]
     # Kept so a price move can still be measured once another line becomes the main one.
     selected["other_prices"] = {item["market_id"]: round(item["over_probability"] / 100, 4)
-                                for item in ranked[1:] if item["over_probability"] is not None}
+                                for item in unique.values()
+                                if item["market_id"] != selected["market_id"] and item["over_probability"] is not None}
     selected["selection_method"] = "closest_to_even_before_first_trades" if tied else "unique_highest_24h_volume_full_game_total"
     return selected
 
@@ -681,7 +691,7 @@ def build():
             g.setdefault("marketName",None); g.setdefault("marketUrl",None)
             g.setdefault("volume",None); g.setdefault("market_id",None); g.setdefault("marketMatched",False)
             # Enforce the exact America/New_York fixture date in the production path.
-            m=market_for(markets,g["homeCode"],g["awayCode"],g.get("date")) if markets else None
+            m=market_for(markets,g["homeCode"],g["awayCode"],g.get("date"),live=g.get("state")=="in") if markets else None
             if m:g.update({"marketLine":m.get("line"),"overProbability":m.get("over_probability"),"marketName":m.get("question"),"marketUrl":m.get("url"),"volume":m.get("volume"),"market_id":m.get("market_id"),"marketOtherPrices":m.get("other_prices"),"marketMatched":True})
             model=project(g,cache.get("teams",{}),events,cache.get("league_avg_total")) if not g.get("completed") else {"available":False,"reason":"Match déjà terminé."}
             if model.get("available") and g.get("marketLine") is not None:

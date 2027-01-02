@@ -67,6 +67,18 @@ class MarketDateMatchingTests(unittest.TestCase):
         self.assertEqual(market_for([line(219.5, 0.71, 50), line(225.5, 0.51)], "CHI", "ATL", self.game_date)["line"], 219.5)  # trades decide
         self.assertIsNone(market_for([line(209.5, 0.92), line(211.5, 0.89)], "CHI", "ATL", self.game_date))  # no balanced line yet
 
+    def test_a_few_early_trades_do_not_make_a_far_off_line_the_main_one(self):
+        # Heat at Pelicans, 2027-01-02: 208.5 was traded most while its "over" was worth 89.5 %.
+        def line(value, price, volume):
+            return {**self.market, "id": f"m{value}", "question": f"Chicago Bulls vs Atlanta Hawks: Total Points {value}", "volume24hr": volume,
+                    "outcomePrices": f'["{price}","{round(1 - price, 3)}"]'}
+        lines = [line(208.5, 0.895, 357), line(230.5, 0.49, 229), line(228.5, 0.54, 40), line(247.5, 0.115, 300)]
+        found = market_for(lines, "CHI", "ATL", self.game_date)
+        self.assertEqual((found["line"], found["candidate_count"]), (230.5, 4))
+        self.assertEqual(found["other_prices"]["m208.5"], 0.895)  # still kept to follow price moves
+        self.assertIsNone(market_for([lines[0], lines[3]], "CHI", "ATL", self.game_date))  # no credible line yet
+        self.assertEqual(market_for(lines, "CHI", "ATL", self.game_date, live=True)["line"], 208.5)  # prices drift once it is live
+
     def test_invalid_or_missing_fixture_date_fails_closed_when_supplied(self):
         self.assertIsNone(market_for([self.market], "CHI", "ATL", "not-a-date"))
 

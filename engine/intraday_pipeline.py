@@ -115,7 +115,7 @@ def build_intraday(now=None):
             "marketUrl": None, "volume": None, "market_id": None, "marketMatched": False,
             "marketMatchStatus": initial_market_status,
         })
-        matched = qp.market_for(markets, game["homeCode"], game["awayCode"], game.get("date")) if markets else None
+        matched = qp.market_for(markets, game["homeCode"], game["awayCode"], game.get("date"), live=game.get("state") == "in") if markets else None
         if matched:
             game.update({
                 "marketLine": matched.get("line"),
