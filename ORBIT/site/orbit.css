@@ -1,0 +1,12 @@
+/* What ORBIT adds to the shared look. */
+.alive{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:20px}
+.alive .panel{margin:0;border-top:5px solid var(--good)}.alive .LATE{border-top-color:var(--ochre)}.alive .BROKEN{border-top-color:var(--no)}
+.alive h2{font-size:18px}.alive b{display:block;margin-top:6px;font-size:16px}.alive .OK b{color:var(--good)}.alive .LATE b{color:#7a5413}.alive .BROKEN b{color:var(--no)}
+.ideas{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:var(--gap);margin-top:12px}.ideas .panel{margin:0}
+.route{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:660;color:var(--soft)}.route i{width:11px;height:11px;border-radius:50%}.route .tag{margin-left:auto}
+.ideas h3{margin-top:10px;font-size:18px}.ideas .scale2{position:relative;height:16px;margin-top:10px;border-radius:8px;background:var(--line)}
+.scale2::after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:var(--ink)}
+.scale2 s{position:absolute;top:0;bottom:0;border-radius:8px;background:var(--faint);opacity:.55}.scale2 i{position:absolute;top:2px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--ink);z-index:1}.scale2 .yes{background:var(--good)}.scale2 .no{background:var(--no)}
+.ends{display:flex;justify-content:space-between;margin-top:4px;font-size:12.5px;color:var(--soft)}
+.seen{display:grid;gap:14px;margin-top:12px}.seen>div{display:grid;grid-template-columns:14px 1fr;gap:12px}.seen i{width:12px;height:12px;margin-top:5px;border-radius:50%;background:var(--faint)}.seen .good i{background:var(--good)}.seen .bad i{background:var(--no)}.seen p{margin-top:2px}
+@media(max-width:720px){.alive{gap:8px}.alive .panel{padding:12px}.alive h2{font-size:15px}.alive b{font-size:14px}.alive small{font-size:11.5px}.ideas{grid-template-columns:minmax(0,1fr)}.nav a{flex:1 1 0!important;font-size:14px!important;padding:13px 4px!important}}

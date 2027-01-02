@@ -1,0 +1,33 @@
+name: ORBIT — Learning across projects
+on:
+  schedule:
+    - cron: "37 8 * * *"  # GitHub drops many scheduled runs; the watchdog fills the gaps.
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "ORBIT/**"
+      - ".github/workflows/orbit_learning.yml"
+permissions:
+  contents: write
+concurrency:
+  group: orbit-learning
+  cancel-in-progress: false
+jobs:
+  learn:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Tests
+        run: |
+          python -m unittest discover -s ORBIT/tests
+          node --check ORBIT/site/app.js
+      - name: Read every project, learn, and publish to the data branch
+        run: |
+          bash scripts/publish_data.sh "research: ORBIT learning" ORBIT/run.py

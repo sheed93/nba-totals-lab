@@ -7,6 +7,7 @@ on:
       - "engine/daily_email.py"
       - "engine/venus.py"
       - "VENUS/**"
+      - "ORBIT/**"
       - ".github/workflows/jupiter.yml"
   push:
     branches: [main]
@@ -34,5 +35,7 @@ jobs:
           node --check JUPITER/site/app.js
           node --check JUPITER/site/sw.js
           python -m unittest discover -s VENUS/tests
+          python -m unittest discover -s ORBIT/tests
+          node --check ORBIT/site/app.js
           node --check VENUS/site/app.js
           node --check VENUS/site/sw.js

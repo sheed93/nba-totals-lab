@@ -21,6 +21,7 @@ PIPELINES = {
     "jupiter_data.yml": 1,
     "auto_sync.yml": 26,
     "luna-evaluation.yml": 26,
+    "orbit_learning.yml": 26,
     "market_history.yml": 8 * 24,
 }
 
