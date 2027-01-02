@@ -132,3 +132,8 @@ day,mood,share,game_id,subject_id,group,stat,name,team,opponent,tipoff,line,side
 2027-01-02,ultimate,16,401910246,4397014,props,points,Quentin Grimes,LAL,CHI,2027-01-03T01:00:00+00:00,11.5,over,0.4825,0.5072,ultimate-1.1,2027-01-02T11:20:12+00:00,63,72
 2027-01-02,ultimate,15,401910246,3907498,defense,steals,Matisse Thybulle,LAL,CHI,2027-01-03T01:00:00+00:00,3.5,over,0.1771,0.2162,ultimate-1.1,2027-01-02T11:20:12+00:00,18,23
 2027-01-02,ultimate,8,401910248,4397040,props,points,Brandon Williams,GSW,BKN,2027-01-03T01:30:00+00:00,9.5,over,0.6515,0.6623,ultimate-1.1,2027-01-02T11:20:12+00:00,50,72
+2027-01-02,ultimate,20,401910246,3907498,defense,steals,Matisse Thybulle,LAL,CHI,2027-01-03T01:00:00+00:00,3.5,over,0.1874,0.2262,ultimate-1.2,2027-01-02T11:20:46+00:00,18,23
+2027-01-02,ultimate,20,401910245,4869342,defense,steals,Dyson Daniels,ATL,DAL,2027-01-03T00:30:00+00:00,2.5,over,0.5025,0.5369,ultimate-1.2,2027-01-02T11:20:46+00:00,21,23
+2027-01-02,ultimate,20,401910246,4397014,props,points,Quentin Grimes,LAL,CHI,2027-01-03T01:00:00+00:00,11.5,over,0.4825,0.5072,ultimate-1.2,2027-01-02T11:20:46+00:00,63,72
+2027-01-02,ultimate,20,401910248,4997536,props,points,Gui Santos,GSW,BKN,2027-01-03T01:30:00+00:00,14.5,over,0.1977,0.2223,ultimate-1.2,2027-01-02T11:20:46+00:00,57,72
+2027-01-02,ultimate,20,401910244,4437244,props,points,Jalen Green,NOP,MIA,2027-01-03T00:00:00+00:00,19.5,over,0.2696,0.2887,ultimate-1.2,2027-01-02T11:20:46+00:00,51,72
