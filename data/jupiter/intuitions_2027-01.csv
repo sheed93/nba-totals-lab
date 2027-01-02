@@ -250,3 +250,6 @@ day,mood,share,game_id,subject_id,group,stat,name,team,opponent,tipoff,line,side
 2027-01-02,balanced,39,401910241,5060701,props,rebounds,Christian Anderson,CHA,CLE,2027-01-02T18:00:00+00:00,1.5,over,0.6318,0.6422,intuition-1.0,2027-01-02T07:13:36+00:00
 2027-01-02,balanced,38,401910241,4066757,props,points,Sam Merrill,CLE,CHA,2027-01-02T18:00:00+00:00,4.5,over,0.8467,0.8509,intuition-1.0,2027-01-02T07:13:36+00:00
 2027-01-02,balanced,23,401910241,4432158,props,three_pointers_made,Evan Mobley,CLE,CHA,2027-01-02T18:00:00+00:00,1.5,over,0.3411,0.352,intuition-1.0,2027-01-02T07:13:36+00:00
+2027-01-02,balanced,35,401910241,5060701,props,rebounds,Christian Anderson,CHA,CLE,2027-01-02T18:00:00+00:00,1.5,over,0.6318,0.6422,intuition-1.0,2027-01-02T07:24:25+00:00
+2027-01-02,balanced,33,401910241,4066757,props,points,Sam Merrill,CLE,CHA,2027-01-02T18:00:00+00:00,4.5,over,0.8467,0.8509,intuition-1.0,2027-01-02T07:24:25+00:00
+2027-01-02,balanced,32,401910241,4066218,props,points,Grant Williams,CHA,CLE,2027-01-02T18:00:00+00:00,4.5,over,0.7203,0.7276,intuition-1.0,2027-01-02T07:24:25+00:00
