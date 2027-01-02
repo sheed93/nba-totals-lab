@@ -103,3 +103,8 @@ day,mood,share,game_id,subject_id,group,stat,name,team,opponent,tipoff,line,side
 2027-01-02,ultimate,18,401910246,4397014,props,points,Quentin Grimes,LAL,CHI,2027-01-03T01:00:00+00:00,9.5,over,0.612,0.6372,ultimate-1.1,2027-01-02T08:35:10+00:00,33,42
 2027-01-02,ultimate,17,401910245,2490149,props,assists,CJ McCollum,ATL,DAL,2027-01-03T00:30:00+00:00,1.5,over,0.7691,0.7836,ultimate-1.1,2027-01-02T08:35:10+00:00,24,30
 2027-01-02,ultimate,7,401910241,5060701,props,rebounds,Christian Anderson,CHA,CLE,2027-01-02T18:00:00+00:00,1.5,over,0.6318,0.6422,ultimate-1.1,2027-01-02T08:35:10+00:00,62,84
+2027-01-02,ultimate,41,401910248,4997536,props,points,Gui Santos,GSW,BKN,2027-01-03T01:30:00+00:00,4.5,over,0.8467,0.8689,ultimate-1.1,2027-01-02T09:10:11+00:00,36,49
+2027-01-02,ultimate,24,401910245,2490149,props,assists,CJ McCollum,ATL,DAL,2027-01-03T00:30:00+00:00,1.5,over,0.7691,0.7865,ultimate-1.1,2027-01-02T09:10:11+00:00,31,37
+2027-01-02,ultimate,15,401910246,4397014,props,points,Quentin Grimes,LAL,CHI,2027-01-03T01:00:00+00:00,11.5,over,0.4825,0.5072,ultimate-1.1,2027-01-02T09:10:11+00:00,40,49
+2027-01-02,ultimate,12,401910248,4397040,props,points,Brandon Williams,GSW,BKN,2027-01-03T01:30:00+00:00,9.5,over,0.6417,0.6573,ultimate-1.1,2027-01-02T09:10:11+00:00,35,49
+2027-01-02,ultimate,8,401910241,5060701,props,rebounds,Christian Anderson,CHA,CLE,2027-01-02T18:00:00+00:00,1.5,over,0.6318,0.6422,ultimate-1.1,2027-01-02T09:10:11+00:00,69,91
