@@ -1,5 +1,5 @@
 {
-  "generated_at": "2027-01-01T16:25:48.678743+00:00",
+  "generated_at": "2027-01-02T11:47:36.894695+00:00",
   "status": "evaluated",
   "methodology": "Walk-forward: each game is forecast using only strictly earlier completed games; at least the full selected window of prior games per team (5, 10 or 15). Pace and efficiency use exactly that rolling window. League ORtg is calculated from prior observations only.",
   "windows": [
@@ -13,207 +13,207 @@
     "additive",
     "multiplicative"
   ],
-  "games_archived": 572,
+  "games_archived": 578,
   "comparisons": {
     "last_5_blend": {
-      "sample_size": 491,
-      "mae": 14.611437475579367,
-      "rmse": 18.671309654599668,
-      "mean_bias": 0.4450359909474171,
+      "sample_size": 497,
+      "mae": 14.497233091324569,
+      "rmse": 18.569922872176864,
+      "mean_bias": 0.45610295575287557,
       "window": 5,
       "adjustment": "blend",
       "first_target": "2026-10-21T01:50Z",
-      "last_target": "2027-01-01T02:00Z"
+      "last_target": "2027-01-02T02:30Z"
     },
     "last_5_additive": {
-      "sample_size": 491,
-      "mae": 16.466284807504294,
-      "rmse": 20.868842693554125,
-      "mean_bias": 2.473074296432221,
+      "sample_size": 497,
+      "mae": 16.35766472150244,
+      "rmse": 20.764171681902322,
+      "mean_bias": 2.4788840867890842,
       "window": 5,
       "adjustment": "additive",
       "first_target": "2026-10-21T01:50Z",
-      "last_target": "2027-01-01T02:00Z"
+      "last_target": "2027-01-02T02:30Z"
     },
     "last_5_multiplicative": {
-      "sample_size": 491,
-      "mae": 16.50167421971745,
-      "rmse": 20.929016762976453,
-      "mean_bias": 2.5416037506301294,
+      "sample_size": 497,
+      "mae": 16.393813822295925,
+      "rmse": 20.824140641952845,
+      "mean_bias": 2.5466991697156693,
       "window": 5,
       "adjustment": "multiplicative",
       "first_target": "2026-10-21T01:50Z",
-      "last_target": "2027-01-01T02:00Z"
+      "last_target": "2027-01-02T02:30Z"
     },
     "last_10_blend": {
-      "sample_size": 414,
-      "mae": 14.363925832634006,
-      "rmse": 18.195368137497326,
-      "mean_bias": 0.5149881586602847,
+      "sample_size": 420,
+      "mae": 14.244311644802373,
+      "rmse": 18.08214855154674,
+      "mean_bias": 0.5417544667782377,
       "window": 10,
       "adjustment": "blend",
       "first_target": "2026-10-29T00:00Z",
-      "last_target": "2027-01-01T02:00Z"
+      "last_target": "2027-01-02T02:30Z"
     },
     "last_10_additive": {
-      "sample_size": 414,
-      "mae": 15.502414043143622,
-      "rmse": 19.438208701412133,
-      "mean_bias": 2.1552418156671616,
+      "sample_size": 420,
+      "mae": 15.412982186303475,
+      "rmse": 19.339836859669468,
+      "mean_bias": 2.1779423182407465,
       "window": 10,
       "adjustment": "additive",
       "first_target": "2026-10-29T00:00Z",
-      "last_target": "2027-01-01T02:00Z"
+      "last_target": "2027-01-02T02:30Z"
     },
     "last_10_multiplicative": {
-      "sample_size": 414,
-      "mae": 15.507161225826103,
-      "rmse": 19.443862405439123,
-      "mean_bias": 2.180703167104222,
+      "sample_size": 420,
+      "mae": 15.418319962681963,
+      "rmse": 19.345743779972445,
+      "mean_bias": 2.204018148983426,
       "window": 10,
       "adjustment": "multiplicative",
       "first_target": "2026-10-29T00:00Z",
-      "last_target": "2027-01-01T02:00Z"
+      "last_target": "2027-01-02T02:30Z"
     },
     "last_15_blend": {
-      "sample_size": 336,
-      "mae": 14.45528692862738,
-      "rmse": 18.06823727746542,
-      "mean_bias": 0.9732308921940219,
+      "sample_size": 342,
+      "mae": 14.297592151047509,
+      "rmse": 17.927111499669,
+      "mean_bias": 0.9787425981205502,
       "window": 15,
       "adjustment": "blend",
       "first_target": "2026-11-10T00:00Z",
-      "last_target": "2027-01-01T02:00Z"
+      "last_target": "2027-01-02T02:30Z"
     },
     "last_15_additive": {
-      "sample_size": 336,
-      "mae": 15.265980365260546,
-      "rmse": 18.861544467593152,
-      "mean_bias": 2.4758143929790757,
+      "sample_size": 342,
+      "mae": 15.139010160058996,
+      "rmse": 18.731670203505182,
+      "mean_bias": 2.469784210020713,
       "window": 15,
       "adjustment": "additive",
       "first_target": "2026-11-10T00:00Z",
-      "last_target": "2027-01-01T02:00Z"
+      "last_target": "2027-01-02T02:30Z"
     },
     "last_15_multiplicative": {
-      "sample_size": 336,
-      "mae": 15.26958959959276,
-      "rmse": 18.852678918313234,
-      "mean_bias": 2.488901524212152,
+      "sample_size": 342,
+      "mae": 15.1418401008517,
+      "rmse": 18.72216880274805,
+      "mean_bias": 2.4828792785185105,
       "window": 15,
       "adjustment": "multiplicative",
       "first_target": "2026-11-10T00:00Z",
-      "last_target": "2027-01-01T02:00Z"
+      "last_target": "2027-01-02T02:30Z"
     }
   },
   "common_cohort": {
     "definition": "All nine window/adjustment combinations are evaluated on the same targets, each with at least 15 prior games per team.",
-    "sample_size": 336,
+    "sample_size": 342,
     "first_target": "2026-11-10T00:00Z",
-    "last_target": "2027-01-01T02:00Z",
+    "last_target": "2027-01-02T02:30Z",
     "comparable": true,
     "comparisons": {
       "last_5_blend": {
-        "sample_size": 336,
-        "mae": 14.435302220974378,
-        "rmse": 18.32706177366253,
-        "mean_bias": 0.4364508768229806,
+        "sample_size": 342,
+        "mae": 14.27242863194805,
+        "rmse": 18.182893983447602,
+        "mean_bias": 0.4526841873290025,
         "window": 5,
         "adjustment": "blend",
         "first_target": "2026-11-10T00:00Z",
-        "last_target": "2027-01-01T02:00Z"
+        "last_target": "2027-01-02T02:30Z"
       },
       "last_5_additive": {
-        "sample_size": 336,
-        "mae": 16.285602375703178,
-        "rmse": 20.685988595897975,
-        "mean_bias": 2.6462719604692153,
+        "sample_size": 342,
+        "mae": 16.13092375537536,
+        "rmse": 20.53559466805233,
+        "mean_bias": 2.651676287437459,
         "window": 5,
         "adjustment": "additive",
         "first_target": "2026-11-10T00:00Z",
-        "last_target": "2027-01-01T02:00Z"
+        "last_target": "2027-01-02T02:30Z"
       },
       "last_5_multiplicative": {
-        "sample_size": 336,
-        "mae": 16.33802055097858,
-        "rmse": 20.76468787951446,
-        "mean_bias": 2.707322475132165,
+        "sample_size": 342,
+        "mae": 16.184147172305877,
+        "rmse": 20.6138051218327,
+        "mean_bias": 2.7118198755371385,
         "window": 5,
         "adjustment": "multiplicative",
         "first_target": "2026-11-10T00:00Z",
-        "last_target": "2027-01-01T02:00Z"
+        "last_target": "2027-01-02T02:30Z"
       },
       "last_10_blend": {
-        "sample_size": 336,
-        "mae": 14.631159488146764,
-        "rmse": 18.314335059241426,
-        "mean_bias": 0.5001935258874043,
+        "sample_size": 342,
+        "mae": 14.479576561765585,
+        "rmse": 18.17400847336202,
+        "mean_bias": 0.5333239855545902,
         "window": 10,
         "adjustment": "blend",
         "first_target": "2026-11-10T00:00Z",
-        "last_target": "2027-01-01T02:00Z"
+        "last_target": "2027-01-02T02:30Z"
       },
       "last_10_additive": {
-        "sample_size": 336,
-        "mae": 15.794525465592036,
-        "rmse": 19.61633128346457,
-        "mean_bias": 2.404833104417796,
+        "sample_size": 342,
+        "mae": 15.679572107675218,
+        "rmse": 19.493427854929863,
+        "mean_bias": 2.4283321200563983,
         "window": 10,
         "adjustment": "additive",
         "first_target": "2026-11-10T00:00Z",
-        "last_target": "2027-01-01T02:00Z"
+        "last_target": "2027-01-02T02:30Z"
       },
       "last_10_multiplicative": {
-        "sample_size": 336,
-        "mae": 15.803647544184017,
-        "rmse": 19.625040726334507,
-        "mean_bias": 2.4345057390252554,
+        "sample_size": 342,
+        "mae": 15.689342724211246,
+        "rmse": 19.50241078346799,
+        "mean_bias": 2.4586854962116282,
         "window": 10,
         "adjustment": "multiplicative",
         "first_target": "2026-11-10T00:00Z",
-        "last_target": "2027-01-01T02:00Z"
+        "last_target": "2027-01-02T02:30Z"
       },
       "last_15_blend": {
-        "sample_size": 336,
-        "mae": 14.45528692862738,
-        "rmse": 18.06823727746542,
-        "mean_bias": 0.9732308921940219,
+        "sample_size": 342,
+        "mae": 14.297592151047509,
+        "rmse": 17.927111499669,
+        "mean_bias": 0.9787425981205502,
         "window": 15,
         "adjustment": "blend",
         "first_target": "2026-11-10T00:00Z",
-        "last_target": "2027-01-01T02:00Z"
+        "last_target": "2027-01-02T02:30Z"
       },
       "last_15_additive": {
-        "sample_size": 336,
-        "mae": 15.265980365260546,
-        "rmse": 18.861544467593152,
-        "mean_bias": 2.4758143929790757,
+        "sample_size": 342,
+        "mae": 15.139010160058996,
+        "rmse": 18.731670203505182,
+        "mean_bias": 2.469784210020713,
         "window": 15,
         "adjustment": "additive",
         "first_target": "2026-11-10T00:00Z",
-        "last_target": "2027-01-01T02:00Z"
+        "last_target": "2027-01-02T02:30Z"
       },
       "last_15_multiplicative": {
-        "sample_size": 336,
-        "mae": 15.26958959959276,
-        "rmse": 18.852678918313234,
-        "mean_bias": 2.488901524212152,
+        "sample_size": 342,
+        "mae": 15.1418401008517,
+        "rmse": 18.72216880274805,
+        "mean_bias": 2.4828792785185105,
         "window": 15,
         "adjustment": "multiplicative",
         "first_target": "2026-11-10T00:00Z",
-        "last_target": "2027-01-01T02:00Z"
+        "last_target": "2027-01-02T02:30Z"
       }
     }
   },
   "best_by_mae": {
-    "sample_size": 336,
-    "mae": 14.435302220974378,
-    "rmse": 18.32706177366253,
-    "mean_bias": 0.4364508768229806,
+    "sample_size": 342,
+    "mae": 14.27242863194805,
+    "rmse": 18.182893983447602,
+    "mean_bias": 0.4526841873290025,
     "window": 5,
     "adjustment": "blend",
     "first_target": "2026-11-10T00:00Z",
-    "last_target": "2027-01-01T02:00Z"
+    "last_target": "2027-01-02T02:30Z"
   },
   "limitations": [
     "No historical Polymarket lines or prices are reconstructed; ROI, win rate and CLV are not evaluated.",
