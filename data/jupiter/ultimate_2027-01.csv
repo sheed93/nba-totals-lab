@@ -139,3 +139,4 @@ day,mood,share,game_id,subject_id,group,stat,name,team,opponent,tipoff,line,side
 2027-01-02,ultimate,20,401910244,4437244,props,points,Jalen Green,NOP,MIA,2027-01-03T00:00:00+00:00,19.5,over,0.2696,0.2887,ultimate-1.2,2027-01-02T11:20:46+00:00,51,72
 2027-01-02,ultimate,50,401910242,3934672,props,points,Jalen Brunson,NYK,DEN,2027-01-02T22:00:00+00:00,34.5,over,0.1564,0.1673,ultimate-1.2,2027-01-02T11:22:31+00:00,28,111
 2027-01-02,ultimate,50,401910242,3112335,defense,steals,Nikola Jokic,DEN,NYK,2027-01-02T22:00:00+00:00,1.5,under,0.5823,0.5852,ultimate-1.2,2027-01-02T11:22:31+00:00,10,21
+2027-01-02,ultimate,100,401910242,3934672,props,points,Jalen Brunson,NYK,DEN,2027-01-02T22:00:00+00:00,34.5,over,0.1564,0.1703,ultimate-1.2,2027-01-02T11:24:01+00:00,28,111
