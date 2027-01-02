@@ -1,0 +1,5 @@
+game_id,subject_id,group,stat,side,line,cost,chance,recorded_at
+401910242,GAME,total,total,under,209.5,0.1771,0.1981,2027-01-02T11:47:31+00:00
+401910241,GAME,total,total,over,219.5,0.4624,0.4874,2027-01-02T11:47:31+00:00
+401910241,,total,,,,,,2027-01-02T11:47:31+00:00
+401910242,,total,,,,,,2027-01-02T11:47:31+00:00

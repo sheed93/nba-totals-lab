@@ -1,0 +1,3 @@
+day,mood,share,game_id,subject_id,group,stat,name,team,opponent,tipoff,line,side,cost,chance,version,recorded_at
+2027-01-02,balanced,50,401910242,GAME,total,total,NYK-DEN,NYK,DEN,2027-01-02T22:00:00+00:00,231.5,under,0.6318,0.6533,intuition-1.0,2027-01-02T11:47:31+00:00
+2027-01-02,balanced,50,401910241,GAME,total,total,CLE-CHA,CLE,CHA,2027-01-02T18:00:00+00:00,219.5,over,0.4624,0.4874,intuition-1.0,2027-01-02T11:47:31+00:00
