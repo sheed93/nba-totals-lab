@@ -97,3 +97,4 @@ day,mood,share,game_id,subject_id,group,stat,name,team,opponent,tipoff,line,side
 2027-01-02,ultimate,19,401910248,4397040,props,points,Brandon Williams,GSW,BKN,2027-01-03T01:30:00+00:00,10.5,over,0.5823,0.6023,ultimate-1.1,2027-01-02T08:00:04+00:00,27,36
 2027-01-02,ultimate,19,401910246,4397014,props,points,Quentin Grimes,LAL,CHI,2027-01-03T01:00:00+00:00,11.5,over,0.4825,0.5072,ultimate-1.1,2027-01-02T08:00:04+00:00,27,36
 2027-01-02,ultimate,11,401910241,5060701,props,rebounds,Christian Anderson,CHA,CLE,2027-01-02T18:00:00+00:00,1.5,over,0.6318,0.6422,ultimate-1.1,2027-01-02T08:00:04+00:00,57,77
+2027-01-02,ultimate,100,401910241,5060701,props,rebounds,Christian Anderson,CHA,CLE,2027-01-02T18:00:00+00:00,1.5,over,0.6318,0.6422,ultimate-1.1,2027-01-02T08:28:55+00:00,58,78
