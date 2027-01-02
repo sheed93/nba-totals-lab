@@ -111,15 +111,16 @@
 - Limite : les paris sont supposés indépendants. Ceux d'un même match ne le sont pas tout à fait.
 - Verdict à 50 puis 100 soirées jugées : l'intervalle du gain moyen doit être entièrement positif. Règle fixée le 31.12.2026, avant la première soirée.
 
-### L'ultime, à l'essai (1.1, 31.12.2026)
-- Demandée par Kilian. `watch.py` (workflow `jupiter_ultimate.yml`) refait les pronostics de COACH sur les joueurs toutes les 5 minutes, de la fin d'une soirée (dernier match + 3 h) jusqu'à une heure avant le premier match de la suivante. Option `early` : commencer pendant les matchs, utilisée le 31.12.2026 pour le 1er janvier.
+### L'ultime, à l'essai (1.2, 02.01.2027)
+- Demandée par Kilian. `watch.py` (workflow `jupiter_ultimate.yml`) refait les pronostics de COACH sur les joueurs toutes les 5 minutes, de la fin d'une soirée (dernier match + 3 h) jusqu'à 19h en Suisse, ou une heure avant le premier match si c'est plus tôt. Option `early` : commencer pendant les matchs, utilisée le 31.12.2026 pour le 1er janvier.
 - Prix lus jusqu'à 36 h avant un match, pour l'ultime seulement : COACH, ses choix et les cinq intuitions gardent leurs 12 h.
 - Chaque passage est noté dans `passes_AAAA-MM-JJ.csv` (choix possibles, et matchs qui ont des prix), publié toutes les 30 minutes et après le dernier passage. `run.py` note aussi les siens, en secours.
-- Un pari est retenu s'il était là dans au moins la moitié des passages où son match avait des prix, sur 2 heures au moins, et s'il garde une marge positive au dernier prix. 5 paris au plus. Part = Kelly × présence ; chance et prix sont les derniers connus, jamais une moyenne de la journée.
-- Écrite dans `ultimate_AAAA-MM.csv`, en ajout seul, puis **bloquée une heure avant le premier match**. Si plus rien ne convient, une ligne vide (part 0) annule la version précédente. Elle ne modifie pas les cinq autres.
-- `site/ultimate.json` : état en cours et bilan. Mail 45 minutes avant le premier match : `morning_mail.py DATA SORTIE ultimate` ; `when` donne l'heure d'envoi.
-- Limites : cent passages ne sont pas cent avis, c'est le même modèle sur presque les mêmes données. Bloquée une heure plus tôt que les cinq autres, elle ignore les absences de dernière minute.
-- Jugée comme les cinq autres, à 50 puis 100 soirées, et comparée à elles sur les mêmes soirées (Statistic Lab). Règle fixée le 31.12.2026, avant la première soirée.
+- Chaque passage note les meilleurs choix par gain moyen par franc (chance / prix − 1). À la fin, ce gain est moyenné sur tous les passages où le match avait des prix ; absent = zéro. Les 5 meilleures moyennes sont retenues, à parts égales. Il faut 2 heures de prix, un quart des passages, et une marge encore positive au dernier prix ; sinon il y a moins de 5 paris. Chance et prix affichés sont les derniers connus.
+- Écrite dans `ultimate_AAAA-MM.csv`, en ajout seul, puis **bloquée à 19h** (ou une heure avant le premier match si c'est plus tôt). Si plus rien ne convient, une ligne vide (part 0) annule la version précédente. Elle ne modifie pas les cinq autres.
+- Après le blocage, les passages continuent jusqu'au début du dernier match, sur les matchs qui restent : version « en direct » (`evening_AAAA-MM.csv`), affichée sur le site mais jamais jugée. Elle suit les absences et les prix de la soirée.
+- `site/ultimate.json` : état en cours et bilan. Mail 5 minutes après le blocage : `morning_mail.py DATA SORTIE ultimate` ; `when` donne l'heure d'envoi.
+- Limites : cent passages ne sont pas cent avis, c'est le même modèle sur presque les mêmes données. Bloquée plus tôt que les cinq autres, souvent de plusieurs heures, elle ignore les absences et les prix de la soirée.
+- Jugée comme les cinq autres, à 50 puis 100 soirées, et comparée à elles sur les mêmes soirées (Statistic Lab). La soirée du 1er janvier, jouée avec la règle 1.1 (part = Kelly × présence), reste dans le bilan. Règle fixée le 31.12.2026, avant la première soirée.
 
 ## Jupiter, tout compris (31.12.2026)
 - `jupiter/daily.py` écrit `site/daily.json` : pour chaque soirée et pour toutes, tout ce que Jupiter a annoncé avant les matchs, pas seulement les choix de COACH. Affiché en haut du Statistic Lab.

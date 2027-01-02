@@ -397,9 +397,9 @@ def next_ultimate(folder, now):
 
 
 def ultimate_time(folder, now):
-    """When its e-mail leaves: 45 minutes before the first game."""
+    """When its e-mail leaves: five minutes after the lock."""
     night = next_ultimate(folder, now)
-    return parse_time(night["first"]) - timedelta(minutes=45) if night else None
+    return parse_time(night["lock"]) + timedelta(minutes=5) if night else None
 
 
 def ultimate(folder, now):

@@ -91,8 +91,9 @@ def main(folder=collect.OUT, data=collect.DATA, clock=lambda: datetime.now(timez
             print("Intuitions skipped:", type(error).__name__, error)
         try:
             now = clock()  # watch.py passes far more often: this is the safety net.
-            pools, lines = ultimate.look(judged, ultimate.calendar(ledger.load(folder)), now)
-            print("Ultimate:", list(pools), ultimate.save(folder, pools, lines, now), "lines written.")
+            nights = ultimate.calendar(ledger.load(folder))
+            pools, lines = ultimate.look(judged, nights, now)
+            print("Ultimate:", list(pools), ultimate.save(folder, pools, lines, now, ultimate.evening_nights(nights, now)), "lines written.")
         except (OSError, KeyError, TypeError, ValueError, ZeroDivisionError) as error:  # On trial: it never stops the others.
             print("Ultimate skipped:", type(error).__name__, error)
     except (OSError, KeyError, TypeError, ValueError) as error:  # COACH never blocks the forecasts.

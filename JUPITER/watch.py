@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The watcher of the ultimate intuition: one pass every five minutes, until one hour before the first game.
+"""The watcher of the ultimate intuition: one pass every five minutes, until the last game starts.
 
 Usage, from a clone of the repository: python JUPITER/watch.py [early]
 "early" also watches the next night while games are still being played.
@@ -78,7 +78,7 @@ def publish(branch, pools, waiting, at, attempts=6):
         try:
             branch.refresh()
             known = Known(branch.folder, at)
-            written = ultimate.save(branch.folder, pools, waiting, at)
+            written = ultimate.save(branch.folder, pools, waiting, at, ultimate.evening_nights(known.nights, at))
             told = ultimate.publish(branch.folder, known.nights, known.players, known.teams, clock())
             if branch.push():
                 print("Published:", [(n["day"], n["slots"], len(n["picks"])) for n in told["live"]], written, "lines.", flush=True)
@@ -97,6 +97,8 @@ def pause(now, nights, early):
         step = EVERY.total_seconds() - now.timestamp() % EVERY.total_seconds()
         left = (last - now).total_seconds()
         return max(1.0, min(step, left)) if left > 0 else step
+    if ultimate.evening_nights(nights, now):
+        return EVERY.total_seconds() - now.timestamp() % EVERY.total_seconds()
     later = [now + timedelta(minutes=m) for m in range(5, int(PATIENCE.total_seconds() // 60) + 1, 5)]
     return next(((t - now).total_seconds() for t in later if ultimate.open_nights(nights, t, early)), None)
 
@@ -107,9 +109,10 @@ def main(early=False):
     while True:
         now = clock()
         watched = ultimate.open_nights(known.nights, now, early)
-        if watched and not known.fresh:
+        active = watched or ultimate.evening_nights(known.nights, now)
+        if active and not known.fresh:
             print("Results too old: no pass.", flush=True)
-        elif watched:
+        elif active:
             prices = {}
             for kind in KINDS:
                 try:

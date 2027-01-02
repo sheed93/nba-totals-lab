@@ -726,17 +726,27 @@ function coachMoods(told) {
 function coachUltimate(told) {
   if (!told) return '';
   const nights = told.live || [], shut = n => Date.parse(n.lock) <= Date.now(), when = t => zurich(t, {weekday: 'long', hour: '2-digit', minute: '2-digit'});
-  const head = '<h2>L\'ultime <span class="tag light">À l\'essai</span></h2><p class="soft">Coach refait ses pronostics toutes les 5 minutes, puis garde ceux qui reviennent le plus souvent et restent bons au dernier prix.</p>';
+  const head = '<h2>L\'ultime <span class="tag light">À l\'essai</span></h2><p class="soft">Coach refait ses pronostics toutes les 5 minutes, toute la journée, et note chaque fois les plus rentables. À 19h, il fait la moyenne et propose les 5 meilleurs, à parts égales. Ensuite, il continue en direct avec les matchs qui restent.</p>';
+  const evening = night => {
+    const on = night.evening; if (!on) return '';
+    const id = p => [p.game_id, p.subject_id, p.stat, p.side].join(), old = new Set(night.picks.map(id)), now = new Set(on.picks.map(id)), to = p => Date.parse(p.tipoff) > Date.now();
+    const picks = on.picks.filter(to), most = Math.max(...picks.map(p => p.share)), fresh = picks.filter(p => !old.has(id(p))), gone = night.picks.filter(p => to(p) && !now.has(id(p))), names = list => list.map(p => `${esc(coachName(p))} (${esc(coachWhat(p))})`).join(', ');
+    return `<h3 style="margin-top:22px">En direct${on.last_pass ? `, dernier calcul à ${hour(on.last_pass)}` : ''}</h3><p class="small soft">Seulement les matchs pas encore commencés, avec les dernières absences et les derniers prix. Cette liste change pendant la soirée : elle est indicative, seule celle du dessus est jugée.</p>
+      ${picks.length ? `<div class="gains">${picks.map(p => moodRow(p, most, false)).join('')}</div>` : '<p class="small soft" style="margin-top:8px">Plus aucun pari rentable pour l\'instant.</p>'}
+      ${fresh.length ? `<p class="small" style="margin-top:10px"><b>Nouveau :</b> ${names(fresh)}.</p>` : ''}${gone.length ? `<p class="small" style="margin-top:10px"><b>Plus retenu :</b> ${names(gone)}.</p>` : ''}`;
+  };
   const block = night => {
     const closed = shut(night), seen = `${plural(night.slots, 'calcul')}${night.last_pass ? `, dernier à ${hour(night.last_pass)}` : ''}`, title = `<h3 style="margin-top:16px">Soirée du ${nightName(night.day)}</h3>`;
-    if (!night.picks.length) return `${title}<p class="small soft">${closed ? (night.slots ? `Pas d'ultime : aucun pronostic n'est revenu assez souvent (${seen}).` : 'Pas d\'ultime : cette soirée n\'a pas été observée.') : night.slots ? `Rien d'assez régulier pour l'instant (${seen}). Il faut au moins 2 heures d'observation. Blocage ${when(night.lock)}.` : `L'observation commence dès que les prix ouvrent. Blocage ${when(night.lock)}.`}</p>`;
+    if (!night.picks.length) return `${title}<p class="small soft">${closed ? (night.slots ? `Pas d'ultime : aucun pronostic n'est revenu assez souvent (${seen}).` : 'Pas d\'ultime : cette soirée n\'a pas été observée.') : night.slots ? `Rien d'assez régulier pour l'instant (${seen}). Il faut au moins 2 heures d'observation. Blocage ${when(night.lock)}.` : `L'observation commence dès que les prix ouvrent. Blocage ${when(night.lock)}.`}</p>${evening(night)}`;
     const most = Math.max(...night.picks.map(p => p.share));
-    return `${title}<p class="small soft"><b>${closed ? 'Bloquée' : 'Provisoire'}</b>, ${seen}. ${closed ? 'Elle ne bouge plus et sera jugée telle quelle.' : `Elle se bloque ${when(night.lock)}, une heure avant le premier match.`}</p>
+    return `${title}<p class="small soft"><b>${closed ? 'Bloquée' : 'Provisoire'}</b>, ${seen}. ${closed ? 'Elle ne bouge plus et sera jugée telle quelle.' : `Elle se bloque ${when(night.lock)}${Date.parse(night.first) - Date.parse(night.lock) <= 36e5 ? ', une heure avant le premier match' : ''}.`}</p>
       <div class="gains">${night.picks.map(p => moodRow(p, most, Date.parse(p.tipoff) <= Date.now())).join('')}</div>
-      <p class="small soft" style="margin-top:12px">Présence dans les calculs : ${night.picks.map(p => `${esc(coachName(p))} ${Math.round(p.seen / p.slots * 100)} %`).join(', ')}.</p>`;
+      ${night.picks.length < 5 ? `<p class="small soft" style="margin-top:12px">${closed ? 'Moins de 5 paris' : 'Moins de 5 paris pour l\'instant'} : les autres ne sont pas rentables au prix actuel, ou ne reviennent pas assez souvent.</p>` : ''}
+      <div class="scroll" style="margin-top:12px"><table class="faceoff"><thead><tr><th></th><th>Du jour</th><th>Actuel</th><th>Vu</th></tr></thead><tbody>${night.picks.map(p => `<tr><td>${esc(coachName(p))}</td><td>${ok(p.average) ? share(p.average * 100) : '–'}</td><td>${share((p.chance / p.cost - 1) * 100)}</td><td>${Math.round(p.seen / p.slots * 100)} %</td></tr>`).join('')}</tbody></table></div>
+      <p class="small soft" style="margin-top:10px">Gain moyen par franc misé, sur la journée et au dernier prix. « Vu » : dans combien de calculs le pari était retenu. Un calcul où il n'était pas compte pour zéro. Un bon gain moyen peut venir d'un pari peu probable mais bien payé : il perd alors plus souvent qu'il ne gagne.</p>${evening(night)}`;
   };
   return `<section class="panel" style="margin-top:var(--gap)">${head}${nights.length ? nights.map(block).join('') : '<p class="small soft" style="margin-top:8px">Elle se prépare dès que la prochaine soirée est connue.</p>'}
-    <p class="small soft" style="margin-top:12px">Revenir souvent écarte les coups de hasard, mais ne prouve pas que le pronostic est bon : c'est toujours le même calcul. Exemple fictif, pas un conseil de pari.</p></section>`;
+    <p class="small soft" style="margin-top:12px">Ce gain suppose que les chances de Coach sont justes, ce qui n'est pas encore prouvé. Exemple fictif, pas un conseil de pari.</p></section>`;
 }
 /* The ultimate against the five others, on the nights they were all judged. */
 function ultimateLab(told, mine) {

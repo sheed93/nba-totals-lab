@@ -29,8 +29,9 @@ COLUMNS = ("day", "mood", "share", "game_id", "subject_id", "group", "stat", "na
 
 # ---------- the picks ----------
 
-def pool(items):
-    """The picks supported by experience, largest Kelly share first, within the limits of COACH."""
+def pool(items, worth=None):
+    """The picks supported by experience, best first (largest Kelly share, unless `worth` says otherwise), within the limits of COACH."""
+    worth = worth or kelly
     out, people, games, stats = [], set(), Counter(), Counter()
     ready = []
     for item in items:
@@ -38,7 +39,7 @@ def pool(items):
             chance = item["cost"] + item["edge"]
             ready.append(dict({k: item[k] for k in ("game_id", "subject_id", "group", "stat", "name", "team", "opponent", "tipoff", "line", "side")},
                               cost=round(item["cost"], 4), chance=round(chance, 4)))
-    for pick in sorted(ready, key=lambda p: (-kelly(p), p["game_id"], p["subject_id"], p["stat"], p["line"])):
+    for pick in sorted(ready, key=lambda p: (-worth(p), p["game_id"], p["subject_id"], p["stat"], p["line"])):
         person = pick["game_id"], pick["subject_id"]
         if kelly(pick) <= 0 or len(out) >= MAX_POOL or person in people or games[pick["game_id"]] >= PER_GAME or stats[pick["stat"]] >= PER_STAT:
             continue
