@@ -114,3 +114,5 @@ day,mood,share,game_id,subject_id,group,stat,name,team,opponent,tipoff,line,side
 2027-01-02,ultimate,17,401910246,4397014,props,points,Quentin Grimes,LAL,CHI,2027-01-03T01:00:00+00:00,11.5,over,0.4825,0.5072,ultimate-1.1,2027-01-02T09:45:05+00:00,46,55
 2027-01-02,ultimate,16,401910245,2490149,props,assists,CJ McCollum,ATL,DAL,2027-01-03T00:30:00+00:00,2.5,over,0.5524,0.5723,ultimate-1.1,2027-01-02T09:45:05+00:00,37,43
 2027-01-02,ultimate,9,401910241,5060701,props,rebounds,Christian Anderson,CHA,CLE,2027-01-02T18:00:00+00:00,1.5,over,0.6318,0.6422,ultimate-1.1,2027-01-02T09:45:05+00:00,76,98
+2027-01-02,ultimate,50,401910241,5060701,props,rebounds,Christian Anderson,CHA,CLE,2027-01-02T18:00:00+00:00,1.5,over,0.6318,0.6422,ultimate-1.2,2027-01-02T09:47:54+00:00,76,98
+2027-01-02,ultimate,50,401910241,3992,props,three_pointers_made,James Harden,CLE,CHA,2027-01-02T18:00:00+00:00,3.5,over,0.2901,0.297,ultimate-1.2,2027-01-02T09:47:54+00:00,32,98
