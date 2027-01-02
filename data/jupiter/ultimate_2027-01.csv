@@ -88,3 +88,4 @@ day,mood,share,game_id,subject_id,group,stat,name,team,opponent,tipoff,line,side
 2027-01-01,ultimate,9,401910235,4277905,props,assists,Trae Young,WAS,SAS,2027-01-01T22:00:00+00:00,11.5,over,0.146,0.1772,ultimate-1.1,2027-01-01T20:58:31+00:00,169,182
 2027-01-02,ultimate,100,401910241,5060701,props,rebounds,Christian Anderson,CHA,CLE,2027-01-02T18:00:00+00:00,1.5,over,0.6318,0.6487,ultimate-1.1,2027-01-02T04:35:08+00:00,18,36
 2027-01-02,ultimate,0,,,,,,,,,,,,,ultimate-1.1,2027-01-02T05:40:09+00:00,,
+2027-01-02,ultimate,100,401910241,5060701,props,rebounds,Christian Anderson,CHA,CLE,2027-01-02T18:00:00+00:00,1.5,over,0.6318,0.6392,ultimate-1.1,2027-01-02T05:45:11+00:00,30,50
