@@ -58,6 +58,7 @@ async function loadIndex() {
     state.error = null;
   } catch (error) { state.error = error; }
   [state.coach, state.ultimate] = await Promise.all(['coach', 'ultimate'].map(name => getJSON(DATA + name + '.json?t=' + Date.now()).catch(() => state[name])));
+  state.venus = Object.fromEntries(await Promise.all(['coach', 'bridge'].map(async name => [name, await getJSON(DATA.replace('/jupiter/', '/venus/').replace(/^data\/$/, 'data/venus/') + name + '.json?t=' + Date.now()).catch(() => state.venus?.[name] || null)])));
   if (!state.replay) state.replay = await getJSON('replay.json').catch(() => null);
 }
 async function loadDay(day) {
@@ -774,6 +775,15 @@ function moodCurve(nights, keys) {
     ${lines.map(([k, l]) => `<path d="${l.map((p, i) => `${i ? 'L' : 'M'}${px(p[0]).toFixed(1)} ${py(p[1]).toFixed(1)}`).join('')}" fill="none" stroke="${MOODS[k][2]}" stroke-width="2.5" stroke-linejoin="round"/>${l.map(p => `<circle cx="${px(p[0]).toFixed(1)}" cy="${py(p[1]).toFixed(1)}" r="4" fill="${MOODS[k][2]}"${tip(MOODS[k][0], [['Soirée', date(p[2])], ['Total', share(p[1])]])}/>`).join('')}`).join('')}
     <text x="64" y="226">${date(nights[0].day)}</text><text x="582" y="226" text-anchor="end">${date(nights[nights.length - 1].day)}</text></svg>`;
 }
+/* What VENUS says on the totals, and what JUPITER could take from it. Read only: nothing enters JUPITER's forecasts. */
+function venusPanel() {
+  const {coach: c, bridge: b} = state.venus || {}, soon = x => Date.parse(x.tipoff) > Date.now(), lines = (c?.board?.lines || []).filter(l => l.backed && soon(l)).slice(0, 5), coming = (b?.coming || []).filter(soon), sum = p => p[0] + p[1], apart = [...coming].sort((x, y) => Math.abs(sum(y.venus) - sum(y.jupiter)) - Math.abs(sum(x.venus) - sum(x.jupiter))).slice(0, 4);
+  if (!lines.length && !coming.length) return '';
+  return `<section class="panel" style="margin-top:var(--gap)"><div class="headline"><h2>Ce que voit Vénus</h2><a class="small" href="../../VENUS/site/#/coach">Ouvrir Vénus</a></div><p class="small soft">Vénus ne fait que les totaux. Rejouée sur 1432 matchs, elle s'y trompe moins que Jupiter.</p>
+    ${lines.length ? `<h3 style="margin-top:14px">Ses choix</h3>${lines.map(l => `<div class="move"><span><b>${esc(coachName(l))}</b><br><span class="soft small">${esc(coachWhat(l))}</span></span><b class="num side-good">${signed(l.edge * 100)} c</b></div>`).join('')}` : ''}
+    ${apart.length ? `<h3 style="margin-top:18px">Où elle n'est pas d'accord avec Jupiter</h3><table class="faceoff"><thead><tr><th>Total</th><th>Jupiter</th><th>Vénus</th></tr></thead><tbody>${apart.map(g => `<tr><td><a href="#/match/${esc(g.id)}">${esc(g.away)} – ${esc(g.home)}</a></td><td>${num(sum(g.jupiter))}</td><td class="best">${num(sum(g.venus))}</td></tr>`).join('')}</tbody></table>` : ''}
+    <p class="small soft" style="margin-top:12px">Le Pont, à l'essai, rapproche les points d'équipe de Jupiter de ceux de Vénus : ${b?.games || 0} matchs jugés sur 200. Rien ne change ici avant le verdict.</p></section>`;
+}
 async function pageCoach() {
   const c = state.coach;
   if (!c?.board) return '<h1>Coach</h1><p class="lead">Coach donne ses premiers choix à la prochaine mise à jour des données.</p>';
@@ -800,6 +810,7 @@ async function pageCoach() {
     ${pool.length ? '<p class="small soft" style="margin:10px 2px 0">Marge : ce que rapporterait en moyenne une part de 1 dollar si la chance indiquée est juste. Clique sur une ligne pour voir le détail.</p>' : preview.length ? `<p class="soft" style="margin:22px 2px 0">Le marché n'a encore ouvert aucun prix sur les stats d'équipe.</p>${teamPreview(preview)}` : '<p class="empty">Rien dans cette rubrique pour l\'instant.</p>'}
     ${waiting.length ? `<section class="panel" style="margin-top:var(--gap)"><h2>En attente de prix</h2><p class="small soft">Les prévisions sont prêtes. Coach les comparera au marché dès que les prix ouvrent.</p><div class="scroll" style="margin-top:8px"><table class="faceoff"><thead><tr><th></th><th>Total Neptune</th><th>Total Jupiter</th></tr></thead><tbody>${waiting.map(g => `<tr><td><a href="#/match/${esc(g.id)}">${esc(g.away)} – ${esc(g.home)}</a> <span class="soft small">${hour(g.tipoff)}</span></td><td>${ok(g.neptune?.total) ? num(g.neptune.total) : '–'}</td><td>${g.game ? num(g.game.total) : '–'}</td></tr>`).join('')}</tbody></table></div></section>` : ''}
     <details class="panel"><summary>Le bilan de Coach et ses derniers choix</summary>${s ? `<div class="tally"><div><b class="num">${s.won} / ${s.settled}</b>choix gagnés</div><div><b class="num side-${s.mean_gain >= 0 ? 'good' : 'under'}">${signed(s.mean_gain * 100)} c</b>par part, frais compris</div><div><b class="num">${s.settled} / 300</b>avant le premier verdict</div></div><p class="small soft" style="margin-top:12px">Vrai gain probable, à 95 % : ${signed(s.gain_95[0] * 100)} à ${signed(s.gain_95[1] * 100)} c. Seuls les choix soutenus par l'expérience comptent dans ce bilan. Suivi sur le papier : aucun pari n'est passé, aucune mise n'est conseillée.</p>` : ''}<div class="list" style="margin-top:12px">${past.slice(0, 20).map((l, i) => coachLine(l, i + 1)).join('')}</div></details>
+    ${venusPanel()}
     ${coachLearned(c)}`;
 }
 function coachLearned(c) {
@@ -966,14 +977,14 @@ const PLAYER_CAUSE = {minutes: 'temps de jeu', attempts: 'nombre de tirs', shoot
 const PLANETS = {
   results: ['Résultats', 50, 50, 'var(--ochre)', 'Les scores et statistiques réels. Tout le monde tourne autour.', 'espn'],
   neptune: ['Neptune', 23, 30, '#2c5aa0', 'Le total de points de chaque match et le prix du marché.', 'neptune'],
-  venus: ['Vénus', 12, 66, '#b9803a', 'Le moteur de calcul à l\'intérieur de Neptune.', null],
+  venus: ['Vénus', 12, 66, '#b9803a', 'Les totaux de match et d\'équipe, avec son propre Coach.', null],
   luna: ['LUNA', 40, 84, '#8590a5', 'Les absences annoncées et leur poids.', 'luna'],
   jupiter: ['Jupiter', 77, 27, '#a8512f', 'Toutes les prévisions d\'équipes et de joueurs.', 'jupiter'],
   coach: ['Coach', 86, 70, '#1d7a52', 'Les écarts avec le marché qui valent le coup d\'œil.', 'coach'],
   orbit: ['ORBIT', 50, 13, '#161d33', 'La surveillance de tout le système, toutes les 2 heures.', null]};
 /* [from, to, open, what flows] */
 const LINKS = [['results', 'neptune', 1, 'les scores, pour noter ses totaux'], ['results', 'venus', 1, 'les matchs passés, pour ses calculs'], ['results', 'luna', 1, 'qui a vraiment joué'],
-  ['results', 'jupiter', 1, 'les statistiques de chaque joueur'], ['results', 'coach', 1, 'le résultat de chaque choix'], ['venus', 'neptune', 1, 'le total prévu'],
+  ['results', 'jupiter', 1, 'les statistiques de chaque joueur'], ['results', 'coach', 1, 'le résultat de chaque choix'], ['venus', 'neptune', 1, 'le total prévu'], ['jupiter', 'venus', 1, 'les prix et les statistiques, pour son Coach'], ['venus', 'jupiter', 1, 'ses totaux, pour le Pont à l\'essai'],
   ['luna', 'jupiter', 1, 'les absences, qui déplacent minutes et points'], ['neptune', 'coach', 1, 'son avis sur les totaux'], ['jupiter', 'coach', 1, 'une chance pour chaque ligne'],
   ['luna', 'venus', 1, 'l\'effet des absences sur le total'], ['orbit', 'neptune', 1, 'ses contrôles'], ['orbit', 'jupiter', 1, 'ses contrôles'], ['orbit', 'coach', 1, 'ses contrôles']];
 const sumCauses = (g, side) => Object.fromEntries(Object.keys(CAUSE).map(k => [k, (side ? [side] : [g.away, g.home]).reduce((a, t) => a + (g.causes[t]?.[k] || 0), 0)]));

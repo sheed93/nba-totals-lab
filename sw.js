@@ -1,6 +1,6 @@
 'use strict';
-const CACHE='ntl-neptune-v11';
-const SHELL=['./','./index.html','./style.css','./app.js','./bridge_core.js','./manifest.json','./assets/icon.svg'];
+const CACHE='ntl-neptune-v12';
+const SHELL=['./','./index.html','./neptune.html','./style.css','./app.js','./bridge_core.js','./manifest.json','./assets/icon.svg'];
 const DATA_RE=/\/data\/.*\.jsonl?(?:\?.*)?$/i;
 const STATIC_RE=/\/(?:index\.html|app\.js|bridge_core\.js|style\.css)(?:\?.*)?$/i;
 self.addEventListener('install',event=>event.waitUntil((async()=>{const c=await caches.open(CACHE);await c.addAll(SHELL);await self.skipWaiting()})()));

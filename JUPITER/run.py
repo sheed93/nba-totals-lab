@@ -78,7 +78,7 @@ def main(folder=collect.OUT, data=collect.DATA, clock=lambda: datetime.now(timez
     print(f"Forecasts: {len(rows)} for {len({r['game_id'] for r in rows})} games, {written} new or moved.")
     quotes = quote(folder, rows, clock())
     players, teams, paused = store.load(folder, "players", season), store.load(folder, "teams", season), None
-    board, moods = None, {}
+    board, moods, judged = None, {}, []
     try:
         spoken = coach.speak(folder, data, rows, quotes, collect.download, players, teams, clock())
         paused, board = spoken.get("paused"), spoken.pop("board", None)
@@ -140,6 +140,13 @@ def main(folder=collect.OUT, data=collect.DATA, clock=lambda: datetime.now(timez
         print(f"Duel: {len(faced['nights'])} nights, {len(faced['coming'])} coming games.")
     except (OSError, KeyError, TypeError, ValueError) as error:
         print("Duel not refreshed:", type(error).__name__, error)
+    try:  # VENUS reads what JUPITER has just read, and writes in its own folder only.
+        for place in ("VENUS", "engine"):
+            sys.path.append(str(Path(__file__).resolve().parents[1] / place))
+        from vcoach import publish as venus_site
+        print("Venus:", venus_site.run(data, rows, judged, clock()))
+    except (ImportError, OSError, KeyError, TypeError, ValueError, ZeroDivisionError) as error:  # It never stops JUPITER.
+        print("Venus skipped:", type(error).__name__, error)
 
 
 if __name__ == "__main__":

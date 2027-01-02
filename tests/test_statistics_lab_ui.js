@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const assert = require('node:assert/strict');
 
 const read = path => fs.readFileSync(path, 'utf8');
-const html = read('index.html');
+const html = read('neptune.html');
 const app = read('app.js');
 const css = read('style.css');
 const daily = read('.github/workflows/auto_sync.yml');

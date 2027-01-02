@@ -120,13 +120,13 @@ def candidates(rows, prices, learned, now):
     return [coach.judge(item, learned) for item in coach.from_quotes(quotes, voices) if item["jupiter"] is not None and item["without_luna"] is not None]
 
 
-def look(items, nights, now, early=False):
-    """({night: pool}, {night: lines of this pass}) for the nights being watched."""
+def look(items, nights, now, early=False, groups=GROUPS, pool=intuition.pool):
+    """({night: pool}, {night: lines of this pass}) for the nights being watched. VENUS gives its own groups and pool."""
     pools, lines, stamp = {}, {}, now.isoformat()
     for day in sorted({*open_nights(nights, now, early), *evening_nights(nights, now)}):
-        mine = [i for i in items if _day(i["tipoff"]) == day and i["group"] in GROUPS]
+        mine = [i for i in items if _day(i["tipoff"]) == day and i["group"] in groups]
         if mine:
-            pools[day] = intuition.pool(mine, gain)
+            pools[day] = pool(mine, gain)
             lines[day] = [dict(p, recorded_at=stamp) for p in pools[day]] + [
                 {"game_id": game, "group": group, "recorded_at": stamp} for game, group in sorted({(i["game_id"], i["group"]) for i in mine})]
     return pools, lines

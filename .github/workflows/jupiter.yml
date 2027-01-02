@@ -5,11 +5,14 @@ on:
       - "JUPITER/**"
       - "engine/quant_pipeline.py"
       - "engine/daily_email.py"
+      - "engine/venus.py"
+      - "VENUS/**"
       - ".github/workflows/jupiter.yml"
   push:
     branches: [main]
     paths:
       - "JUPITER/**"
+      - "VENUS/**"
       - ".github/workflows/jupiter.yml"
 permissions:
   contents: read
@@ -30,3 +33,6 @@ jobs:
           python -m unittest discover -s JUPITER/tests
           node --check JUPITER/site/app.js
           node --check JUPITER/site/sw.js
+          python -m unittest discover -s VENUS/tests
+          node --check VENUS/site/app.js
+          node --check VENUS/site/sw.js
