@@ -20,7 +20,7 @@ import venus  # noqa: E402
 import venus_study  # noqa: E402
 import model_trust  # noqa: E402
 from jupiter import absences, markets, store, teams  # noqa: E402
-from vcoach import bridge, coach  # noqa: E402
+from vcoach import bridge, coach, learn  # noqa: E402
 
 WARMUP = 10
 
@@ -89,10 +89,14 @@ def against_jupiter(games, said):
 
 
 def main(data):
-    folder, seasons, now = data / "jupiter", {}, []
-    for year in (2026, 2027):
-        games = replay(folder, year)
-        seasons[f"{year - 1}-{year % 100}"] = against_jupiter(games, jupiter(folder, year, {g["game"] for g in games}))
+    folder, seasons, now, recipes = data / "jupiter", {}, [], defaultdict(dict)
+    for year in (2025, 2026, 2027):
+        games, name = replay(folder, year), f"{year - 1}-{year % 100}"
+        for recipe in learn.RECIPES:
+            if recipe != "current":
+                recipes[recipe][name] = interval([abs(learn.mix(g["memory"], g["form"], g["luna"], recipe) - sum(g["real"])) - abs(g["total"] - sum(g["real"])) for g in games])
+        if year > 2025:
+            seasons[name] = against_jupiter(games, jupiter(folder, year, {g["game"] for g in games}))
         now = games
     lines = {(day, home, away): m for (away, home, day), m in model_trust.main_lines(json.loads((data / "market_history.json").read_text())["markets"]).items()}
     rows, cells = [], defaultdict(list)
@@ -117,7 +121,7 @@ def main(data):
     priced = [(r[11] + coach.TOTAL_DEVIATION * NormalDist().inv_cdf(r[12]), r[3], r[4]) for r in rows if r[11]]
     told = {"made_on": date.today().isoformat(), "columns": ["day", "home", "away", "venus", "real", "venus_home", "venus_away", "home_points", "away_points", "luna", "pace", "line", "price", "chance", "signal"],
             "rows": rows, "signals": signals, "market": {"games": len(priced), "market": round(mean(abs(m - r) for m, _, r in priced), 2), "venus": round(mean(abs(v - r) for _, v, r in priced), 2)},
-            "jupiter": seasons}
+            "jupiter": seasons, "recipes": recipes}
     (ROOT / "VENUS" / "site" / "study.json").write_text(json.dumps(told, separators=(",", ":")) + "\n", encoding="utf-8")
     print(json.dumps({k: v for k, v in told.items() if k not in ("rows", "columns")}, indent=1))
 

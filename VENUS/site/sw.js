@@ -1,7 +1,7 @@
 'use strict';
 /* Network first, last copy kept for reading offline. */
 const CACHE = 'venus-v1';
-const SHELL = ['./', 'index.html', '../../JUPITER/site/style.css', '../../JUPITER/site/live.js', 'app.js', 'study.json', 'icon.svg', 'manifest.json'];
+const SHELL = ['./', 'index.html', '../../JUPITER/site/style.css', '../../JUPITER/site/live.js', 'venus.css', 'app.js', 'study.json', 'icon.svg', 'manifest.json'];
 self.addEventListener('install', event => event.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL.map(file => new Request(file, {cache: 'no-cache'})))).then(() => self.skipWaiting())));
 self.addEventListener('activate', event => event.waitUntil(caches.keys()
   .then(keys => Promise.all(keys.filter(k => k.startsWith('venus-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));

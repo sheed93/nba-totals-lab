@@ -34,5 +34,18 @@ Mêmes matchs, mêmes informations, absences réelles connues :
 
 Le Pont prend les points d'équipe de JUPITER et les rapproche de Vénus aux trois quarts. Par équipe, le gain est net en 2025-26 (-0,10) et pas tout à fait en 2026-27 (-0,11, de -0,22 à 0,00). Les poids de Vénus 2.0 ont été réglés sur 2025-26 : seule 2026-27 est une vraie vérification. Verdict en direct à 200 puis 400 matchs. D'ici là, rien ne change dans JUPITER.
 
+## Le registre (depuis le 28.12.2026)
+`vcoach/games.py` écrit une ligne par match fini dans `games_AAAA.jsonl`, jamais modifiée : score, rythme, tirs à 3 points, ligne et prix, prévision **annoncée** ce jour-là (avec sa version) et prévision **recalculée** avec la formule actuelle et les seules données d'avant. Les deux ne sont jamais mélangées. Sur les 15 matchs où les deux existent avec la même formule, l'erreur est de 9,69 et 9,67 points : le recalcul est fidèle.
+
+Au 02.01.2027, 34 matchs : 18 sur 33 du bon côté de la ligne, erreur 12,0 contre 11,7 pour le marché. Trop peu pour conclure. Sur les 341 matchs rejoués de la saison, les chances annoncées à 57 % et plus n'arrivent que 47 % du temps : les grandes certitudes de Vénus face au marché sont trompeuses.
+
+## L'auto-amélioration (1.0, 02.01.2027)
+`vcoach/learn.py`, recalculé à chaque passage depuis le registre. Seules les prévisions écrites avant le match comptent.
+1. Marge d'erreur : moyenne pondérée entre 18,3 points (poids de 400 matchs) et ce qui est observé.
+2. Confiance face au marché : voir le Coach.
+3. Recette : quatre autres tournent à côté (forme à 40 % ou 10 %, sans LUNA, LUNA x 1,5). Tous les 200 matchs, l'une peut remplacer l'actuelle si son gain est sûr à 99,5 % **et** si elle était aussi meilleure sur les saisons rejouées. Sinon rien ne change.
+
+Cela ne touche que le Coach et le site de Vénus : ni `engine/venus.py`, ni JUPITER. `learning.csv` garde une ligne par soirée.
+
 ## Tests
     python -m unittest discover -s VENUS/tests

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+from pathlib import Path
 from collections import defaultdict
 
 import venus
@@ -9,7 +10,9 @@ from jupiter import duel, intuition, ledger, store, ultimate
 from jupiter.facts import parse_time, season_of
 from jupiter.store import latest
 
-from . import bridge, coach
+from . import bridge, coach, games, learn
+
+STUDY = Path(__file__).resolve().parents[1] / "site" / "study.json"
 
 
 def _json(file):
@@ -21,18 +24,35 @@ def write(folder, name, value):
     (folder / "site" / f"{name}.json").write_text(json.dumps(value, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
 
 
-def _view(row):
+def _view(row, recipe="current"):
     """One forecast of VENUS for the site. Old versions had one memory only."""
     if not row:
         return None
     total, margin = float(row["projected_total"]), float(row["expected_margin"])
+    if recipe != "current" and row.get("memory_total") is not None and row.get("challenger_total") is not None:
+        total = learn.mix(float(row["memory_total"]), float(row["challenger_total"]), float(row.get("luna_effect") or 0), recipe)
     return {"total": round(total, 1), "memory": row.get("memory_total"), "form": row.get("challenger_total"), "points": [round(p, 1) for p in coach.split(total, margin)],
             "margin": round(coach.MARGIN_SHIFT + coach.MARGIN_SLOPE * margin, 1), "pace": row.get("expected_pace"), "luna": row.get("luna_effect"),
             "version": row.get("model_version"), "at": row["captured_at"]}
 
 
-def index(data, now):
-    """The nights of JUPITER's index, with VENUS's own figures."""
+def _register(row):
+    """One finished game, with the signal the Coach would have read for each forecast."""
+    out = {k: v for k, v in row.items() if k != "recorded_at"}
+    for name in ("said", "today"):
+        voice = row[name]
+        if voice:
+            out[name] = voice = dict(voice, points=[round(p, 1) for p in games.points(voice)])
+            if row["line"] is not None and row["over"] is not None:
+                told = {"home": row["home"], "away": row["away"], **voice}
+                views = {v: coach.chance(told, v, "total", "GAME", float(row["line"])) for v in ("total", "memory", "form") if voice.get(v) is not None}
+                voice["chance"] = round(views["total"], 4)
+                voice["signal"] = coach.signal(float(row["over"]), views["total"], views["memory"], views["form"]) if len(views) == 3 else None
+    return out
+
+
+def index(data, now, current):
+    """The nights of JUPITER's index, with VENUS's own figures. `form`: share of the recent form and strength of LUNA in the total."""
     source = _json(data / "jupiter" / "site" / "index.json")
     starts = {g["id"]: g["tipoff"] for d in source["days"] for g in d["games"]}
     said = duel.neptune_voices(data, lambda game, announced: min(now, parse_time(starts.get(game, announced))))
@@ -44,11 +64,11 @@ def index(data, now):
             told, old = feed.get(g["id"], {}), g.get("neptune") or {}
             model = told.get("model") or {}
             games.append({k: g.get(k) for k in ("id", "tipoff", "status", "home", "away", "score")} | {
-                "venus": _view(said.get(g["id"])), "line": old.get("line"), "over": old.get("over"), "level": model.get("league_level"),
+                "venus": _view(said.get(g["id"]), current["recipe"] if g["status"] != "FINAL" else "current"), "line": old.get("line"), "over": old.get("over"), "level": model.get("league_level"),
                 "jupiter": {"points": g["points"], "total": round(sum(g["points"]), 1)} if g.get("points") and None not in g["points"] else None,
                 "rest": [model.get("home_rest_days"), model.get("away_rest_days")], "people": (old.get("luna") or {}).get("people", []), "out": (g.get("luna") or {}).get("out", [])})
         days.append({"day": day["day"], "games": games})
-    return {"generated_at": now.isoformat(), "today": source["today"], "days": days, "sources": source.get("sources", []), "deviation": [coach.TOTAL_DEVIATION, coach.TEAM_DEVIATION]}
+    return {"generated_at": now.isoformat(), "today": source["today"], "days": days, "sources": source.get("sources", []), "deviation": [round(current["deviation"], 2), round(coach.TEAM_DEVIATION * current["deviation"] / coach.TOTAL_DEVIATION, 2)], "mix": learn.RECIPES[current["recipe"]]}
 
 
 def ratings(data, now):
@@ -75,15 +95,20 @@ def run(data, rows, items, now):
     folder, source, season = data / "venus", data / "jupiter", season_of(now)
     folder.mkdir(parents=True, exist_ok=True)
     players, teams = [], store.load(source, "teams", season)
+    added, study = games.update(folder, data, now), _json(STUDY)
+    current = learn.state(folder, study)
     learned = coach.experience(coach.tools.settle(coach.load(folder), players, teams))
-    lines = coach.read([i for i in items if parse_time(i["tipoff"]) > now], coach.voices(data, now), learned)
+    lines = coach.read([i for i in items if parse_time(i["tipoff"]) > now], coach.voices(data, now, current), learned)
     written = coach.record(folder, lines, now)
     found, _ = intuition.speak(folder, coach.one_per_game(lines, coach._kelly), coach.load(folder), now)
     nights = ultimate.calendar(ledger.load(source))
     pools, passes = ultimate.look(lines, nights, now, groups=("total", "team"), pool=coach.pool)
     ultimate.save(folder, pools, passes, now, ultimate.evening_nights(nights, now))
     linked = bridge.record(folder, data, rows, now)
-    write(folder, "index", index(data, now))
+    write(folder, "index", index(data, now, current))
+    learn.write(folder, now, learned, current)
+    write(folder, "learn", learn.report(folder, current, learned, study, now))
+    write(folder, "games", {"since": games.START, "games": [_register(row) for row in games.load(folder)]})
     write(folder, "coach", dict(coach.report(folder, players, teams, now), board={"lines": coach.board(lines), "generated_at": now.isoformat()},
                                 intuitions=dict(found, **intuition.report(folder, players, teams, now))))
     ultimate.publish(folder, nights, players, teams, now)
@@ -92,4 +117,4 @@ def run(data, rows, items, now):
         write(folder, "teams", ratings(data, now))
     except (OSError, KeyError, ValueError, ZeroDivisionError) as error:
         print("VENUS team ratings not refreshed:", type(error).__name__, error)
-    return {"lines": len(lines), "written": written, "intuitions": [(n["day"], len(n["moods"])) for n in found["live"]], "bridge": linked}
+    return {"lines": len(lines), "written": written, "intuitions": [(n["day"], len(n["moods"])) for n in found["live"]], "bridge": linked, "register": added, "recipe": current["recipe"]}

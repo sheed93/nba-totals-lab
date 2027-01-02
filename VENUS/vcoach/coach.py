@@ -44,22 +44,25 @@ def split(total, margin):
     return (total + lead) / 2, (total - lead) / 2
 
 
-def voices(data, now):
-    """{game: last forecast of VENUS with both memories} for the games not started."""
-    out = {}
+def voices(data, now, current=None):
+    """{game: last forecast of VENUS with both memories} for the games not started. `current`: what learn.py keeps today."""
+    from . import learn
+    current, out = current or {"recipe": "current", "deviation": TOTAL_DEVIATION}, {}
     for game, row in duel.neptune_voices(data, lambda _, announced: now + timedelta(seconds=1) if parse_time(announced) > now else None).items():
         if row.get("memory_total") is not None and row.get("challenger_total") is not None:
-            out[game] = {"home": team_code(row["home"]), "away": team_code(row["away"]), "total": float(row["projected_total"]), "memory": float(row["memory_total"]),
+            out[game] = {"home": team_code(row["home"]), "away": team_code(row["away"]), "total": learn.mix(float(row["memory_total"]), float(row["challenger_total"]), float(row.get("luna_effect") or 0), current["recipe"]),
+                         "wide": current["deviation"] / TOTAL_DEVIATION, "memory": float(row["memory_total"]),
                          "form": float(row["challenger_total"]), "margin": float(row["expected_margin"]), "luna": float(row.get("luna_effect") or 0)}
     return out
 
 
 def chance(voice, view, group, subject, line):
     """VENUS's chance to finish above the line, seen by `view`: total, memory or form."""
+    wide = voice.get("wide", 1.0)
     if group == "total":
-        return 1 - NormalDist(voice[view], TOTAL_DEVIATION).cdf(line)
+        return 1 - NormalDist(voice[view], wide * TOTAL_DEVIATION).cdf(line)
     home, away = split(voice[view], voice["margin"])
-    return 1 - NormalDist(home if subject == voice["home"] else away, TEAM_DEVIATION).cdf(line)
+    return 1 - NormalDist(home if subject == voice["home"] else away, wide * TEAM_DEVIATION).cdf(line)
 
 
 def signal(market, whole, memory, form):

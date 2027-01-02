@@ -1,0 +1,25 @@
+/* What VENUS adds to JUPITER's stylesheet: the gauge and the one-page match. */
+:root{--no:#c0392b;--no-wash:#f8e3e0}
+.side-no{color:var(--no)}.side-plain{color:var(--ink)}
+.gends{display:flex;justify-content:space-between;gap:12px;font-size:14px;color:var(--soft)}.gends span{display:grid}.gends span:last-child{text-align:right}
+.gends b{font-size:clamp(34px,10vw,52px);line-height:1;font-weight:780;font-stretch:96%}.gends .no b{color:var(--no)}.gends .yes b{color:var(--over)}.gends .good b{color:var(--good)}
+.gbar{display:flex;gap:3px;height:30px;margin-top:10px;border-radius:9px;overflow:hidden}.gbar i,.gbar u{display:flex;align-items:center;height:100%;font-style:normal;text-decoration:none;color:#fff;font-size:13px;font-weight:700;transition:width .3s;white-space:nowrap}
+.gbar i{background:var(--no);padding-left:9px}.gbar u{background:var(--over);justify-content:flex-end;padding-right:9px}.gbar.small{height:24px;border-radius:7px;margin-top:4px}.gbar .good{background:var(--good)}.gbar .bad{background:var(--no);opacity:.85}
+.gcurve{display:block;width:100%;max-width:760px;height:auto;margin:18px auto 0}.gcurve .no{fill:var(--no);opacity:.85}.gcurve .yes{fill:var(--over);opacity:.85}.gcurve .cut{stroke:var(--ink);stroke-width:3;stroke-dasharray:7 6;fill:none}.gcurve .floor{stroke:var(--line);stroke-width:4}.gcurve circle{stroke:#fff;stroke-width:4}
+.gmarks{max-width:760px;margin-inline:auto!important;display:flex;justify-content:space-around;gap:10px;margin-top:4px;text-align:center}.gmarks span{display:grid}.gmarks small{font-size:13px;color:var(--soft)}.gmarks b{font-size:22px;line-height:1.2;font-weight:740}
+.gmarks i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}.gmarks .dash{width:3px;height:12px;border-radius:1px;background:var(--ink);vertical-align:-1px}
+.gtools{display:flex;align-items:center;gap:14px;margin-top:16px}.gtools .step{flex:0 0 150px}
+.gcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:var(--gap);margin-top:16px}.gcards .panel{margin:0}
+.gcard{display:block;text-decoration:none}.gcard:hover{border-color:var(--faint)}.ghead{display:flex;justify-content:space-between;align-items:center;min-height:24px;margin-bottom:8px}
+.gside{display:flex;align-items:center;gap:10px;margin-top:7px}.gside b{font-weight:640;font-size:16px}.gside em{margin-left:auto;font-style:normal;font-size:22px;font-weight:740}
+.gline{display:flex;justify-content:space-between;margin-top:14px;font-weight:640}.gcard p{margin-top:9px}.gcard p b{color:var(--ink)}
+.lens .lfaces{display:flex;flex-wrap:wrap;gap:8px 16px;width:100%;font-size:14px}.lens .lfaces span{display:inline-flex;align-items:center;gap:7px}.lens .lfaces .tile{width:34px;height:22px;font-size:11px;outline:1px solid rgb(255 255 255/.25)}
+.lens .lnote{flex:1 1 100%;font-size:12.5px;color:#aeb8cf}
+.infl{display:grid;gap:16px;margin-top:14px}.infl small{display:block;margin-top:5px;font-size:13px}
+.ihead{display:flex;justify-content:space-between;align-items:center;gap:12px}.ihead b{font-weight:660}.ihead .num{font-size:17px;font-weight:740;white-space:nowrap}
+.imid{display:block;position:relative;height:14px;margin-top:6px;border-radius:7px;background:var(--line)}.imid::after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:var(--ink)}
+.imid i{position:absolute;top:0;bottom:0;border-radius:7px}.imid .up{background:var(--over)}.imid .down{background:var(--no)}.infl .track{margin-top:6px;height:12px}
+.fteam{padding:14px 0;border-top:1px solid var(--line)}.fteam:first-of-type{border-top:0}.fteam .step{width:150px;margin-top:10px}.fteam .big{font-size:20px}
+.bigbar{appearance:none;width:100%;height:12px;border:0;border-radius:6px;margin:12px 0 2px;background:var(--line)}.bigbar::-webkit-progress-bar{background:var(--line);border-radius:6px}.bigbar::-webkit-progress-value{background:var(--ochre);border-radius:6px}.bigbar::-moz-progress-bar{background:var(--ochre);border-radius:6px}
+.two>.panel{margin-top:0}.faceoff .tile{display:inline-grid}
+@media(max-width:720px){.nav a{flex:1 1 0!important;font-size:14px!important;padding:13px 4px!important}.gcards{grid-template-columns:minmax(0,1fr)}.gmarks b{font-size:20px}}
