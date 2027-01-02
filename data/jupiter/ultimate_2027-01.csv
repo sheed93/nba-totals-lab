@@ -127,3 +127,8 @@ day,mood,share,game_id,subject_id,group,stat,name,team,opponent,tipoff,line,side
 2027-01-02,ultimate,22,401910246,4397014,props,points,Quentin Grimes,LAL,CHI,2027-01-03T01:00:00+00:00,9.5,over,0.612,0.6372,ultimate-1.1,2027-01-02T10:55:05+00:00,58,67
 2027-01-02,ultimate,8,401910248,4397040,props,points,Brandon Williams,GSW,BKN,2027-01-03T01:30:00+00:00,11.5,over,0.5025,0.5172,ultimate-1.1,2027-01-02T10:55:05+00:00,49,67
 2027-01-02,ultimate,7,401910244,4437244,props,points,Jalen Green,NOP,MIA,2027-01-03T00:00:00+00:00,19.5,over,0.2696,0.2887,ultimate-1.1,2027-01-02T10:55:05+00:00,46,67
+2027-01-02,ultimate,39,401910248,4997536,props,points,Gui Santos,GSW,BKN,2027-01-03T01:30:00+00:00,4.5,over,0.8467,0.8659,ultimate-1.1,2027-01-02T11:20:12+00:00,57,72
+2027-01-02,ultimate,22,401910245,2490149,props,assists,CJ McCollum,ATL,DAL,2027-01-03T00:30:00+00:00,1.5,over,0.7691,0.7836,ultimate-1.1,2027-01-02T11:20:12+00:00,54,60
+2027-01-02,ultimate,16,401910246,4397014,props,points,Quentin Grimes,LAL,CHI,2027-01-03T01:00:00+00:00,11.5,over,0.4825,0.5072,ultimate-1.1,2027-01-02T11:20:12+00:00,63,72
+2027-01-02,ultimate,15,401910246,3907498,defense,steals,Matisse Thybulle,LAL,CHI,2027-01-03T01:00:00+00:00,3.5,over,0.1771,0.2162,ultimate-1.1,2027-01-02T11:20:12+00:00,18,23
+2027-01-02,ultimate,8,401910248,4397040,props,points,Brandon Williams,GSW,BKN,2027-01-03T01:30:00+00:00,9.5,over,0.6515,0.6623,ultimate-1.1,2027-01-02T11:20:12+00:00,50,72
