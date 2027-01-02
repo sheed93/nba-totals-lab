@@ -92,3 +92,8 @@ day,mood,share,game_id,subject_id,group,stat,name,team,opponent,tipoff,line,side
 2027-01-02,ultimate,50,401910248,4997536,props,points,Gui Santos,GSW,BKN,2027-01-03T01:30:00+00:00,4.5,over,0.8467,0.8718,ultimate-1.1,2027-01-02T07:25:11+00:00,16,29
 2027-01-02,ultimate,28,401910246,4397014,props,points,Quentin Grimes,LAL,CHI,2027-01-03T01:00:00+00:00,11.5,over,0.4825,0.5072,ultimate-1.1,2027-01-02T07:25:11+00:00,20,29
 2027-01-02,ultimate,22,401910241,5060701,props,rebounds,Christian Anderson,CHA,CLE,2027-01-02T18:00:00+00:00,1.5,over,0.6318,0.6451,ultimate-1.1,2027-01-02T07:25:11+00:00,50,70
+2027-01-02,ultimate,29,401910245,2490149,props,assists,CJ McCollum,ATL,DAL,2027-01-03T00:30:00+00:00,1.5,over,0.7691,0.7865,ultimate-1.1,2027-01-02T08:00:04+00:00,18,24
+2027-01-02,ultimate,22,401910248,4997536,props,points,Gui Santos,GSW,BKN,2027-01-03T01:30:00+00:00,4.5,over,0.8564,0.8659,ultimate-1.1,2027-01-02T08:00:04+00:00,23,36
+2027-01-02,ultimate,19,401910248,4397040,props,points,Brandon Williams,GSW,BKN,2027-01-03T01:30:00+00:00,10.5,over,0.5823,0.6023,ultimate-1.1,2027-01-02T08:00:04+00:00,27,36
+2027-01-02,ultimate,19,401910246,4397014,props,points,Quentin Grimes,LAL,CHI,2027-01-03T01:00:00+00:00,11.5,over,0.4825,0.5072,ultimate-1.1,2027-01-02T08:00:04+00:00,27,36
+2027-01-02,ultimate,11,401910241,5060701,props,rebounds,Christian Anderson,CHA,CLE,2027-01-02T18:00:00+00:00,1.5,over,0.6318,0.6422,ultimate-1.1,2027-01-02T08:00:04+00:00,57,77
